@@ -1,3 +1,4 @@
+import { TILE } from "@larshansen/pixelkit/config";
 import { R, TINT, ctx, mix, view } from "@larshansen/pixelkit/paint";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { DRESSED, FADE, hourOf, since, standsNow } from "../alive/dressed";
@@ -155,6 +156,8 @@ interface How {
    * is read against the lower part of a ride.
    */
   low?: readonly [up: number, dark: number];
+  /** The same for one that is dark: nothing lights it from below, and a moonlit stone in the street is to stand out from it. */
+  deep?: readonly [up: number, dark: number];
 }
 const rect = (l: number, b: number, r: number, t: number): XY[] => [[l, b], [r, b], [r, t], [l, t]];
 
@@ -164,7 +167,7 @@ const flatSize = (side: number) => (upright() ? 1 : side);
 
 export function rides(his: His) {
   const { once, stamp } = his;
-  const picture = (name: string, box: Box, draw: (e: Easel) => void, { side = SIDE, rim = "dark", low }: How = {}): Picture => {
+  const picture = (name: string, box: Box, draw: (e: Easel) => void, { side = SIDE, rim = "dark", low, deep }: How = {}): Picture => {
     const [l, b, r, t] = box;
     const size = () => (upright() ? 1 : side);
     const pixels = (on = false) => {
@@ -185,13 +188,15 @@ export function rides(his: His) {
         w: (c, dark = 0.3) => night(c, on ? dark : 1)
       };
       draw(e);
-      if (on && low) {
-        const { c } = TINTS[hourOf()].a ? TINTS[hourOf()] : { c: "#2a2440" };
+      const [up, dark] = (on ? low : deep) ?? [0, 0];
+      if (up) {
+        const c = !on ? "#0a0e20" : TINTS[hourOf()].a ? TINTS[hourOf()].c : "#2a2440";
         const foot = Math.round(t * k) + 1;
-        for (let y = Math.max(0, Math.floor(foot - low[0] * k)); y < p.h; y++) for (let x = 0; x < p.w; x++) {
+        for (let y = Math.max(0, Math.floor(foot - up * k)); y < p.h; y++) for (let x = 0; x < p.w; x++) {
           const i = y * p.w + x;
-          const s = Math.min(1, 1 - (foot - y) / (low[0] * k)) * 5.4;
-          if (p.c[i] && s >= 1) p.c[i] = mix(p.c[i]!, c, (Math.min(5, Math.floor(s)) / 5) * low[1]);
+          const s = Math.min(1, 1 - (foot - y) / (up * k)) * 5.4;
+          // (A candle in a window is not put out by it.)
+          if (p.c[i] && s >= 1 && (on || !/^#[d-f]/.test(p.c[i]!))) p.c[i] = mix(p.c[i]!, c, (Math.min(5, Math.floor(s)) / 5) * dark);
         }
       }
       for (const [x, y, w, c] of lamps) for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) his.put(p, x - 1 + i, y - 1 + j, on ? (i === w - 1 && j === w - 1 ? mix(c, "#ff9a6a", 0.25) : c) : night(i + j ? "#4a4452" : "#8a8494"));
@@ -319,7 +324,7 @@ export function rides(his: His) {
       const u0 = s * 60;
       for (let i = 0; i < 8; i++) tube(u0 - 16 - b, u0 + 16 + b, i * 14, 15, i % 2 ? ["#8c7484", "#c4a8bc", "#ecd4e4", "#fff2fa", "#ffffff"] : PINK);
       e.poly([[u0 - 21 - b, 112], [u0 + 21 + b, 112], [u0 + 14, 128], [u0 + 5, 148], [u0, 156 + b], [u0 - 5, 148], [u0 - 14, 128]], (u, v) => e.w(tones(LIMES, 0.7 - (u - u0) * 0.022 + (Math.floor((v - 112) / 9) % 2 ? 0.12 : -0.1)), 0.08));
-      e.disc(u0, 158 + b, 4, e.w("#fff2fa", 0.05));
+      e.disc(u0, 158 + b, 4, e.w("#ff5cb0", 0.05));
     }
     for (let i = 0; i < 9; i++) e.dot(-44 + i * 11, 97);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) e.dot(s * 60 - 15 + i * 10, 112);
@@ -376,7 +381,7 @@ export function rides(his: His) {
       e.poly([[u0 - 20, 110], [u0 + 20, 110], [u0 + 9, 130], [u0, 152], [u0 - 9, 130]], (u, v) => m((Math.floor(v / 5) + Math.floor((u + 300) / 5)) % 2 ? SHINGLE[1] : SHINGLE[2], u - u0, u > u0 ? 0.62 : 0.95));
       e.bar([u0, 150], [u0, 160], 1, e.n(STONE[4], 0.5));
     }
-  }, { side: 0.5 });
+  }, { side: 0.5, deep: [104, 0.72] });
 
   // 3. The carousel, and the horse mill.
   const CONE = { eaves: 116, top: 176, r: 88 } as const;
@@ -404,7 +409,7 @@ export function rides(his: His) {
     e.bar([0, 174], [0, 198], 2, e.w("#e8d4e4", 0.1));
     e.disc(0, 178, 4.5, e.w("#c8f04a", 0.05));
     e.poly([[1, 198], [22, 192], [1, 185]], e.w("#ff5cb0", 0.05));
-  });
+  }, { low: [44, 0.72] });
   const deck = picture("carousel deck", [-94, 0, 94, 30], (e) => {
     e.poly([[-84, 16], ...Array.from({ length: 11 }, (_, i) => { const a = Math.PI + (i / 10) * Math.PI; return [Math.cos(a) * 84, 16 + Math.sin(a) * 9] as XY; }), [84, 16], [84, 9], ...Array.from({ length: 11 }, (_, i) => { const a = -(i / 10) * Math.PI; return [Math.cos(a) * 84, 6 + Math.sin(a) * 6] as XY; }), [-84, 9]], (u) => e.w(Math.floor((Math.asin(Math.max(-1, Math.min(1, u / 84))) + 2) * 7) % 2 ? "#7c3468" : "#a04a84", 0.6));
     for (let i = 1; i < 16; i++) { const a = Math.PI + (i / 16) * Math.PI; e.dot(Math.cos(a) * 84, 15 + Math.sin(a) * 9); }
@@ -433,7 +438,7 @@ export function rides(his: His) {
   /** The bishop's wall goes on behind the water: what the mill stands on, and the way the horses go. `end`: where it has fallen. */
   const old = (n: number) => picture(`old wall ${n}`, [0, -112, 97, 8], (e) => {
     const top = (u: number) => (n === 3 ? Math.max(-112, -Math.floor((u + 6) / 13) * 15 - rnd(Math.floor(u / 13), 9) * 6) : (rnd(Math.floor(u / 12), n + 20) < 0.3 ? 5 : 0));
-    e.poly([[0, -112], ...Array.from({ length: 98 }, (_, u) => [u, top(Math.min(96, u))] as XY), [97, -112]], (u, v) => { const r = Math.floor((v + 200) / 9); const o = (u + (r % 2) * 9 + 300) % 18; const c = Math.floor((u + (r % 2) * 9 + 300) / 18); return e.n(v > top(Math.min(96, Math.floor(u))) - 2 ? mix(STONE[3], MOON, 0.3) : (v + 200) % 9 < 1 || o < 1 ? "#24262e" : STONE[rnd(r + n * 7, c) < 0.3 ? 1 : 0], v > top(Math.floor(u)) - 2 ? 0.8 : 0.92); });
+    e.poly([[0, -112], ...Array.from({ length: 98 }, (_, u) => [u, top(Math.min(96, u))] as XY), [97, -112]], (u, v) => { const r = Math.floor((v + 200) / 9); const o = (u + (r % 2) * 9 + 300) % 18; const c = Math.floor((u + (r % 2) * 9 + 300) / 18); return e.n(v > top(Math.min(96, Math.floor(u))) - 2 ? mix(STONE[1], MOON, 0.16) : (v + 200) % 9 < 1 || o < 1 ? "#24262e" : STONE[rnd(r + n * 7, c) < 0.3 ? 1 : 0], v > top(Math.floor(u)) - 2 ? 0.8 : 0.92); });
   }, { rim: null });
   type Coat = readonly [dark: string, body: string, light: string, mane: string];
   const COATS: readonly Coat[] = [["#a890b4", "#efe4f2", "#ffffff", "#ff5cb0"], ["#b03c80", "#ff86c6", "#ffd0e8", "#c8f04a"], ["#7c9830", "#c8e858", "#f0ffc0", "#ff5cb0"]];
@@ -537,7 +542,7 @@ export function rides(his: His) {
     e.disc(0, 130, 5, m(TAR[3]));
   }, { side: 0.46 });
   const tower = picture("wall tower", [-34, 0, 34, 130], (e) => {
-    e.poly([[-30, 0], [30, 0], [30, 118], [14, 118], [14, 110], [-30, 110]], (u, v) => { const r = Math.floor(v / 9); const o = (u + 300 + (r % 2) * 9) % 18; const c = Math.floor((u + 300 + (r % 2) * 9) / 18); return e.n(v % 9 < 1 || o < 1 ? STONE[0] : mix(STONE[rnd(r, c) < 0.35 ? 2 : 3], MOON, u > 12 ? 0.25 : 0), 0.84); });
+    e.poly([[-30, 0], [30, 0], [30, 118], [14, 118], [14, 110], [-30, 110]], (u, v) => { const r = Math.floor(v / 9); const o = (u + 300 + (r % 2) * 9) % 18; const c = Math.floor((u + 300 + (r % 2) * 9) / 18); return e.n(v % 9 < 1 || o < 1 ? STONE[0] : mix(STONE[rnd(r, c) < 0.35 ? 0 : 1], MOON, u > 12 ? 0.16 : 0), 0.96); });
   }, { side: 0.46 });
   const mason = (up: boolean) => picture(`mason ${up}`, [-8, 0, 10, 28], (e) => {
     const c = (q: string) => e.n(q, 0.42);
@@ -553,7 +558,7 @@ export function rides(his: His) {
     e.bar([up ? 1 : 1.6, v - 0.4], [up ? 1 : 1.6, v - 0.4], 1, c("#201828"));
   }, { side: 0.76 });
   const block = (hung: boolean) => picture(`block ${hung}`, [-14, 0, 14, 20], (e) => {
-    e.poly(rect(-12, 0, 12, 13), (u, v) => e.n(mix(v > 10 ? STONE[4] : STONE[3], MOON, u > 6 ? 0.3 : 0), 0.7));
+    e.poly(rect(-12, 0, 12, 13), (u, v) => e.n(mix(v > 10 ? STONE[2] : STONE[1], MOON, u > 6 ? 0.2 : 0), 0.9));
     if (hung) for (const s of [-9, 9]) e.bar([s, 13], [0, 20], 1, e.n("#d8ccb0", 0.4));
   }, { side: 0.46 });
 
@@ -652,14 +657,14 @@ export function rides(his: His) {
     for (const u of [-108, 104]) e.poly(rect(u, 0, u + 4, 112), e.w("#e8c8dc", 0.4));
     e.poly(rect(-104, 24, 104, 98), (_u, v) => e.n("#4a3358", 0.92 - (v - 24) * 0.002));
     e.poly(rect(-106, 0, 106, 24), (u, v) => e.n(v > 21 ? "#a87098" : Math.floor((u + 212) / 14) % 2 ? "#5c2c54" : "#6c3c64", 0.86));
-    for (let i = 0; i < 16; i++) { const [l, r] = [-112 + i * 14, -98 + i * 14]; e.poly([[l + 2, 122], [r + 2 > 112 ? 112 : r + 2, 122], [r, 106], [(l + r) / 2, 100], [l, 106]], (_u, v) => e.w(i % 2 ? (v > 114 ? "#fff6fa" : "#e8d0e0") : v > 114 ? "#ff7cc4" : "#e0408c", 0.2)); }
+    for (let i = 0; i < 16; i++) { const [l, r] = [-112 + i * 14, -98 + i * 14]; e.poly([[l + 2, 122], [r + 2 > 112 ? 112 : r + 2, 122], [r, 106], [(l + r) / 2, 100], [l, 106]], (_u, v) => e.w(i % 2 ? (v > 114 ? "#ffcce6" : "#e8a4cc") : v > 114 ? "#ff7cc4" : "#e0408c", 0.2)); }
     for (let u = -105; u <= 106; u += 14) e.dot(u, 103);
     e.poly(rect(-104, 78, 104, 80), e.w("#c8f04a", 0.35));
   }, { side: 0.6 });
   const target = (state: "round" | "edge" | number) => picture(`target ${state}`, [-17, -17, 17, 17], (e) => {
     const i = typeof state === "number" ? state : 0;
     if (state === "edge") { e.disc(0, 0, 15, e.n("#5c5450", 0.8)); for (let y = 0; y < e.p.h; y++) for (let x = 0; x < e.p.w; x++) if (Math.abs(x + 0.5 - e.p.w / 2) > 2.4) e.p.c[y * e.p.w + x] = null; return; }
-    if (state === "round") { for (const [r, c] of [[15, "#ffe6f2"], [12, "#ff5cb0"], [8.6, "#fff2f8"], [5.2, "#ff5cb0"], [2, "#fffbe8"]] as const) e.disc(0, 0, r, e.w(c, 0.12)); return; }
+    if (state === "round") { for (const [r, c] of [[15, "#ffb8dc"], [12, "#f04ca4"], [8.6, "#ffc4e2"], [5.2, "#f04ca4"], [2, "#ffe0f0"]] as const) e.disc(0, 0, r, e.w(c, 0.12)); return; }
     // Shields, each its own: a cross, quarters, a whirl, a ring. A boss of iron, a rim of hide.
     const [a, b2] = [["#c8b89c", "#4c5c74"], ["#8c6a50", "#d0c4a8"], ["#5c7468", "#c8bca0"], ["#d0c4ac", "#5a4a4c"], ["#6c7c90", "#d4c8b0"], ["#c0a888", "#44505c"], ["#7c6454", "#ccc0a4"]][i];
     const m = (c: string, u: number, v: number) => e.n(u + v > 7 ? mix(c, MOON, 0.24) : c, 0.7);
@@ -772,7 +777,7 @@ export function rides(his: His) {
     for (let n = 1; n < 20; n++) { const [u, v] = pts[n]; const a = Math.PI - (n / 20) * Math.PI; e.poly([[u - 2.6, v + w * 0.5], [u + 2.6, v + w * 0.5], [u + Math.cos(a) * 5, v + w + Math.sin(a) * 6]], e.on ? e.w("#ff5cb0", 0.12) : e.n("#1c3430", 0.7)); }
     let along = 0;
     for (let n = 1; n < pts.length; n++) { const [a, b2] = [pts[n - 1], pts[n]]; const d = Math.hypot(b2[0] - a[0], b2[1] - a[1]); for (let q = 11 - (along % 11); q <= d; q += 11) { const [u, v] = [a[0] + ((b2[0] - a[0]) * q) / d, a[1] + ((b2[1] - a[1]) * q) / d]; if (v > -4) e.dot(u, v, (Math.floor((along + q) / 11) % 4) === 1 ? "#ffb0dc" : BULB); } along += d; }
-  }, { side: 0.6 });
+  }, { side: 0.6, low: [34, 0.74] });
 
   /** The train is a sea serpent: its head on a slope of `deg`, and one of its humps, that one sits in. */
   const head = (deg: number) => picture(`train head ${deg}`, [-22, -22, 26, 26], (e) => {
@@ -897,7 +902,7 @@ const OUT = 16;
 const HUBS = [[116, 71], [200, 121]] as const;
 
 /** The air round a ride that is lit: a breath of its light, `r` px, in few steps. One to a ride, copied. */
-const haze = (r: number, flat: number) => glow("fair", r, stepsOf("#ffa4c8", 9, 0.2, 0.012), flat, 0.1);
+const haze = (r: number, flat: number) => glow("fair", r, stepsOf("#ff90c4", 9, 0.17, 0.012), flat, 0.1);
 const aglow = (x: number, y: number, r: number, a: number, flat = 1) => { if (a > 0 && typeof document !== "undefined") lay(ctx(), haze(r, flat), x - view.camX - r, y - view.camY - Math.round(r * flat), a, false); };
 
 /**
@@ -916,6 +921,30 @@ export function fairCoil(x: number, water: number, up: number) {
     const v = water - Math.round(up * Math.sqrt(1 - (i / 12) ** 2));
     R(x + i, v - 1, 1, 2, i % 5 === 0 ? BULB : "#a8d838");
     if (i % 5 === 0) R(x + i, v - 3, 1, 1, "#ff8cc4");
+  }
+}
+/**
+ * Where a moonlit stone in the street ends with one of the rides behind it: column, row, which side is open, how many tiles of it stand open. A
+ * narrow dark seam is laid beside each, on the street's own canvas (behind the stone, over the ride): whatever is lit there, he sees where the
+ * stone stops. (Denser where the church's lit windows go by, and narrow by the wall that rises.)
+ */
+const SEAMS = [[48, 9, -1, 8], [49, 9, 1, 8], [60, 17, -1, 6], [92, 15, 1, 4], [138, 10, -1, 7], [150, 7, -1, 1], [152, 7, 1, 1], [162, 7, -1, 1], [164, 7, 1, 1], [175, 10, 1, 4], [176, 8, -1, 3], [176, 8, 1, 4], [236, 13, -1, 1]] as const;
+/** The seams, `a` of them (they go as the dawn comes); and the wheel's light on the corner of the town wall it stands behind, dark by itself there. */
+export function besideTheRides(g: CanvasRenderingContext2D, a: number, risen: (c: number, r: number) => boolean) {
+  if (!DRESSED.on || a <= 0) return;
+  for (const [c, r, side, down] of SEAMS) {
+    const x = (side < 0 ? c : c + 1) * TILE - view.camX;
+    // (One of them is a wall that rises: nothing stands there before it has.)
+    if (x < -8 || x > view.w + 8 || !risen(c, r)) continue;
+    const y = r * TILE - view.camY;
+    for (const [i, q] of (c === 176 ? [0.9] : c === 60 ? [0.94, 0.88, 0.76] : [0.9, 0.8, 0.62]).entries()) {
+      g.fillStyle = `rgba(10, 14, 32, ${q * a})`;
+      g.fillRect(side < 0 ? x - 2 - i * 2 : x + i * 2, y, 2, down * TILE - (down > 2 ? i * 6 : 0));
+    }
+    if (c === 138 && since(3, c * TILE, r * TILE) < 0) for (const [i, q] of [0.5, 0.42, 0.24, 0.1].entries()) {
+      g.fillStyle = `rgba(255, 184, 220, ${q * a})`;
+      g.fillRect(x + i * 3, y, 3, 92 - i * 14);
+    }
   }
 }
 export const fairOn = () => DRESSED.on;
@@ -1095,7 +1124,7 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     if (now < 109) { const [fx, fy] = place((now - 100) * 6, 84); return P.whole(`run${now % 4}` as keyof typeof P.POSES).at(fx, fy); }
     const f = now - 109;
     const [fx, fy] = place(54, 84);
-    const h = f * 3.5 - f * f * 0.024;
+    const h = f * 5 - f * f * 0.034;
     if (h < -200) return;
     P.whole("star", (Math.floor(f / 7) * 45 + 45) % 360).at(Math.round(fx + f * 2.5 * b2), Math.round(fy - h * (upright() ? 1 : 0.6)));
   };
