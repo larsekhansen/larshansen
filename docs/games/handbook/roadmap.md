@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. One level is left to dress (#457): Gamlebyen.
+Order 143, the fair in the ruins (`orders/143-the-fair-in-the-ruins.md`, branch `viking-fair`): Gamlebyen, the last level to dress (#457), as a Viking Age fairground on top of the real old town, whose lights go out a ride at a time until the night is dark and full of stars (Q1, W2, S4, P5); and the last eight enemies who have not seen him, the two archers here first (#465; P4).
 
 ## Next
 
