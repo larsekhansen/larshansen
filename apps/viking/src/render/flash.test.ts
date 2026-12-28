@@ -317,7 +317,7 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     }
     return { area, drew };
   }
-  const TWO_WAYS = new Set(["akerselva", "stortinget"]);
+  const TWO_WAYS = new Set(["akerselva", "stortinget", "bjorvika"]);
   test("every piece of his, at three sizes", async () => {
     Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, reduced: false });
     const over: string[] = [];

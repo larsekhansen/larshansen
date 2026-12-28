@@ -28,7 +28,7 @@ import { WARDROBE } from "./wardrobe";
 // dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -353,7 +353,7 @@ describe("he has dressed the city up (order 129)", () => {
     // (Two ask only whether he has the place at all, and no flag anything: the mid-ground, for the stretches it keeps free, and the lake, for the straws in its gulls' nests: order 141.)
     for (const f of ["alive/midground.ts", "levels/ostensjovannet.ts"]) expect(/import (.*) from "[^"]*\/dressed"/.exec(readFileSync(new URL(f, at), "utf8"))?.[1], f).toBe("{ DRESSED }");
     // (What the dark of Nordmarka has of its own comes back flag by flag, in a file with nothing else in it: order 137.)
-    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/midground.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/korketrekkerenHis.ts", "levels/nordmarkaHis.ts", "levels/ostensjovannet.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
+    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/midground.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bjorvikaHis.ts", "levels/bygdoyHis.ts", "levels/korketrekkerenHis.ts", "levels/nordmarkaHis.ts", "levels/ostensjovannet.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
   });
 });
 

@@ -1,4 +1,5 @@
 import { box, column, layerWorldX } from "@larshansen/pixelkit/backdrop";
+import { farStatue, ferry, hisBjorvika, homeLights, sunX } from "./bjorvikaHis";
 import type { CarrierDef, Lift, Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
@@ -798,13 +799,16 @@ const FALLS: LevelDef["falls"] = {
       ground: [["#ffe9c8", 0.92], ["#ffcf9c", 0.72], ["#241c4e", 0.56], ["#ffb488", 0.52], ["#ff9c78", 0.36]]
     },
     air(l) {
-      const at = sun(l, { x: 0.7, up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
+      const at = sun(l, { x: sunX(), up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
+      // Before the sun and behind the hills, on the sky's own canvas: the statue that is up already (order 142).
+      farStatue(l.stage.g, at, farAt(l, 0.12, () => fy(96)));
       if (!l.keep?.has(0.12)) {
         const y = farAt(l, 0.12, () => fy(96));
         // The towers stand on their heads in the still water, and the farther down the more of them is the evening's.
         const deep = sheet("deep", 96, 340, stepsOf(NIGHTFALL, 6, 0.62), (x, r) => Math.min(6, Math.max(0, Math.floor((r + (wave(x / 5 + (r >> 1) * 3.1, 4) - 0.5) * 26) / 44))));
         if (y + 30 < view.h) across(l.stage.depth(0.12), deep, -layerOrigin(0.12), y + 30, 1, true);
         if (y < view.h) road(l.stage.depth(0.12), l.t, at.x, y + 2, Math.min(view.h, y + 118), [9, 46], [rgba(LAST, 0.5), rgba("#ffe2bc", 0.78), "#fff2dc"], 4, 2);
+        ferry(l.stage.depth(0.12), y + 16);
       }
       const g = l.stage.depth(0.8);
       const y = Math.round(l.him) + 6;
@@ -880,6 +884,7 @@ export const BJORVIKA: LevelDef = {
     midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the harbour's bollards and rocks, the building site's fence.
     band: { kinds: ["bollard", "rock", "barrier", "kelp"], seed: 34 },
+    dressed: (his) => hisBjorvika(his, { quay: G * TILE, open: F1 * TILE, upper: F2 * TILE, roof: ROOF * TILE, jib: 3 * TILE + 8, flags: [20, 40, 70, 93, 138, 170, 213, 231, 259].map((c) => c * TILE + 8) }),
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the quay's lamps, the site's fence, masts and bollards.
     between: { kinds: ["lamp", "fence", "mast", "bollard", "lamp"], seed: 85, gap: 80, near: { kinds: ["bollard", "lamp"] } },
     // Order 86 (`alive/air.ts`): gulls over the harbour, a ship's funnel smoking, the building site's dust in the last light.
@@ -910,6 +915,7 @@ export const BJORVIKA: LevelDef = {
     front(v) {
       rebarArt();
       for (const z of GUSTS) gust(z, v.t);
+      homeLights(v.t);
     },
     ground: () => ({ top: S.graniteLight, dot: S.graniteDark, fill: S.granite }),
     // On an upright screen (order 46): the evening over the building site: high streaks lit from below, a plane's trail, small
