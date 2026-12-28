@@ -32,6 +32,8 @@ function coverage(w: number, h: number, sky: ReadonlySet<unknown> = new Set()) {
   const px = new Uint8Array(w * h);
   let style: unknown = "#000000";
   let ty = 0;
+  /** The outlines of the path being made: straight lines only (order 141: Korketrekkeren's hill is one outline a colour, and counted as nothing). */
+  const path: [number, number][][] = [];
   const base = {
     globalAlpha: 1,
     globalCompositeOperation: "source-over",
@@ -46,6 +48,30 @@ function coverage(w: number, h: number, sky: ReadonlySet<unknown> = new Set()) {
       ty = f;
     },
     createLinearGradient: () => ({ addColorStop: () => undefined }),
+    beginPath() {
+      path.length = 0;
+    },
+    moveTo(x: number, y: number) {
+      path.push([[x, y]]);
+    },
+    lineTo(x: number, y: number) {
+      if (path.length) path[path.length - 1].push([x, y]);
+      else path.push([[x, y]]);
+    },
+    fill() {
+      // Row by row: what lies between the lines the row's middle crosses, in pairs, as rectangles.
+      for (let yy = 0; yy < h; yy++) {
+        const at = yy + 0.5 - ty;
+        const cut: number[] = [];
+        for (const o of path)
+          o.forEach(([ax, ay], i) => {
+            const [bx, by] = o[(i + 1) % o.length];
+            if (ay <= at !== by <= at) cut.push(ax + ((at - ay) / (by - ay)) * (bx - ax));
+          });
+        cut.sort((a, b) => a - b);
+        for (let i = 0; i + 1 < cut.length; i += 2) this.fillRect(cut[i], yy - ty, cut[i + 1] - cut[i], 1);
+      }
+    },
     fillRect(x: number, y: number, rw: number, rh: number) {
       // Any paint over the sky is something seen there (a gradient, a wash): only a clear colour leaves it open.
       if (this.globalAlpha <= 0 || (this.globalCompositeOperation !== "source-over" && this.globalCompositeOperation !== "destination-over")) return;

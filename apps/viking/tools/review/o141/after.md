@@ -90,7 +90,7 @@ Once, on `d75d7ed`, the last commit with code in it; main is `008b722`. Everythi
 | Main's build against this one, each on its own page, three rounds | | +0.57 upright, +0.49 on its side (by day) | |
 | **First sight** | none over 12 ms | **two at the lake that main does not have: 12.9** upright at step 934 (where a band of the old reeds is made, as on main, together with a small piece of the new) **and 12.2** on its side at step 1,138 (a gull's head turned after him) | **not met, by 0.9 and 0.2** |
 | | | the lake's worst are main's own: 17.0 and 20.3 there, 17.3 and 22.0 here. The first sight of a piece of the ballet costs at most 11.2 (himself, 174; main has 14.3 in the same frame). Korketrekkeren: four over upright, the most 17.9, and one on its side, 13.9; main three, the most 23.7, and two, 18.2. None of them makes anything of this order's | |
-| **The mirrored walk** | 34 of 34 | **33 of 34.** Korketrekkeren, on its side, 20 pixels at x 2,585. **Main fails on the same line with the same pixels** | not met, not this order's |
+| The mirrored walk | 34 of 34 | 34 of 34, after the lead's mend. At the hand-back it was 33, on main too: Korketrekkeren's hill has been one outline a colour since order 140, and the canvas that measures (`render/depthcheck.ts`) knew only rectangles, so it counted as nothing there. It was never a hole in the picture. With the hill taken out the walk still fails | met |
 | The lane, falling below 25 | none | **0** of 5,057 looks upright and 10,617 on its side | met |
 | Flash, the worst piece | desktop 1,376, side 4,800, upright 6,996 | desktop 1,338 (the scenery); all three sizes hold in `flash.test.ts` | met, near |
 | First script | at most +100 bytes | 5 fewer (53,347 against main's 53,352, both by `gzip -9`) | met |
@@ -133,7 +133,7 @@ The heron and the ground's edges are under 25 on main too, the edges as often as
 
 ## 7. Found, and not mended
 
-1. **The mirrored walk fails at Korketrekkeren on main too** (`MIRROR=1 bun test src/game/frame.test.ts -t "pad does not hide"`): on its side, with the camera furthest from its rest at x 2,585, twenty pixels of a colour that is nobody's.
+1. **The mirrored walk failed at Korketrekkeren on main too.** Mended by the lead at the review: the check was blind to paths, the picture whole (above).
 2. **With reduced motion the sun is not in the upright picture at the rune,** on main too: the end there is two grebes in gold water without what makes it gold.
 3. **The lake's own first sights are over 12 ms on main** in three frames each way up: the morning's glow at step 2,104 (14 to 22 ms) is the worst of them, just before the end.
 4. **The edges of the ground at the heron's bank** stand at 12.6 against what is behind them, on main too.
