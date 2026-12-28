@@ -223,6 +223,7 @@ const NAMED: Record<string, string> = {
   "rgb(255, 214, 120)": "the kit's soft light: see-through, over a pane or a stove",
   "#fff0c0": "the sun's disc coming up behind Østensjøvannet's far shore, in the sky",
   "#ffe2a0": "the sun's disc",
+  "rgb(255, 214, 150)": "the highest and faintest band of the glow over that sun, in the sky (the census draws with reduced motion, and there it is in the picture since order 142)",
   "#fff0b0": "a torch's hot core, on its post",
   "rgb(220, 228, 255)": "the empty rune slots' faint outline on the map (see-through)",
   "rgb(223, 232, 255)": "the cold spot on Loki before the show (see-through)",
