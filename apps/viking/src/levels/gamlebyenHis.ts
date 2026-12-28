@@ -1058,7 +1058,7 @@ export function fairCoil(x: number, water: number, up: number) {
  * narrow dark seam is laid beside each, on the street's own canvas (behind the stone, over the ride): whatever is lit there, he sees where the
  * stone stops. (Denser where the church's lit windows go by, and narrow by the wall that rises.)
  */
-const SEAMS = [[48, 9, -1, 8], [49, 9, 1, 8], [60, 17, -1, 6], [92, 15, 1, 4], [138, 10, -1, 7], [150, 7, -1, 1], [152, 7, 1, 1], [162, 7, -1, 1], [164, 7, 1, 1], [175, 10, 1, 4], [176, 8, -1, 3], [176, 8, 1, 4], [236, 13, -1, 1]] as const;
+const SEAMS = [[48, 9, -1, 8], [49, 9, 1, 8], [60, 17, -1, 6], [62, 15, -1, 2], [92, 15, 1, 4], [138, 10, -1, 7], [150, 7, -1, 1], [152, 7, 1, 1], [162, 7, -1, 1], [164, 7, 1, 1], [175, 10, 1, 4], [176, 8, -1, 3], [176, 8, 1, 4], [236, 13, -1, 1]] as const;
 /** The seams, `a` of them (they go as the dawn comes); and the wheel's light on the corner of the town wall it stands behind, dark by itself there. */
 export function besideTheRides(g: CanvasRenderingContext2D, a: number, risen: (c: number, r: number) => boolean) {
   if (!DRESSED.on || a <= 0) return;
