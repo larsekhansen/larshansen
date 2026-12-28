@@ -3723,6 +3723,7 @@ Before: `tools/review/o143/before.md`; after, with every number: `after.md`; sco
 - **All sixteen levels are dressed** (#457), and **every enemy with a face has seen him** (#465), but for those who have reasons not to (DESIGN.md, "Who has none, and why"). The last eight: the archers here, whose palms come up where no arrow can come, the slingers, the ring-throwers and the bat.
 - **New in the engine, for the next one who needs them:** `Worn.shines` (drawn after the layer's tint), `hourOf()` and `standsNow()` in `alive/dressed.ts`, `Overhead.low`, `Midground.old` with its kind `turf`, `farther.stage`, `ripplesSoon` in `alive/falling.ts`, and the easel (`alive/easel.ts`). Each does nothing where it is not asked for.
 - **Edges with something lit behind them have a seam** (`besideTheRides`, a list by hand). If a ride is moved, the list has to be gone through again with `bin/contrast6.ts`'s way of measuring (`after.md`, the lane).
+- **Issues**: #498 (what is left), and #499 for Lars.
 
 ## Known weak spots, as of order 16
 

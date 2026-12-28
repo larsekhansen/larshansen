@@ -10,6 +10,17 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 143: the fair in the ruins
+
+Order 143 (`orders/143-the-fair-in-the-ruins.md`; branch `viking-fair`; built and reviewed on 28 December, PR #497; ADR 0122). Gamlebyen was the last level to dress. The old town burned and moved, and Loki has built a fair on what was left. It is night, and it is the first of his things that makes the night light. Each flag puts out one ride, and when
+its lamps are out it is something the town had, with the same shape: the gate is a stave church's portal, the bouncy castle sinks in folds round St. Clement's, the carousel's horses shake off four legs each and walk home, and the big wheel is a crane that somebody walks in. That somebody is Loki, until he is thrown out of it. The sky goes with the rides, a
+seventh at each flag, and the harbour lies under the Milky Way. Two of the roller coaster's humps do not go down, for they were the sea serpent's all the time. In the morning the old town stands there whole, and there is no joke in it. The last eight enemies have seen him as well.
+
+What was learned: what is to shine by night is laid on after the night, or it is a grey dot. Thirty small copies cost more than one large, so what stands still is one picture. A dark seam made every number better, and beside a wall that had not risen yet it stood alone, two black posts in the air: no number said so. And the archers' joke belongs in the steps
+where the rules do nothing, for a drawing that takes a warning back is a trap.
+
+What it left: for Lars, #499; the rest in #498.
+
 ## Order 142: the statue in the harbour
 
 Order 142 (`orders/142-the-statue-in-the-harbour.md`; branch `harbour-statue`; built and reviewed on 28 December, PR #494; ADR 0121). Bjørvika is the part of Oslo that is always being built, and Loki is having himself raised there as the Statue of Liberty. It has come in parts, as the real one did, and the site has room for none of them. At each flag
