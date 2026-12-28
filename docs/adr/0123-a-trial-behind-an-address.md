@@ -19,7 +19,7 @@ Asked in words, neither question can be answered. "Shall a jump keep the ferry's
 
 **4. A trial may not touch:** what is kept (his progress is read and never written, and the run he left is let alone, as on every `?debug` page), any other level, any word, the first script beyond the few bytes that ask for it, or the kit for anyone who has not asked.
 
-**5. After the answer it goes one of two ways, in one round.** *Yes, or half:* the half goes into the level, the table of what it costs becomes the order, the routes are proved again, and the address goes away. *No:* the files go away too (`levels/radhusetTry.ts` with its test and its route, `keep.ts` with its test and its opt-in, the line in `debug.ts`, `main.ts` and `vite.config.ts`). A trial that is left lying is a second game to keep alive. If nobody has answered in ten rounds the lead asks once more, and then takes it out.
+**5. After the answer it goes one of two ways, in one round.** *Yes, or half:* the half goes into the level, the table of what it costs becomes the order, the routes are proved again, and the address goes away. *No:* the files go away too (`levels/radhusetTry.ts` with its test and its route, `keep.ts` with its test and its opt-in, the lines in `debug.ts`, `main.ts`, `vite.config.ts` and `tools/links.ts`). A trial that is left lying is a second game to keep alive. If nobody has answered in ten rounds the lead asks once more, and then takes it out.
 
 **What this trial does:**
 
