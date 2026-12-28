@@ -91,7 +91,7 @@ const ROWS: { bells: number[]; near(b: Body): boolean }[] = [
   { bells: CARILLON.slice(4).map((b) => BELLS.indexOf(b)), near: () => false }
 ];
 /** How far past the bottom of its round (of 480 steps) a tip of the clock's hand waits for him: a hop over the ledge he comes from. */
-const BOARD = 75;
+const BOARD = 90;
 /** The bell from which the clock begins to wait for him. */
 const HAND_FROM = ROWS[3].bells[2];
 

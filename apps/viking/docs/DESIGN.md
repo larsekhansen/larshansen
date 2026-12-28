@@ -1579,7 +1579,7 @@ Order 144 ([ADR 0123](../../../docs/adr/0123-a-trial-behind-an-address.md)). **N
 | The ferry, the lift | he is on that side: it waits there, or turns round if it is empty and on its way from him | 31 steps after his foot is on it, all of them warned; at the other end it stands till he is off |
 | The bell on its rod | he is on the bells below it: it waits at the tower's end. Empty, it swings to its end before it comes back | the same |
 | The bells in a row | the next one is there while he is on the one before; the first of a row while he is on his way to it | its two seconds, and its second of warning, begin as he lands |
-| The clock's hand | from the third bell from the top the hands go at double pace until a tip is 75 steps past the bottom | at its own pace, as soon as he is on it |
+| The clock's hand | from the third bell from the top the hands go at double pace until a tip is 90 steps past the bottom | at its own pace, as soon as he is on it |
 
 **What waits looks as if it waits** (`carrier`): the ferry is made fast to a bollard and her funnel smokes, the bell on its rod is tied to the tower, the clock's hand ticks once a second. The rope is let go in the step he comes aboard.
 
