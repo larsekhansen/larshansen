@@ -10,6 +10,17 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 141: Swan Lake
+
+Order 141 (`orders/141-swan-lake.md`; branch `swan-lake`; built on 27 December and reviewed in the night to the 28th, PR #491; ADR 0120). Østensjøvannet is a nature reserve, and it is spring. Loki has put on a whole ballet round the lake with nobody in it but himself, and at each flag some of those who live there wake, take what they can use and go home with it:
+the wigs from his audience, his tutus, the curtain, the end of his skirt, and at last the painted sunrise, which had the real one behind it. Over the long crossing he dances on a raft. At the rune two great crested grebes rise breast to breast, and there is no joke in that. The three white swans show with their necks how long he has in their water, and
+the gulls turn their heads after him.
+
+What was learned: this is the one level where birds hurt, so the level's own words for danger were written down before the first bird was drawn, and none of them is in the ballet. A flock that is suddenly in the middle of the sky did nothing: who does something must be seen to come. And at the review the mirrored walk had found a hole that was not
+there, already on main: the hill it missed is painted as an outline, and the check knew only rectangles. A check that is not run in every review is not a check; it is now.
+
+What it left: for Lars, #493; the rest in #492.
+
 ## Order 140: the snowball
 
 Order 140 (`orders/140-the-snowball.md`; branch `snowball`; built and reviewed on 27 December, PR #488; ADR 0119). On Korketrekkeren he cannot stop, so a joke that stands still is gone in half a second. So the joke comes along: at the top stands Loki in snow, at the first flag his head comes off, and it rolls beside the run, below it, takes

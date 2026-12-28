@@ -166,6 +166,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 28 December 2026 (the lead, after order 141, PR #491): 3.5.** At each flag somebody comes and does something, and it is something else each time. If one who has learnt that the birds here hurt begins to watch the ones that do not, this goes down: tests hold their colours and their layer, and nobody has played it.
+
 **Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** What a flag does goes on for the whole of the next stretch. It is one level. If a player ducks or jumps because of the ball, this goes down: a test holds how far it keeps from all he must read, and nobody has played it.
 
 **Held on 27 December 2026 (the lead, after order 139, PR #485): 3.5.** For the first time something that is only scenery answers which way he faces, at once. It is one level. If a player takes one of the band for a statue that walks, this goes down: a test holds them apart by where they stand and what they wear, and nobody has played it.
@@ -309,6 +311,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 28 December 2026 (the lead, after order 141, PR #491): 3.** The long crossing, nine seconds of the same leaves, has something to look at all the way over. Nothing new to do, and no curve for the whole game.
+
 **Held on 27 December 2026 (the lead, after order 140, PR #488): 3.** For the first time something comes along with him that he need do nothing about. Nothing new to do, and no curve for the whole game.
 
 **Held on 27 December 2026 (the lead, after order 139, PR #485): 3.** One level more with an idea of its own, and nine moments in it. Nothing new to do, and no curve for the whole game.
@@ -352,6 +356,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
 ## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Held on 28 December 2026 (the lead, after order 141, PR #491): 3.5.** The swan's three seconds were a rule nobody was told. Its neck tells them now, anew each time he comes back. It is three birds in one level.
 
 **Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** An edge one sees is a jump one learns from. It is seventeen edges.
 
@@ -436,6 +442,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 28 December 2026 (the lead, after order 141, PR #491): 3.5.** The lake is a nature reserve in spring, and now one sees what is done there in spring: everybody builds. Mallards, geese with goslings, a coot, thrushes and two grebes are birds of that lake. Lars has not been asked again whether it feels like Oslo.
 
 **Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** What the ball leaves behind is an evening on that hill: a hare, a cabin with its lamp on, stacked wood, lanterns of snow, somebody pulling a sleeper home. The hole behind the forest is gone. Lars has not been asked again whether it feels like Oslo.
 
@@ -950,6 +958,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 28 December 2026 (the lead, after order 141, PR #491): 3.5.** A whole ballet in the order of a theatre, from the seats to the scenery, with one dancer, and it is not the ring that takes his things but those who live there (`apps/viking/tools/review/o141/after.md`). Fourteen levels of sixteen are dressed up. The builder proposed no step. Nobody outside the work has seen it, and nobody has played it.
 
 **Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** One joke with a beginning, seven turns and an end, made for the one level where he cannot stop (`apps/viking/tools/review/o140/after.md`). Thirteen levels of sixteen are dressed up. The builder proposed no step. Nobody outside the work has seen it, and nobody has played it.
 
