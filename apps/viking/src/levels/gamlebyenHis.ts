@@ -623,13 +623,16 @@ export function rides(his: His) {
     e.disc(0, 0, 9, (u, v) => m(TAR[3], u, v));
     e.disc(0, 0, 4, e.n(TAR[0]));
   }, { side: 0.46 });
-  const legs = picture("wheel legs", [-70, -200, 70, 12], (e) => {
+  /** Its two legs, down to `foot` under the hub: on its side the wheel goes up a part of the way with him onto the wall, and the bank stays where it is. */
+  const legsTo = (foot: number) => picture(`wheel legs ${foot}`, [-12 - foot * 0.29, -foot, 12 + foot * 0.29, 12], (e) => {
     for (const s of [-1, 1]) {
-      e.band([[0, 4], [s * 58, -200]], () => 4.4, (d, t) => (e.on ? e.w(t * s > 0.3 ? "#ffd0e8" : Math.floor(d / 12) % 2 ? "#ff5cb0" : "#f4e4ee", 0.34 + d * 0.0022) : e.n(t * s > 0.3 ? mix(TAR[3], MOON, 0.2) : TAR[1], 0.88)));
-      for (let d = 24; d < 200; d += 12) e.dot(s * 58 * (d / 204), 4 - d);
+      e.band([[0, 4], [s * foot * 0.29, -foot]], () => 4.4, (d, t) => (e.on ? e.w(t * s > 0.3 ? "#ffd0e8" : Math.floor(d / 12) % 2 ? "#ff5cb0" : "#f4e4ee", 0.34 + d * 0.0022) : e.n(t * s > 0.3 ? mix(TAR[3], MOON, 0.2) : TAR[1], 0.88)));
+      for (let d = 24; d < foot; d += 12) e.dot(s * foot * 0.29 * (d / (foot + 4)), 4 - d);
     }
     e.bar([-37, -128], [37, -128], 3, e.on ? e.w("#c890b8", 0.5) : e.n(TAR[2]));
   }, { side: 0.46 });
+  const legs = legsTo(200);
+  const stilts = legsTo(345);
   /** His own, deeper than the others: the yoke behind him, and the bowl he sits in. */
   const SEAT = 36;
   const yoke = picture("his yoke", [-24, -58, 24, 4], (e) => { for (const s of [-1, 1]) e.band([[0, 0], [s * 13, -6], [s * 16, -SEAT]], () => 1, () => e.w("#fff0dc", 0.12)); }, { side: 0.68 });
@@ -1011,7 +1014,7 @@ export function rides(his: His) {
   }, { side: 1, rim: null });
   const balloon = picture("balloon", [-5, -1, 5, 11], (e) => { e.disc(0, 5.6, 4.2, (u, v) => (u > 1.6 && v > 6 ? "#ffd0e4" : u < -2 ? "#d8508c" : "#ff78b4"), 4.9); e.bar([0, 0.4], [0, 0.4], 1, "#d8508c"); }, { side: 1, rim: "#8c3c64" });
 
-  return { town, shore, shutter, grazing, child, balloon, slope, HOMES, wideOf, picture, gate, lamps, helmet, stave, castle, church, carousel, deck, old, mill, millFloor, stones, horse, wheel, tread, legs, gondola, bust, BUSTS, whole, POSES, TREAD, jib, tower, block, WHEEL, TURN, gallery, target, rampart, duck, TARGETS, fun, pupil, HAIR, ball, hall, spinner, hump, HUMPS, sag, sagAhead, SAGS, yoke, bowl, SEAT, mason, head, car, TRACK, glasses, LAMPS };
+  return { town, shore, shutter, grazing, child, balloon, slope, HOMES, wideOf, picture, gate, lamps, helmet, stave, castle, church, carousel, deck, old, mill, millFloor, stones, horse, wheel, tread, legs, stilts, gondola, bust, BUSTS, whole, POSES, TREAD, jib, tower, block, WHEEL, TURN, gallery, target, rampart, duck, TARGETS, fun, pupil, HAIR, ball, hall, spinner, hump, HUMPS, sag, sagAhead, SAGS, yoke, bowl, SEAT, mason, head, car, TRACK, glasses, LAMPS };
 }
 
 
@@ -1220,9 +1223,10 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     const cabins = (draw: (i: number, gx: number, gy: number) => void) => { for (let i = 1; i < 12; i++) draw(i, ...(place(whole * FINE + i * 30, 97) as [number, number])); };
     const air = () => aglow(x, y, Math.round(142 * s), dim(age));
     if (age >= 0) air();
+    const legs = upright() || standsNow() > 260 ? P.legs : P.stilts;
     const fair = () => {
-      if (age < 0) atRest("wheel's legs", x, y, [144 * s, 144 * s, 202 * s + 3], () => { air(); P.legs.at(x, y, true); });
-      else P.legs.at(x, y, true);
+      if (age < 0) atRest(`wheel's legs ${legs.box[1]}`, x, y, [144 * s, 144 * s, 2 * s + 3 - legs.box[1] * s], () => { air(); legs.at(x, y, true); });
+      else legs.at(x, y, true);
       P.wheel(frame(whole)).at(x, y, true);
       cabins((i, gx, gy) => P.gondola(i % 3).at(gx, gy, true));
       const [gx, gy] = place(whole * FINE, 97);
@@ -1246,10 +1250,10 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
       if (now < 126) R(bx, Math.round(y - 130 * s), 1, Math.max(0, Math.round((130 - v - 18) * s)), night("#d8ccb0", 0.4));
       P.block(now < 126).at(bx, Math.round(y - v * s));
       P.mason(now > 84 && now < 190).at(Math.round(x + 112 * s), Math.round(y - 2 * s));
-      P.legs.at(x, y);
+      legs.at(x, y);
       P.tread((((Math.round((d - gone) / FINE) % P.TREAD) + P.TREAD) % P.TREAD)).at(x, y);
     };
-    if (view.reduced || age > 320) return atRest(`crane ${Math.round((d - gone) / FINE) % P.TREAD}`, x, y, [176 * s, 146 * s, 202 * s + 3], crane);
+    if (view.reduced || age > 320) return atRest(`crane ${legs.box[1]} ${Math.round((d - gone) / FINE) % P.TREAD}`, x, y, [176 * s, 146 * s, 2 * s + 3 - legs.box[1] * s], crane);
     sweep(x, y + 60, 110 * s, age / OUT, fair, crane);
     // The others' helmets drop, one after another.
     if (age < 80) cabins((i, gx, gy) => { const f = age - 10 - ((i * 5) % 11) * 2; const fy = gy + Math.round(fell(f)); if ((age >= OUT * 0.5 || f > 0) && fy < at.town + 10) P.gondola(i % 3).at(gx + Math.round(Math.max(0, f) * (i % 2 ? 0.3 : -0.3)), fy, false); });
@@ -1385,12 +1389,12 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
   const queue: Step[] = [
     ...(upright() ? [...gateDark, ...castleLit, ...wayDown, ...carouselLit] : [...castleLit, ...carouselLit, ...gateDark, ...wayDown]),
     // The wheel as it stands until the third flag.
-    ...airOf(142, 0.46), ...P.legs.ahead(lit), ...P.wheel(0).ahead(lit), ...all(upTo(3), (n) => P.gondola(n).ahead(lit)), ...P.yoke.ahead(lit), ...P.bowl.ahead(lit), ...busts(["great", "bites"]), ...together(wheels, -1),
+    ...airOf(142, 0.46), ...P.legs.ahead(lit), ...(upright() ? [] : P.stilts.ahead(lit)), ...P.wheel(0).ahead(lit), ...all(upTo(3), (n) => P.gondola(n).ahead(lit)), ...P.yoke.ahead(lit), ...P.bowl.ahead(lit), ...busts(["great", "bites"]), ...together(wheels, -1),
     ...P.church(0).ahead(), ...all(upTo(P.SAGS.length), P.sagAhead), ...all([1, 2] as const, (n) => P.church(n).ahead()),
     ...P.mill.ahead(), ...P.millFloor.ahead(), ...P.stones.ahead(), ...all(upTo(6), (n) => P.horse(n % 3, 8, 0, false, n > 2).ahead()), ...all(upTo(5), (k) => all(upTo(3), (n) => P.horse(n, 4, k - 1, false, false).ahead())), ...all(upTo(5), (k) => P.horse(0, 4, k - 1, false, true).ahead()),
     ...all(upTo(P.TURN), (n) => P.wheel(n).ahead(lit)), ...busts(["sees", "away", "hides", "peeks"]), ...upTo(6).map((): Step => () => (ripplesSoon(upright() ? DEEP.tall : DEEP.wide) ? undefined : DONE)),
     ...airOf(140, 0.6, 0.7), ...P.gallery.ahead(lit), ...P.duck(false, 0).ahead(lit), ...P.target("round").ahead(lit), ...together(galleries, -1),
-    ...P.legs.ahead(), ...P.jib.ahead(), ...P.tower.ahead(), ...all([lit, unlit], (n) => P.block(n).ahead()), ...all([lit, unlit], (n) => P.mason(n).ahead()), ...all(upTo(P.TREAD), (n) => P.tread(n).ahead()), ...all(upTo(3), (n) => P.gondola(n).ahead()), ...P.bust("sees").ahead(), ...P.bowl.ahead(), ...all(poses, (h) => P.whole(h).ahead()), ...all(upTo(8), (n) => P.whole("star", n * 45).ahead()),
+    ...P.legs.ahead(), ...(upright() ? [] : P.stilts.ahead()), ...P.jib.ahead(), ...P.tower.ahead(), ...all([lit, unlit], (n) => P.block(n).ahead()), ...all([lit, unlit], (n) => P.mason(n).ahead()), ...all(upTo(P.TREAD), (n) => P.tread(n).ahead()), ...all(upTo(3), (n) => P.gondola(n).ahead()), ...P.bust("sees").ahead(), ...P.bowl.ahead(), ...all(poses, (h) => P.whole(h).ahead()), ...all(upTo(8), (n) => P.whole("star", n * 45).ahead()),
     ...airOf(128, 0.52), ...P.fun.ahead(lit), ...all([0, 1, 2], (n) => P.ball(n, false).ahead(lit)), ...P.pupil.ahead(lit), ...P.spinner(false).ahead(lit), ...together(houses, -1),
     ...P.rampart.ahead(), ...P.target("round").ahead(), ...P.target("edge").ahead(), ...all(P.TARGETS.map((_, i) => i), (n) => P.target(n).ahead()), ...all([0, 1], (n) => P.duck(true, n).ahead()),
     ...airOf(170, 0.6, 0.6), ...all(upTo(P.HUMPS.length), (n) => P.hump(n).ahead(lit)), ...P.car.ahead(lit), ...all(upTo(13), (n) => P.head((n - 6) * 15).ahead(lit)), ...together(coasters, -1),
