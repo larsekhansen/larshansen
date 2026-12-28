@@ -885,7 +885,7 @@ const FALLS: LevelDef["falls"] = {
     air(l) {
       const at = sun(l, { x: sunX(), up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
       // Before the sun and behind the hills, on the sky's own canvas: the statue that is up already (order 142).
-      farStatue(l.stage.g, at, farAt(l, 0.12, shore));
+      farStatue(BJORVIKA, l.stage.g, at, farAt(l, 0.12, shore));
       if (!l.keep?.has(0.12)) {
         const y = farAt(l, 0.12, () => fy(96));
         // The towers stand on their heads in the still water, and the farther down the more of them is the evening's.
@@ -966,8 +966,8 @@ export const BJORVIKA: LevelDef = {
   art: {
     hangs: { 0.12: () => fy(0), 0.2: () => fy(0), 0.4: () => fy(0) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's new blocks, cranes, ships and sheds.
-    // (One block of it is not there while the level is dressed: it would stand before the robe, order 142.)
-    midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"], stage: [[960, 1030]] },
+    // (Two blocks of it are not there while the level is dressed: they would stand before the robe, and before one glass of the shades, order 142.)
+    midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"], stage: [[960, 1030], [2207, 2262]] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the harbour's bollards and rocks, the building site's fence.
     band: { kinds: ["bollard", "rock", "barrier", "kelp"], seed: 34 },
     dressed: (his) => hisBjorvika(his, { quay: G * TILE, open: F1 * TILE, upper: F2 * TILE, roof: ROOF * TILE, jib: 3 * TILE + 8, flags: [20, 40, 70, 93, 138, 170, 213, 231, 259].map((c) => c * TILE + 8) }),

@@ -49,7 +49,7 @@ band becomes the cradle, and the wreath is there from the start.
 4. **The far statue stands to the left of the sun** and not before it, so its raised dryer is against the disc and its face is not. It goes by the sun at 0.004 of the camera's speed.
 5. **The warm light over the site is not quite main's** at the end, while the level is dressed: see 7. **And upright the sun goes a hand's breadth to the right** during the last climb, only while the level is dressed: the wreath would have hung behind the crane's hut.
 6. **The wreath hangs round the sun and not on the jib,** on the two thin cables it was hoisted by. On its side the sun is under the picture, and it hangs over the fjord.
-7. **One block of the mid-ground is not there** while the level is dressed: it stood before the robe (`Stage`, order 141).
+7. **Two blocks of the mid-ground are not there** while the level is dressed: one stood before the robe, and one, on its side, before the right glass of the shades until just before the flag (`Stage`, order 141; the second is the lead's, in the review).
 8. **What is part 2 and 3 is seen with `&undressed` too,** as the order says.
 9. **The boot is a lorry with its toe to the left,** its bed tipped up: the shaft is what is seen longest.
 10. **The four at the end come on their cables.** On its side their beam came into the picture in open air at the ninth flag. Now the cables are let down first and the beam rises on them.
@@ -146,6 +146,8 @@ Every second step of the proved route, both ways up, 27,903 looks: how far (CIE7
 - **From the page's motion tool,** which prints only the ten worst of each kind; the whole list (`--out`) was laid against main's. On its side the four at the end came into the picture in open air. The man and the heap at the hand came out of nothing. The hand and the far statue trembled by a pixel or two as the camera came to rest.
 - **From looking at the last picture at full size:** the evening's warm wash follows his feet and ends there in a straight row. On main the ground or the pale sky hides that. On the scaffold it went straight across the wreath, which was in two greens, and over the last crossing it cut the far statue's foot and the mast. While the level is dressed it now stays on the roof when he climbs, and thins away under him on that crossing. (Over the whole level it took some floor edges under 25, so it is there alone.)
 - **From two builds that should have been the same to the pixel:** the tips of the crown's outer points, a falling bar and the hand's cables were cut at the edge of the box their layer's pass is held to. A test holds it now.
+
+**Found and mended by the lead in the review:** the far statue was not in the first frame a level draws. The sky is painted first, and his things were made a moment after it; so it was missing for one frame at the start, and in every picture of a single frame (`&steps=N`). `farStatue` asks for them itself now, and a test holds it.
 
 **Not mended,** the worst first:
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { target, view } from "@larshansen/pixelkit/paint";
+import { ctx, target, view } from "@larshansen/pixelkit/paint";
 import { TILE } from "@larshansen/pixelkit/config";
 import { DRESSED, wornIn, type Worn } from "../alive/dressed";
 import { WARDROBE } from "../alive/wardrobe";
@@ -15,8 +15,12 @@ const SIDE = { w: 423, h: 196 };
 const was = { ...view };
 let def: LevelDef;
 let his: Map<string, Worn>;
+/** What the sky's canvas gets of the far one the very first time it is asked for, before anything else of his has been made. */
+let first = 0;
 beforeAll(async () => {
   def = await loadLevel("bjorvika");
+  look({});
+  first = fills(() => farStatue(def, ctx(), { x: 164, y: 66 }, 300)).length;
   his = new Map(wornIn(def).map((w) => [w.name, w]));
 });
 afterAll(() => {
@@ -119,6 +123,10 @@ describe("the statue in the harbour (order 142)", () => {
     }
   });
 
+  test("the far one is in the level's first frame too, which is painted sky first", () => {
+    expect(first).toBeGreaterThan(200);
+  });
+
   test("he hangs abreast of the viking and rides on nothing the viking rides on", () => {
     const w = his.get("himself")!;
     for (const size of [UP, SIDE]) {
@@ -165,7 +173,7 @@ describe("the statue in the harbour (order 142)", () => {
     DRESSED.on = false;
     const g = {} as CanvasRenderingContext2D;
     expect(sunX()).toBe(0.7);
-    expect(fills(() => { farStatue(g, { x: 164, y: 66 }, 300); ferry(g, 300); eveningLights(); })).toEqual([]);
+    expect(fills(() => { farStatue(def, g, { x: 164, y: 66 }, 300); ferry(g, 300); eveningLights(); })).toEqual([]);
     DRESSED.on = true;
   });
 

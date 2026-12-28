@@ -1,6 +1,6 @@
 import { R, ctx, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY as E } from "@larshansen/pixelkit/palette";
-import { DRESSED, since } from "../alive/dressed";
+import { DRESSED, since, wornIn } from "../alive/dressed";
 import { RISE } from "../alive/midground";
 import { lay, sheet, stepsOf, wave } from "../alive/falling";
 import type { Frame } from "../alive/frames";
@@ -574,9 +574,14 @@ export function farPix(his: Pick<His, "pix">, k: number, gone: number): Pix {
   return p;
 }
 
-/** Where the far one stands: its foot behind the hills at `horizon`, near the sun, a little to its left, going past it as he walks. */
-export function farStatue(g: CanvasRenderingContext2D, sun: { x: number; y: number }, horizon: number): void {
-  if (!DRESSED.on || !far) return;
+/**
+ * Where the far one stands: its foot behind the hills at `horizon`, near the sun, a little to its left, going past it as he walks. The sky is painted
+ * before what is his on the site, so the level's first frame asks for all of it here: without that the statue was not in it.
+ */
+export function farStatue(def: LevelDef, g: CanvasRenderingContext2D, sun: { x: number; y: number }, horizon: number): void {
+  if (!DRESSED.on) return;
+  if (!far) wornIn(def);
+  if (!far) return;
   const was = ctx();
   target(g);
   sunAt.x = sun.x;
