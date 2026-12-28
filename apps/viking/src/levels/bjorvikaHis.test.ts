@@ -186,11 +186,17 @@ describe("the statue in the harbour (order 142)", () => {
     for (const size of [UP, SIDE]) {
       const feet = new Set<number>();
       const hangs = new Set<number>();
-      for (const cam of [100, 150, 168, 175, 200, 240, 300]) {
+      for (const cam of [100, 150, 168, 175, 190, 240, 300]) {
         look({ ...size, camX: hand.x - 100, camY: cam, camYf: cam + 0.4 });
+        // On an upright screen a piece is placed with the camera farther down than it is drawn with (`drawWorn`).
         const y = typeof hand.y === "function" ? hand.y() : hand.y;
-        const vest = fills(() => hand.draw(hand.x, y, -1, 0, { x: 0, y: 0 }, 0)).filter((f) => f.c === "#e8743c");
-        feet.add(Math.max(...vest.map((f) => f.y + f.h)) + cam);
+        if (size === UP) view.camY -= 22;
+        const all = fills(() => hand.draw(hand.x, y, -1, 0, { x: 0, y: 0 }, 0));
+        if (size === UP) view.camY += 22;
+        const vest = all.filter((f) => f.c === "#e8743c");
+        // The heap he takes from is not in the sky over the quay.
+        expect(all.some((f) => f.c === "#d0a68c" && f.h > 2), `the heap at ${cam}`).toBe(cam < 200);
+        feet.add(Math.max(...vest.map((f) => f.y + f.h)) + cam - (size === UP ? 22 : 0));
         hangs.add(y);
       }
       expect(feet.size).toBe(1);

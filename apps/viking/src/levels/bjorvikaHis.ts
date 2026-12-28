@@ -674,20 +674,25 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
 
   // 2. The hand, that takes what lies under it.
   /**
-   * The crate with his arm comes down on its cables as the viking comes up in the hoist: seen from the quay it is not there yet.
-   * From the camera before it is rounded, and down for good a little before the camera rests: two roundings that step in different frames,
-   * made larger here, shook it by two pixels.
+   * The crate with his arm comes down on its cables as the viking comes up in the hoist: seen from the quay it is not there yet. How high it
+   * hangs is reckoned once, when it is placed (only then is the camera moved down as an upright screen has it), and the drawing goes by that.
+   * The camera's rounding is taken off again first: made larger here, it shook the hand by two pixels as the camera came to rest.
    */
-  const lowered = () => Math.max(0, Math.round((view.camYf - 0.6 * RISE.now - (upright() ? 172 : 194)) * (upright() ? 1.35 : 2.7)));
+  let hung = 0;
+  const lowered = () => {
+    const from = view.camY - lift() + view.camYf - Math.floor(view.camYf);
+    return (hung = Math.max(0, Math.round(upright() ? (Math.round(from) - 173) * 1.36 : (from - 194) * 2.7)));
+  };
   const rubble = (x: number, y: number, less: number) => { const k = size(); for (let i = 0; i < 18 * k; i++) { const h = Math.round((12 - less) * k * Math.sqrt(1 - (i / (18 * k)) ** 2)); for (const s of [-1, 1]) R(Math.round(x - 32 * k) + s * i * 2, y - h, 2, h, s < 0 ? "#7a6a72" : (i * 7) % 5 < 2 ? "#d0a68c" : "#a88a82"); } };
   const hands: Worn["draw"] = (x, y, age, t) => {
     const k = size();
-    const high = lowered();
-    // The rubble and the man are on the ground all the time.
+    const high = hung;
+    // The man is on the ground all the time. The heap is there as the hand comes down to it: from the quay it would hang in the sky.
     const ground = y + high;
+    const heap = (less: number) => { if (high < 60) rubble(x, ground, Math.max(less, high / 5)); };
     says(x, y, 92 * k + 8, 128 * k, 40 + high);
     if (high > 0) for (const u of [16, 58]) R(Math.round(x + u * k), y - 400, 1, 400 - Math.round(44 * k), "#d8b8a4");
-    if (age < 0) { P.hand.at(x, y); rubble(x, ground, 0); }
+    if (age < 0) { P.hand.at(x, y); heap(0); }
     else {
       const shut = age >= 40;
       const lift = Math.round(smooth((age - 46) / 40) * 5 * k);
@@ -696,7 +701,7 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
         within(x - 70 * k, y - 140 * k, 70 * k + cut, 300 * k, () => P.hand.at(x, y));
         within(x + cut, y - 140 * k, 70 * k - cut, 300 * k, () => P.digger(false).at(x, y));
       } else P.digger(shut).at(x, y);
-      rubble(x, ground, shut ? 5 : 0);
+      heap(shut ? 5 : 0);
       if (shut) for (let i = 0; i < 7; i++) R(Math.round(x + (-38 + i * 2.6) * k), Math.round(y - (17 + rnd(i, 1) * 6) * k - lift * 0), 3, 2, i % 2 ? "#d0a68c" : "#7a6a72");
       // His nails, one after another.
       if (!view.reduced) for (const [i, u] of [-54, -40, -26, -13].entries()) { const q = age - 14 - i * 5; if (q >= 0 && q < 30) R(Math.round(x + u * k + (i - 1.5) * q * 0.3), Math.round(y - 18 * k - q * 1.5 + fell(q) * 1.4), 3, q % 8 < 4 ? 5 : 2, i % 2 ? "#ff9ad2" : E.hotPink); }
