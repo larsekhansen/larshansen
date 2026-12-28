@@ -10,6 +10,17 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 142: the statue in the harbour
+
+Order 142 (`orders/142-the-statue-in-the-harbour.md`; branch `harbour-statue`; built and reviewed on 28 December, PR #494; ADR 0121). Bjørvika is the part of Oslo that is always being built, and Loki is having himself raised there as the Statue of Liberty. It has come in parts, as the real one did, and the site has room for none of them. At each flag
+one turns out to be what the site was missing, with the same shape: a boot is a tipper lorry, a hand a digger's grab, a robe the scaffold's netting, a pair of shades two cable drums, a wig a roof garden with beehives. Out on the fjord, before the sun, the statue that is up already loses the same part a beat later. Over the long crossing he hangs on a
+pallet, standing model for it, and his arm gets tired. The end is a topping-out wreath round the last of the sun and four of the crew with a thermos.
+
+What was learned: draw what a thing becomes first, or one gets a fine boot and a lorry nobody believes in. A tool that prints the ten worst hides the eleventh: four men who came out of nothing and a hand that shook stood in the whole list and nowhere else. And at the review the far statue was missing from every picture of a single frame, for the sky is
+painted before what is his has been made. In play that was one frame at the start; in a picture it was the whole idea of the level. Whoever looks with another tool than the builder's sees other things.
+
+What it left: for Lars, #496; the rest in #495.
+
 ## Order 141: Swan Lake
 
 Order 141 (`orders/141-swan-lake.md`; branch `swan-lake`; built on 27 December and reviewed in the night to the 28th, PR #491; ADR 0120). Østensjøvannet is a nature reserve, and it is spring. Loki has put on a whole ballet round the lake with nobody in it but himself, and at each flag some of those who live there wake, take what they can use and go home with it:

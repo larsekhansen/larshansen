@@ -53,9 +53,14 @@ export interface Midground {
   farther?: { kinds: readonly MidKind[]; gap?: number };
 }
 
-/** Stretches kept free for what is farther off (order 141). */
-export type Stage = readonly (readonly [number, number])[];
-export const offStage = (stage: Stage | undefined, x0: number, x1: number) => DRESSED.on && !!stage?.some(([a, b]) => x1 > a && x0 < b);
+/**
+ * Stretches kept free for what is farther off (order 141). With a third number what stands there is not taken away but steps aside by so many
+ * of its row's pixels (order 142): where it is alone, the level would else lose a speed (`speeds.test.ts`).
+ */
+export type Stage = readonly (readonly [number, number, number?])[];
+export const offStage = (stage: Stage | undefined, x0: number, x1: number) => DRESSED.on && !!stage?.some(([a, b, by]) => by === undefined && x1 > a && x0 < b);
+/** How far a piece steps aside for it (0: it stands where it stood). */
+export const aside = (stage: Stage | undefined, x0: number, x1: number) => (DRESSED.on && stage?.find(([a, b, by]) => by !== undefined && x1 > a && x0 < b)?.[2]) || 0;
 
 /** The farther row's share of the camera's speed (order 103). */
 export const FARTHER = 0.5;
@@ -543,7 +548,7 @@ export function midPlaced(def: Grounded & { id: string }, m: Midground, map: Til
   const out: MidPlaced[] = [];
   for (const p of midPieces(def.id, m, map.width)) {
     if (offStage(m.stage, p.x / MID, (p.x + p.w) / MID)) continue;
-    const x = p.x - o;
+    const x = p.x + aside(m.stage, p.x / MID, (p.x + p.w) / MID) - o;
     if (x + p.w < 0) continue;
     if (x > view.w) break;
     // Where the street is behind it: the world under its middle, as the street's canvas has it now.

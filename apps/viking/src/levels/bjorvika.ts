@@ -1,4 +1,5 @@
 import { box, column, layerWorldX } from "@larshansen/pixelkit/backdrop";
+import { airFoot, airUnder, farStatue, ferry, hisBjorvika, eveningLights, sunX } from "./bjorvikaHis";
 import type { CarrierDef, Lift, Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
@@ -13,12 +14,14 @@ import { box as pbox, dot, prop, tone, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { pulseAge, pulsePhase, type Pulse } from "@larshansen/pixelkit/timed";
 import type { Zone } from "@larshansen/pixelkit/zone";
-import { keepBoxes, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
+import { keepBoxes, untilThrow, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { tbaneDoor } from "../render/furniture";
-import { FOE_INK, SHADES, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
-import { frame, paint, type Piece } from "../alive/frames";
+import { FOE_INK, SHADES, drawFoe, foeFrame, foeLooks, mark, seeing, type Looks } from "../alive/foes";
+import { NOTICE, noticeOf, part, seenFrame, type Poses } from "../alive/notice";
+import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { plane } from "../alive/depth";
 import { across, cast, cover, farAt, foot, glow, lamps, lay, onlyWater, pools, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave, type Lit } from "../alive/falling";
+import { RISE } from "../alive/midground";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 
@@ -245,6 +248,16 @@ export const BJORVIKA_RULES = { COLS, ROWS };
 const CAM_Q = G * TILE - 112;
 /** World y for something at screen y `s` with the camera on the quay: as he climbs, the view below opens. */
 const fy = (s: number) => s + view.camY + (CAM_Q - view.camY) * 0.16;
+/**
+ * The horizon for what stands on the sky's own canvas. By `fy` it trembled a pixel as the camera came to rest, for the camera and the climb are
+ * rounded in different frames: here neither is, and the row gives way only when it is well past the half.
+ */
+const shore = () => {
+  const y = 96 + (CAM_Q - view.camYf - (view.reduced ? 0 : 0.88 * RISE.now - Math.round(0.88 * RISE.now))) * 0.16;
+  if (Math.abs(y - shoreRow) > 0.8) shoreRow = Math.round(y);
+  return view.camY + shoreRow;
+};
+let shoreRow = 96;
 
 /** The far shore across the fjord, low hills, lights coming on; the fjord below to the bottom, deeper further down, its glints and the town's lights on it. */
 function far(v: View) {
@@ -717,15 +730,87 @@ const RIVETER_BODY = [
 const RIVETER_ARM = { down: ["Oo.", "oo.", "oo.", "aMm", ".d."], up: ["MMm", "dd.", ".a.", ".o.", ".o.", ".o.", "Oo.", "oo."] };
 /** Its glam (order 27): shades under the hard hat, and leg warmers over its boots. */
 const riveterFrame = (name: string, arm: Piece, dy = 0) => frame(name, FOE_INK, [RIVETER_BODY, 0, dy], arm, mark(SHADES, 3, 3 + dy), mark(["Nn..Nn", "nN..nN"], 2, 11 + dy));
+// Order 142: they have seen him (order 132), and there are two of them: while one winds up the other has his sixty steps, and one sees what he does with
+// them. He looks after the bolt he threw; he digs in his bag for the next, his nose in it; and he weighs it, looking at him. Whose bolt the shield has
+// just stopped has an opinion of that. Hands low in all of it: the raised arm is the wind-up's alone.
+type Hands = "plain" | "digs" | "digs more" | "weighs" | "weighs it up" | "cross";
+const HANDS: Record<Hands, Piece[]> = {
+  plain: [part(RIVETER_ARM.down, 8, 5)],
+  digs: [part(["ddddd", "dmmmd", "dYYYd", "ddddd"], 0, 8), part(["oO", "Oo", ".o"], 1, 6)],
+  "digs more": [part(["ddddd", "dmmmd", "dYYYd", "ddddd"], 0, 8), part(["oO", ".O", "oo"], 1, 5)],
+  weighs: [part([".oo", "ooa", ".aa"], 7, 6), part(["MM", "Mm"], 9, 5)],
+  "weighs it up": [part([".oo", "ooa", ".aa"], 7, 6), part(["MM", "Mm"], 9, 3)],
+  cross: [part(["Oo", ".o", "oa"], 8, 6), part(["Oo", "o.", "ao"], 0, 6)]
+};
+const HELMET = ["...WWWW", "..WWWWWw", ".wwwwwwww"];
+const HELMET_BACK = ["...WWWW", "..wWWWWW", ".wwwwwwww"];
+/** A head over the rest of him; the shades pushed up on the helmet, or he would have no eyes. */
+const riveterSeen = (hands: Hands, head: readonly string[], shades: readonly [string, number, number], dy = 0): Piece[] => [
+  part(RIVETER_BODY.slice(5, 9), 0, 5),
+  ...HANDS[hands],
+  part(head, 0, dy),
+  mark([shades[0]], shades[1], shades[2] + dy),
+  mark(["Nn..Nn", "nN..nN"], 2, 11)
+];
+type Own = (head: readonly string[], shades: readonly [string, number, number], dy?: number) => Piece[];
+const looks = (own: Own, level: Piece[], back: Piece[]) => ({
+  level,
+  up: own(["..WWWW", ".WWWWWwOO", ".wwwwOOWl", "..wOOOOWW", "...OOOOO"], ["nlle", 1, 1]),
+  down: own(["....WWWW", "...WWWWWw", "..wwwwwwww", "...OOOOWW", "...OOOOWl", "....OOOO"], ["nlle", 4, 1]),
+  under: own(["", "....WWWW", "...WWWWWw", "..wwwwwwww", "....OOOWW", "....OOOlW"], ["nlle", 4, 2]),
+  back,
+  backUp: own(["....WWWW", ".OwWWWWWW", ".lWOwwwww", ".WWOOOOw", "...OOOO"], ["elln", 4, 1]),
+  backDown: own(["..WWWW", ".wWWWWW", ".wwwwwwww", ".WWOOOO", ".lWOOOO", "..OOOO"], ["elln", 2, 1])
+});
+const riveterPoses = (hands: Hands): Poses => {
+  // (A start, a flinch and being pleased are over before he has a bolt in his hand again: they have the plain arms in every set.)
+  const own = (head: readonly string[], shades: readonly [string, number, number], dy = 0) => riveterSeen(hands, head, shades, dy);
+  const LEVEL = own([...HELMET, "...OOOWW", "...OOOWl", "...OOOO"], ["nlle", 3, 1]);
+  const BACK = own([...HELMET_BACK, "..WWOOO", "..lWOOO", "...OOOO"], ["elln", 3, 1]);
+  if (hands !== "plain") return { ...riveterPoses("plain"), ...looks(own, LEVEL, BACK) };
+  return {
+    glow: "o",
+    legs: () => [part(RIVETER_BODY.slice(9), 0, 9), mark(["Nn..Nn", "nN..nN"], 2, 11)],
+    ...looks(own, LEVEL, BACK),
+    // The start: all eyes.
+    start: [own(["...WWWW", "..WWWWWw", ".wwwwwwww", "..OOWWWW", "..OOWlWl", "...OOOO"], ["nlle", 3, 1]), LEVEL],
+    startBack: [own(["...WWWW", "..wWWWWW", ".wwwwwwww", "..WWWWOO", "..lWlWOO", "...OOOO"], ["elln", 3, 1]), BACK],
+    flinch: [own(["", "...WWWW", "..WWWWWw", ".wwwwwwww", ".wOOlOlO"], ["nlle", 3, 2]), LEVEL],
+    pleased: [own([...HELMET, "...OlOl", "...OOOOO", "...OWWO"], ["nlle", 3, 1]), own(["", ...HELMET, "...OlOl", "...OWWO"], ["nlle", 3, 2])]
+  };
+};
+const SEES = Object.fromEntries((Object.keys(HANDS) as Hands[]).map((h) => [h, riveterPoses(h)])) as Record<Hands, Poses>;
+/** His nose in the bag: he looks at nobody, whoever has come. And his helmet thrown back: that one was good. */
+const DIGGING = (["digs", "digs more"] as const).map((h) => frame(`riveter ${h}`, FOE_INK, part(RIVETER_BODY.slice(9), 0, 9), ...riveterSeen(h, ["", "..WWWW", ".wWWWWW", "wwwwwwww", ".OOlOOO", ".OOOOO"], ["elln", 2, 2])));
+const CROSS = [0, 1].map((k) => frame(`riveter cross ${k}`, FOE_INK, part(RIVETER_BODY.slice(9), 0, 9), ...riveterSeen("cross", k ? ["..WWWW", ".WWWWWw", ".wwwwOOO", "..wOOlOl", "...OOlll", "...OOOO"] : [...HELMET, "...OlOl", "...OOll", "...OOOO"], ["nlle", k ? 1 : 3, 1])));
 const RIVETER: Looks = {
   w: 11,
   h: 14,
   idle: [riveterFrame("riveter", [RIVETER_ARM.down, 8, 5]), riveterFrame("riveter, breathing", [RIVETER_ARM.down, 8, 6], 1)],
   move: [riveterFrame("riveter", [RIVETER_ARM.down, 8, 5])],
-  windup: riveterFrame("riveter, a bolt raised", [RIVETER_ARM.up, -1, -3])
+  windup: riveterFrame("riveter, a bolt raised", [RIVETER_ARM.up, -1, -3]),
+  seen: SEES.plain
 };
-function riveter(e: Enemy, t: number) {
-  drawFoe(e, foeFrame(e, t, RIVETER), RIVETER.w, RIVETER.h, true);
+seeing({ riveter: RIVETER, ...Object.fromEntries((["weighs", "weighs it up"] as const).map((h) => [`riveter ${h}`, { ...RIVETER, seen: SEES[h] }])) });
+/** When the shield stopped each thrower's bolt, as the bolt was last drawn: drawing only, and forgotten when the clock starts again. */
+const stopped = new Map<number, number>();
+/** What he does with the sixty steps before he raises the next: how many of them have gone. */
+export const RIVETS = { looks: 20, digs: 42, cross: 30 };
+export function riveterFrameAt(e: Enemy, t: number, stoppedAt?: number): Frame {
+  const own = foeFrame(e, t, RIVETER);
+  if (!NOTICE.on || !e.alive || own === RIVETER.windup) return own;
+  const n = noticeOf(e, t);
+  if (!n || n.show !== "look") return own;
+  const gone = (e.def.period ?? 120) - untilThrow(e, t);
+  if (stoppedAt !== undefined && t >= stoppedAt && t - stoppedAt < RIVETS.cross) return CROSS[view.reduced ? 0 : Math.floor((t - stoppedAt) / 10) % 2];
+  if (gone < RIVETS.looks) return own;
+  if (gone < RIVETS.digs) return DIGGING[view.reduced ? 0 : Math.floor(gone / 7) % 2];
+  const hands = !view.reduced && Math.floor(gone / 6) % 2 ? "weighs it up" : "weighs";
+  return seenFrame(e, t, SEES[hands], FOE_INK, `riveter ${hands}`) ?? own;
+}
+function riveter(e: Enemy, t: number, by: number) {
+  if ((stopped.get(by) ?? 0) > t) stopped.delete(by);
+  drawFoe(e, riveterFrameAt(e, t, stopped.get(by)), RIVETER.w, RIVETER.h, true);
 }
 
 /**
@@ -798,17 +883,21 @@ const FALLS: LevelDef["falls"] = {
       ground: [["#ffe9c8", 0.92], ["#ffcf9c", 0.72], ["#241c4e", 0.56], ["#ffb488", 0.52], ["#ff9c78", 0.36]]
     },
     air(l) {
-      const at = sun(l, { x: 0.7, up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
+      const at = sun(l, { x: sunX(), up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
+      // Before the sun and behind the hills, on the sky's own canvas: the statue that is up already (order 142).
+      farStatue(BJORVIKA, l.stage.g, at, farAt(l, 0.12, shore));
       if (!l.keep?.has(0.12)) {
         const y = farAt(l, 0.12, () => fy(96));
         // The towers stand on their heads in the still water, and the farther down the more of them is the evening's.
         const deep = sheet("deep", 96, 340, stepsOf(NIGHTFALL, 6, 0.62), (x, r) => Math.min(6, Math.max(0, Math.floor((r + (wave(x / 5 + (r >> 1) * 3.1, 4) - 0.5) * 26) / 44))));
         if (y + 30 < view.h) across(l.stage.depth(0.12), deep, -layerOrigin(0.12), y + 30, 1, true);
         if (y < view.h) road(l.stage.depth(0.12), l.t, at.x, y + 2, Math.min(view.h, y + 118), [9, 46], [rgba(LAST, 0.5), rgba("#ffe2bc", 0.78), "#fff2dc"], 4, 2);
+        ferry(l.stage.depth(0.12), y + 16);
       }
       const g = l.stage.depth(0.8);
-      const y = Math.round(l.him) + 6;
+      const y = Math.round(airFoot(l.him, ROOF * TILE)) + 6;
       lay(g, wash("site", "#ffb98a", 0.34, 0.7, 140), 0, y - 136, 1, false);
+      airUnder(g, y + 4, "#ffb98a", 0.34, 0.7);
       for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 19, stepsOf(LAMPLIGHT, 4, 0.36), 1, 0.08), w.x + w.w / 2 - 19, w.y + w.h / 2 - 19, 1, false);
     },
     wall(l, g) {
@@ -877,9 +966,11 @@ export const BJORVIKA: LevelDef = {
   art: {
     hangs: { 0.12: () => fy(0), 0.2: () => fy(0), 0.4: () => fy(0) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's new blocks, cranes, ships and sheds.
-    midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"] },
+    // (While the level is dressed one block of it is not there, before the robe, and one stands a little to the right, clear of the shades, order 142.)
+    midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"], stage: [[960, 1030], [2207, 2262, 11]] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the harbour's bollards and rocks, the building site's fence.
     band: { kinds: ["bollard", "rock", "barrier", "kelp"], seed: 34 },
+    dressed: (his) => hisBjorvika(his, { quay: G * TILE, open: F1 * TILE, upper: F2 * TILE, roof: ROOF * TILE, jib: 3 * TILE + 8, flags: [20, 40, 70, 93, 138, 170, 213, 231, 259].map((c) => c * TILE + 8) }),
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the quay's lamps, the site's fence, masts and bollards.
     between: { kinds: ["lamp", "fence", "mast", "bollard", "lamp"], seed: 85, gap: 80, near: { kinds: ["bollard", "lamp"] } },
     // Order 86 (`alive/air.ts`): gulls over the harbour, a ship's funnel smoking, the building site's dust in the last light.
@@ -910,6 +1001,7 @@ export const BJORVIKA: LevelDef = {
     front(v) {
       rebarArt();
       for (const z of GUSTS) gust(z, v.t);
+      eveningLights();
     },
     ground: () => ({ top: S.graniteLight, dot: S.graniteDark, fill: S.granite }),
     // On an upright screen (order 46): the evening over the building site: high streaks lit from below, a plane's trail, small
@@ -936,10 +1028,11 @@ export const BJORVIKA: LevelDef = {
     },
     enemy(e, v) {
       if (!e.alive || e.def.look !== "riveter") return false;
-      riveter(e, v.t);
+      riveter(e, v.t, v.enemies.indexOf(e));
       return true;
     },
     shot(s, v) {
+      if (s.spent !== undefined) stopped.set(s.by, s.spent);
       boltArt(s, v.t);
       return true;
     }

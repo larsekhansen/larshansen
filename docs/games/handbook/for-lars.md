@@ -806,6 +806,24 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## The statue in the harbour (142)
+
+Something large is being raised in Bjørvika, and it has
+come in parts. Take it from the start, and just run:
+https://larshansen.dev/viking/?debug&told&level=bjorvika
+Only the hooks over the water, where he has to wait:
+https://larshansen.dev/viking/?debug&told&level=bjorvika&x=3680
+Only the end. Stay there for ten seconds:
+https://larshansen.dev/viking/?debug&told&level=bjorvika&x=4110
+1. When did you see what is being raised, and who it is?
+   And did you ever look out at the sun and see that
+   something was gone there too?
+
+And the two with the bolts show now which of them is
+next. Stand still under them for a little:
+https://larshansen.dev/viking/?debug&told&level=bjorvika&x=3620
+2. Can you tell who throws next, without counting?
+
 ## Swan Lake (141)
 
 Loki has found a lake with swans in it, and has put on

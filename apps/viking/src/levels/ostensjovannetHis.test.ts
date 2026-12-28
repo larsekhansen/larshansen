@@ -8,6 +8,7 @@ import { autopilot } from "../game/bot";
 import { newPlay, stepPlay } from "../game/play";
 import { LINE2 } from "../game/score/line2";
 import { loadLevel } from "./index";
+import { sunAcross } from "./ostensjovannet";
 import { BEAT } from "./ostensjovannetHis";
 import { OSTENSJOVANNET_ROUTE } from "./routes";
 import type { LevelDef, View } from "./types";
@@ -145,5 +146,20 @@ describe("Swan Lake (order 141)", () => {
     expect(layer(steps[1500], "a desktop")).toEqual([]);
     DRESSED.on = true;
     expect(offStage(stage, 210, 260)).toBe(false);
+  });
+
+  test("the sun is in the picture at the rune, also with reduced motion, and there where it otherwise is (#492)", () => {
+    for (const [name, z] of Object.entries(SIZES)) {
+      const last = steps[steps.length - 1];
+      const camX = last.x + PLAYER.w / 2 + z.cam + 90;
+      const at = (reduced: boolean, x: number) => (Object.assign(view, { w: z.w, h: z.h, camX: x, camXf: x, camY: 0, camYf: 0, reduced }), sunAcross());
+      const still = at(true, camX);
+      expect(still, name).toBeGreaterThan(z.w * 0.6);
+      expect(still + 11, name).toBeLessThan(z.w);
+      // It does not go with him: far away is far away.
+      expect(at(true, camX - 700), name).toBe(still);
+      expect(Math.abs(at(false, camX) - still), name).toBeLessThan(z.w * 0.12);
+    }
+    Object.assign(view, was);
   });
 });
