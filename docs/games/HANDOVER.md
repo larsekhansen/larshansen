@@ -3707,6 +3707,8 @@ Before: `tools/review/o142/before.md`; after, with every number: `after.md`; sco
 - **The four riveters show whose turn it is** (`riveterFrameAt`, `levels/riveters.test.ts`): one has his arm up, the other looks after his bolt, digs in his bag and weighs the next. The rules' clock is untouched.
 - **The lake's last minute** (#492): the morning's sheets are painted a strip a frame on the way there (`MORNING`), and with reduced motion the sun stands in the picture at the rune (`sunAcross`), in `levels/ostensjovannet.ts`.
 - **One level is left to dress up** (#457): Gamlebyen.
+- **What a level paints on the sky before its own things are made** asks for them itself (`farStatue`, as `drawSlope` in Korketrekkeren): else it is not in the first frame, nor in any picture taken with `&steps=N`.
+- **Issues**: #495 (what is left), and #496 for Lars.
 
 ## Known weak spots, as of order 16
 
