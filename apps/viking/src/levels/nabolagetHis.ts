@@ -545,6 +545,7 @@ function full(): boolean {
   return more;
 }
 export const northern: ReturnType<NonNullable<LevelDef["art"]["overhead"]>> = {
+  low: true,
   draw(ages, t, still) {
     frame.from = performance.now();
     const w = (view.w + 3 + DRIFT[lying()] * 2) & ~1;

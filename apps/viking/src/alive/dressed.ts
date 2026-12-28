@@ -2,6 +2,7 @@ import { R, ctx, layerX, light, target, view, type LightKind } from "@larshansen
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import type { LevelDef, View } from "../levels/types";
+import type { Phase } from "@larshansen/pixelkit/oslo";
 import { farDown, standsAt } from "../render/farpass";
 import { farAirOf, hazeOf } from "../render/haze";
 import { quality } from "../view";
@@ -31,7 +32,7 @@ const GROUND_SHARE = 0.22;
 /** With reduced motion there is no ring and nothing falls: a piece fades to its plain self in this many steps. */
 export const FADE = 30;
 
-const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: View["him"]; stands: number; dark: boolean } = { t: 0, him: { x: 0, y: 0 }, stands: 0, dark: false, flags: [], rune: null, def: null };
+const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: View["him"]; stands: number; phase: Phase } = { t: 0, him: { x: 0, y: 0 }, stands: 0, phase: "day", flags: [], rune: null, def: null };
 /** A piece has made a sound of its own, at an x (order 131: his wig, going in behind the curtain): `render/feel.ts` plays it at the next step. */
 export const heard: { x: number | null } = { x: null };
 
@@ -44,10 +45,13 @@ export function flagsAt(def: LevelDef, v: View) {
   now.t = v.t;
   now.him = v.him;
   now.stands = standsAt(v);
-  now.dark = v.sky.phase !== "day";
+  now.phase = v.sky.phase;
   now.flags = v.flags;
   if (now.rune && now.rune.at > v.t) now.rune = null;
 }
+/** The hour he walks in and the height he stands at, for a piece that paints itself in the hour's colours or is far off (order 143). */
+export const hourOf = (): Phase => now.phase;
+export const standsNow = () => now.stands;
 /** A new scene: nothing raised, nothing coming off (left in the middle of one, its hold on the far layers must not outlive it). */
 export function forget() {
   if (holding) delete quality.show;
@@ -130,6 +134,11 @@ export interface Worn {
   late?: boolean;
   /** A lamp in a wood at night (order 137, ADR 0116): drawn by the level once its dark lies over the street (`nightWorn`), so it glows; it lights nothing but itself. */
   dark?: boolean;
+  /**
+   * It is a lit thing by night (order 143, ADR 0122): drawn on the near layer once the layer's haze and its night lie there, so its lamps shine and its
+   * colours are its own; what is not lit on it, it paints in the hour's colours itself.
+   */
+  shines?: boolean;
   /** One of many that hang on the way between two flags (order 137): it goes with its flag, but the one he sees go there is another. */
   way?: boolean;
   /** It says where it draws (`marks`), so its layer's haze and hour go no further than that (order 141): every one on the layer must, or none. */
@@ -182,7 +191,7 @@ const soonOf = (w: Worn) => {
 };
 
 /** The pieces on one layer, those in view, onto the canvas that is the target. */
-export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false, dark = false) {
+export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false, dark = false, shines = false) {
   if (!DRESSED.on) return;
   const s = at === 1 || view.reduced ? 0 : Math.round((1 - at) * RISE.now);
   // The camera as the layer's own canvas has it (main.ts's `farPass`): a level's own climb is reckoned from it too.
@@ -191,7 +200,7 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false,
   const down = at !== 1 ? farDown(now.stands, def) : 0;
   view.camY += s;
   for (const w of wornIn(def)) {
-    if (w.at !== at || !!w.late !== late || !!w.dark !== dark) continue;
+    if (w.at !== at || !!w.late !== late || !!w.dark !== dark || !!w.shines !== shines) continue;
     const x = at !== 1 && view.reduced && w.own ? Math.round(ringPlace(w).x) : (w.dx ?? 0) + (at === 1 ? w.x : layerX(w.x, at) + view.camX);
     if (x + w.half < view.camX || x - w.half > view.camX + view.w) continue;
     let y = w.y;
@@ -244,18 +253,23 @@ export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet
     delete quality.show;
   }
   if (keep?.has(0.4)) return;
-  const inView = list.some((w) => {
+  const inView = (w: Worn) => {
     const x = view.reduced && w.own ? ringPlace(w).x - view.camX : layerX(w.x, 0.4) + (w.dx ?? 0);
     return x + w.half >= 0 && x - w.half <= view.w;
-  });
-  if (!inView) return;
+  };
   const was = ctx();
   const onto = stage.depth(0.4);
+  if (list.some((w) => w.shines && inView(w))) {
+    target(onto);
+    drawWorn(def, 0.4, v.t, false, false, true);
+    target(was);
+  }
+  if (!list.some((w) => !w.shines && inView(w))) return;
   const to: CanvasRenderingContext2D[] = [];
   stage.pass(onto, () => {
     Object.assign(box, { x0: view.w, y0: view.h, x1: 0, y1: 0 });
     drawWorn(def, 0.4, v.t);
-    if (!list.every((w) => w.marked)) return;
+    if (!list.every((w) => w.marked || w.shines)) return;
     // The pass hazes, tints and copies the whole view: here no more of it than there is something in.
     to.push(onto, ctx());
     for (const g of to) {
@@ -294,6 +308,8 @@ export function ahead(def: LevelDef) {
 
 /** What he has hung over a whole level: its sky, let go a part at a flag. Behind everything, on the sky's own canvas, both ways up. */
 export interface Overhead {
+  /** It needs the whole sky: upright, the far ridge stands lower under it. */
+  low?: boolean;
   /**
    * `ages`: how long ago each flag let go its part, in steps (less than nought: not yet); `t` the step; `still`: nothing waves (reduced motion, the
    * lower rungs of the quality ladder). `top`: the first row under the page's bar. False where there is nothing to draw.
@@ -350,10 +366,10 @@ export function drawRing(part: 1 | 2, g: CanvasRenderingContext2D) {
     const y = f.bottom - 30 - view.camY;
     const thin = (age < 30 ? 1 : 1 - (age - 30) / (RING_STEPS - 30)) * (part === 1 ? 1 : GROUND_SHARE);
     g.save();
-    const [soft, bright] = now.dark ? LAMPLIGHT : DAY;
+    const [soft, bright] = now.phase !== "day" ? LAMPLIGHT : DAY;
     for (const [w, off, alpha, edge] of [[50, -27, 0.08, 0], [30, -15, 0.12, 0], [14, -6, 0.18, 0], [4, -1, 0.46, 1]] as const) {
       if (r + off <= 0) continue;
-      g.globalAlpha = alpha * thin * (now.dark ? (edge ? 0.7 : 0.4) : 1);
+      g.globalAlpha = alpha * thin * (now.phase !== "day" ? (edge ? 0.7 : 0.4) : 1);
       g.strokeStyle = edge ? bright : soft;
       g.lineWidth = w;
       g.beginPath();

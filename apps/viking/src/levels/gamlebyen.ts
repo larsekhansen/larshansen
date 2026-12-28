@@ -5,7 +5,7 @@ import { mistBank, mistBy, moonlit, pool as poolOf, poolOn } from "../alive/lamp
 import type { CarrierDef } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { seen, stamp } from "@larshansen/pixelkit/kept";
-import { R, ctx, layerOrigin, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerOrigin, light, mix, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, PALETTE, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import type { Body, Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
@@ -30,6 +30,7 @@ import { THROWN, calm as calmOutline, outlined } from "../render/sprite";
 import { shiver } from "../render/stand";
 import { STRUCK_STEPS } from "../render/dusk";
 import { mapBuilder } from "./build";
+import { fairCoil, fairInWater, fairOn, fairSky, hisGamlebyen, morning } from "./gamlebyenHis";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { STORY } from "../game/story";
 import { answers, drawAnswers, grass, tufts } from "../alive/answers";
@@ -485,7 +486,7 @@ function near() {
     const wall = old ? mix(G.timberDark, INK, 0.35) : mix(G.stoneDark, INK, 0.42);
     for (let k = 0; k < w; k++) column(x + k, base - h + (old ? Math.abs(k - w / 2) : 0), base + 220, wall);
     for (let y = base - h + (old ? w / 2 + 6 : 6), f = 0; y < base - 6; y += 8, f++)
-      for (let k = 3; k + 3 < w; k += 6) if (slopeHash(i * 5 + f + 500, k + 1) < 0.25) light(x + k + view.camX, y, 2, 2, old ? "soft" : "window");
+      for (let k = 3; k + 3 < w; k += 6) if (slopeHash(i * 5 + f + 500, k + 1) < 0.25 && !(old && f && fairOn())) light(x + k + view.camX, y, 2, 2, old ? "soft" : "window");
   }
 }
 
@@ -1489,7 +1490,7 @@ function coilFrame(h: number): Frame {
 const COILS = [coilFrame(5), coilFrame(6)];
 
 /** Its coils between rises: humps of its back arching out of the water under the quay, moving on to where it will come up. */
-function coils(s: Serpent, v: View) {
+function coils(s: Serpent, v: View, more?: (x: number, water: number, h: number) => void) {
   const floor = s.def.floor;
   const water = floor + TILE;
   const go = view.reduced ? 0 : v.t * 0.35;
@@ -1500,6 +1501,7 @@ function coils(s: Serpent, v: View) {
     for (let i = -11; i <= 11; i += 2) light(x + i, water - Math.round(h * Math.sqrt(1 - (i / 12) ** 2)) - 1, 1, 1, KEY, RIM);
     R(x - 14, water, 4, 1, G.foam);
     R(x + 11, water, 4, 1, G.foam);
+    more?.(x, water, h);
   }
 }
 
@@ -1615,7 +1617,8 @@ const SCALE_FLASH: Record<string, string> = { ...SCALE, L: SCALE.R, M: SCALE.L, 
 
 /** The serpent: its ring of foam, rising, rearing, spitting, ducking its own ball, dazed on the quay, its tail, its coils. */
 function serpentArt(s: Serpent, v: View) {
-  if (s.phase === "asleep") return;
+  // Asleep it has been two of the fair's humps the whole time (order 143).
+  if (s.phase === "asleep") return fairOn() ? coils(s, v, fairCoil) : undefined;
   if (s.phase === "beaten") return sinkingArt(s, v);
   // Outlined as every enemy is (order 18); its tail, which hurts, with its rim in the warning colour, since
   // it is dark on the dark water; its fin breaking the water before it is not outlined.
@@ -2058,6 +2061,13 @@ const FALLS: LevelDef["falls"] = {
         lay(near, mistBy("lamp", stepsOf(WARM, 4, 0.3, 0.06), 34, 24), x - 34, w.y + w.h + 2, 1 - d, false);
       }
       if (d <= 0) return;
+      // The town he walked through, as it was (order 143).
+      if (!l.keep?.has(0.4)) {
+        const was = ctx();
+        target(l.stage.depth(0.4));
+        morning(d, l.t, farRow(low, 0.4) + 3, COLS * TILE - view.w);
+        target(was);
+      }
       // The morning on the trees and the houses, from the sun's side.
       const k = between(d, 0.4, 1);
       if (k <= 0) return;
@@ -2114,6 +2124,9 @@ const FALLS: LevelDef["falls"] = {
           road(g, l.t, view.w * MOON_X, y + 1, y + rows, [7, 26], [0.22, 0.38, 0.54, 0.66].map((a) => rgba("#a8b8e8", a)), 31, 2, true, gone);
           flames((x, _y, ground) => ground + TILE === y + view.camY && road(g, l.t, x - view.camX, y + 1, y + Math.min(rows, 46), [2, 6], stepsOf(WARM, 4, 0.66, 0.2), 7 + (x % 5), 2));
         });
+        // And in the pool the whole of the fair on the other side, once more (order 143).
+        const still = w.filter((s) => s.y === BANK * TILE);
+        if (still.length) onlyWater(g, still, view.h, (y) => fairInWater(g, l.stage.depth(0.4), y, l.tall, l.t));
         inWater(l, g, rgba(WARM, 0.42), w);
         if (d > 0)
           onlyWater(g, w, rows, (y) => {
@@ -2208,13 +2221,16 @@ export const GAMLEBYEN: LevelDef = {
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): the old town's houses, a church, trees.
-    midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65, farther: { kinds: ["house", "tree", "house"] } },
+    midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65, farther: { kinds: ["house", "tree", "house"], stage: [[4112, 4170]] }, old: 168 * TILE, stage: [[4108, 4160, -80], [4280, 4330]] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the churchyard's stones and grave rails, its grass.
     band: { kinds: ["headstone", "graverail", "grass", "headstone"], seed: 35 },
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the churchyard's trees, its wall and a lamp.
     between: { kinds: ["trunk", "wall", "lamp", "trunk", "birch"], seed: 86, near: { kinds: ["trunk", "lamp"] } },
     // Order 86 (`alive/air.ts`): mist over the ruins, bats and chimney smoke, moths.
     air: { far: ["mist"], mid: ["bats", "smoke"], back: "moths", near: "moths", seed: 36, wind: 0.05 },
+    dressed: (his) => hisGamlebyen(his, { street: STREET * TILE, wall: WALL * TILE, bank: BANK * TILE, town: TOWN * TILE, market: MARKET * TILE, quay: QUAY * TILE, flags: [16, 52, 96, 139, 182, 216, 244].map((c) => c * TILE) }),
+    // And what a fair does to the night over it (order 143, ADR 0122).
+    overhead: () => fairSky([[16, STREET], [52, STREET], [96, BANK], [139, TOWN], [182, MARKET], [216, QUAY], [244, QUAY]].map(([c, r]) => [c * TILE + 4, r * TILE - 30] as const)),
     far: (v) => far(v),
     mid: () => mid(),
     near: () => near(),

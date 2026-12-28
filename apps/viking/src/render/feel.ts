@@ -149,7 +149,7 @@ function overhead(def: LevelDef, top: number): boolean {
   if (!over || !p || p.def.id !== def.id) return false;
   return over.draw(agesOver(def, p.raisedAt, p.t, bossAwake(p)), p.t, view.reduced || quality.rung < 3, top);
 }
-LIGHTS.on = (phase) => phase === "night" && !!ground.p && !!overheadOf(ground.p.def);
+LIGHTS.on = (phase) => phase === "night" && !!ground.p && !!overheadOf(ground.p.def)?.low;
 LIGHTS.draw = (v, top) => v.sky.phase === "night" && !!ground.p && overhead(ground.p.def, top);
 import { drawSky } from "@larshansen/pixelkit/sky";
 import { runeFlight, shotsOf, struck } from "./dusk";

@@ -184,6 +184,7 @@ const LIT: Record<string, Record<string, string>> = {
     "torch levels/gamlebyen": "the torches",
     "pools levels/gamlebyen": "the lamps', the torches' and the hall door's light on the ground",
     "market levels/gamlebyen": "the market hall's firelight",
+    "coils levels/gamlebyen": "the serpent's two humps in the water before it wakes, lit on their crowns as all of it is (order 143: until then they are two of the fair's)",
     // (The torches' and the moon's light on the harbour were two rows here: since order 126 they are roads on the water, `Fall.ground`.)
     "invasion alive/invasion": "the invaders' neon sign"
   },
