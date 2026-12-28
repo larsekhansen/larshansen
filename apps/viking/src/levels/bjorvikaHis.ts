@@ -1003,7 +1003,7 @@ export function hisBjorvika(plain: His, at: { quay: number; open: number; upper:
     { name: "hand", flag: 1, at: 0.4, own: true, marked: true, half: 100, ends: 130, x: near(F[1], -34), y: () => at.open + lift() - lowered(), ahead: AHEAD.hand, draw: told(hands) },
     { name: "robe", flag: 2, at: 0.4, own: true, marked: true, half: 74, ends: 124, x: near(F[2], -34), y: () => at.open + lift(), ahead: AHEAD.robe, draw: told(robes) },
     { name: "tablet", flag: 3, at: 0.4, own: true, marked: true, half: 60, ends: 124, x: near(F[3], -34), y: () => at.upper + lift() - (upright() ? 42 : 26), ahead: AHEAD.tablet, draw: told(mirrors) },
-    { name: "shades", flag: 4, at: 0.4, own: true, marked: true, half: 100, ends: 100, x: near(F[4], -34), y: () => at.upper + lift(), ahead: AHEAD.shades, draw: told(glasses) },
+    { name: "shades", flag: 4, at: 0.4, own: true, marked: true, half: 100, ends: 100, x: near(F[4], -47), y: () => at.upper + lift(), ahead: AHEAD.shades, draw: told(glasses) },
     { name: "crown", flag: 5, at: 0.4, own: true, marked: true, half: 84, ends: 110, x: near(F[5], -34), y: () => at.upper + lift() - (upright() ? 74 : 20), ahead: AHEAD.crown, draw: told(crowns) },
     { name: "wig", flag: 6, at: 0.4, own: true, marked: true, half: 84, ends: 90, x: near(F[6], -20), y: () => at.roof + 1 + lift(), ahead: AHEAD.wig, draw: told(wigs) },
     { name: "arm", flag: 7, at: 0.4, own: true, marked: true, half: 60, ends: 90, x: near(F[7], -12), y: () => at.roof + lift(), ahead: AHEAD.arm, draw: told(masts) },

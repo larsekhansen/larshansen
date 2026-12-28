@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { ctx, target, view } from "@larshansen/pixelkit/paint";
 import { TILE } from "@larshansen/pixelkit/config";
 import { DRESSED, wornIn, type Worn } from "../alive/dressed";
+import { aside, offStage } from "../alive/midground";
 import { WARDROBE } from "../alive/wardrobe";
 import { FAR, airFoot, airUnder, eveningLights, farPix, farStatue, ferry, hisBjorvika, parts, sunX } from "./bjorvikaHis";
 import { loadLevel } from "./index";
@@ -253,6 +254,17 @@ describe("the statue in the harbour (order 142)", () => {
     expect(at(57)).toBe(57);
     // Undressed nothing is laid under him either: the evening is main's own.
     airUnder(new Proxy({}, { get: () => { throw new Error("drawn"); } }) as CanvasRenderingContext2D, 80, "#ffb98a", 0.34, 0.7);
+    DRESSED.on = true;
+  });
+
+  test("the block by the shades steps aside and is not taken away, and undressed it stands where it stood", () => {
+    const { stage } = def.art.midground!;
+    expect(offStage(stage, 2207, 2262)).toBe(false);
+    expect(aside(stage, 2207, 2262)).toBe(11);
+    // The one before the robe is gone, and nobody else moves.
+    expect([offStage(stage, 980, 1010), aside(stage, 980, 1010), aside(stage, 1500, 1540)]).toEqual([true, 0, 0]);
+    DRESSED.on = false;
+    expect([offStage(stage, 980, 1010), aside(stage, 2207, 2262)]).toEqual([false, 0]);
     DRESSED.on = true;
   });
 

@@ -35,7 +35,7 @@ The level is also full of large things on cables already. He rides on some of th
 
 - With reduced motion no layer lags. The far statue stands beside the sun as it does otherwise, each part fades from his to the site's, and he holds his pose half way over the traverse.
 - Upright, the sun is moved a little to the right during the last climb, so the wreath hangs free of the crane's hut. Undressed it stands where it always stood.
-- Two blocks of the mid-ground are not there while the level is dressed, one before the robe and one before the shades (`Stage`, order 141).
+- Two blocks of the mid-ground make room while the level is dressed (`Stage`, order 141): the one before the robe is not there, and the one before the shades steps a little aside. A block that is alone at its depth is moved and not taken away, or the level loses that depth (`speeds.test.ts`).
 - Another level may have its idea far off as well as near, if it is one thing seen from two places. Two different jokes at one flag it may not have.
 
 ## Considered and not chosen
