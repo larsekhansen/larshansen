@@ -1,5 +1,5 @@
 import { column, layerWorldX } from "@larshansen/pixelkit/backdrop";
-import { across, byWindow, cover, fallOf, farAt, farRow, glow, inWater, lay, mirror, onlyWater, rgba, rnd, road, sheet, stepsOf, tops, wash, waters, wave, whole, windows } from "../alive/falling";
+import { across, byWindow, cover, fallOf, farAt, farRow, glow, inWater, lay, mirror, onlyWater, rgba, rnd, road, sheet, soon, stepsOf, tops, wash, waters, wave, whole, windows } from "../alive/falling";
 import { facing } from "../alive/dark";
 import { mistBank, moonlit, onto } from "../alive/lamplight";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
@@ -264,6 +264,11 @@ export const OSTENSJO_RULES = { COLS, ROWS };
 const P = PALETTE;
 
 /** How far the sun is up, by how near he is to the far hide (and more once the rune is taken). */
+/**
+ * Where the sun stands across the view: far off to the right, and in the picture from the far hide on. With reduced motion no layer lags, and
+ * there it would have stood a view and more ahead of him to the end (#492): it stands on the view itself, where he otherwise has it at the rune.
+ */
+export const sunAcross = () => (view.reduced ? Math.round(view.w * (view.w < view.h ? 0.9 : 0.71)) : layerX(297 * TILE, 0.12));
 const sunUp = (v: View) => Math.max(0, Math.min(1, (v.him.x - 203 * TILE) / (44 * TILE))) + (v.flourish != null ? Math.min(0.5, v.flourish / 120) : 0);
 
 /** The low sun's own colours, after the twilight's tint: its glow over the hills, gold high up to red low down, and its disc. */
@@ -303,7 +308,7 @@ function farShore(v: View) {
   if (k > 0) {
     // The sun's disc rising over the far hills, a warm band along the sky above them.
     // Off to the right of the far hide as he stands at the rune, so the hide does not hide it.
-    const sx = layerX(297 * TILE, 0.12);
+    const sx = sunAcross();
     const sy = base - 8 - Math.round(k * 34);
     const r = 11;
     for (let x = -r; x <= r; x++) {
@@ -1102,6 +1107,27 @@ const towerEdge = () => {
     return at(x, y) && !at(x + 2, y - 1) ? 1 : 0;
   });
 };
+/** The morning's own sheets. They were all made in the frame it began in, 14 to 22 ms of it (#492): a strip a frame now, on the way there. */
+const MORNING = {
+  sun: () => glow("lake sun", 96, stepsOf(DAWN, 9, 0.42, 0.03), 0.6, 0.04),
+  far: () => wash("morning far", DAWN, 0.3, 0.8, 96, 9),
+  water: () => lakeGlow("morning", DAWN, 0.62, 0.76, 0.8),
+  ground: () =>
+    sheet("lake morning", 192, 40, [rgba(DAWN, 0.74), rgba(DAWN, 0.42), rgba(DAWN, 0.28), rgba(DAWN, 0.15)], (x, y) => {
+      const e = y + (wave(x / 17, 3) - 0.5) * 9 + (wave(x / 5, 6) - 0.5) * 3;
+      return y < 2 ? 1 : e < 8 ? 2 : e < 18 ? 3 : e < 32 ? 4 : 0;
+    }),
+  near: () => wash("morning near", DAWN, 0.34, 0.86, 84, 8),
+  shade: () => towerShade(),
+  edge: () => towerEdge(),
+  tower: () =>
+    sheet("tower lit", TOWER.x1 - TOWER.x0, 12 * TILE, stepsOf(DAWN, 5, 0.52, 0.08), (x, y) => {
+      const u = (TOWER.x1 - TOWER.x0 - 1 - x) / (TOWER.x1 - TOWER.x0);
+      return Math.max(0, Math.ceil((1 - u * 1.25 + (wave(x / 6 + (y >> 4), 5) - 0.5) * 0.3) * 5 * (x % 9 < 2 ? 1.25 : 0.8)));
+    }),
+  mist: () => goldMist()
+};
+const goldMist = () => mistBank("gold", stepsOf(DAWN, 5, 0.36, 0.06), 30);
 
 const FALLS: LevelDef["falls"] = {
   twilight: {
@@ -1130,23 +1156,26 @@ const FALLS: LevelDef["falls"] = {
         lay(far, lakeGlow("evening", LAST, 0.44, 0.26, 0.62), 0, shore + 1, 1 - between(d, 0, 0.6));
         road(far, l.t, view.w * 0.78, shore + 1, shore + 24, [2, 7], [0.2, 0.34, 0.5].map((a) => rgba(PALE_BLUE, a)), 21, 2, true, 1 - between(d, 0, 0.6));
         if (d > 0) {
-          const x = layerX(297 * TILE, 0.12);
-          lay(far, glow("lake sun", 96, stepsOf(DAWN, 9, 0.42, 0.03), 0.6, 0.04), x - 96, shore - 70, d, false);
-          lay(far, wash("morning far", DAWN, 0.3, 0.8, 96, 9), 0, shore - 92, d);
-          lay(far, lakeGlow("morning", DAWN, 0.62, 0.76, 0.8), 0, shore + 1, d);
+          const x = sunAcross();
+          lay(far, MORNING.sun(), x - 96, shore - 70, d, false);
+          lay(far, MORNING.far(), 0, shore - 92, d);
+          lay(far, MORNING.water(), 0, shore + 1, d);
           road(far, l.t, x, shore + 1, shore + 26, [9, 26], [0.36, 0.56, 0.72, 0.84].map((a) => rgba(DAWN, a)), 23, 1, true, between(d, 0, 0.4));
         }
       }
       // The mist on the lake: between the far shore and the bank's trees, and thinner in among the trunks.
       const gold = d > 0.5;
-      const lit = mistBank(gold ? "gold" : "evening", gold ? stepsOf(DAWN, 5, 0.36, 0.06) : stepsOf(LAST, 5, 0.34, 0.06), 30);
+      const lit = gold ? goldMist() : mistBank("evening", stepsOf(LAST, 5, 0.34, 0.06), 30);
       if (!l.keep?.has(0.2)) across(l.stage.depth(0.2), lit, drift - layerOrigin(0.2), farRow(FLOOR, 0.2) - 38, gold ? between(d, 0.5, 0.9) : 1 - between(d, 0, 0.5));
       if (!l.keep?.has(0.4)) {
         across(near, mistBank("blue", stepsOf(SHEEN, 4, 0.26, 0.05), 26), 90 - drift - layerOrigin(0.4), foot - 24, 1 - 0.5 * d);
         // The crowns take the last light on their left, a breath of it.
         lay(near, wash("evening near", LAST, 0.2, 0.1, 90, 5), 0, foot - 84, 1 - between(d, 0, 0.6));
       }
-      if (d <= 0) return;
+      if (d <= 0) {
+        if (l.v.him.x > 188 * TILE) Object.values(MORNING).some((made) => soon(made()));
+        return;
+      }
       const k = between(d, 0.2, 0.9);
       // The nearest trees' right edge, cut live (one layer alone: each costs a millisecond on its side), and the gold low among the farther.
       if (k > 0 && !l.keep?.has(0.8)) {
@@ -1155,7 +1184,7 @@ const FALLS: LevelDef["falls"] = {
         const h = Math.min(view.h - y, tall + 6);
         if (h > 0) facing(l.stage.depth(0.8), 0, y, view.w, h, 1, DAWN, 0.72 * k, 2);
       }
-      if (!l.keep?.has(0.4)) lay(near, wash("morning near", DAWN, 0.34, 0.86, 84, 8), 0, Math.round(farRow(FLOOR, 0.4)) - 82, k);
+      if (!l.keep?.has(0.4)) lay(near, MORNING.near(), 0, Math.round(farRow(FLOOR, 0.4)) - 82, k);
     },
     wall(l, g) {
       const d = morningOf(l.v);
@@ -1168,11 +1197,7 @@ const FALLS: LevelDef["falls"] = {
       if (k <= 0) return;
       // The far hide from its side: every board's and post's right edge, and a sheen going in over the boards.
       if (seen(TOWER.x0 - 4, TOWER.x1 + 4)) {
-        const c = sheet("tower lit", TOWER.x1 - TOWER.x0, 12 * TILE, stepsOf(DAWN, 5, 0.52, 0.08), (x, y) => {
-          const u = (TOWER.x1 - TOWER.x0 - 1 - x) / (TOWER.x1 - TOWER.x0);
-          return Math.max(0, Math.ceil((1 - u * 1.25 + (wave(x / 6 + (y >> 4), 5) - 0.5) * 0.3) * 5 * (x % 9 < 2 ? 1.25 : 0.8)));
-        });
-        lay(g, c, TOWER.x0 - view.camX, FLOOR - 12 * TILE - view.camY, k);
+        lay(g, MORNING.tower(), TOWER.x0 - view.camX, FLOOR - 12 * TILE - view.camY, k);
       }
       if (seen(TOWER.x0 - 2, TOWER.x1 + 2)) lay(g, towerEdge(), TOWER.x0 - view.camX, TOWER_TOP - view.camY, k);
     },
@@ -1198,10 +1223,7 @@ const FALLS: LevelDef["falls"] = {
       if (d <= 0) return;
       const k = between(d, 0.15, 0.85);
       g.globalAlpha = k;
-      cover(g, sheet("lake morning", 192, 40, [rgba(DAWN, 0.74), rgba(DAWN, 0.42), rgba(DAWN, 0.28), rgba(DAWN, 0.15)], (x, y) => {
-        const e = y + (wave(x / 17, 3) - 0.5) * 9 + (wave(x / 5, 6) - 0.5) * 3;
-        return y < 2 ? 1 : e < 8 ? 2 : e < 18 ? 3 : e < 32 ? 4 : 0;
-      }), seenNow);
+      cover(g, MORNING.ground(), seenNow);
       g.globalAlpha = 1;
       onto(g, seenNow, whole(towerShade()), TOWER.x0 - 78 - view.camX, FLOOR - view.camY, k);
     }
