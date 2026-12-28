@@ -622,11 +622,31 @@ const lift = () => Math.round(0.6 * RISE.now);
 /** The place on the near layer that is seen `dx` px past the middle of the view as he touches the flag at x. */
 const near = (flag: number, dx: number) => Math.round(flag + 52 + dx / 0.4);
 
-export function hisBjorvika(his: His, at: { quay: number; open: number; upper: number; roof: number; flags: readonly number[]; jib: number }): readonly Worn[] {
-  const { R, once, stamp, smooth, clamp, marks } = his;
+export function hisBjorvika(plain: His, at: { quay: number; open: number; upper: number; roof: number; flags: readonly number[]; jib: number }): readonly Worn[] {
+  /**
+   * What the piece that is being drawn has covered in the picture. The layer's pass hazes, tints and copies no more of the view than its pieces
+   * have marked. (What is out of the picture counts for nothing: the hand over it and the man beside it would else mark all there is between them.)
+   */
+  const got = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  const drew = (x: number, y: number, w: number, h: number) => {
+    if (x + w <= view.camX || x >= view.camX + view.w || y + h <= view.camY || y >= view.camY + view.h) return;
+    got.x0 = Math.min(got.x0, x);
+    got.y0 = Math.min(got.y0, y);
+    got.x1 = Math.max(got.x1, x + w);
+    got.y1 = Math.max(got.y1, y + h);
+  };
+  const his: His = {
+    ...plain,
+    R: (x, y, w, h, c) => { drew(x, y, w, h); plain.R(x, y, w, h, c); },
+    stamp: (f, x, y) => { drew(x, y, f.x1, f.y1); plain.stamp(f, x, y); }
+  };
+  const { R, once, stamp, smooth, clamp } = his;
   const P = parts(his);
-  /** How far a thing `h` tall reaches from its foot, said for the layer's haze. */
-  const says = (x: number, y: number, half: number, up: number, down = 4) => marks(x - half, y - up, half * 2, up + down);
+  const told = (draw: Worn["draw"]): Worn["draw"] => (...a) => {
+    Object.assign(got, { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 });
+    draw(...a);
+    if (got.x1 > got.x0) his.marks(got.x0, got.y0, got.x1 - got.x0, got.y1 - got.y0);
+  };
   const crew = (who: Who) => once(`crew ${who}`, () => { const p = his.pix(12, 19); his.rows(p, 1, 1, [...HEADS[who[0]], ...BODIES[who[1]], ...LEGS], CLOTH); return p; }, "#2c2433");
   const man = (x: number, foot: number, who: Who) => stamp(crew(who), Math.round(x) - 6, Math.round(foot) - 18);
   /** One who looks at it and shakes his head, and is glad of what it was. */
@@ -652,7 +672,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   // 1. The boot, unzipped. Its toe to the left: the shaft is what is seen longest.
   const boots: Worn["draw"] = (x, y, age, t) => {
     const k = size() * 0.86;
-    says(x, y, 92 * k + 8, 134 * k, 40);
     // Gravel it has brought, once its tail is free.
     const heap = clamp((age - 34) / 60);
     const hx = Math.round(x + 62 * k);
@@ -681,7 +700,7 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   let hung = 0;
   const lowered = () => {
     const from = view.camY - lift() + view.camYf - Math.floor(view.camYf);
-    return (hung = Math.max(0, Math.round(upright() ? (Math.round(from) - 173) * 1.36 : (from - 194) * 2.7)));
+    return (hung = Math.max(0, Math.round(upright() ? (Math.round(from) - 173) * 1.5 : (from - 194) * 2.7)));
   };
   const rubble = (x: number, y: number, less: number) => { const k = size(); for (let i = 0; i < 18 * k; i++) { const h = Math.round((12 - less) * k * Math.sqrt(1 - (i / (18 * k)) ** 2)); for (const s of [-1, 1]) R(Math.round(x - 32 * k) + s * i * 2, y - h, 2, h, s < 0 ? "#7a6a72" : (i * 7) % 5 < 2 ? "#d0a68c" : "#a88a82"); } };
   const hands: Worn["draw"] = (x, y, age, t) => {
@@ -690,7 +709,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     // The man is on the ground all the time. The heap is there as the hand comes down to it: from the quay it would hang in the sky.
     const ground = y + high;
     const heap = (less: number) => { if (high < 60) rubble(x, ground, Math.max(less, high / 5)); };
-    says(x, y, 92 * k + 8, 128 * k, 40 + high);
     if (high > 0) for (const u of [16, 58]) R(Math.round(x + u * k), y - 400, 1, 400 - Math.round(44 * k), "#d8b8a4");
     if (age < 0) { P.hand.at(x, y); heap(0); }
     else {
@@ -713,7 +731,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   // 3. The robe, let go a bay at a time.
   const robes: Worn["draw"] = (x, y, age, t) => {
     const k = size();
-    says(x, y, 70 * k + 4, 124 * k, 60);
     if (age < 0) { P.scaffold.at(x, y); P.robe.at(x, y); return; }
     P.scaffold.at(x, y);
     for (let i = 0; i < 4; i++) {
@@ -742,7 +759,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     const k = size();
     const up = view.reduced ? 14 : 14 * smooth((age - 46) / 70);
     const foot = Math.round(y - (age < 0 ? 0 : up) * k);
-    says(x, y, 44 * k + 4, Math.max(y - top() + 4, 150 * k), 60);
     slung(x, foot, 100, 24);
     if (age < 0) return P.tablet.at(x, foot);
     const q = Math.floor((age - 8) / 6);
@@ -761,7 +777,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   // 5. The shades, that tip forward off two drums.
   const glasses: Worn["draw"] = (x, y, age, t) => {
     const k = size();
-    says(x, y, 100 * k + 8, 66 * k, 30);
     const roll = age < 0 ? 0 : view.reduced ? 16 : 16 * (1 - Math.cos(Math.PI * clamp((age - 14) / 52))) * 0.5 + (age > 66 && age < 82 ? -Math.sin(((age - 66) / 16) * Math.PI) * 2 : 0);
     if (age >= 0) for (const u of P.LENS) P.drum(Math.round((roll / 29) * (12 / Math.PI)) % 24).at(Math.round(x + (u + roll) * k), y);
     if (age < 16) P.shades(age < 0 ? 1 : ([1, 0.8, 0.5, 0.22] as const)[Math.min(3, Math.floor(age / 4))]).at(x, y + (age < 0 ? 0 : Math.round(age * 0.5)));
@@ -772,7 +787,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   // 6. The crown, a point at a time.
   const crowns: Worn["draw"] = (x, y, age) => {
     const k = size();
-    says(x, y, 78 * k + 4, Math.max(y - top() + 4, 114 * k), 60);
     const foot = y;
     slung(x, foot, 98, 38);
     for (const s of [-1, 1]) R(Math.round(x + s * 38 * k), Math.round(foot - 98 * k), 1, Math.round(72 * k), "#d8b8a4");
@@ -815,7 +829,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   };
   const wigs: Worn["draw"] = (x, y, age, t) => {
     const k = size();
-    says(x, y, 78 * k + 2, 104 * k, 430);
     roofs(x, y);
     if (age < 0) return P.hair(1).at(x, y);
     if (view.reduced || age >= 34) {
@@ -835,7 +848,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   const masts: Worn["draw"] = (x, y, age) => {
     const k = size();
     const foot = view.camY + view.h;
-    says(x, y, 48 * k + 6, 154 * k, Math.max(0, foot - y) + 4);
     const trunk = (what: { at(x: number, y: number): void }) => { for (let n = 1; y + (n - 1) * Math.round(P.LENGTH * k) < foot; n++) what.at(x, y + n * Math.round(P.LENGTH * k)); };
     if (age < 0) { trunk(P.sleeve); return P.arm.at(x, y); }
     const lit = view.reduced || age >= 74 || (age >= 40 && age < 46) || (age >= 60 && age < 64);
@@ -853,7 +865,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     const wx = Math.round(x + (tx - x) * q) + sway;
     const wy = Math.round(y + (ty - y) * q);
     const from = Math.min(24 + lift(), wy - Math.round(40 * k));
-    says(wx, wy, 42 * k + 2, wy - from + 4, 42 * k);
     for (const s of [-1, 1]) R(wx + s * 3, from, 1, wy - from - Math.round(31 * k), "#d8b8a4");
     P.wreath.at(wx, wy);
   };
@@ -861,7 +872,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   // 9. His head, set down behind the roof; the hook comes up with what was round its brow.
   const heads: Worn["draw"] = (x, y, age) => {
     const k = size();
-    says(x, y, 52 * k, y - top() + 4, 150);
     const q = age < 0 ? 0 : view.reduced ? 1 : clamp(age / 40);
     const drop = Math.round(136 * k * (q * q * (3 - 2 * q)));
     const bump = age > 39 && age < 43 && !view.reduced ? 1 : 0;
@@ -893,7 +903,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     else if (!view.reduced && age < 34) how = age < 6 ? "up" : age < 26 ? "sees" : "again";
     const shake = age < 0 && !view.reduced && c >= 170 && c < 212 ? Math.floor(c / 4) % 2 : 0;
     const top = Math.min(24 + lift(), foot - Math.round(100 * k));
-    says(sx, foot, 48 * k, foot - top + 4, 14);
     const sway = view.reduced ? 0 : Math.round(Math.sin(t * 0.021) * 1.4);
     // Two thin pale cables to a pallet: his kind of load, not the viking's.
     const half = Math.round(25 * k);
@@ -904,7 +913,7 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     P.sitter(how).at(sx + sway, foot + shake);
     // To a gull he is a statue. He may not shoo it.
     const o = P.SITS[how];
-    if (how !== "sees") his.gull(sx + sway + Math.round(o.turn * 2 * k), foot - Math.round((83 + o.chin) * k) + shake, 1, 999, t);
+    if (how !== "sees") drew(sx + sway + Math.round(o.turn * 2 * k) - 14, foot - Math.round((83 + o.chin) * k) - 14, 28, 18), his.gull(sx + sway + Math.round(o.turn * 2 * k), foot - Math.round((83 + o.chin) * k) + shake, 1, 999, t);
   };
 
   // The end. Four of the crew on a beam with a thermos; the wreath against the last sun.
@@ -918,7 +927,6 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     const y = to + (view.reduced ? 0 : Math.round((upright() ? 140 : 180) * (1 - smooth((age - 40) / 110))));
     const paid = view.reduced ? 1 : clamp(age / 38);
     const rune = since(9, 265 * 16 + 8, 3 * 16);
-    says(x, y, 48, y - Math.min(24, y - 40) + 4, 20);
     for (const s of [-34, 34]) R(x + s, Math.min(24, y - 40), 1, Math.round((y - Math.min(24, y - 40)) * paid), "#d8b8a4");
     if (paid < 1) return;
     R(x - 42, y, 84, 2, "#b0705c");
@@ -988,17 +996,17 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     beam: [...SEATS.flatMap((heads, i) => heads.map((h) => () => seat(h, i === 1 ? 1 : 0))), () => LEGS_DOWN(0), () => LEGS_DOWN(1), boat]
   };
   return [
-    { name: "boot", flag: 0, at: 0.4, own: true, marked: true, half: 100, ends: 130, x: near(F[0], -75), y: () => at.quay + lift(), ahead: AHEAD.boot, draw: boots },
-    { name: "hand", flag: 1, at: 0.4, own: true, marked: true, half: 100, ends: 130, x: near(F[1], -34), y: () => at.open + lift() - lowered(), ahead: AHEAD.hand, draw: hands },
-    { name: "robe", flag: 2, at: 0.4, own: true, marked: true, half: 74, ends: 124, x: near(F[2], -34), y: () => at.open + lift(), ahead: AHEAD.robe, draw: robes },
-    { name: "tablet", flag: 3, at: 0.4, own: true, marked: true, half: 60, ends: 124, x: near(F[3], -34), y: () => at.upper + lift() - (upright() ? 42 : 26), ahead: AHEAD.tablet, draw: mirrors },
-    { name: "shades", flag: 4, at: 0.4, own: true, marked: true, half: 100, ends: 100, x: near(F[4], -34), y: () => at.upper + lift(), ahead: AHEAD.shades, draw: glasses },
-    { name: "crown", flag: 5, at: 0.4, own: true, marked: true, half: 84, ends: 110, x: near(F[5], -34), y: () => at.upper + lift() - (upright() ? 74 : 20), ahead: AHEAD.crown, draw: crowns },
-    { name: "wig", flag: 6, at: 0.4, own: true, marked: true, half: 84, ends: 90, x: near(F[6], -20), y: () => at.roof + 1 + lift(), ahead: AHEAD.wig, draw: wigs },
-    { name: "arm", flag: 7, at: 0.4, own: true, marked: true, half: 60, ends: 90, x: near(F[7], -12), y: () => at.roof + lift(), ahead: AHEAD.arm, draw: masts },
-    { name: "himself", flag: 8, at: 0.4, own: true, marked: true, get half() { return view.reduced ? 420 : 900; }, ends: 160, x: near(F[8], -88), y: () => at.roof + lift(), ahead: AHEAD.himself, draw: himself },
-    { name: "beam", flag: 8, at: 0.4, own: true, marked: true, half: 48, ends: 360, x: 4024, y: () => 96 + lift(), ahead: AHEAD.beam, draw: beam },
-    { name: "head", flag: 8, at: 0.4, own: true, marked: true, half: 120, ends: 380, x: near(F[8], 34), y: () => at.roof + lift(), ahead: AHEAD.head, draw: heads }
+    { name: "boot", flag: 0, at: 0.4, own: true, marked: true, half: 100, ends: 130, x: near(F[0], -75), y: () => at.quay + lift(), ahead: AHEAD.boot, draw: told(boots) },
+    { name: "hand", flag: 1, at: 0.4, own: true, marked: true, half: 100, ends: 130, x: near(F[1], -34), y: () => at.open + lift() - lowered(), ahead: AHEAD.hand, draw: told(hands) },
+    { name: "robe", flag: 2, at: 0.4, own: true, marked: true, half: 74, ends: 124, x: near(F[2], -34), y: () => at.open + lift(), ahead: AHEAD.robe, draw: told(robes) },
+    { name: "tablet", flag: 3, at: 0.4, own: true, marked: true, half: 60, ends: 124, x: near(F[3], -34), y: () => at.upper + lift() - (upright() ? 42 : 26), ahead: AHEAD.tablet, draw: told(mirrors) },
+    { name: "shades", flag: 4, at: 0.4, own: true, marked: true, half: 100, ends: 100, x: near(F[4], -34), y: () => at.upper + lift(), ahead: AHEAD.shades, draw: told(glasses) },
+    { name: "crown", flag: 5, at: 0.4, own: true, marked: true, half: 84, ends: 110, x: near(F[5], -34), y: () => at.upper + lift() - (upright() ? 74 : 20), ahead: AHEAD.crown, draw: told(crowns) },
+    { name: "wig", flag: 6, at: 0.4, own: true, marked: true, half: 84, ends: 90, x: near(F[6], -20), y: () => at.roof + 1 + lift(), ahead: AHEAD.wig, draw: told(wigs) },
+    { name: "arm", flag: 7, at: 0.4, own: true, marked: true, half: 60, ends: 90, x: near(F[7], -12), y: () => at.roof + lift(), ahead: AHEAD.arm, draw: told(masts) },
+    { name: "himself", flag: 8, at: 0.4, own: true, marked: true, get half() { return view.reduced ? 420 : 900; }, ends: 160, x: near(F[8], -88), y: () => at.roof + lift(), ahead: AHEAD.himself, draw: told(himself) },
+    { name: "beam", flag: 8, at: 0.4, own: true, marked: true, half: 48, ends: 360, x: 4024, y: () => 96 + lift(), ahead: AHEAD.beam, draw: told(beam) },
+    { name: "head", flag: 8, at: 0.4, own: true, marked: true, half: 120, ends: 380, x: near(F[8], 34), y: () => at.roof + lift(), ahead: AHEAD.head, draw: told(heads) }
   ];
 }
 /** The steps from each flag until the far statue loses the piece: a beat after the near one, and sooner where something is about to come before it. */

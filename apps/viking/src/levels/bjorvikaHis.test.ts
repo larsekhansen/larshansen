@@ -3,7 +3,7 @@ import { target, view } from "@larshansen/pixelkit/paint";
 import { TILE } from "@larshansen/pixelkit/config";
 import { DRESSED, wornIn, type Worn } from "../alive/dressed";
 import { WARDROBE } from "../alive/wardrobe";
-import { FAR, eveningLights, farPix, farStatue, ferry, parts, sunX } from "./bjorvikaHis";
+import { FAR, eveningLights, farPix, farStatue, ferry, hisBjorvika, parts, sunX } from "./bjorvikaHis";
 import { loadLevel } from "./index";
 import type { LevelDef } from "./types";
 
@@ -201,6 +201,37 @@ describe("the statue in the harbour (order 142)", () => {
       }
       expect(feet.size).toBe(1);
       expect(hangs.size).toBeGreaterThan(2);
+    }
+  });
+
+  test("a piece marks what it drew, all of it and no more: the pass of its layer costs by what is marked, and cuts the rest", () => {
+    let told: number[][] = [];
+    const flags = [20, 40, 70, 93, 138, 170, 213, 231, 259].map((c) => c * TILE + 8);
+    const list = hisBjorvika({ ...WARDROBE, marks: (x, y, w, h) => void told.push([x - view.camX, y - view.camY, w, h]) }, { quay: 26 * TILE, open: 18 * TILE, upper: 14 * TILE, roof: 10 * TILE, jib: 3 * TILE + 8, flags });
+    const says = (name: string, over: Partial<typeof view>, age: number) => {
+      const w = list.find((q) => q.name === name)!;
+      look({ camX: w.x - 100, ...over });
+      const y = typeof w.y === "function" ? w.y() : w.y;
+      told = [];
+      const all = fills(() => w.draw(w.x, y, age, 0, { x: 0, y: 0 }, 0)).filter((f) => f.x < view.w && f.x + f.w > 0 && f.y < view.h && f.y + f.h > 0);
+      return { told, all };
+    };
+    // The hand is over the picture and the man beside it: nothing is marked between them.
+    expect(says("hand", { camX: his.get("hand")!.x - 190, camY: 300, camYf: 300 }, -1).told).toEqual([]);
+    // The head is down and its wreath up: a ring's breadth is marked, and its cables, and not the way it fell.
+    for (const [name, age] of [["head", 900], ["boot", 900], ["robe", -1], ["tablet", -1], ["shades", -1], ["crown", -1], ["himself", -1]] as const) {
+      const { told: [box], all } = says(name, { camY: name === "boot" ? 100 : -12, camYf: name === "boot" ? 100 : -12 }, age);
+      const right = Math.max(...all.map((f) => f.x + f.w));
+      const low = Math.max(...all.map((f) => f.y + f.h));
+      expect(box[0] + box[2], name).toBeLessThanOrEqual(right + 15);
+      expect(box[1] + box[3], name).toBeLessThanOrEqual(low + 15);
+    }
+    // Nothing is drawn beside what is marked, at any moment: it would be cut (the tips of the crown were).
+    for (const [w, h] of [[235, 508], [423, 196]]) for (const { name } of list) for (const age of [-1, 4, 12, 20, 30, 44, 60, 90, 140, 400]) {
+      const camY = name === "boot" ? 112 : name === "hand" || name === "robe" ? (h > w ? -14 : 150) : -12;
+      const { told: [box], all } = says(name, { w, h, camY, camYf: camY }, age);
+      const beside = all.filter((f) => f.x < box[0] || f.y < box[1] || f.x + f.w > box[0] + box[2] || f.y + f.h > box[1] + box[3]);
+      expect(beside.length, `${name}, ${age} steps, ${w} wide`).toBe(0);
     }
   });
 
