@@ -3,10 +3,9 @@ import { TILE } from "@larshansen/pixelkit/config";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { DRESSED, flagsAt, forget, wornIn, type Worn } from "../alive/dressed";
 import { WARDROBE } from "../alive/wardrobe";
-import { pixels, type Frame } from "../alive/frames";
 import { newPlay } from "../game/play";
 import { SERPENT_STEPS, type Serpent } from "../game/serpent";
-import { fairSky, inStrips, rides } from "./gamlebyenHis";
+import { fairSky, rides } from "./gamlebyenHis";
 import { loadLevel } from "./index";
 import type { Boss, LevelDef, View } from "./types";
 
@@ -212,18 +211,15 @@ describe("the fair in the ruins (order 143)", () => {
     forget();
   });
 
-  // A large picture is made a step a frame (ADR 0103): cut in strips it is the same picture, every pixel once.
-  test("a picture cut in strips is the picture", () => {
-    look({});
-    const P = rides(WARDROBE);
-    const f = P.town.frame();
-    const all = (f: Frame, down: number, into: string[]) => (pixels(f, 1, f.x1, (x, y, c) => into.push(`${x},${y + down} ${c}`)), into);
-    const whole = all(f, 0, []);
-    const strips = inStrips(f, 5);
-    const cut: string[] = [];
-    for (const s of strips) all(s.f, s.down, cut);
-    expect(whole.length).toBeGreaterThan(5000);
-    expect(cut.sort()).toEqual(whole.sort());
-    for (const s of strips) for (let i = 1; i < s.f.runs.length; i += 4) expect(s.f.runs[i] >= 0 && s.f.runs[i] < s.f.y1).toBe(true);
+  // Each is written straight into a canvas's memory (`canvasOf`), which takes a colour one way only.
+  test("every colour of a picture is a plain #rrggbb", () => {
+    for (const box of [UP, SIDE]) {
+      look(box);
+      const P = rides(WARDROBE);
+      const all = [P.lamps, P.gate(0, true), P.gate(1, false), P.helmet, P.glasses, P.stave, P.castle(1), P.church(2), P.carousel, P.deck, P.old(3), P.horse(0, 8, 0, true, false), P.horse(1, 4, 1, false, false), P.mill, P.millFloor, P.stones, P.legs, P.wheel(0), P.tread(0), P.gondola(0), P.yoke, P.bowl, P.bust("bites"), P.whole("sits"), P.jib, P.tower, P.block(true), P.mason(false), P.gallery, P.duck(true, 0), P.target("round"), P.target(3), P.rampart, P.fun, P.pupil, P.ball(1, false), P.ball(1, true), P.hall(3), P.spinner(true), P.hump(0), P.car, P.head(0), P.town, P.shutter(1), P.grazing(0), P.child, P.balloon];
+      const odd = new Set<string>();
+      for (const p of all) for (const on of [true, false]) for (const c of p.pixels(on).c) if (c && !/^#[0-9a-f]{6}$/.test(c)) odd.add(c);
+      expect([...odd]).toEqual([]);
+    }
   });
 });

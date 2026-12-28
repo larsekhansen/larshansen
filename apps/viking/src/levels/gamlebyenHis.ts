@@ -183,8 +183,61 @@ interface How {
 }
 const rect = (l: number, b: number, r: number, t: number): XY[] => [[l, b], [r, b], [r, t], [l, t]];
 
-/** Pictures half made (`ahead`). */
+/** A picture by its name: its pixels are asked for the first time it is laid down, or some frames before that (`ahead`). */
+interface Made {
+  name: string;
+  make(): Pix;
+  rim: string | null;
+}
+/** Pictures half made. */
 const halves = new Map<string, Pix>();
+const painted = new Map<string, HTMLCanvasElement>();
+const inks = new Map<string, number>();
+/** A colour, `#rrggbb`, as a canvas has it in its memory. */
+const inkOf = (c: string) => {
+  let n = inks.get(c);
+  if (n === undefined) {
+    const v = Number.parseInt(c.slice(1), 16);
+    inks.set(c, (n = (0xff000000 | ((v & 255) << 16) | (v & 0xff00) | (v >> 16)) >>> 0));
+  }
+  return n;
+};
+/**
+ * A picture on a canvas of its own, a dark line round it as `framed` draws it, written pixel by pixel: 45,000 px laid as rectangles, as a frame is
+ * (`stamp`), were a first sight of 13 ms (ADR 0103).
+ */
+function canvasOf({ name, make, rim }: Made): HTMLCanvasElement {
+  const seen = painted.get(name);
+  if (seen) return seen;
+  const { w, h, c: px } = halves.get(name) ?? make();
+  halves.delete(name);
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  const data = g.createImageData(w, h);
+  const to = new Uint32Array(data.data.buffer);
+  const edge = rim ? inkOf(rim) : 0;
+  for (let y = 0, i = 0; y < h; y++)
+    for (let x = 0; x < w; x++, i++) {
+      const own = px[i];
+      if (own) to[i] = inkOf(own);
+      else if (rim && ((x > 0 && px[i - 1]) || (x + 1 < w && px[i + 1]) || (y > 0 && px[i - w]) || (y + 1 < h && px[i + w]))) to[i] = edge;
+    }
+  g.putImageData(data, 0, 0);
+  painted.set(name, c);
+  return c;
+}
+/** One frame's share of what is painted ahead; `DONE` where it is there already: ask the next. */
+const DONE = "done";
+type Step = () => void | typeof DONE;
+/** A picture made ahead: a large one its pixels in one frame, its canvas in the next; a small one in one. Where there is no page (the tests), nothing. */
+const steps = (of: () => Made, large: boolean): Step[] =>
+  [...(large ? [(m: Made) => void (halves.has(m.name) || halves.set(m.name, m.make()))] : []), (m: Made) => void canvasOf(m)].map((f) => () => {
+    if (typeof document === "undefined") return DONE;
+    const m = of();
+    return painted.has(m.name) ? DONE : f(m);
+  });
 /**
  * What stands still, one picture of all its parts (a frame that lays thirty pieces costs a millisecond): laid together the first time it stands so, and
  * copied after that. `half` px to each side of x, from `up` over y to `under` below it; `key` says what is to be seen.
@@ -212,47 +265,15 @@ function atRest(key: string, x: number, y: number, [half, up, under]: readonly [
   }
   ctx().drawImage(c, l - view.camX, t - view.camY);
 }
-/** As much of a picture as is copied in one frame, px: a large one laid on its canvas at once is a first sight of 13 ms (ADR 0103). */
-const PART = 18000;
-/** A frame in strips, each a picture of its own, and how far down it lies. Cut where a row begins. */
-const strips = new Map<Frame, readonly { f: Frame; down: number }[]>();
-export function inStrips(f: Frame, n: number) {
-  let list = strips.get(f);
-  if (!list) {
-    const rows = Math.ceil((f.y1 - f.y0) / n);
-    const cut = (row: number) => { let i = 0; while (i < f.runs.length && f.runs[i + 1] < row) i += 4; return i; };
-    strips.set(f, (list = Array.from({ length: n }, (_, k) => {
-      const down = f.y0 + k * rows;
-      const runs = f.runs.slice(cut(down), cut(down + rows));
-      for (let i = 1; i < runs.length; i += 4) runs[i] -= down;
-      return { f: { ...f, name: `${f.name} ${k}`, runs, y0: 0, y1: Math.max(1, Math.min(rows, f.y1 - down)) }, down };
-    })));
-  }
-  return list;
-}
-/** One frame's share of what is painted ahead: a picture to be copied once where nobody sees it, nothing, or `DONE`: it has been seen already, ask the next. */
-const DONE = "done";
-type Step = () => Frame | void | typeof DONE;
-/** The names of the pictures that have been laid down. */
-const laidDown = new Set<string>();
-/** A picture `w` x `h` made ahead, a step a frame: its pixels, its outline, and each strip copied; a small one in one step. */
-const steps = (name: () => string, w: number, h: number, half: () => void, frame: () => Frame): Step[] => {
-  const n = Math.ceil((w * h) / PART);
-  const list: (() => Frame | void)[] = w * h < PART / 3 ? [frame] : [half, ...(n > 1 ? [() => void frame()] : []), ...Array.from({ length: n }, (_, k) => () => (n > 1 ? inStrips(frame(), n)[k]?.f : frame()))];
-  return list.map((f) => () => (laidDown.has(name()) ? DONE : f()));
-};
 const flatSize = (side: number) => (upright() ? 1 : side);
 
 export function rides(his: His) {
   const { once, stamp } = his;
-  /** A picture laid down, in the strips it was made in. */
-  const laidOut = (f: Frame, [w, h]: readonly [number, number], x: number, y: number) => {
-    const n = Math.ceil((w * h) / PART);
-    if (typeof document === "undefined") return stamp(f, x, y);
-    laidDown.add(f.name);
-    if (!resting && (x + w <= view.camX || x >= view.camX + view.w)) return;
-    if (n < 2) return stamp(f, x, y);
-    for (const { f: strip, down } of inStrips(f, n)) stamp(strip, x, y + down);
+  /** A picture laid down with its corner at (x, y): a copy of its canvas; where there is no page (the tests, which read the colours) as a frame. */
+  const laidOut = (m: Made, x: number, y: number) => {
+    if (typeof document === "undefined") return stamp(once(m.name, m.make, m.rim), x, y);
+    const c = canvasOf(m);
+    if (resting || (x + c.width > view.camX && x < view.camX + view.w)) ctx().drawImage(c, x - view.camX, y - view.camY);
   };
   const picture = (name: string, box: Box, draw: (e: Easel) => void, { side = SIDE, rim = "dark", low, deep }: How = {}): Picture => {
     const [l, b, r, t] = box;
@@ -289,14 +310,12 @@ export function rides(his: His) {
       for (const [x, y, w, c] of lamps) for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) his.put(p, x - 1 + i, y - 1 + j, on ? (i === w - 1 && j === w - 1 ? mix(c, "#ff9a6a", 0.25) : c) : night(i + j ? "#4a4452" : "#8a8494"));
       return p;
     };
-    const called = (on: boolean) => `fair ${name} ${size()} ${on} ${hourOf()}`;
-    const frame = (on = false) => once(called(on), () => { const p = halves.get(called(on)) ?? pixels(on); halves.delete(called(on)); return p; }, rim === "dark" ? night("#181420") : rim);
-    // (On its side a ride is a third as many pixels: how many strips it is cut in is asked for as it is made.)
-    const wide = () => [Math.ceil((r - l) * size()) + 2, Math.ceil((t - b) * size()) + 2] as const;
+    const made = (on: boolean): Made => ({ name: `fair ${name} ${size()} ${on} ${hourOf()}`, make: () => pixels(on), rim: rim === "dark" ? night("#181420") : rim });
     return {
-      box, draw, pixels, frame,
-      ahead: (on = false) => steps(() => called(on), ...wide(), () => void halves.set(called(on), pixels(on)), () => frame(on)),
-      at: (x, y, on = false) => { const k = size(); laidOut(frame(on), wide(), Math.round(x + l * k) - 1, Math.round(y - t * k) - 1); }
+      box, draw, pixels,
+      frame: (on = false) => { const m = made(on); return once(m.name, m.make, m.rim); },
+      ahead: (on = false) => steps(() => made(on), (r - l) * (t - b) * size() ** 2 > 6000),
+      at: (x, y, on = false) => { const k = size(); laidOut(made(on), Math.round(x + l * k) - 1, Math.round(y - t * k) - 1); }
     };
   };
 
@@ -426,7 +445,6 @@ export function rides(his: His) {
   const skins = new Map<string, Pix>();
   const skin = () => { const k = `${flatSize(0.5)} ${hourOf()}`; let p = skins.get(k); if (!p) skins.set(k, (p = castle(0).pixels(true))); return p; };
   const SAGS = [0.1, 0.26, 0.44, 0.62, 0.78, 0.9] as const;
-  const saggy = (n: number) => `fair castle sagging ${n} ${flatSize(0.5)} ${hourOf()}`;
   const sagged = (n: number): Pix => {
     const from = skin();
     const p = his.pix(from.w, from.h);
@@ -445,10 +463,9 @@ export function rides(his: His) {
     }
     return p;
   };
-  const sagging = (n: number): Frame => once(saggy(n), () => { const p = halves.get(saggy(n)) ?? sagged(n); halves.delete(saggy(n)); return p; }, night("#181420"));
-  const sagSize = () => [Math.ceil(184 * flatSize(0.5)) + 2, Math.ceil(204 * flatSize(0.5)) + 2] as const;
-  const sag = (n: number, x: number, y: number) => { const k = flatSize(0.5); laidOut(sagging(n), sagSize(), Math.round(x - 92 * k) - 1, Math.round(y - 204 * k) - 1); };
-  const sagAhead = (n: number) => [...(n ? [] : [() => void skin()]), ...steps(() => saggy(n), ...sagSize(), () => void halves.set(saggy(n), sagged(n)), () => sagging(n))];
+  const sagging = (n: number): Made => ({ name: `fair castle sagging ${n} ${flatSize(0.5)} ${hourOf()}`, make: () => sagged(n), rim: night("#181420") });
+  const sag = (n: number, x: number, y: number) => { const k = flatSize(0.5); laidOut(sagging(n), Math.round(x - 92 * k) - 1, Math.round(y - 204 * k) - 1); };
+  const sagAhead = (n: number): Step[] => [...(n ? [] : [() => void skin()]), ...steps(() => sagging(n), true)];
   /** `lit`: how many of its two windows have a candle in them. */
   const church = (lit: 0 | 1 | 2) => picture(`the church whole ${lit}`, [-92, 0, 92, 204], (e) => {
     const m = (c: string, u: number, dark = 0.92) => e.n(u > 0 ? mix(c, MOON, 0.18) : c, dark);
@@ -746,8 +763,12 @@ export function rides(his: His) {
     if (!turned) return flat;
     // Turned over in the air: the same picture, round its middle.
     const lying = (on: boolean) => { const k = `${flatSize(0.76)} ${hourOf()} ${on}`; let p = stars.get(k); if (!p) stars.set(k, (p = flat.pixels(on))); return p; };
-    const spun = (on = false) => once(`${name} ${flatSize(0.76)} ${hourOf()}`, () => { const p = lying(on); const m = Math.ceil(Math.hypot(p.w, p.h)); return his.turn(p, turned, p.w / 2, p.h / 2, m, m, m / 2, m / 2); }, night("#181420"));
-    return { ...flat, frame: spun, at: (x: number, y: number) => { const f = spun(); const k = flatSize(0.76); const m = Math.ceil(Math.hypot(Math.ceil(44 * k) + 2, Math.ceil(44 * k) + 2)); stamp(f, Math.round(x - m / 2), Math.round(y - 18 * k - m / 2)); } };
+    const spun = (): Made => ({ name: `${name} ${flatSize(0.76)} ${hourOf()}`, make: () => { const p = lying(false); const m = Math.ceil(Math.hypot(p.w, p.h)); return his.turn(p, turned, p.w / 2, p.h / 2, m, m, m / 2, m / 2); }, rim: night("#181420") });
+    return {
+      ...flat,
+      ahead: () => steps(spun, false),
+      at: (x: number, y: number) => { const k = flatSize(0.76); const m = Math.ceil(Math.hypot(Math.ceil(44 * k) + 2, Math.ceil(44 * k) + 2)); laidOut(spun(), Math.round(x - m / 2), Math.round(y - 18 * k - m / 2)); }
+    };
   };
 
   // 5. The shooting gallery, and the shields along a wall.
@@ -1354,30 +1375,32 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
   };
   const busts = (list: readonly (keyof typeof P.BUSTS)[]) => all(list, (n) => P.bust(n).ahead(lit));
   const poses = (Object.keys(P.POSES) as (keyof typeof P.POSES)[]).filter((h) => h !== "star");
+  /** A ride at rest laid together before it is in view (`atRest`): drawn once, far outside the picture. */
+  const together = (draw: Worn["draw"], age: number, t = 0): Step[] => [() => (typeof document === "undefined" ? DONE : void draw(view.camX + 4000, view.camY, age, t, { x: 0, y: 0 }))];
   // The gate goes at the first flag. The castle is in view by then, and on its side from the first step, with the carousel close behind it.
   const gateDark = [...P.stave.ahead(), ...P.gate(0, true).ahead(), ...P.lamps.ahead(), ...P.helmet.ahead(), ...P.glasses.ahead()];
-  const wayDown = all([0, 0.25, 0.5, 0.75, 1], (q) => P.gate(q, false).ahead());
-  const castleLit = [...all([2], (n) => P.castle(n).ahead(lit)), ...airOf(124, 0.5), ...all([1, 0], (n) => P.castle(n).ahead(lit))];
+  const wayDown = all([0, 0.25, 0.5, 0.75, 1], (q) => P.gate(q, false).ahead()).concat(together(gates, PAST));
+  const castleLit = [...all([2], (n) => P.castle(n).ahead(lit)), ...airOf(124, 0.5), ...all([1, 0], (n) => P.castle(n).ahead(lit)), ...[0, 35, 105].flatMap((t) => together(castles, -1, t))];
   const carouselLit = [...all(upTo(4), (n) => P.old(n).ahead()), ...airOf(124, SIDE), ...P.carousel.ahead(lit), ...P.deck.ahead(lit), ...all(upTo(6), (n) => P.horse(n % 3, 8, 0, true, n > 2).ahead(lit))];
   const queue: Step[] = [
     ...(upright() ? [...gateDark, ...castleLit, ...wayDown, ...carouselLit] : [...castleLit, ...carouselLit, ...gateDark, ...wayDown]),
     // The wheel as it stands until the third flag.
-    ...airOf(142, 0.46), ...P.legs.ahead(lit), ...P.wheel(0).ahead(lit), ...all(upTo(3), (n) => P.gondola(n).ahead(lit)), ...P.yoke.ahead(lit), ...P.bowl.ahead(lit), ...busts(["great", "bites"]),
+    ...airOf(142, 0.46), ...P.legs.ahead(lit), ...P.wheel(0).ahead(lit), ...all(upTo(3), (n) => P.gondola(n).ahead(lit)), ...P.yoke.ahead(lit), ...P.bowl.ahead(lit), ...busts(["great", "bites"]), ...together(wheels, -1),
     ...P.church(0).ahead(), ...all(upTo(P.SAGS.length), P.sagAhead), ...all([1, 2] as const, (n) => P.church(n).ahead()),
     ...P.mill.ahead(), ...P.millFloor.ahead(), ...P.stones.ahead(), ...all(upTo(6), (n) => P.horse(n % 3, 8, 0, false, n > 2).ahead()), ...all(upTo(5), (k) => all(upTo(3), (n) => P.horse(n, 4, k - 1, false, false).ahead())), ...all(upTo(5), (k) => P.horse(0, 4, k - 1, false, true).ahead()),
     ...all(upTo(P.TURN), (n) => P.wheel(n).ahead(lit)), ...busts(["sees", "away", "hides", "peeks"]), ...upTo(6).map((): Step => () => (ripplesSoon(upright() ? DEEP.tall : DEEP.wide) ? undefined : DONE)),
-    ...airOf(140, 0.6, 0.7), ...P.gallery.ahead(lit), ...P.duck(false, 0).ahead(lit), ...P.target("round").ahead(lit),
-    ...P.legs.ahead(), ...P.jib.ahead(), ...P.tower.ahead(), ...all([lit, unlit], (n) => P.block(n).ahead()), ...all([lit, unlit], (n) => P.mason(n).ahead()), ...all(upTo(P.TREAD), (n) => P.tread(n).ahead()), ...all(upTo(3), (n) => P.gondola(n).ahead()), ...P.bust("sees").ahead(), ...P.bowl.ahead(), ...all(poses, (h) => P.whole(h).ahead()), ...upTo(8).map((n) => () => P.whole("star", n * 45).frame()),
-    ...airOf(128, 0.52), ...P.fun.ahead(lit), ...all([0, 1, 2], (n) => P.ball(n, false).ahead(lit)), ...P.pupil.ahead(lit), ...P.spinner(false).ahead(lit),
+    ...airOf(140, 0.6, 0.7), ...P.gallery.ahead(lit), ...P.duck(false, 0).ahead(lit), ...P.target("round").ahead(lit), ...together(galleries, -1),
+    ...P.legs.ahead(), ...P.jib.ahead(), ...P.tower.ahead(), ...all([lit, unlit], (n) => P.block(n).ahead()), ...all([lit, unlit], (n) => P.mason(n).ahead()), ...all(upTo(P.TREAD), (n) => P.tread(n).ahead()), ...all(upTo(3), (n) => P.gondola(n).ahead()), ...P.bust("sees").ahead(), ...P.bowl.ahead(), ...all(poses, (h) => P.whole(h).ahead()), ...all(upTo(8), (n) => P.whole("star", n * 45).ahead()),
+    ...airOf(128, 0.52), ...P.fun.ahead(lit), ...all([0, 1, 2], (n) => P.ball(n, false).ahead(lit)), ...P.pupil.ahead(lit), ...P.spinner(false).ahead(lit), ...together(houses, -1),
     ...P.rampart.ahead(), ...P.target("round").ahead(), ...P.target("edge").ahead(), ...all(P.TARGETS.map((_, i) => i), (n) => P.target(n).ahead()), ...all([0, 1], (n) => P.duck(true, n).ahead()),
-    ...airOf(170, 0.6, 0.6), ...all(upTo(P.HUMPS.length), (n) => P.hump(n).ahead(lit)), ...P.car.ahead(lit), ...all(upTo(13), (n) => P.head((n - 6) * 15).ahead(lit)),
-    ...P.fun.ahead(), ...P.pupil.ahead(), ...all([0, 1, 2], (n) => P.ball(n, true).ahead()), ...all(upTo(4), (n) => P.hall(n).ahead()), ...P.spinner(true).ahead(),
+    ...airOf(170, 0.6, 0.6), ...all(upTo(P.HUMPS.length), (n) => P.hump(n).ahead(lit)), ...P.car.ahead(lit), ...all(upTo(13), (n) => P.head((n - 6) * 15).ahead(lit)), ...together(coasters, -1),
+    ...P.fun.ahead(), ...P.pupil.ahead(), ...all([0, 1, 2], (n) => P.ball(n, true).ahead()), ...all(upTo(4), (n) => P.hall(n).ahead()), ...P.spinner(true).ahead(), ...together(galleries, PAST), ...together(houses, PAST),
     ...all(upTo(P.HUMPS.length), (n) => P.hump(n).ahead()), ...P.car.ahead(), ...all(upTo(13), (n) => P.head((n - 6) * 15).ahead()),
     ...P.town.ahead(), ...all(upTo(4), (n) => P.shutter(n).ahead()), ...P.grazing(0).ahead(), ...P.child.ahead(), ...P.balloon.ahead()
   ];
   let asked = 0;
-  const next = (): Frame | void => {
-    while (asked < queue.length) { const f = queue[asked++](); if (f !== DONE) return f; }
+  const next = () => {
+    while (asked < queue.length && queue[asked++]() === DONE);
   };
   /** Each ride's share of the frames: the queue is one, and is through it when the last of them is asked. */
   const AHEAD = Array.from({ length: Math.ceil(queue.length / 7) }, () => next);
