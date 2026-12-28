@@ -673,15 +673,21 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   };
 
   // 2. The hand, that takes what lies under it.
-  /** The crate with his arm comes down on its cables as the viking comes up in the hoist: seen from the quay it is not there yet. */
-  const lowered = () => Math.max(0, Math.round((view.camY - lift() - (upright() ? 166 : 190)) * (upright() ? 1.3 : 2.6)));
+  /**
+   * The crate with his arm comes down on its cables as the viking comes up in the hoist: seen from the quay it is not there yet.
+   * From the camera before it is rounded, and down for good a little before the camera rests: two roundings that step in different frames,
+   * made larger here, shook it by two pixels.
+   */
+  const lowered = () => Math.max(0, Math.round((view.camYf - 0.6 * RISE.now - (upright() ? 172 : 194)) * (upright() ? 1.35 : 2.7)));
   const rubble = (x: number, y: number, less: number) => { const k = size(); for (let i = 0; i < 18 * k; i++) { const h = Math.round((12 - less) * k * Math.sqrt(1 - (i / (18 * k)) ** 2)); for (const s of [-1, 1]) R(Math.round(x - 32 * k) + s * i * 2, y - h, 2, h, s < 0 ? "#7a6a72" : (i * 7) % 5 < 2 ? "#d0a68c" : "#a88a82"); } };
   const hands: Worn["draw"] = (x, y, age, t) => {
     const k = size();
-    says(x, y, 92 * k + 8, 128 * k, 40);
     const high = lowered();
+    // The rubble and the man are on the ground all the time.
+    const ground = y + high;
+    says(x, y, 92 * k + 8, 128 * k, 40 + high);
     if (high > 0) for (const u of [16, 58]) R(Math.round(x + u * k), y - 400, 1, 400 - Math.round(44 * k), "#d8b8a4");
-    if (age < 0) { P.hand.at(x, y); if (!high) rubble(x, y, 0); }
+    if (age < 0) { P.hand.at(x, y); rubble(x, ground, 0); }
     else {
       const shut = age >= 40;
       const lift = Math.round(smooth((age - 46) / 40) * 5 * k);
@@ -690,13 +696,13 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
         within(x - 70 * k, y - 140 * k, 70 * k + cut, 300 * k, () => P.hand.at(x, y));
         within(x + cut, y - 140 * k, 70 * k - cut, 300 * k, () => P.digger(false).at(x, y));
       } else P.digger(shut).at(x, y);
-      rubble(x, y, shut ? 5 : 0);
+      rubble(x, ground, shut ? 5 : 0);
       if (shut) for (let i = 0; i < 7; i++) R(Math.round(x + (-38 + i * 2.6) * k), Math.round(y - (17 + rnd(i, 1) * 6) * k - lift * 0), 3, 2, i % 2 ? "#d0a68c" : "#7a6a72");
       // His nails, one after another.
       if (!view.reduced) for (const [i, u] of [-54, -40, -26, -13].entries()) { const q = age - 14 - i * 5; if (q >= 0 && q < 30) R(Math.round(x + u * k + (i - 1.5) * q * 0.3), Math.round(y - 18 * k - q * 1.5 + fell(q) * 1.4), 3, q % 8 < 4 ? 5 : 2, i % 2 ? "#ff9ad2" : E.hotPink); }
     }
     shards(x + 10 * k, y - 50 * k, 90 * k, 50 * k, age, 12, PATINA.slice(1));
-    if (!high) man(x + 78 * k, y, looksOn(age, t + 90, 40, 96));
+    man(x + 78 * k, ground, looksOn(age, t + 90, 40, 96));
   };
 
   // 3. The robe, let go a bay at a time.
@@ -902,11 +908,14 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   const LEGS_DOWN = (swing: number) => once(`legs ${swing}`, () => { const p = his.pix(12, 11); his.rows(p, 1, 1, ["..tttTTT..", "..tt..TT..", "..tt..TT..", ...(swing ? [".tt...TT..", ".bb...bbb."] : ["..tt..TT..", "..bbb.bbb."])], CLOTH); return p; }, "#2c2433");
   const beam: Worn["draw"] = (x, to, age, t) => {
     if (age < 0) return;
-    // They come up from behind the roof as the head goes down there, and stay for the evening.
-    const y = to + (view.reduced ? 0 : Math.round(130 * (1 - smooth((age - 40) / 110))));
+    // They come up from behind the roof as the head goes down there, and stay for the evening. (On its side there is no roof before them:
+    // they come from under the picture.) The cables are let down for them first.
+    const y = to + (view.reduced ? 0 : Math.round((upright() ? 140 : 180) * (1 - smooth((age - 40) / 110))));
+    const paid = view.reduced ? 1 : clamp(age / 38);
     const rune = since(9, 265 * 16 + 8, 3 * 16);
     says(x, y, 48, y - Math.min(24, y - 40) + 4, 20);
-    for (const s of [-34, 34]) R(x + s, Math.min(24, y - 40), 1, y - Math.min(24, y - 40), "#d8b8a4");
+    for (const s of [-34, 34]) R(x + s, Math.min(24, y - 40), 1, Math.round((y - Math.min(24, y - 40)) * paid), "#d8b8a4");
+    if (paid < 1) return;
     R(x - 42, y, 84, 2, "#b0705c");
     R(x - 42, y + 2, 84, 3, "#7c4a4c");
     R(x - 42, y + 5, 84, 1, "#b0705c");

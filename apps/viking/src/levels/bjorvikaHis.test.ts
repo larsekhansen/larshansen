@@ -94,7 +94,7 @@ describe("the statue in the harbour (order 142)", () => {
       for (const n of ["boot", "hand", "robe", "tablet", "crown", "arm", "head"]) {
         const w = his.get(n)!;
         const y = typeof w.y === "function" ? w.y() : w.y;
-        look({ ...size, camX: w.x - 200, camY: y - 300 });
+        look({ ...size, camX: w.x - 200, camY: y - 300, camYf: y - 300 });
         const ys = fills(() => w.draw(w.x, y, -1, 100, { x: 0, y: 0 }, 0)).filter((f) => f.w > 2);
         expect(Math.max(...ys.map((f) => f.y + f.h)) - Math.min(...ys.map((f) => f.y)), n).toBeGreaterThan(least);
       }
@@ -123,7 +123,7 @@ describe("the statue in the harbour (order 142)", () => {
     const w = his.get("himself")!;
     for (const size of [UP, SIDE]) {
       const feet = (x: number, t: number) => {
-        look({ ...size, camX: Math.round(x - size.w * 0.38), camY: size === UP ? -12 : 40 });
+        look({ ...size, camX: Math.round(x - size.w * 0.38), camY: size === UP ? -12 : 40, camYf: size === UP ? -12 : 40 });
         view.camXf = view.camX;
         const y = typeof w.y === "function" ? w.y() : w.y;
         const f = fills(() => w.draw(w.x, y, -1, t, { x, y: 146 }, 0));
@@ -167,6 +167,35 @@ describe("the statue in the harbour (order 142)", () => {
     expect(sunX()).toBe(0.7);
     expect(fills(() => { farStatue(g, { x: 164, y: 66 }, 300); ferry(g, 300); eveningLights(9000); })).toEqual([]);
     DRESSED.on = true;
+  });
+
+  test("nobody of the crew comes out of nothing: four rise from under the picture, and one stands where he stands while the hand is lowered to him", () => {
+    const beam = his.get("beam")!;
+    // On its side at the ninth flag: until the beam is on its way there is nothing in the picture but the cables let down for it.
+    look({ ...SIDE, camX: beam.x - 150, camY: 55, camYf: 55 });
+    const to = typeof beam.y === "function" ? beam.y() : beam.y;
+    let paid = 0;
+    for (let age = 0; age < 40; age++) {
+      const all = fills(() => beam.draw(beam.x, to, age, age, { x: 0, y: 0 }, 0));
+      expect(all.filter((f) => f.c !== "#d8b8a4" && f.y < view.h), `at ${age}`).toEqual([]);
+      const long = Math.max(...all.filter((f) => f.c === "#d8b8a4").map((f) => f.h), 0);
+      expect(long - paid, `at ${age}`).toBeLessThan(12);
+      paid = long;
+    }
+    const hand = his.get("hand")!;
+    for (const size of [UP, SIDE]) {
+      const feet = new Set<number>();
+      const hangs = new Set<number>();
+      for (const cam of [100, 150, 168, 175, 200, 240, 300]) {
+        look({ ...size, camX: hand.x - 100, camY: cam, camYf: cam + 0.4 });
+        const y = typeof hand.y === "function" ? hand.y() : hand.y;
+        const vest = fills(() => hand.draw(hand.x, y, -1, 0, { x: 0, y: 0 }, 0)).filter((f) => f.c === "#e8743c");
+        feet.add(Math.max(...vest.map((f) => f.y + f.h)) + cam);
+        hangs.add(y);
+      }
+      expect(feet.size).toBe(1);
+      expect(hangs.size).toBeGreaterThan(2);
+    }
   });
 
   test("with reduced motion he stands still, and nothing of the evening moves", () => {

@@ -21,6 +21,7 @@ import { NOTICE, noticeOf, part, seenFrame, type Poses } from "../alive/notice";
 import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { plane } from "../alive/depth";
 import { across, cast, cover, farAt, foot, glow, lamps, lay, onlyWater, pools, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave, type Lit } from "../alive/falling";
+import { RISE } from "../alive/midground";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 
@@ -247,6 +248,16 @@ export const BJORVIKA_RULES = { COLS, ROWS };
 const CAM_Q = G * TILE - 112;
 /** World y for something at screen y `s` with the camera on the quay: as he climbs, the view below opens. */
 const fy = (s: number) => s + view.camY + (CAM_Q - view.camY) * 0.16;
+/**
+ * The horizon for what stands on the sky's own canvas. By `fy` it trembled a pixel as the camera came to rest, for the camera and the climb are
+ * rounded in different frames: here neither is, and the row gives way only when it is well past the half.
+ */
+const shore = () => {
+  const y = 96 + (CAM_Q - view.camYf - (view.reduced ? 0 : 0.88 * RISE.now - Math.round(0.88 * RISE.now))) * 0.16;
+  if (Math.abs(y - shoreRow) > 0.8) shoreRow = Math.round(y);
+  return view.camY + shoreRow;
+};
+let shoreRow = 96;
 
 /** The far shore across the fjord, low hills, lights coming on; the fjord below to the bottom, deeper further down, its glints and the town's lights on it. */
 function far(v: View) {
@@ -874,7 +885,7 @@ const FALLS: LevelDef["falls"] = {
     air(l) {
       const at = sun(l, { x: sunX(), up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
       // Before the sun and behind the hills, on the sky's own canvas: the statue that is up already (order 142).
-      farStatue(l.stage.g, at, farAt(l, 0.12, () => fy(96)));
+      farStatue(l.stage.g, at, farAt(l, 0.12, shore));
       if (!l.keep?.has(0.12)) {
         const y = farAt(l, 0.12, () => fy(96));
         // The towers stand on their heads in the still water, and the farther down the more of them is the evening's.
