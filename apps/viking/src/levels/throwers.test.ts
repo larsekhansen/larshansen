@@ -33,6 +33,8 @@ const beat = (e: Enemy) => {
   return Array.from({ length: n }, (_, i) => from + i);
 };
 const free = (e: Enemy) => beat(e).filter((t) => !windingUp(e, t) && untilThrow(e, t) > 0);
+/** What it shows, run by run. A pose is made once and named by whoever draws it first (`poseFrame`): here ("slinger weighs") or a test that goes
+ * through `SEEING` ("slinger, weighing"), so the names asked for are what the two have in common. */
 const kinds = (e: Enemy, at: (e: Enemy, t: number) => Frame, names: [RegExp, string][]) => {
   const said = free(e).map((t) => { const n = at(e, t).name; return names.find(([r]) => r.test(n))?.[1] ?? "looks"; });
   return { said, runs: said.filter((n, i) => n !== said[i - 1]) };
@@ -43,7 +45,7 @@ describe("the slingers and the ring-throwers have seen him (order 143)", () => {
     posed.as = LOOK as never;
     expect(slingers.length).toBe(3);
     for (const e of slingers) {
-      const { said, runs } = kinds(e, slingerFrameAt, [[/digs/, "digs"], [/weighs/, "weighs"]]);
+      const { said, runs } = kinds(e, slingerFrameAt, [[/digs/, "digs"], [/weigh/, "weighs"]]);
       expect(runs).toEqual(["looks", "digs", "weighs"]);
       expect(said.indexOf("digs")).toBe(STONES_OF_HIS.looks - 1);
       expect(said.indexOf("weighs")).toBe(STONES_OF_HIS.digs - 1);
