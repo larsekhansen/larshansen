@@ -70,20 +70,25 @@ export const flagOf = (x: number) => {
 };
 /** How long ago flag `i` or a later one freed a thing at (x, y) of the world, in steps: less than nought, not yet; `PLAIN`, long since. */
 export function since(i: number, x: number, y: number): number {
-  if (!DRESSED.on) return -1;
+  const age = reached(i, x, y);
+  return age < 0 ? -1 : age;
+}
+/** The same, but once the flag is touched and the ring is on its way, less than nought by the steps it still needs; and without end before that. */
+function reached(i: number, x: number, y: number): number {
+  if (!DRESSED.on) return -Infinity;
   // Before Loki has been (order 128): the quay of any day.
   if (ring.calm(x, y)) return PLAIN;
-  let best = -1;
+  let best = -Infinity;
   const reach = (at: number, fx: number, fy: number) => {
     const wait = view.reduced ? 0 : Math.max(0, Math.hypot(x - fx, y - fy) - START) / SPEED;
-    best = Math.max(best, now.t - at - wait);
+    if (now.t >= at) best = Math.max(best, now.t - at - wait);
   };
   for (let k = i; k < now.flags.length; k++) {
     const f = now.flags[k];
     if (f.raisedAt !== null) reach(f.raisedAt, f.x + 4, f.bottom - 30);
   }
   if (now.rune) reach(now.rune.at, now.rune.x, now.rune.y);
-  return best < 0 ? -1 : best;
+  return best;
 }
 
 /** With reduced motion, while a piece fades: its lights are neither its old ones nor its new. */
@@ -127,14 +132,19 @@ export interface Worn {
   dark?: boolean;
   /** One of many that hang on the way between two flags (order 137): it goes with its flag, but the one he sees go there is another. */
   way?: boolean;
+  /** It says where it draws (`marks`), so its layer's haze and hour go no further than that (order 141): every one on the layer must, or none. */
+  marked?: boolean;
   /** How far it reaches to each side, coming off too. */
   half: number;
   /** The steps until it is itself again and still. */
   ends: number;
   /** Its pictures, made one a frame before they are wanted; one that is long to make may have a part of the work done in a frame before, and give nothing. */
   ahead?: readonly (() => Frame | void)[];
-  /** Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step; `me` the viking's middle, for one who sees him. */
-  draw(x: number, y: number, age: number, t: number, me: View["him"]): void;
+  /**
+   * Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step; `me` the viking's middle, for one who sees him; `soon`, the steps
+   * the ring still needs to it once its flag is touched, for who comes for it and must be on the way by then (order 141), else nought.
+   */
+  draw(x: number, y: number, age: number, t: number, me: View["him"], soon?: number): void;
 }
 
 const lists = new Map<LevelDef, readonly Worn[]>();
@@ -165,6 +175,11 @@ const ageOf = (w: Worn) => {
   const p = ringPlace(w);
   return since(w.flag, p.x, p.y);
 };
+const soonOf = (w: Worn) => {
+  const p = ringPlace(w);
+  const age = reached(w.flag, p.x, p.y);
+  return age < 0 && age > -Infinity ? -age : 0;
+};
 
 /** The pieces on one layer, those in view, onto the canvas that is the target. */
 export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false, dark = false) {
@@ -186,7 +201,7 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false,
       view.camY -= down;
     }
     const foot = y;
-    worn(ageOf(w), (age) => w.draw(x, foot, age, t, now.him));
+    worn(ageOf(w), (age) => w.draw(x, foot, age, t, now.him, soonOf(w)));
   }
   view.camY = camY;
 }
@@ -201,6 +216,17 @@ export function lateWorn(stage: Stage, def: LevelDef, v: View) {
 
 /** Over the dark of a wood, on the street's canvas: his lamps in it (`dark`). The level calls it from its own night. */
 export const nightWorn = (def: LevelDef, t: number) => drawWorn(def, 1, t, false, true);
+
+/** Where on the screen the marked pieces of this pass have drawn. */
+const box = { x0: 0, y0: 0, x1: 0, y1: 0 };
+/** Something is drawn at (x, y) of the world, `w` by `h`. */
+export function marks(x: number, y: number, w: number, h: number) {
+  const [sx, sy] = [x - view.camX, y - view.camY];
+  if (sx < box.x0) box.x0 = sx;
+  if (sy < box.y0) box.y0 = sy;
+  if (sx + w > box.x1) box.x1 = sx + w;
+  if (sy + h > box.y1) box.y1 = sy + h;
+}
 
 /** On the near layer's canvas, once the layer is drawn: its pieces, in its haze and its hour. */
 export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet<number>) {
@@ -224,7 +250,22 @@ export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet
   });
   if (!inView) return;
   const was = ctx();
-  stage.pass(stage.depth(0.4), () => drawWorn(def, 0.4, v.t), v.sky.phase, hazeOf(def)[2] * HAZED, farAirOf(def, v.sky.phase));
+  const onto = stage.depth(0.4);
+  const to: CanvasRenderingContext2D[] = [];
+  stage.pass(onto, () => {
+    Object.assign(box, { x0: view.w, y0: view.h, x1: 0, y1: 0 });
+    drawWorn(def, 0.4, v.t);
+    if (!list.every((w) => w.marked)) return;
+    // The pass hazes, tints and copies the whole view: here no more of it than there is something in.
+    to.push(onto, ctx());
+    for (const g of to) {
+      g.save();
+      g.beginPath();
+      g.rect(Math.floor(box.x0) - 1, Math.floor(box.y0) - 1, Math.max(0, Math.ceil(box.x1 - box.x0) + 3), Math.max(0, Math.ceil(box.y1 - box.y0) + 3));
+      g.clip();
+    }
+  }, v.sky.phase, hazeOf(def)[2] * HAZED, farAirOf(def, v.sky.phase));
+  for (const g of to) g.restore();
   target(was);
 }
 /** His things stand out a little from what they are on: this much of their layer's haze. */

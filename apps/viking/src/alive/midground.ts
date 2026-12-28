@@ -3,6 +3,7 @@ import { WHITE } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
+import { DRESSED } from "./dressed";
 import { deckAt, openAt, streetAt, streetLine, surfaceAt, wetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
@@ -38,6 +39,11 @@ export interface Midground {
   sink?: number;
   /** Where along the level (world x, art pixels) it stands, when not all of it: a tunnel has none. */
   spans?: readonly (readonly [number, number])[];
+  /**
+   * Where along its row (its own pixels over its share of the camera's speed: world x, about) nothing of it stands since Loki dressed the city up
+   * (order 141): his things, and what the birds do there, are farther off and would be seen in pieces behind it. With `?undressed` it all stands.
+   */
+  stage?: Stage;
   /** The colour of the bank it stands on (the level's ground's top where it starts unless said). */
   bank?: string;
   /**
@@ -46,6 +52,10 @@ export interface Midground {
    */
   farther?: { kinds: readonly MidKind[]; gap?: number };
 }
+
+/** Stretches kept free for what is farther off (order 141). */
+export type Stage = readonly (readonly [number, number])[];
+export const offStage = (stage: Stage | undefined, x0: number, x1: number) => DRESSED.on && !!stage?.some(([a, b]) => x1 > a && x0 < b);
 
 /** The farther row's share of the camera's speed (order 103). */
 export const FARTHER = 0.5;
@@ -532,6 +542,7 @@ export function midPlaced(def: Grounded & { id: string }, m: Midground, map: Til
   const sink = m.sink ?? 4;
   const out: MidPlaced[] = [];
   for (const p of midPieces(def.id, m, map.width)) {
+    if (offStage(m.stage, p.x / MID, (p.x + p.w) / MID)) continue;
     const x = p.x - o;
     if (x + p.w < 0) continue;
     if (x > view.w) break;

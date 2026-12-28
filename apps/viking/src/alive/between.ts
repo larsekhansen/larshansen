@@ -2,7 +2,7 @@ import { ctx, layerOrigin, light, seeded, view } from "@larshansen/pixelkit/pain
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
-import { EASE, clearance, cutRow, deckCut } from "./midground";
+import { EASE, clearance, cutRow, deckCut, offStage, type Stage } from "./midground";
 import { streetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
@@ -44,6 +44,8 @@ export interface Between {
   snow?: boolean;
   /** Where along the level (world x) it stands, when not all of it. */
   spans?: readonly (readonly [number, number])[];
+  /** As the mid-ground's (order 141): where nothing of either row stands since Loki dressed the city up. */
+  stage?: Stage;
   /** A few things nearer still, at `NEARER` of the camera's speed: their kinds and their mean gap (220 unless said). */
   near?: { kinds: readonly BetweenKind[]; gap?: number };
   /** The lamp's metal and lantern, where the place's are its own (Oslo's dark green unless said). */
@@ -312,7 +314,8 @@ export function betweenPlaced(def: Grounded & { id: string }, b: Between, map: T
   const o = Math.floor(layerOrigin(BETWEEN));
   const { row, near } = betweenPieces(def.id, b, map.width);
   const out: BetweenPlaced[] = [];
-  const place = (p: BetweenPiece, x: number) => {
+  const place = (p: BetweenPiece, x: number, share: number) => {
+    if (offStage(b.stage, p.x / share, (p.x + p.w) / share)) return;
     if (x + p.w + 2 < 0 || x - 2 > view.w) return;
     const wx = view.camX + x + p.w / 2;
     if (b.spans && !b.spans.some(([a, z]) => wx >= a && wx < z)) return;
@@ -323,9 +326,9 @@ export function betweenPlaced(def: Grounded & { id: string }, b: Between, map: T
     const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + 2));
     out.push({ p, x, foot: street + ROOT + 2, sunk, cut: deckCut(map, def, wx - p.w / 2, wx + p.w / 2, street) });
   };
-  for (const p of row) place(p, p.x - o);
+  for (const p of row) place(p, p.x - o, BETWEEN);
   // The nearer ones: where a canvas of their own would put them (their x in their own layer's pixels, as world x times their share).
-  for (const p of near) place(p, spedX(p.x / NEARER, NEARER, BETWEEN));
+  for (const p of near) place(p, spedX(p.x / NEARER, NEARER, BETWEEN), NEARER);
   return out;
 }
 

@@ -926,6 +926,8 @@ export interface Under {
    * darkens to `dark`. Where they are water's (`DEEP_WATER`), its lines are the water's depth strips, not a layer's joints.
    */
   deep?: Readonly<Record<string, readonly string[]>> | ((c: number, foot: string) => readonly string[] | undefined);
+  /** The tones for a column open to the map's foot (a run's hill, drawn by its level), in place of `dark`. */
+  open?(c: number): readonly string[] | undefined;
   /** What lies in the ground, drawn first (each tile of a column `depth` tiles under its surface, at its world x, y). */
   things?(c: number, depth: number, x: number, y: number): void;
   /** An old pipe laid along the level this many tiles under its surface, in these tones (its body, its lit top, its joints). */
@@ -994,7 +996,7 @@ export function underBand(map: TileMap, u: Under) {
   // Where the ground goes down through its own tones (order 46), a column's are its foot's material's; a pit's foot is the dark.
   const foot = (c: number) => map.tileAt(c, map.rows - 1);
   const deep = u.deep;
-  const tones = (c: number) => (deep && at(c) >= 0 ? (typeof deep === "function" ? deep(c, foot(c)) : deep[foot(c)]) ?? null : null);
+  const tones = (c: number) => (deep && at(c) >= 0 ? (typeof deep === "function" ? deep(c, foot(c)) : deep[foot(c)]) ?? null : u.open?.(c) ?? null);
   for (let c = c0; c <= c1; ) {
     const r = at(c) >= 0 ? at(c) : pit(c);
     const t = tones(c);
