@@ -1273,6 +1273,7 @@ function react(ev: Events) {
     sfx.play("gold");
     state.gold++;
     say(t.goldAnnounce);
+    kartArt?.before?.(progress.bracteates);
     saveProgress(findBracteate(progress, p.def.id));
   }
   let pole = false;

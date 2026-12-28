@@ -212,7 +212,8 @@ const LIT: Record<string, Record<string, string>> = {
     "skyline levels/kartArt": "about half the windows of each station's skyline",
     "longship levels/kartArt": "the longship's stern lantern",
     "lanterns levels/kartArt": "the lanterns along both viaducts",
-    "encoreStop levels/kartArt": "the encore's stop, its neon (the glamour's own) until seen"
+    "encoreStop levels/kartArt": "the encore's stop, its neon (the glamour's own) until seen",
+    "empty levels/kartGold": "the places on the map where a bracteate is missing, their faint rings (order 144; none found in this scene)"
   }
 };
 
@@ -226,7 +227,7 @@ const NAMED: Record<string, string> = {
   "#ffe2a0": "the sun's disc",
   "rgb(255, 214, 150)": "the highest and faintest band of the glow over that sun, in the sky (the census draws with reduced motion, and there it is in the picture since order 142)",
   "#fff0b0": "a torch's hot core, on its post",
-  "rgb(220, 228, 255)": "the empty rune slots' faint outline on the map (see-through)",
+  "rgb(220, 228, 255)": "the empty rune slots' faint outline on the map, and the places for the gold not found (see-through)",
   "rgb(223, 232, 255)": "the cold spot on Loki before the show (see-through)",
   "#ffffff": "the T sign's white and the ticks on the map's rune stones"
 };

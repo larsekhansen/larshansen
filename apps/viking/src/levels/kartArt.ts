@@ -21,6 +21,7 @@ import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
 import { rockets } from "../alive/rockets";
 import { ownLight } from "../alive/things";
+import { before, gold, landed } from "./kartGold";
 import { custom, drawProp, hash } from "../alive/ground";
 import { CONCRETE, leg } from "../alive/props";
 import { inTheGround, underBand } from "../alive/upright";
@@ -725,8 +726,8 @@ const ballBracket = (px: number, py: number) => {
   return null;
 };
 
-/** Behind a station: its place's skyline, and its rune stone above it: gold with a tick once the level is cleared. */
-function stationBack(i: number, cleared: boolean, clean: boolean, t: number, y: Shown) {
+/** Behind a station: its place's skyline, and its rune stone above it: gold with a tick once the level is cleared; and then where its bracteate is, or is not (order 144). */
+function stationBack(i: number, cleared: boolean, clean: boolean, t: number, y: Shown, found: readonly string[]) {
   const x = stationX(i);
   skyline(i, x, LINE_Y);
   skylineWinter(i, () => skyOf(i), x, LINE_Y, y.snow, SKY_W, SKY_H);
@@ -739,6 +740,8 @@ function stationBack(i: number, cleared: boolean, clean: boolean, t: number, y: 
     mirrorBall(x + 13, LINE_Y - 40, t, 7);
   }
   if (clean) waffle(x + 9, LINE_Y - 37);
+  // On 17 May over the flags, which fly where it hangs.
+  if (cleared) gold(i, x, LINE_Y - (y.flags ? 9 : 0), t, found, SLOT, SLOT_NIGHT);
 }
 
 /**
@@ -1143,14 +1146,16 @@ export function kartArt(progress: Progress, open: boolean): Art {
       porridge(v.doors.get("maze"), y.porridge);
       branch(v.sky.snow);
       LINE.forEach((l, i) => {
-        if (!two(i)) stationBack(i, cleared(i), progress.clean.includes(l.id), v.t, y);
-        else faintly(!open, () => stationBack(i, cleared(i), progress.clean.includes(l.id), v.t, y));
+        const back = () => stationBack(i, cleared(i), progress.clean.includes(l.id), v.t, y, progress.bracteates);
+        if (!two(i)) back();
+        else faintly(!open, back);
       });
       if (!open) gate();
       outdoorsJul(v, y.jul);
       flagsMay(v, cols, (i) => isOpen(progress, ORDER, i), y.flags);
       lineWinter(cols, y.snow);
     },
+    landed: (t) => landed(t, stationX),
     front(v) {
       boardsWinter(year(v).snow);
       if (complete) lanterns(v);
@@ -1176,6 +1181,7 @@ export function kartArt(progress: Progress, open: boolean): Art {
   };
 }
 kartArt.falls = KART_FALLS;
+kartArt.before = before;
 
 /**
  * The rows of the boards under the map's stations, in order along the line, each its centre and width (order 41): a board hangs in
