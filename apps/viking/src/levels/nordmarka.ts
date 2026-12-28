@@ -11,8 +11,9 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { EnemyDef } from "../game/enemies";
 import { TROLL, TROLL_RULES, TROLL_STEPS, clubBox, dawnNow, waveFronts, type Troll, type TrollDef } from "../game/troll";
 import { drawLook, drawLookShot } from "../render/looks";
-import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
-import { frame, paint } from "../alive/frames";
+import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
+import { frame, paint, type Piece } from "../alive/frames";
+import { part, type Poses } from "../alive/notice";
 import { flame, lampFlicker } from "../alive/things";
 import { eyes, outlined, plain } from "../render/sprite";
 import { tbaneDoor } from "../render/furniture";
@@ -186,6 +187,26 @@ const BAT: Looks = {
   idle: [batFrame("bat, gliding", "level"), batFrame("bat, gliding, lower", "level", 1)],
   move: [batFrame("bat, wings up", "up"), batFrame("bat, wings half up", "high"), batFrame("bat, wings out", "level"), batFrame("bat, wings down", "down")]
 };
+
+// Order 143: it has seen him (order 132). It is drawn from the front, so its eyes do the looking, and its ears: two white eyes in a wider face, that go
+// after him whichever way it flies.
+const batFace = (ears: readonly string[], eyes: readonly [string, string], mouth = "mmWmWmm"): Piece[] => [part([...ears, ".mmmmm.", ...eyes, mouth, "..dmd..", "...d..."], 5, 0), mark(["N...N"], 6, 0)];
+const EARS = { up: [".M...M."], long: [".M...M."], flat: ["......."] };
+const BAT_SEEN: Poses = {
+  legs: (k) => { const w = BAT_WING[["level", "up", "high", "level", "down"][k]]; const out = w.map((r) => r.slice(0, 5)); return [part(out, 0, 1), part(flip(out), 12, 1)]; },
+  level: batFace(EARS.up, ["melmelm", "melmelm"]),
+  up: batFace(EARS.up, ["mllmllm", "meemeem"]),
+  down: batFace(EARS.up, ["meemeem", "mllmllm"]),
+  back: batFace(EARS.up, ["mlemlem", "mlemlem"]),
+  backUp: batFace(EARS.up, ["mlemlem", "meemeem"]),
+  backDown: batFace(EARS.up, ["meemeem", "mlemlem"]),
+  start: [batFace(EARS.long, ["eelmlee", "eeemeee"], "mmlllmm"), batFace(EARS.up, ["melmelm", "melmelm"])],
+  startBack: [batFace(EARS.long, ["eelmlee", "eeemeee"], "mmlllmm"), batFace(EARS.up, ["mlemlem", "mlemlem"])],
+  flinch: [batFace(EARS.flat, ["mmmmmmm", "mllmllm"], ".mmmmm."), batFace(EARS.up, ["mmmmmmm", "melmelm"])],
+  pleased: [batFace(EARS.up, ["mlmmmlm", "lmlmlml"], "mWWWWWm"), batFace(EARS.up, ["mmmmmmm", "mllmllm"], "mWWWWWm")]
+};
+BAT.seen = BAT_SEEN;
+seeing({ bat: BAT });
 
 /** A heap of spruce needles, 18 x 10, lit at its top left and darker down its right, ants running over it in four frames. */
 const HEAP = Array.from({ length: 10 }, (_, r) =>

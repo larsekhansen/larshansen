@@ -941,9 +941,13 @@ export function besideTheRides(g: CanvasRenderingContext2D, a: number, risen: (c
       g.fillStyle = `rgba(10, 14, 32, ${q * a})`;
       g.fillRect(side < 0 ? x - 2 - i * 2 : x + i * 2, y, 2, down * TILE - (down > 2 ? i * 6 : 0));
     }
-    if (c === 138 && since(3, c * TILE, r * TILE) < 0) for (const [i, q] of [0.5, 0.42, 0.24, 0.1].entries()) {
+    // (By the courses of the wall, four pixels of it at a time: a light on stone, and not a bar.)
+    if (c === 138 && since(3, c * TILE, r * TILE) < 0) for (let k = 0; k < 11; k++) for (let i = 0; i < 6; i++) {
+      const q = 0.5 * (1 - i / 6) * (1 - k / 11) - ((i + k) % 2) * 0.03;
+      if (q < 0.03) continue;
       g.fillStyle = `rgba(255, 184, 220, ${q * a})`;
-      g.fillRect(x + i * 3, y, 3, 92 - i * 14);
+      g.fillRect(x + i * 3 + (k % 2), y + k * 8, 3, 7);
+      if (k % 2 && !i) g.fillRect(x, y + k * 8, 1, 7);
     }
   }
 }
