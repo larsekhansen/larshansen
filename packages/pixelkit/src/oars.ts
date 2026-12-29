@@ -37,8 +37,8 @@ function line(ax: number, ay: number, bx: number, by: number, color: string, thi
   for (let i = 0; i <= n; i++) R(Math.round(ax + ((bx - ax) * i) / n), Math.round(ay + ((by - ay) * i) / n), 1, thick, color);
 }
 
-/** One oar: its loom from the port, its blade flat while it holds him (with the shimmer as it warns), pulled up out of reach while it is off. */
-export function drawOar(o: Oar, step: number, wood: string = PALETTE.wood) {
+/** One oar: its loom from the port, its blade flat while it holds him (with the shimmer as it warns, unless the game has a sign of its own: `framed`), pulled up out of reach while it is off. */
+export function drawOar(o: Oar, step: number, wood: string = PALETTE.wood, framed = true) {
   const phase = timedPhase(step, o);
   const dark = mix(wood, INK, 0.4);
   // The port: a dark round hole with a lighter rim.
@@ -58,7 +58,7 @@ export function drawOar(o: Oar, step: number, wood: string = PALETTE.wood) {
   R(o.x, o.y + 2, o.w, 2, wood);
   R(o.x, o.y + 4, o.w, 1, dark);
   // With reduced motion the warning holds still instead of blinking, as a ledge's does (order 30).
-  if (phase === "warn" && (view.reduced || Math.floor(step / 8) % 2 === 0)) {
+  if (framed && phase === "warn" && (view.reduced || Math.floor(step / 8) % 2 === 0)) {
     R(o.x - 2, o.y - 2, o.w + 4, 2, SHIMMER);
     R(o.x - 2, o.y + 5, o.w + 4, 2, SHIMMER);
     R(o.x - 2, o.y - 2, 2, 9, SHIMMER);

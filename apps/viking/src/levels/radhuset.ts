@@ -3,7 +3,7 @@ import { keptStrips, seen } from "@larshansen/pixelkit/kept";
 import { osloClock } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
-import { BRICK, GLASS, GROUND, INK, LAMP, LAND, MASONRY, METAL, PAINT, PALETTE, ROOF, SHIMMER, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
+import { BRICK, GLASS, GROUND, INK, LAMP, LAND, MASONRY, METAL, PAINT, PALETTE, ROOF, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { WOOD_LEDGE, lampPool, type LedgeLook } from "@larshansen/pixelkit/props";
 import { STEEL, box as pbox, dot, lamp, prop, railing, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import { pen, sash } from "../alive/building";
@@ -411,7 +411,7 @@ function bellShape(x: number, y: number, w: number, note: number, swayOn: boolea
   });
 }
 
-/** A bell of the carillon on its beat: the rod it hangs from, the bell, the warning shimmer; gone, a faint outline waits. */
+/** A bell of the carillon on its beat: the rod it hangs from, the bell (about to go, its paint crumbles: `standTop`); gone, the hook at its rod's end waits. */
 function bell(i: number, v: View) {
   const bl = BELLS[i];
   const phase = timedPhase(v.t, bl);
@@ -420,23 +420,13 @@ function bell(i: number, v: View) {
   R(cx, bl.y - 40, 1, 40, METAL.chain);
   R(cx - 6, bl.y - 41, 13, 1, METAL.chain);
   if (phase === "off") {
-    for (let x = bl.x; x < bl.x + bl.w; x += 3) R(x, bl.y, 1, 1, mix(tone(BELL_BRONZE, 2), P.water, 0.5));
+    // (A dotted line at its height until order 146: it read as a thin floor.)
+    R(cx - 1, bl.y, 3, 1, METAL.chain);
+    R(cx - 1, bl.y + 1, 1, 2, METAL.chain);
     return;
   }
   const on = Math.abs(v.him.x - cx) < bl.w / 2 + 5 && Math.abs(v.him.y + 7 - bl.y) < 2;
   bellShape(bl.x, bl.y, bl.w, bl.note ?? 0, on || v.flourish !== null, v.t);
-  // Round a bell he can be on or get to with a jump (order 136): the others that go, far over him, only tremble.
-  const his = Math.abs(v.him.x - cx) < 6 * TILE && Math.abs(v.him.y + 7 - bl.y) < 4 * TILE;
-  if (his && phase === "warn" && (view.reduced || Math.floor(v.t / 8) % 2 === 0)) {
-    const x = bl.x - 2;
-    const y = bl.y - 2;
-    const w = bl.w + 4;
-    const h = 22;
-    R(x, y, w, 2, SHIMMER);
-    R(x, y + h - 2, w, 2, SHIMMER);
-    R(x, y, 2, h, SHIMMER);
-    R(x + w - 2, y, 2, h, SHIMMER);
-  }
 }
 
 /** The swinging bell: the same bell, its rod long, from a beam high over the middle roof. */
@@ -1469,7 +1459,6 @@ export const RADHUSET: LevelDef = {
     },
     front(v: View) {
       clockTowerFace();
-    edge: ["#eef3f2", "#1b242c"],
       townHallFaces();
       windows(162, 171, 16, 27, 3);
       windows(162, 171, 34, 45, 3);
@@ -1480,6 +1469,7 @@ export const RADHUSET: LevelDef = {
       fountain(v.t);
       for (const x of LAMPS) lampPool(x, SQUARE);
     },
+    edge: ["#eef3f2", "#1b242c"],
     ground: () => ({ top: GROUND.paving, dot: GROUND.pavingDot, fill: MASONRY.gatePost, kind: "paving" }),
     sky: (v, top) => skyBand(v, { ...UPRIGHT_SKY, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, UNDER),

@@ -2073,7 +2073,7 @@ export const BYGDOY: LevelDef = {
       else if (i === 1) balsaRaft(at, bareRaft(at) ? "hull" : "all");
       else reedBoat(at);
     },
-    timed: (i, v) => drawOar(OARS[i], v.t, M.oakLight),
+    timed: (i, v) => drawOar(OARS[i], v.t, M.oakLight, false),
     dressed: (his) => hisBygdoy(his, { floor: FLOOR, raft: (t) => carrierAt(RAFT, t), rig: (at) => balsaRaft(at, "rig") }),
     enemy(e, v) {
       if (!e.alive) return false;
