@@ -3737,6 +3737,7 @@ Before: `tools/review/o144/before.md`; after, with every number: `after.md`; sco
 - **What a yes to the jump costs** is counted for every level (`after.md`): three proved ways have to be timed anew (Akerselva, Stortinget, Nabolaget), hearts move by less than four tenths in any level, both ways, and no coin gets out of reach.
 - **After the answer the trial goes away,** whichever it is: ADR 0123, point 5, has the list of files.
 - **The line's map shows where the gold is** (`levels/kartGold.ts`), live for everybody: by each cleared station the bracteate he found, or a dashed empty ring. What he brings back falls into its ring while he looks, once.
+- **Issues**: #501 (what is left, and what a yes would mean). The answer to the trial belongs on #448 and #471.
 
 ## Known weak spots, as of order 16
 

@@ -112,6 +112,8 @@ Red team: uphold (3 to 3). Fixed step, latched input and a jump buffer are verif
 
 ## P3 Movement & physics feel: 3 of 5 (target 4, weight 3, confidence low)
 
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** A jump that keeps the speed of what it left exists now, but only behind an address (ADR 0123): straight up from the ferry he comes back to where he stood 564 times of 564, against 196 (`apps/viking/tools/review/o144/after.md`). The live game is as it was. The builder proposes 3.5 after a yes, if a thumb agrees, and the lead does too.
+
 **Held after order 98 (the lead, 15 December 2026): 3.** Since order 98: a dash that ends with his feet a pixel or two inside a bobbing raft settles him onto it, both bodies (before, a fifth to two fifths of the bob's phases let him fall through Langkaia's rafts); held by `rules.test.ts` at every phase. Held: a fall that was the game's fault is gone, but the gaps P3 is scored on (the jump's top, two gravities, tuning by a person) are untouched.
 
 **Moved after order 89 (the lead, 14 December 2026): 2.5 to 3.** Since order 89 (ADR 0071), in the snappy body: a head bump within 4 px of a ceiling's corner slides round it, a level dash goes over or under a corner of 4 px or less, and a fall within 3 px under a ledge he moves toward stands him on it, bounded by his own peak and by hazards (tested both ways); half gravity near the top of a held jump (27 to 32 steps in the air); every flight the world throws him into on his clock, the same arcs in space within 0.56 px. The red team's three faults (no corner correction, no apex ease, two gravities) are mended; G08 was done by order 78 (a jump pressed in a dash is kept, `KEEP` in `play.ts`). Not more: nobody has tuned either body by hand (G09), and a running jump is 10 px longer, which a hand may overshoot.
@@ -246,6 +248,8 @@ Decision: 2.5. RED: the view follows his y every frame so the world bobs on each
 
 ## S1 Core mechanics & systems: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The gold is on the map as well as in the header. The coins still only buy lives, and the waiting in the live game is as it was.
+
 **Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 3.5 to 3.** The loop is clear and the set pieces are good, but the coins only buy lives, enemies can be ignored, and in nine levels the test player stands still 30 % of the time or more. The 3 of the rubric still describes the game.
 
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** A clear new rule in every level; the skilling still changes no decision.
@@ -267,6 +271,8 @@ Red team: uphold (3 to 3). A rule per level that returns as a twist is real desi
 - **G61** (S1.3; impact 2, effort S): Not every timed or moving rule has been audited for a warning of 0.5 s or more.
 
 ## S2 Level design & spaces: 3 of 5 (target 4, weight 3, confidence low)
+
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** In the trial Rådhuset stands still for 19 % of the way instead of 47. In the live game nothing has changed, and eight other levels stand still for 30 % or more.
 
 **Held on 26 December 2026 (the lead, after order 134, PR #469): 3.** Nothing of a level's shape or difficulty is changed. The longest waits still wait for Lars's word (#448).
 
@@ -318,6 +324,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 - **G32** (S3; impact 3, effort S): No difficulty number comes from a person.
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
+
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The trial gives Rådhuset a course: a run, a ride with a view, a run. It is not in the live game, and the tower may have become too even.
 
 **Held on 28 December 2026 (the lead, after order 143, PR #497): 3.** The level has a course, from lit to dark to dawn, and the crossing, its slowest stretch, has somebody to look at for seven seconds. Nothing new to do, and no curve for the whole game.
 
@@ -406,6 +414,8 @@ Red team: uphold (3 to 3). Safe first level; controls taught in the device's wor
 - **G65** (S5.3; impact 2, effort M): Teaching leans on signs in words; the first screen is a text card.
 
 ## S6 Progression, reward & replay: 3 of 5 (target 3, weight 2, confidence medium)
+
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The line's map says which cleared stations still hide their gold, and what he brings back falls into its place while he looks (ADR 0124). That is a reason to go back and says where to. What the gold is for is as little as before, and nobody has been asked whether the empty rings are understood.
 
 Red team: lower (3.5 to 3). Its own 3-anchor says collectibles change little and no reward changes the play; ASSESS confirms both (skilling buys a life at 100; bracteates only recorded). The feather reopening old levels is ability progression, not reward. On phones the rune goal is folded out of sight during play.
 Decision: 3. RED: the model's own 3-anchor says collectibles change little and no reward changes the play, and ASSESS confirms both (progress.ts:2,22-32). Taken.

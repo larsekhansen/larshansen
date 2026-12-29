@@ -10,6 +10,19 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 144: keep him moving
+
+Order 144 (`orders/144-keep-him-moving.md`; branch `keep-moving`; built on 28 December, reviewed on 29 December, PR #500; ADR 0123 and 0124). An independent look at the whole game had said that it was getting prettier and not better to play, so the dressing stopped. Two questions about how he moves had waited for Lars since Christmas as text, and nobody can
+answer such a thing from text. So this round made them something to play: Rådhuset behind an address, where the ferry, the lift, the bells and the clock's hand come to him or wait for him, and where a jump on the ferry lands on the ferry. The way through takes 47 seconds instead of 73. What a yes would cost in every other level was counted before he was asked.
+Without the word in the address not a step is different.
+
+For everybody there is one new thing: on the line's map each cleared station shows the gold he found, or an empty ring where it is missing.
+
+What was learned: a ride that waits is only a ride whose clock stands still, so nothing else had to know. The first version cost the careless player nearly twice the hearts, and it was the measuring stick that was wrong: the old route walks to the very edge of each bell, because it had a second to do it in. And a jump that keeps the speed at take-off is not enough,
+for the ferry stops at the quay while he is in the air.
+
+What it left: the answer is Lars's (#448, #471); the rest is in #501.
+
 ## Order 143: the fair in the ruins
 
 Order 143 (`orders/143-the-fair-in-the-ruins.md`; branch `viking-fair`; built and reviewed on 28 December, PR #497; ADR 0122). Gamlebyen was the last level to dress. The old town burned and moved, and Loki has built a fair on what was left. It is night, and it is the first of his things that makes the night light. Each flag puts out one ride, and when
