@@ -2586,7 +2586,8 @@ apart from the effects. Nobody has heard it: every number is `tools/hear.ts`'s. 
   struck again). The bed's place is kept as the piece's (`bedLeft` beside `left` in `heard.ts`).
 - **A beaten boss**: `beatFight` in `heard.ts`; the sting per boss is `sting` in `fights.ts`.
 - **The three-way switch** is `choice` in `heard.ts` (the score's chunk): the card's button cycles all, effects only, off; off is the
-  site's own mute; effects only is `viking.music` "0". `?debug&sound=all|effects|none`. The first script only hands it the button.
+  site's own mute; effects only is `viking.music` "0". Since order 145 what is chosen, and the two volumes, are heard for three seconds also
+  under the pause card, and the bar's switch turned on brings the music back ([ADR 0127](../adr/0127-what-is-chosen-is-heard.md), #502). `?debug&sound=all|effects|none`. The first script only hands it the button.
 - **The tool**: `hear.ts --margins` (every level's coin, the hiss where swans are and over the serpent's fight, the bosses' voices,
   the stomp; broadband, as a phone's speaker plays both, and in the sound's own band), `--minute` reports the phone model, the
   limiter's work and the music's swing, and plays a run's sounds and the score frame by frame as the page does (`playedWith`: played
@@ -3752,6 +3753,8 @@ Before: `tools/review/o145/before.md`; after, with every number: `after.md`; sco
 - **Measured by**: `tools/first.ts`, which has two new ways: `--runs --laps` (a build by `tools/laps.ts`: each frame by drawer) and `--evening` (what one page holds after every level).
 - **Gamle Oslo's sky is made in the time a frame has over,** so two runs of the same build may differ there for some steps after a flag. To compare pictures along its route, hold the clock still (`performance.now`).
 - **The routes' tests ask that every number in the play is a number** (`numberless` in `game/bot.ts`; #443, item 5).
+- **Two things of the lead's went with it.** The sound's choice is heard under the pause card (ADR 0127, #502). And a player that has never been here
+  (`apps/viking/tools/player/`, asked for by Lars): a Claude that sees only the phone's screen, with hands as late as a person's, plays a level and says what it did not understand.
 
 ## Known weak spots, as of order 16
 

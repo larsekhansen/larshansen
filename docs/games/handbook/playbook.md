@@ -136,6 +136,8 @@ empty; a boy that looked like a teddy (Lars found that one).
 Read "departures, doubts, not fixed" twice. Anything that contradicts what Lars was told goes
 to him in plain words (the edge forgiveness did).
 
+**A newcomer, when the question is what somebody would understand** (since order 145): `bun apps/viking/tools/player/run.ts <dist> <out> --q='<query>&steps=0'` lets a Claude that has never seen the game play a level from the screen alone (its README says how to read it). For a round that changes what is said, taught or shown: two or three on the old build and as many on the new, and check what they say against `looks.jsonl`. Not beside anything that takes time by the clock.
+
 ## 4. Merge and deploy
 
 ```bash

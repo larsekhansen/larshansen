@@ -136,6 +136,7 @@ Lars before reversing one of his.
 | [0124](0124-the-map-shows-where-the-gold-is.md) | The map shows where the gold is: by each station he has cleared the bracteate he found, or a dashed empty ring where it is missing, and nothing by the others; no words; what he brings back falls into its place while he looks, once; all sixteen hang on a string |
 | [0125](0125-a-levels-own-pictures-go.md) | A level's own pictures go when he is two levels on: everything painted stands on a shelf that knows where he was when it was last asked for, one place lets go, what every level draws stays without anybody saying so, and a test finds canvases kept anywhere else (amends 0036) |
 | [0126](0126-a-canvas-knows-where-it-is-drawn-on.md) | A canvas knows where it is drawn on: haze, tint and copy go there and nowhere else, and what falls wholly beside it is not drawn; why no pixel changes, and what later drawing must hold to (amends 0101) |
+| [0127](0127-what-is-chosen-is-heard.md) | What is chosen for the sound is heard, also under the pause card: three seconds of it from each change, then held again; the bar's switch turned on brings the music back with it (amends 0075 and 0097) |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".
