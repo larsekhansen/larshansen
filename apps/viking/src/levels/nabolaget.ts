@@ -1927,7 +1927,7 @@ export const NABOLAGET: LevelDef = {
   signs: [
     {
       label: { nb: "Vålerenga", en: "Vålerenga" },
-      lines: { nb: ["Takene er glatte. Klessnorene er ikke til å henge på.", "Varmen fra pipene går rett opp."], en: ["The roofs are slippery. The washing lines are not for hanging on.", "The warm air from the chimneys goes straight up."] }
+      lines: { nb: ["Kveld på den gamle østkanten. Røyk som stiger, is på takene.", "La varmen bære deg opp. Klessnorene kaster deg høyere."], en: ["Evening on the old east side. Smoke rising, ice on the roofs.", "Ride the warm air up. The washing lines throw you higher."] }
     },
     {
       label: { nb: "Vålerenga kirke", en: "Vålerenga kirke" },
