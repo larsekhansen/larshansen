@@ -1,6 +1,7 @@
 import { ctx } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import { SHAPES } from "../render/sprite";
+import { Shelf } from "./shelf";
 
 // Pictures worked out as pixels and written in one go (order 125, ADR 0103), where they were painted a rectangle at a time: what a canvas is
 // told costs far more than what it holds.
@@ -38,6 +39,7 @@ export function written(px: Uint32Array, w: number, h: number) {
  * shape in it): the rim within two pixels of the shape, the near-black line within one, the shape. The outline alone and the shape alone are
  * made when they are first wanted, after dark. Null where a colour is see-through or a rectangle lies between pixels: those are painted.
  */
+SHAPES.kept = new Shelf();
 SHAPES.quick = (rects, colours, x0, y0, w, h, rim) => {
   const n = colours.length;
   const shape = new Uint32Array(w * h);

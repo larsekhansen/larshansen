@@ -5,6 +5,7 @@ import { COIN, ROLES } from "@larshansen/pixelkit/palette";
 import { FONT, fontPx, safeSides } from "@larshansen/pixelkit/text";
 import { drawGiftPlate, giftPlate, lettered, rowsOf } from "../render/lettering";
 import { skiPole } from "./things";
+import { Shelf, letGo } from "./shelf";
 
 // The gifts (order 109, ADR 0091, G101): the three things that change his hands, each staged as a moment of its own on order 83's
 // machinery (`alive/moments.ts`, ADR 0065). The world stops for a beat, the music and the bed fall away and a sting rises from the theme's
@@ -121,7 +122,7 @@ const FIGURES: Record<GiftKind, { w: number; h: number; draw: () => void }> = {
   feather: { w: 5, h: 9, draw: () => stamp(FEATHERS.black, 0, 0) },
   gold: { w: 5, h: 9, draw: () => stamp(FEATHERS.gold, 0, 0) }
 };
-const drawn = new Map<GiftKind, HTMLCanvasElement>();
+const drawn = new Shelf<GiftKind, HTMLCanvasElement>(letGo);
 /** The ink a figure is outlined in, large (the kit's outline ink): the pole's grey shaft reads against its light. */
 const OUTLINE = "#14121a";
 /**

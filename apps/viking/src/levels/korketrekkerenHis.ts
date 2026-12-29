@@ -4,6 +4,7 @@ import * as K from "@larshansen/pixelkit/swatches/sledge";
 import { DRESSED, FADE, PLAIN, nightWorn, since, wornIn, type Worn } from "../alive/dressed";
 import type { Frame } from "../alive/frames";
 import { inkOf, room, written } from "../alive/pixels";
+import { Shelf } from "../alive/shelf";
 import type { Pix } from "../alive/wig";
 import type { LevelDef, View } from "./types";
 
@@ -485,7 +486,7 @@ export function hisSnow(his: His, at: Places) {
   /** One of its pictures, and how it is laid with its corner at a place in the world. */
   type Laid = (x: number, y: number) => void;
   /** The ball's own pictures, by how large it is and how far round: made ahead of it, a few rows a step, and let go of once it has outgrown them. */
-  const balls = new Map<string, Laid>();
+  const balls = new Shelf<string, Laid>();
   const head = headPix(his);
   const keyOf = (size: number, n: number, lamps: boolean, k: number) => `${held()} ${size} ${n} ${lamps} ${k}`;
   const ballPic = (size: number, n: number, lamps: boolean, k: number) => ballIn(his, sized(size, n, lamps), (k / TURNS) * Math.PI * 2, head);

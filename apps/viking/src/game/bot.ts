@@ -176,6 +176,24 @@ export interface Result {
   hurt: { move: string; x: number; t: number }[];
 }
 
+/**
+ * What in the play is not a number where one should be, by its way there (`shots.2.x`), or null (order 145, #443 item 5): a shot that is not anywhere
+ * hits nobody and stops nothing, so a run through it looks like any other until something draws it. The level's own file and map are not looked through.
+ */
+export function numberless(o: object, way = ""): string | null {
+  for (const k in o) {
+    const v = (o as Record<string, unknown>)[k];
+    if (typeof v === "number" ? v !== v : typeof v === "object" && v && k !== "def" && k !== "map") {
+      const at = way + k;
+      const found = typeof v === "number" ? at : numberless(v as object, `${at}.`);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+/** Steps between two looks through the whole play; what flies is looked at every step, for it may be gone by the next. */
+const LOOK = 30;
+
 /** Plays the moves in order, at most `max` steps. Stops when the rune is taken, or `until` holds. */
 export function playMoves(p: Play, moves: Move[], opts: { max?: number; until?: (p: Play) => boolean } = {}): Result {
   const max = opts.max ?? 60 * 240;
@@ -199,6 +217,8 @@ export function playMoves(p: Play, moves: Move[], opts: { max?: number; until?: 
     }
     mem.i++;
     const ev = stepPlay(p, intent);
+    const lost = numberless(n % LOOK ? p.shots : p);
+    if (lost) throw new Error(`${p.def.id}, step ${p.t}: ${n % LOOK ? "shots." : ""}${lost} is not a number`);
     if (ev.hurt) hurt.push({ move: moves[m]?.name ?? "the end", x: Math.round(cx(p)), t: p.t });
     events.push(ev);
   }

@@ -5,10 +5,12 @@
 //
 // The build: `src/main.ts` gets a lap at each drawer of its frame (the score, the sky, the far layers, the street's backdrop, the lane, the
 // things, the dusk, the night, the sparks, the words, him, the foreground, the bar's art), `src/debug.ts`'s `perf` a clock that adds them
-// up over its fifty frames, and the kit's `stage.ts` its own pass's parts (`c.haze`, `c.tint`, `c.lights`, `c.copy`); then the build, with
+// up over its fifty frames, the kit's `stage.ts` its own pass's parts (`c.haze`, `c.tint`, `c.lights`, `c.copy`), the light file's pass its
+// two (`l.haze`, `l.tint`) and feel's file what it draws between (the light that falls, what Loki put on, the ring; order 145); then the build, with
 // the first script's budget lifted (it is unminified), and every file it touched written back as it was, byte for byte, whatever happens.
 // Served (`vite preview --outDir <outDir>`) and opened at `?debug&perf` (`tools/glance/perf.ts` takes a list of places), the help line
-// ends "| laps name=ms ...": each drawer's milliseconds a frame, a lap running from its name to the next one's.
+// ends "| laps name=ms ...": each drawer's milliseconds a frame, a lap running from its name to the next one's. And `tools/first.ts <outDir>
+// --runs --laps` plays each level's whole route with them and says the dearest stretches, drawer by drawer (order 145).
 // Nothing of it is ever in a real build: the files are the tree's own again before the tool ends, and a test (`laps.test.ts`) holds that
 // every place it patches is still found once, so the tool fails loudly rather than timing the wrong thing after the frame is changed.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -90,6 +92,27 @@ export function kitEdits(): Edit[] {
   ];
 }
 
+/** What feel's file draws between the page's own drawers (order 145): the light that falls, what Loki put on at each layer, the flag's ring. */
+export function feelEdits(): Edit[] {
+  const at = (name: string) => `${LAP}?.("${name}");`;
+  return [
+    ["      fallen(...a);\n", `      ${at("fall")}\n      fallen(...a);\n`],
+    ["      if (a[0] === 1) lateWorn(", `      ${at("late")}\n      if (a[0] === 1) lateWorn(`],
+    ["      if (a[0] === 1 || a[0] === 2) drawRing(", `      ${at("ring")}\n      if (a[0] === 1 || a[0] === 2) drawRing(`],
+    ["      glide(a[1]);\n", `      ${at("glide")}\n      glide(a[1]);\n`],
+    ["      farWorn(a[1]", `      ${at("farworn")}\n      farWorn(a[1]`],
+    ["      drawWorn(def, 1, v.t);\n", `      ${at("worn")}\n      drawWorn(def, 1, v.t);\n      ${at("back")}\n`]
+  ];
+}
+/** The light file's own pass, the one a clean canvas gets (ADR 0101): its haze and its hour; and the copy of the one laid over what stands there (ADR 0126). */
+export function lightEdits(): Edit[] {
+  return [
+    ["  draw();\n  const tint = TINT[phase];\n", `  draw();\n  ${LAP}?.("l.haze");\n  const tint = TINT[phase];\n`],
+    ["    onto.globalAlpha = 1;\n  }\n  if (tint) {", `    onto.globalAlpha = 1;\n  }\n  ${LAP}?.("l.tint");\n  if (tint) {`],
+    ["    const on = drawnOn(spare);\n", `    ${LAP}?.("l.copy");\n    const on = drawnOn(spare);\n`]
+  ];
+}
+
 /** The edits made to a file's text: each place must be found exactly once (else the frame has changed and the tool must be mended). */
 export function apply(text: string, edits: Edit[], file: string): string {
   for (const [a, b] of edits) {
@@ -140,6 +163,8 @@ if (import.meta.main) {
     [join(APP, "src/main.ts"), (s) => apply(s, mainEdits(), "main.ts")],
     [join(APP, "src/debug.ts"), (s) => apply(s, debugEdits(), "debug.ts")],
     [KIT, (s) => apply(s, kitEdits(), "stage.ts")],
+    [join(APP, "src/render/feel.ts"), (s) => apply(s, feelEdits(), "feel.ts")],
+    [join(APP, "src/render/light.ts"), (s) => apply(s, lightEdits(), "light.ts")],
     [join(APP, "vite.config.ts"), (s) => apply(s, [["const BUDGET_KB = 60;", "const BUDGET_KB = 600;"]], "vite.config.ts")]
   ];
   const was = files.map(([f]) => readFileSync(f));

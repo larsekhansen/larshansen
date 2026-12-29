@@ -10,6 +10,7 @@ import { glamFrame } from "../alive/glamour";
 import { FLAMINGO, POSTER, mirrorBall } from "../alive/invasion";
 import { CREAM, DIM, cellOf, letterEl, lettered, lineStamp, titleCellOf } from "./lettering";
 import { ROWS, width } from "./letters";
+import { Shelf, letGo } from "../alive/shelf";
 
 // The way in (order 108, ADR 0090): the story told in the game's own hand. Until order 108 the first time he came to the line map
 // a web dialog of four paragraphs stood over it (order 27's `openingCard`); now the story's words come a beat at a time, in the
@@ -78,7 +79,7 @@ const hash = (a: number, b: number) => {
 };
 
 /** A skyline of the line map's in a light of the way in's, painted once a size (76 x 56) and copied. */
-const skies = new Map<string, HTMLCanvasElement>();
+const skies = new Shelf<string, HTMLCanvasElement>(letGo);
 function skyline(i: number, mode: Mode): HTMLCanvasElement | null {
   if (!kart) return null;
   const key = `${i}|${mode}`;

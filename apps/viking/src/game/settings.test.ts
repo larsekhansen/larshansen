@@ -54,7 +54,7 @@ describe("the settings, kept and read", () => {
   test("kept, and the default kept as no key at all", () => {
     const s = storage({});
     const was = globalThis.localStorage;
-    Object.defineProperty(globalThis, "localStorage", { value: s, configurable: true });
+    Object.defineProperty(globalThis, "localStorage", { value: s, writable: true, configurable: true });
     try {
       keep("lang", "en");
       keep("motion", "less");
@@ -67,7 +67,7 @@ describe("the settings, kept and read", () => {
       expect(s.keys()).toEqual([]);
       expect(readSettings()).toEqual(DEFAULTS);
     } finally {
-      Object.defineProperty(globalThis, "localStorage", { value: was, configurable: true });
+      Object.defineProperty(globalThis, "localStorage", { value: was, writable: true, configurable: true });
     }
   });
 });
@@ -202,7 +202,7 @@ describe("the two volumes (order 116, ADR 0097)", () => {
   test("kept, 10 as no key; read back", () => {
     const s = storage({});
     const was = globalThis.localStorage;
-    Object.defineProperty(globalThis, "localStorage", { value: s, configurable: true });
+    Object.defineProperty(globalThis, "localStorage", { value: s, writable: true, configurable: true });
     try {
       keepVolume("music", 4);
       keepVolume("effects", 0);
@@ -212,7 +212,7 @@ describe("the two volumes (order 116, ADR 0097)", () => {
       keepVolume("effects", 10);
       expect(s.keys()).toEqual([]);
     } finally {
-      Object.defineProperty(globalThis, "localStorage", { value: was, configurable: true });
+      Object.defineProperty(globalThis, "localStorage", { value: was, writable: true, configurable: true });
     }
   });
 
@@ -276,7 +276,7 @@ describe("Mono (order 119, ADR 0099)", () => {
     expect(readSettings(from({ [SETTING_KEYS.mono]: "yes" })).mono).toBe("off");
     const s = storage({});
     const was = globalThis.localStorage;
-    Object.defineProperty(globalThis, "localStorage", { value: s, configurable: true });
+    Object.defineProperty(globalThis, "localStorage", { value: s, writable: true, configurable: true });
     try {
       keep("mono", "on");
       expect(s.keys()).toEqual(["viking.mono"]);
@@ -286,7 +286,7 @@ describe("Mono (order 119, ADR 0099)", () => {
       keep("mono", "off");
       expect(s.keys()).toEqual([]);
     } finally {
-      Object.defineProperty(globalThis, "localStorage", { value: was, configurable: true });
+      Object.defineProperty(globalThis, "localStorage", { value: was, writable: true, configurable: true });
     }
   });
 });

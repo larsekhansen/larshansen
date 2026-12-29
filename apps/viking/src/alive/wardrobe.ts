@@ -1,8 +1,9 @@
 import { R, ctx, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
-import { PLAIN, dresser, glow, hangs, heard, marks, type Worn } from "./dressed";
+import { PLAIN, dresser, glow, hangs, heard, type Worn } from "./dressed";
 import { frame, stamp, type Frame } from "./frames";
 import { lamp } from "./props";
+import { Shelf } from "./shelf";
 import { fill, flipped, framed, pix, put, rows, turn, wig, type Pix } from "./wig";
 
 // Loki's wardrobe (order 129, ADR 0107): what he has hung on Oslo, each thing in the hand he was drawn in (`show/loki.ts`), and the joke it
@@ -18,7 +19,7 @@ const INK: Record<string, string> = {
   S: "#d6dce8", s: "#9aa3b4", t: "#5f6878"
 };
 
-const kept = new Map<string, Frame>();
+const kept = new Shelf<string, Frame>();
 /** A picture made once, by its name. */
 export const once = (name: string, make: () => Pix, rim?: string | null): Frame => {
   let f = kept.get(name);
@@ -570,7 +571,7 @@ export const WARDROBE = {
   PLAIN, INK, once, smooth, clamp, under, splash, star, gull, LANDS, shades, hairOn, lips, looseWig, glow, stamp, R,
   soft, boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
   flagstaff, TIGHTS_ENDS, TIGHTS_PICTURES, lighthouse, DYNA_ENDS, DYNA_PICTURES, leopard,
-  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, outside, heard, marks
+  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, outside, heard
 };
 export type Wardrobe = typeof WARDROBE;
 dresser((def): readonly Worn[] => def.art.dressed?.(WARDROBE) ?? []);

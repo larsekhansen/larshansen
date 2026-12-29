@@ -141,8 +141,6 @@ export interface Worn {
   shines?: boolean;
   /** One of many that hang on the way between two flags (order 137): it goes with its flag, but the one he sees go there is another. */
   way?: boolean;
-  /** It says where it draws (`marks`), so its layer's haze and hour go no further than that (order 141): every one on the layer must, or none. */
-  marked?: boolean;
   /** How far it reaches to each side, coming off too. */
   half: number;
   /** The steps until it is itself again and still. */
@@ -226,17 +224,6 @@ export function lateWorn(stage: Stage, def: LevelDef, v: View) {
 /** Over the dark of a wood, on the street's canvas: his lamps in it (`dark`). The level calls it from its own night. */
 export const nightWorn = (def: LevelDef, t: number) => drawWorn(def, 1, t, false, true);
 
-/** Where on the screen the marked pieces of this pass have drawn. */
-const box = { x0: 0, y0: 0, x1: 0, y1: 0 };
-/** Something is drawn at (x, y) of the world, `w` by `h`. */
-export function marks(x: number, y: number, w: number, h: number) {
-  const [sx, sy] = [x - view.camX, y - view.camY];
-  if (sx < box.x0) box.x0 = sx;
-  if (sy < box.y0) box.y0 = sy;
-  if (sx + w > box.x1) box.x1 = sx + w;
-  if (sy + h > box.y1) box.y1 = sy + h;
-}
-
 /** On the near layer's canvas, once the layer is drawn: its pieces, in its haze and its hour. */
 export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet<number>) {
   flagsAt(def, v);
@@ -265,21 +252,7 @@ export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet
     target(was);
   }
   if (!list.some((w) => !w.shines && inView(w))) return;
-  const to: CanvasRenderingContext2D[] = [];
-  stage.pass(onto, () => {
-    Object.assign(box, { x0: view.w, y0: view.h, x1: 0, y1: 0 });
-    drawWorn(def, 0.4, v.t);
-    if (!list.every((w) => w.marked || w.shines)) return;
-    // The pass hazes, tints and copies the whole view: here no more of it than there is something in.
-    to.push(onto, ctx());
-    for (const g of to) {
-      g.save();
-      g.beginPath();
-      g.rect(Math.floor(box.x0) - 1, Math.floor(box.y0) - 1, Math.max(0, Math.ceil(box.x1 - box.x0) + 3), Math.max(0, Math.ceil(box.y1 - box.y0) + 3));
-      g.clip();
-    }
-  }, v.sky.phase, hazeOf(def)[2] * HAZED, farAirOf(def, v.sky.phase));
-  for (const g of to) g.restore();
+  stage.pass(onto, () => drawWorn(def, 0.4, v.t), v.sky.phase, hazeOf(def)[2] * HAZED, farAirOf(def, v.sky.phase));
   target(was);
 }
 /** His things stand out a little from what they are on: this much of their layer's haze. */

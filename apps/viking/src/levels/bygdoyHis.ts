@@ -1,6 +1,7 @@
 import { ENEMY as E } from "@larshansen/pixelkit/palette";
 import { view } from "@larshansen/pixelkit/paint";
 import { DRESSED, FADE, PLAIN as LONG, since, type Worn } from "../alive/dressed";
+import { Shelf } from "../alive/shelf";
 import type { LevelDef } from "./types";
 
 // What Loki has done to Bygdøy (order 137, ADR 0107, 0112): three museums, and all of them have the same new exhibition, him. A gate with his tongue for
@@ -52,7 +53,7 @@ interface Head {
   bare?: boolean;
 }
 /** A figure several pictures are made from, worked out once. */
-const figures = new Map<string, Pix>();
+const figures = new Shelf<string, Pix>();
 const figure = (name: string, make: () => Pix): Pix => {
   let p = figures.get(name);
   if (!p) figures.set(name, (p = make()));

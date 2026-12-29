@@ -24,6 +24,7 @@ import { TINT, drawLights, layerOrigin, lights, soft, target, view } from "@lars
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import { quality } from "../view";
+import { drawnOn, watch } from "../alive/drawnon";
 import { RUNGS, TOP, createLadder } from "../game/ladder";
 import { BUCKETS, bucketOf, count, createRecord, line, ms, percentile, summary } from "../game/record";
 import { createRest, type Screen } from "../game/rest";
@@ -347,6 +348,8 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
 
   // The rungs' drawing (`layers`): which far layers are kept, when they were drawn, and their time held.
   const drawn = new Map<number, string>();
+  /** The page whose canvases are watched. */
+  let watched: Stage | null = null;
   let age = 0;
   let farT: number | null = null;
   let fewest = false;
@@ -394,6 +397,13 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
      */
     layers(kit?: Stage, key = "", t = 0): ReadonlySet<number> | undefined {
       if (!kit) return void drawn.clear();
+      if (kit !== watched) {
+        // From here the frame lays its passes together where something is drawn, and nowhere else (`alive/drawnon.ts`).
+        watched = kit;
+        // Not the two farthest: hills right across the view, in thousands of single columns, cost more to note than there is to save.
+        for (const g of [kit.spare, ...kit.depths.filter((d) => d.factor > 0.2).map((d) => d.g)]) watch(g);
+        kit.pass = passOver(kit.spare);
+      }
       soft.on = quality.rung > 1;
       if (fewest !== quality.rung < 1) {
         fewest = quality.rung < 1;
@@ -461,21 +471,33 @@ function pass(onto: CanvasRenderingContext2D, draw: () => void, phase: Phase, ha
   lights.length = 0;
   draw();
   const tint = TINT[phase];
-  if (haze > 0) {
+  const on = haze > 0 || tint ? drawnOn(onto) : null;
+  if (haze > 0 && on) {
     onto.globalCompositeOperation = "source-atop";
     onto.globalAlpha = haze;
     onto.fillStyle = air!;
-    onto.fillRect(0, 0, view.w, view.h);
+    onto.fillRect(on.x0, on.y0, on.x1 - on.x0, on.y1 - on.y0);
     onto.globalAlpha = 1;
   }
   if (tint) {
-    onto.globalCompositeOperation = "source-atop";
-    onto.fillStyle = tint;
-    onto.fillRect(0, 0, view.w, view.h);
-    onto.globalCompositeOperation = "source-over";
+    if (on) {
+      onto.globalCompositeOperation = "source-atop";
+      onto.fillStyle = tint;
+      onto.fillRect(on.x0, on.y0, on.x1 - on.x0, on.y1 - on.y0);
+      onto.globalCompositeOperation = "source-over";
+    }
     drawLights();
   }
   onto.globalCompositeOperation = "source-over";
 }
+/** The kit's pass, over what stands on a canvas already, by the same steps: drawn on the kit's spare canvas, and copied where something was drawn. */
+const passOver =
+  (spare: CanvasRenderingContext2D): Stage["pass"] =>
+  (onto, draw, phase, haze, air) => {
+    spare.clearRect(0, 0, view.w, view.h);
+    pass(spare, draw, phase, haze, air);
+    const on = drawnOn(spare);
+    if (on) onto.drawImage(spare.canvas, on.x0, on.y0, on.x1 - on.x0, on.y1 - on.y0, on.x0, on.y0, on.x1 - on.x0, on.y1 - on.y0);
+  };
 
 export type Light = ReturnType<typeof light>;

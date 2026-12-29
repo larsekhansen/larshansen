@@ -900,13 +900,26 @@ Order 69 walked the whole game again as a phone shows it (`tools/review/o69/walk
   uneven depth that wander and pinch out, a few joints aslant through several beds, a shade a bed with the rock's grain in it, a slipped
   block and rubble at each face's foot.
 
-## Large pieces: made as they come into view
+## Large things that cost little
 
-Order 125 (ADR 0103). A piece wider than 32 columns is made in strips as the view reaches it, so a hall or a palace costs a little in many
-frames and not a quarter of a second in one. For a level's author that means: a painter given to `prop` only puts dots down (it never reads
-them) and puts the same ones down each time it is run, a function given to `custom` answers the same for a pixel whatever was asked before,
-a loop over a whole wall runs from `g.from` to `g.to`, and what depends on the column or the row alone is worked out outside the loop.
-`game/making.test.ts` holds it along every level's route; `bun tools/first.ts <dist> --levels=<id>` says what each frame takes in a browser.
+Orders 125, 143 and 145 (ADRs 0103, 0125 and 0126), gathered. What a level's author does so that a large thing costs little:
+
+1. **Make it a piece,** never bare `R` in every frame: `prop` or `custom` for what stands in one place, `farPiece` on a far layer, `stamp` for a shape
+   that comes again. It is painted once and copied. Ask for it by its name each time it is drawn, and keep no large one in a constant.
+2. **It is made as it comes into view.** A piece wider than 32 columns is made in strips, so a palace costs a little in many frames and not a quarter
+   of a second in one. A painter given to `prop` only puts dots down (it never reads them) and puts the same ones down each time it is run; a function
+   given to `custom` answers the same for a pixel whatever was asked before; a loop over a whole wall runs from `g.from` to `g.to`; what depends on the
+   column or the row alone is worked out outside the loop. What is known beforehand to be wanted is made ahead, one a frame (`soon`, `Worn.ahead`).
+3. **Draw nothing that is off the screen.** Nobody asks for you in a loop of your own: `seen(x0, x1)` round each thing in it. Slottet drew 136 children
+   in every frame, and 8 ms of it were for nobody.
+4. **What moves in it is small, or comes a strip at a time.** Order 143's fair stands still as one piece, and only the wheel's cars and the lamps are
+   drawn over it (`atRest`). What shines goes round its layer's haze (`shines`), not through a pass of its own.
+5. **Fold nothing over the whole view** but with `lay`, `across` and `over` (`alive/falling.ts`): they and the passes go no further than
+   something is drawn (`alive/drawnon.ts`). A path, a stroke or a line of text on a layer counts as all of it: keep them off the far ones.
+6. **Keep it on a `Shelf`** (`alive/shelf.ts`) if you keep canvases of your own, and it is let go when he is two levels on. All of point 1's are on one.
+
+What a level costs: `bun tools/first.ts <dist> --levels=<id> --runs --laps` (each frame, by drawer, and what was made in it), and `--evening` for what a page
+holds after all of them. `game/making.test.ts` holds what a frame may make along every route.
 
 ## Light that falls: how a level names its light
 

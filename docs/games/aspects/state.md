@@ -850,6 +850,8 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 
 ## T1 Performance, frame pacing & loading: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 29 December 2026 (the lead, after order 145, PR #504): 3.5.** The whole dressing measured for the first time, and then a frame lighter than before it upright (26.3 ms on the mean; live 29.1, before the dressing 29.3) and as light on its side (26.7; 28.2, 26.9), with every picture the same. A page no longer grows: 20.4 megapixels of canvas after all levels, not 50.3 (ADR 0125, 0126) (`apps/viking/tools/review/o145/after.md`). Held, because as many frames as before hold when something is made in them, the slowest twentieth is over the aim in thirteen of thirty-four, and no phone has been timed (G51).
+
 **Held on 28 December 2026 (the lead, after order 143, PR #497): 3.5.** The fair costs 0.95 ms a frame upright and next to nothing on its side, but the slowest twentieth of the frames cost 3.4 ms more, and about 21 MB more pictures are kept. Measured on this Pi; no phone has been measured.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** The slowest frame before the lake's finest moment is gone. Bjørvika costs about 1.1 ms more a frame than it did, a tenth over the limit, measured on this Pi; no phone has been measured.
@@ -924,6 +926,8 @@ Red team: uphold (3 to 3). Versioned, tested, fault-tolerant saves; a killed tab
 - **G82** (T3.4; impact 1, effort S): No way to reset progress on purpose.
 
 ## T4 Robustness, bugs & QA: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 29 December 2026 (the lead, after order 145, PR #504): 3.5.** Every number in the play is asked to be a number along every level's route, and a test names a file that keeps canvases nobody lets go of. The music Lars lost on his phone (#502) has a likely cause found and mended, not yet heard by him. Neither test has caught a fault in the game as it stands.
 
 **Held after order 125 (the lead, 24 December 2026): 3.5.** The score was too kind before it: since the snappy body became the page's own, a shot aimed ahead of him could be nowhere at his full run and stop the game, on 81 of 120 random runs at Bjørvika and 60 of 120 at Østensjøvannet, and no test saw it, because none draws what the random player does. Mended and held by `game/shots.test.ts`. Not up: that kind of fault (a number in the play that is not one) is still looked for by no test (order 125's backlog issue).
 

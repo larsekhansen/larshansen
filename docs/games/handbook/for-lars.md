@@ -1,15 +1,29 @@
 # For Lars, when you are back
 
-## Play these two, then say yes, no or half (144)
+## Rådhuset that does not make you wait (144)
 
-Rådhuset, where nothing makes you wait and a jump on the
-ferry lands on the ferry:
+You said yes to both on 29 December. It comes to the
+real level in a coming round (order 148); until then it
+can still be played here, and saves nothing:
 https://larshansen.dev/viking/?debug&told&level=radhuset&try=moving
-Rådhuset as it is:
-https://larshansen.dev/viking/?debug&told&level=radhuset
 
-Yes, no, or half (only the jump, or only the rides)?
-The first page saves nothing.
+## Is the music back on your S25? (145, #502)
+
+Pause and press the sound button. You now hear what you
+choose, for three seconds, though the game stands still.
+And the bar's own sound button, turned off and on, brings
+the music back with it. If it says "Sound: all" and the
+level is silent when you go on, write that in #502: then
+it is something else.
+https://larshansen.dev/viking/
+
+## Does it run evenly, also late in the evening? (145)
+
+Nothing should look different: this is only about how it runs.
+Play four or five levels in one go without closing the page
+(Slottet and Holmenkollen among them), then pause and press
+"How it ran", Copy, and paste it into issue #180.
+https://larshansen.dev/viking/
 
 ## If you have ten minutes
 
@@ -467,7 +481,8 @@ https://larshansen.dev/viking/?debug&told#kart
 6. Pause: the sound button is now three, in
    turn: Sound: all, Sound: effects only (no
    music, no beds, no places), Sound: off
-   (Lyd: alt, bare effekter, av). Does
+   (Lyd: alt, bare effekter, av). Since order
+   145 you hear each as you choose it. Does
    effects only feel worth having? It is
    remembered on the phone.
 https://larshansen.dev/viking/?debug&told&level=langkaia&sound=effects#langkaia

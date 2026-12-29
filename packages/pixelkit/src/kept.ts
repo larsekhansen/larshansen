@@ -4,12 +4,17 @@ import { ctx, target, view } from "./paint";
 // of a hundred rows) are drawn once onto sheets kept beside the page and copied from there after.
 const SHEET = 512;
 const KEPT_MOST = 6000;
-/** The sheets, each filled shelf by shelf: a shelf is a row of pieces no taller than it, left to right. */
-const sheets: { canvas: HTMLCanvasElement; g: CanvasRenderingContext2D; shelves: { y: number; h: number; x: number }[]; bottom: number }[] = [];
-const keptAt = new Map<string, { canvas: HTMLCanvasElement; sx: number; sy: number }>();
+/** The sheets, each filled shelf by shelf: a shelf is a row of pieces no taller than it, left to right. And where each piece is on them. */
+export interface Sheets {
+  sheets: { canvas: HTMLCanvasElement; g: CanvasRenderingContext2D; shelves: { y: number; h: number; x: number }[]; bottom: number }[];
+  at: Map<string, { canvas: HTMLCanvasElement; sx: number; sy: number }>;
+}
+/** Those in use. A page may have a set for each of its places and let go of one (order 145, opt-in: the viking page, `alive/shelf.ts`). */
+export const SHEETS: { now: Sheets } = { now: { sheets: [], at: new Map() } };
 
 /** Room for a piece w x h: on a shelf tall enough with room left, or a new shelf, or a new sheet. */
 function room(w: number, h: number) {
+  const { sheets } = SHEETS.now;
   for (const s of sheets) {
     const size = s.canvas.width;
     for (const sh of s.shelves)
@@ -38,6 +43,7 @@ export const FINISH: { tag: string; done?: (g: CanvasRenderingContext2D, x: numb
 
 /** The sheet's cell for `key`, drawn by `draw` the first time with (ox, oy) of `R`'s world at its top left. */
 function cell(key: string, w: number, h: number, ox: number, oy: number, draw: () => void) {
+  const { sheets, at: keptAt } = SHEETS.now;
   let at = keptAt.get(key);
   if (at) return at;
   if (keptAt.size >= KEPT_MOST) {

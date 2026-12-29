@@ -5,6 +5,9 @@ T1 (performance) and issues #248 and #314 (item 4). Within [0036](0036-drawn-onc
 pictures byte-identical), [0063](0063-depth-in-layers.md) (the depth canvases and their cost rule) and
 [0072](0072-light-on-the-phone.md) (the ladder), which stand. Before and after: `apps/viking/tools/review/o122/`.
 
+**Amended by [0126](0126-a-canvas-knows-where-it-is-drawn-on.md) (order 145):** a pass hazes, tints and copies no more of its canvas than something is drawn on, the
+one over what stands there already too, which the page now lays together itself.
+
 ## Context
 
 The upright frame on the Pi had grown with every layer of depth: 39 ms at order 80, the ten heaviest places 48.5 ms after order 121,

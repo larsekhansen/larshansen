@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { apply, debugEdits, kitEdits, mainEdits, table } from "./laps";
+import { apply, debugEdits, feelEdits, kitEdits, lightEdits, mainEdits, table } from "./laps";
 
 // `tools/laps.ts` (order 123, #433 item 7): the places it patches are still found once in the page's frame, the perf readout and the
 // kit's pass, so a later order's laps time the drawers they name; and its table reads `glance/perf.ts`'s lines.
@@ -14,6 +14,9 @@ describe("the per-drawer laps (order 123)", () => {
     expect(main.match(/\blap\("/g)?.length).toBe(mainEdits().length);
     expect(apply(src("src/debug.ts"), debugEdits(), "debug.ts")).toContain('" | laps "');
     expect(apply(src("../../packages/pixelkit/src/stage.ts"), kitEdits(), "stage.ts").match(/__lap\?\.\("c\./g)?.length).toBe(4);
+    // Feel's six and what follows one of them, and the light file's three (order 145).
+    expect(apply(src("src/render/feel.ts"), feelEdits(), "feel.ts").match(/__lap\?\.\("/g)?.length).toBe(7);
+    expect(apply(src("src/render/light.ts"), lightEdits(), "light.ts").match(/__lap\?\.\("l\./g)?.length).toBe(3);
     expect(() => apply("nothing", mainEdits(), "main.ts")).toThrow("mend tools/laps.ts");
   });
 

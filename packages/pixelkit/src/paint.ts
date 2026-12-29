@@ -26,10 +26,19 @@ export function ctx() {
   return g;
 }
 
+/**
+ * A page's own hand for `R` on a canvas it watches (order 145, opt-in: the viking page's, `alive/drawnon.ts`): it draws the rectangle, or leaves out
+ * one that falls wholly beside the canvas, and says it has; false where `R` is to draw as ever.
+ */
+export const WATCHED: { fill?: (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) => boolean } = {};
+
 /** Rectangle in world coordinates. */
 export function R(x: number, y: number, w: number, h: number, color: string) {
+  const sx = Math.round(x) - view.camX;
+  const sy = Math.round(y) - view.camY;
+  if (WATCHED.fill?.(g, sx, sy, w, h, color)) return;
   g.fillStyle = color;
-  g.fillRect(Math.round(x) - view.camX, Math.round(y) - view.camY, w, h);
+  g.fillRect(sx, sy, w, h);
 }
 
 /** Rectangle in screen coordinates. */

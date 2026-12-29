@@ -1011,7 +1011,7 @@ function oldLayerAt(kind: number, k: number, x: number, y: number): string | nul
   return soil;
 }
 /** The last longship's mooring (order 46): a chain from under its bow down into the harbour's dark, its links lit on their left. */
-const CHAIN = custom("gb mooring", 22, 170, (x, y) => {
+const chain = () => custom("gb mooring", 22, 170, (x, y) => {
   const cx = Math.round(17 - y * 0.08 + Math.sin(y * 0.045) * 1.5);
   const link = Math.floor(y / 3) % 2;
   const iron = mix(PALETTE.ironDark, PALETTE.waterDeep, 0.25);
@@ -1022,7 +1022,7 @@ const CHAIN = custom("gb mooring", 22, 170, (x, y) => {
 /** On an upright screen only, where the longship's foot is in view: the chain under its stem, drawn before the water's dark goes over it. */
 function mooring() {
   const x = 269 * TILE;
-  if (seen(x - 4, x + 26)) drawProp(CHAIN, x, QUAY * TILE + TILE + 9, 22);
+  if (seen(x - 4, x + 26)) drawProp(chain(), x, QUAY * TILE + TILE + 9, 22);
 }
 
 /**

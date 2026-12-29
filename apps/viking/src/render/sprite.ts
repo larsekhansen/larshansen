@@ -46,7 +46,6 @@ export interface Sprite {
   glowFar?: HTMLCanvasElement;
   gap?: HTMLCanvasElement;
 }
-const kept = new Map<string, Sprite>();
 /** So many shapes are kept; then the ones longest not drawn go, down to `KEPT_LEAST` (never all at once: what is in view would be made again in one frame). */
 const KEPT_MOST = 800;
 const KEPT_LEAST = 600;
@@ -93,7 +92,8 @@ export function glowing(c: string) {
 export const noPage: { outline?: (draw: () => void, rim: string) => void; plain?: (draw: () => void) => void; glow?: (c: string) => void } = {};
 
 /** How a recorded shape is made into its sprite quicker than by painting it, where it can be (`alive/pixels.ts`, order 125): the levels' own code brings it. */
-export const SHAPES: { quick?: (rects: readonly number[], colours: readonly string[], x0: number, y0: number, w: number, h: number, rim: string) => Pick<Sprite, "whole" | "ring" | "shape"> | null } = {};
+/** And the shapes kept, which those files keep on a shelf (`alive/shelf.ts`). */
+export const SHAPES: { kept: Pick<Map<string, Sprite>, "get" | "delete" | "size" | "keys" | "clear"> & { set(k: string, s: Sprite): unknown }; quick?: (rects: readonly number[], colours: readonly string[], x0: number, y0: number, w: number, h: number, rim: string) => Pick<Sprite, "whole" | "ring" | "shape"> | null } = { kept: new Map() };
 
 /** Passed as `who` to `outlined` for what an invader throws (order 39): after dusk its glow keeps a dark pixel off its outline. */
 export const THROWN = {};
@@ -136,6 +136,7 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
   if (who) eyesOf.set(who, eyes);
   // Two pixels all round: a near-black line inside the outline (order 22, chosen by looking at phone size).
   const m = 2;
+  const { kept } = SHAPES;
   let sprite = kept.get(key);
   // Drawn now: the last to go.
   if (sprite && kept.size > KEPT_LEAST) kept.delete(key), kept.set(key, sprite);
@@ -201,7 +202,7 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
 /** A new frame: the outlines noted so far are forgotten. */
 /** For the tests (order 32): the shapes made so far forgotten, so a recording that copies them is not cut by the cache starting over. */
 export function forgetShapes() {
-  kept.clear();
+  SHAPES.kept.clear();
 }
 
 export function freshRings() {

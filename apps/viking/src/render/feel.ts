@@ -56,6 +56,7 @@ import type { Progress } from "../game/progress";
 import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
+import { into, tidy } from "../alive/shelf";
 import { DRESSED, agesOver, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, lateWorn, overheadOf, runeUp } from "../alive/dressed";
 import "../alive/wardrobe";
 import { LIGHTS, TALL96, snowBehind } from "../alive/upright";
@@ -1242,6 +1243,7 @@ export function createFeel(host: Host) {
     back: (p: Play, pause: (look?: boolean) => boolean, session: Parameters<typeof backs.open>[2]) => (padHand && (padHand.pause = pause), backs.open(p, pause, session, storyTold())),
     /** A new scene: nothing in the air, nothing held, nothing remembered. */
     reset(p: Play) {
+      into(p.def.id);
       backs.again(p);
       moments.reset();
       said.left = 0;
@@ -2457,6 +2459,7 @@ export function createFeel(host: Host) {
     hud(p: Play, map: boolean) {
       quay.drawn();
       if (!map) ahead(p.def);
+      tidy();
       // The way in over the map (order 108), drawn on its own canvas once a frame.
       wayIn()?.draw();
       const hearts = host.hearts;

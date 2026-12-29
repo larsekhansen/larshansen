@@ -2586,7 +2586,8 @@ apart from the effects. Nobody has heard it: every number is `tools/hear.ts`'s. 
   struck again). The bed's place is kept as the piece's (`bedLeft` beside `left` in `heard.ts`).
 - **A beaten boss**: `beatFight` in `heard.ts`; the sting per boss is `sting` in `fights.ts`.
 - **The three-way switch** is `choice` in `heard.ts` (the score's chunk): the card's button cycles all, effects only, off; off is the
-  site's own mute; effects only is `viking.music` "0". `?debug&sound=all|effects|none`. The first script only hands it the button.
+  site's own mute; effects only is `viking.music` "0". Since order 145 what is chosen, and the two volumes, are heard for three seconds also
+  under the pause card, and the bar's switch turned on brings the music back ([ADR 0127](../adr/0127-what-is-chosen-is-heard.md), #502). `?debug&sound=all|effects|none`. The first script only hands it the button.
 - **The tool**: `hear.ts --margins` (every level's coin, the hiss where swans are and over the serpent's fight, the bosses' voices,
   the stomp; broadband, as a phone's speaker plays both, and in the sound's own band), `--minute` reports the phone model, the
   limiter's work and the music's swing, and plays a run's sounds and the score frame by frame as the page does (`playedWith`: played
@@ -3443,7 +3444,7 @@ Before: `tools/review/o125/before.md`; after, with every number: `after.md`; sco
   Two new hooks in the kit that only this page sets: `STONEWORK`, `MIXED` (`pixelkit/src/paint.ts`).
 - **Held by**: `game/making.test.ts` (no frame of any route makes more than its share, counted, not timed; every piece the same however it is
   asked for). **Measured by**: `tools/first.ts`.
-- **For a level's author**: DESIGN's "Large pieces: made as they come into view".
+- **For a level's author**: DESIGN's "Large things that cost little".
 - **The shot that was nowhere** (the lead's mend, in the same PR): a thrower with `lead` aims where he will be; at just the shot's own speed
   (`SHOT.fast`, 2, which is the snappy body's full run) or faster and above or below it, the aim was not a number, and drawing the shot stopped
   the game at Bjørvika and Østensjøvannet, and now and then at Gamlebyen (its archers aim so too; found while order 126 was reviewed: 5 of its 120 random
@@ -3738,6 +3739,23 @@ Before: `tools/review/o144/before.md`; after, with every number: `after.md`; sco
 - **After the answer the trial goes away,** whichever it is: ADR 0123, point 5, has the list of files.
 - **The line's map shows where the gold is** (`levels/kartGold.ts`), live for everybody: by each cleared station the bracteate he found, or a dashed empty ring. What he brings back falls into its ring while he looks, once.
 - **Issues**: #501 (what is left, and what a yes would mean). The answer to the trial belongs on #448 and #471.
+
+## Order 145: as light as before
+
+Order 145 (`orders/145-as-light-as-before.md`; [ADR 0125](../adr/0125-a-levels-own-pictures-go.md), [ADR 0126](../adr/0126-a-canvas-knows-where-it-is-drawn-on.md); T1, T4).
+Before: `tools/review/o145/before.md`; after, with every number: `after.md`; scores: `aspects.md`. No picture changed and nothing the game does.
+
+- **A page lasts an evening.** Everything painted stands on a `Shelf` (`alive/shelf.ts`), and what was asked for in neither of the last two levels goes when he comes into the next. After all seventeen the page holds 20.4 megapixels of canvas, not 50.3, and it no longer grows.
+- **If you keep canvases of your own, keep them on a `Shelf`,** and ask for a piece by its name each time you draw it. `alive/shelf.test.ts` names the file that does not.
+- **A canvas knows where it is drawn on** (`alive/drawnon.ts`), so haze, tint and copies go no further than that, and what falls beside the view is not drawn. You need do nothing for it. A stroke, a path or a line of text on a watched layer counts as the whole of it. The two farthest layers (0.12, 0.2) are not watched: noting thousands of columns cost more there than it saved.
+- **What it came to:** 26.3 ms a frame upright on the mean of all levels (main 29.1, before the dressing 29.3), 26.7 on its side (28.2, 26.9). **Not met:** the mean on its side in Ekeberg, Stortinget, Holmenkollen and Bygdøy; the slowest twentieth in four levels upright and nine on its side; and the frames that hold because something is made in them, which nobody worked on (56 upright, each named in `after.md`).
+- **For a level's author**: DESIGN's "Large things that cost little", all of it in one place (orders 125, 143 and 145).
+- **Measured by**: `tools/first.ts`, which has two new ways: `--runs --laps` (a build by `tools/laps.ts`: each frame by drawer) and `--evening` (what one page holds after every level).
+- **Gamle Oslo's sky is made in the time a frame has over,** so two runs of the same build may differ there for some steps after a flag. To compare pictures along its route, hold the clock still (`performance.now`).
+- **The routes' tests ask that every number in the play is a number** (`numberless` in `game/bot.ts`; #443, item 5).
+- **Two things of the lead's went with it.** The sound's choice is heard under the pause card (ADR 0127, #502). And a player that has never been here
+  (`apps/viking/tools/player/`, asked for by Lars): a Claude that sees only the phone's screen, with hands as late as a person's, plays a level and says what it did not understand.
+- **Issues**: #505 (what is left). #502 stays open until Lars has heard the music on his phone.
 
 ## Known weak spots, as of order 16
 
