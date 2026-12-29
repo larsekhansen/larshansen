@@ -1424,6 +1424,7 @@ export const VIGELANDSPARKEN: LevelDef = {
       // After dark the bridge's lamps light the deck under them (order 32, ADR 0054).
       for (const x of BRIDGE_LAMPS) pool(x + 1, FLOOR);
     },
+    edge: ["#fbf4dc", "#2a2a22"],
     ground: (c) => (c < 35 || (c > 82 && c < 89) || c > 103 ? { top: V.gravel, dot: V.gravelDark, fill: mix(P.earth, INK, 0.35) } : { top: V.graniteLight, dot: V.graniteShade, fill: V.graniteShade }),
     // On an upright screen (order 45): a summer day over Frogner: high streaks, a plane's trail, small clouds far off, the air
     // thick toward the horizon, a few birds; under the park the trees' roots, stones, the fountain's old pipe, darkening.

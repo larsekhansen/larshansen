@@ -2347,6 +2347,7 @@ export const GAMLEBYEN: LevelDef = {
     carrier(i, at) {
       longship(at.x, at.y, LONGSHIPS[i].w);
     },
+    edge: ["#f1eee6", "#0c0f1c"],
     ground: (c) => (c < 99 ? { top: G.grass, dot: G.grassDark, fill: G.earth } : { top: G.cobble, dot: G.cobbleDark, fill: G.earth, kind: "setts" }),
     // On an upright screen (order 45): the night: stars thinning toward the horizon, the northern lights' curtains rising, a
     // cloud or two; under the old town, its stones and roots, darkening.

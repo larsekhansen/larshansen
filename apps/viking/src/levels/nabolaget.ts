@@ -1193,7 +1193,6 @@ const GRAVESTONE: Grain = { name: "nb-grave", kind: "blocks", ramp: [MASONRY.chu
 const STREET: Grain = { name: "nb-street", kind: "earth", ramp: [mix(GROUND.cobbleFill, INK, 0.35), mix(GROUND.cobbleFill, INK, 0.15), GROUND.cobbleFill, GROUND.cobble], band: [SNOW.shade, mix(SNOW.shade, SNOW.lying, 0.5), SNOW.lying], top: "snow", under: "setts", accent: { sparkle: WHITE } };
 function streetTile(c: number, r: number, x: number, y: number, m: TileMap) {
   textured(STREET, c, r, x, y, m, null);
-  if (!m.isSolid(c, r - 1) && (c * 5) % 7 === 0) R(x + 3, y + 1, 7, 1, SNOW.shade);
 }
 
 // The plough's tones (order 24; way 3, ADR 0045): its orange from a deep shade under the chassis to a lit top edge, the
@@ -1978,6 +1977,7 @@ export const NABOLAGET: LevelDef = {
       streetSign();
     },
     front() {},
+    edge: ["#f1f1ee", "#0c1120"],
     ground: () => ({ top: SNOW.lying, dot: SNOW.shade, fill: GROUND.cobbleFill }),
     // On an upright screen (order 45): a winter night: stars thinning toward the horizon, the northern lights' curtains rising,
     // a cloud or two; under the street, stones and the old water main, darkening.

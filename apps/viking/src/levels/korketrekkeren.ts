@@ -22,7 +22,7 @@ import { HIM_INK } from "../alive/him";
 import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
+import { custom, drawProp, edgeAlong, hash as hash4, tile as textured, type Grain } from "../alive/ground";
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { along, byWindow, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, sheet, stand, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
@@ -641,6 +641,9 @@ const SKI: Stuff = skiWood(SKI_BIRCH);
 /** The red plastic sledge among the hire sledges (order 34; ADR 0044 amended): a deep wine red, 20.7 off the warning red where the kit's was 5.9. */
 const SLEDGE_WINE = "#8a2030";
 
+/** The edge of the run and of the snow either end of it (`Art.edge`): the low sun's light, the blue of the snow's shade. */
+const EDGE = ["#fff2f0", "#33305a"] as const;
+
 /** The run: packed snow along the stair of ledges, a groove from the runners, banks either side, the slope under it. */
 function theRun() {
   // The run is two kilometres of rectangles end to end: only what is on the screen is drawn.
@@ -649,14 +652,15 @@ function theRun() {
     const x = X0 + i * SEG;
     const y = TOPS[i];
     if (y === null) continue;
-    R(x, y, SEG, 3, K.run);
-    R(x, y + 3, SEG, 2, K.runGroove);
     // Order 105: the snow under the run, its layers and its marks, one copy a ledge (it was the slope's colour, a line of shade at 18
     // and two more drawn every two pixels: the same lines are in the piece).
     const k = i % BODY_PERIOD;
-    drawProp(custom(`kt-body ${k}`, SEG, BODY_H, (bx, by) => bodyAt(k * SEG + bx, by + 5)), x, y + 5, SEG);
+    // (Its first row is the runners' groove, under the edge he glides on: order 146.)
+    drawProp(custom(`kt-body ${k}`, SEG, BODY_H + 1, (bx, by) => (by ? bodyAt(k * SEG + bx, by + 4) : K.runGroove)), x, y + 4, SEG);
     if (i % 3 === 0) R(x, y - 2, 2, 2, K.bank);
   }
+  // The edge of the run, either side of the gap (order 146: three pixels of a paler snow and a groove, and he seemed to glide in the hillside).
+  for (const [from, to] of [[X0, GAP.from], [GAP.to, X0 + TOPS.length * SEG]]) edgeAlong((x) => TOPS[Math.floor((x - X0) / SEG)] ?? 0, from, to, from === X0 ? 4 : 2, EDGE);
   // The hillside under the run: young spruce, stones and a fence, so it is not one plain sheet.
   hillside();
   for (let x = X0 + 10, i = 0; x < RIDE.to; x += 37, i++) {
@@ -1411,6 +1415,7 @@ export const KORKETREKKEREN: LevelDef = {
         snowBody(c, r, x, y);
         return true;
       }
+    edge: EDGE,
       // Its top from the textured set (order 26): a bright crust with sparkles, wind-packed layers, a blue shadow side.
       textured(CRUST, c, r, x, y, map, null);
       if (c % 5 === 2) R(x + 2, y - 3, 10, 3, K.bank);

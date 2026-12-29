@@ -308,8 +308,8 @@ function snowTile(c: number, r: number, x: number, y: number, m: TileMap) {
 const LIP_SHADE = [mix(ICY.steelDark, "#4a5f86", 0.3), mix(ICY.groove, ICY.steelDark, 0.7)];
 function snowLip(x: number, y: number, side: -1 | 1) {
   // From the crust down, how far in the shade goes: deepest right under the lip, a line down the end of it.
-  for (let i = 2; i < TILE; i++) {
-    const [deep, soft] = i < 3 ? [0, 8] : i < 5 ? [6, 2] : i < 8 ? [4, 2] : i < 12 ? [3, 1] : [2, 1];
+  for (let i = 4; i < TILE; i++) {
+    const [deep, soft] = i < 5 ? [6, 2] : i < 8 ? [4, 2] : i < 12 ? [3, 1] : [2, 1];
     R(side > 0 ? x + TILE - deep : x, y + i, deep, 1, LIP_SHADE[0]);
     R(side > 0 ? x + TILE - deep - soft : x + deep, y + i, soft, 1, LIP_SHADE[1]);
   }
@@ -1157,6 +1157,7 @@ export const HOLMENKOLLEN: LevelDef = {
     },
     front(v) {
       drawAnswers(ANSWERS, v, "front");
+    edge: ["#ffffff", "#2b3448"],
       outrunCrowd(v.t, v.flourish !== null);
     },
     ground: () => ({ top: SNOW.lying, dot: SNOW.shade, fill: SNOW.shade, kind: "snow" }),

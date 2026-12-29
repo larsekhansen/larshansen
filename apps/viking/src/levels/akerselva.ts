@@ -1535,7 +1535,7 @@ function rockTile(c: number, r: number, x: number, y: number, m: TileMap) {
   const under = (water(c - 1, r) && water(c - 1, r - 1)) || (water(c + 1, r) && water(c + 1, r - 1));
   textured(under ? SUNK_ROCK : WET_ROCK, c, r, x, y, m, null, edgesAt(m, c, r, null) & ~EDGE.WET);
   // The dark line where it meets the water, at the surface.
-  if ((water(c - 1, r) && !water(c - 1, r - 1)) || (water(c + 1, r) && !water(c + 1, r - 1))) R(x, y + 1, TILE, 2, RIVER.waterline);
+  if ((water(c - 1, r) && !water(c - 1, r - 1)) || (water(c + 1, r) && !water(c + 1, r - 1))) R(x, y + (m.isSolid(c, r - 1) ? 1 : 4), TILE, 2, RIVER.waterline);
 }
 
 /** Reeds and grass at the water's edges, in front. */
@@ -1801,6 +1801,7 @@ export const AKERSELVA: LevelDef = {
       tailraceFoam(v.t);
       reeds(v.t);
     },
+    edge: ["#f7f0d4", "#1c241f"],
     ground: () => ({ top: P.grass, dot: P.grassDark, fill: P.earth }),
     // On an upright screen (order 45): a summer day up the river: high streaks, small clouds far off over the town, the air thick
     // toward the horizon, a few birds; under the banks the birches' roots, stones, an old pipe from the mills, darkening.

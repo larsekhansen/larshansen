@@ -34,6 +34,10 @@ const hash = (c: number, r: number, k: number) => {
 export const TEXTURED: {
   tile?(t: string, c: number, r: number, x: number, y: number, map: TileMap, art: Art, sky: Sky): boolean;
   ledge?(x: number, y: number, c: number, first: boolean, last: boolean): void;
+  /** The edge of what he can stand on (order 146, ADR 0128): the level's colours for it (null under the ground), a tile's, the slopes'. */
+  edge?(art: Art | null): void;
+  rim?(map: TileMap, c: number, r: number, x: number, y: number): void;
+  slopes?(map: TileMap): void;
   /** The level's earth going on down under the map, on a tall screen. */
   deep?(c: number, r: number, x: number, y: number, map: TileMap, art: Art, sky: Sky): void;
   /** Props at arm's length: the sign boards on their posts, the T-bane's entrance (says whether it drew it). */
@@ -228,8 +232,8 @@ function drawTile(t: string, c: number, r: number, x: number, y: number, map: Ti
   else if (art.ledges[t]) {
     const first = map.tileAt(c - 1, r) !== t;
     const last = map.tileAt(c + 1, r) !== t;
-    ledge(x, y, STAND_LEDGE, first, last, sky.snow);
-    TEXTURED.ledge?.(x, y, c, first, last);
+    if (TEXTURED.ledge) TEXTURED.ledge(x, y, c, first, last);
+    else ledge(x, y, STAND_LEDGE, first, last, sky.snow);
   }
 }
 
@@ -262,8 +266,10 @@ export function lipSides(map: TileMap, c: number, r: number): number {
 }
 
 export function drawTiles(map: TileMap, art: Art, sky: Sky, underground = false) {
+  TEXTURED.edge?.(art);
   forVisibleTiles(map, (t, c, r, x, y) => {
     drawTile(t, c, r, x, y, map, art, sky);
+    TEXTURED.rim?.(map, c, r, x, y);
     // The lip of a fatal drop: the same dark band wherever ground stops over water or a pit, and on top, the paint
     // that says "up to here, and jump" (order 22).
     const sides = lipSides(map, c, r);
@@ -273,8 +279,11 @@ export function drawTiles(map: TileMap, art: Art, sky: Sky, underground = false)
         lipPaint(x, y, side);
       }
   });
+  TEXTURED.slopes?.(map);
+  TEXTURED.edge?.(null);
   drawBelow(map, art, sky);
   if (underground) drawAbove(map, art, sky);
+  TEXTURED.edge?.(art);
 }
 
 /** Above the top of the map, under the ground: the top row's rock goes on up, however tall the screen. */

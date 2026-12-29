@@ -2243,6 +2243,7 @@ export const SLOTTET: LevelDef = {
     },
     // Karl Johan's paving, and from the top of the hill the palace square's gravel (order 52).
     ground: (c) => (c >= SQUARE ? GRAVEL : PAVING),
+    edge: ["#fdf3dc", "#262430"],
     // On an upright screen (order 45): 17 May's sky: high streaks, small clouds far off over the town, the air thick toward the
     // horizon, a few birds; under Karl Johan, stones and the old water main, darkening.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).

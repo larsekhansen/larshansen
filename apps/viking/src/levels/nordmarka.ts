@@ -1494,6 +1494,7 @@ export const NORDMARKA: LevelDef = {
       spruce(136 * TILE + 8, G * TILE, 170, 4);
       clearing(v);
     },
+    edge: ["#f0f1ec", "#0b1018"],
     ground: () => ({ top: FOREST.moss, dot: FOREST.mossLight, fill: P.earth }),
     tile(t, c, r, x, y, m, sky) {
       void sky;

@@ -1184,6 +1184,7 @@ export const AKERSHUS: LevelDef = {
     front(v) {
       if (!falling.on || v.sky.phase !== "day") wallDetails();
     },
+    edge: ["#f7ecd2", "#23212a"],
     ground: () => ({ top: P.grass, dot: P.grassDark, fill: P.earth }),
     // On an upright screen (order 45): a fair day over the fjord: high streaks, small clouds far off, the air thick toward the
     // horizon, a few gulls. Under him the walls he climbs, which are the level's own.

@@ -1469,6 +1469,7 @@ export const RADHUSET: LevelDef = {
     },
     front(v: View) {
       clockTowerFace();
+    edge: ["#eef3f2", "#1b242c"],
       townHallFaces();
       windows(162, 171, 16, 27, 3);
       windows(162, 171, 34, 45, 3);

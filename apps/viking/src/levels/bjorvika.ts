@@ -1003,6 +1003,7 @@ export const BJORVIKA: LevelDef = {
       for (const z of GUSTS) gust(z, v.t);
       eveningLights();
     },
+    edge: ["#ffeedd", "#241c2c"],
     ground: () => ({ top: S.graniteLight, dot: S.graniteDark, fill: S.granite }),
     // On an upright screen (order 46): the evening over the building site: high streaks lit from below, a plane's trail, small
     // clouds far off over the fjord, the air thick toward the horizon, a few crows. Under him the new blocks' façades fill the
