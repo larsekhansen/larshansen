@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { SCENE_WORDS } from "@larshansen/pixelkit/i18n";
 import { strings } from "./i18n";
 import { fresh, type Progress } from "./progress";
+import { Shelf } from "../alive/shelf";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import { kartDef } from "../levels/kart";
 import { kartArt } from "../levels/kartArt";
@@ -48,7 +49,8 @@ function disagreements(root: unknown, name: string): string[] {
   const walk = (v: unknown, at: string, depth: number) => {
     if (!v || typeof v !== "object" || seen.has(v) || depth > 12) return;
     seen.add(v);
-    if (ArrayBuffer.isView(v)) return;
+    // What is painted stands on a shelf and has no words in it; and some of it is painted when it is first looked at, which asks for a page.
+    if (ArrayBuffer.isView(v) || v instanceof Shelf) return;
     const o = v as Record<string, unknown>;
     if ("nb" in o || "en" in o) {
       pairs++;
