@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { TILE } from "@larshansen/pixelkit/config";
 import { createInput } from "@larshansen/pixelkit/input";
 import { drawLights, target, view } from "@larshansen/pixelkit/paint";
@@ -268,7 +270,7 @@ interface Drawn {
  * Runs the maze's own scene in a stand-in page for `steps` steps on `level`, steered by `steer`, drawing a frame after every
  * step as the page does, and says what each frame drew. `press(i)` names a key pressed before step i (the card's way on).
  */
-function scene(reduced: boolean, level: number, steer: Steer, steps: number, press: (i: number, drawn: Drawn[]) => "enter" | null = () => null): { drawn: Drawn[]; styles: string[] } {
+function scene(reduced: boolean, level: number, steer: Steer, steps: number, press: (i: number, drawn: Drawn[]) => "enter" | null = () => null, page: { cardSpeaks?: boolean } = {}): { drawn: Drawn[]; styles: string[] } {
   const canvases: { g: CanvasRenderingContext2D; calls: string[] }[] = [];
   const styles: string[] = [];
   const g = globalThis as Record<string, unknown>;
@@ -294,7 +296,7 @@ function scene(reduced: boolean, level: number, steer: Steer, steps: number, pre
     const input = createInput();
     /** The card after a level (`panel.ts`, the element of class "mz-done"). */
     let card: { hidden: boolean } | undefined;
-    const maze = createMaze({ stage: kit, input, sfx: { play() {}, voice() {}, muted: true, toggleMute: () => true }, lang: "en", el: stageEl, say() {}, onLeave() {}, topInset: () => 20 }, { level, steer });
+    const maze = createMaze({ stage: kit, input, sfx: { play() {}, voice() {}, muted: true, toggleMute: () => true }, lang: "en", el: stageEl, say() {}, onLeave() {}, topInset: () => 20, ...page }, { level, steer });
     card = (stageEl as unknown as { children: { hidden: boolean; className?: string }[] }).children.find((k) => typeof k.className === "string" && k.className.includes("mz-done"));
     const drawn: Drawn[] = [];
     for (let i = 0; i < steps; i++) {
@@ -434,6 +436,28 @@ describe("the raven's face beside its words, drawn as the page draws it (order 4
     const { drawn } = scene(false, 2, intoTheWall(40), 30);
     expect(new Set(drawn.slice(0, 10).map(panel)).size).toBeGreaterThan(3);
   });
+});
+
+describe("the raven's line at a level's end, and the card that says it (order 146)", () => {
+  beforeAll(async () => {
+    await import("./talk");
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  test("the fjord's mound asks for the card alone: the raven says nothing beside it; without asking (the maze's own page) both say it, as before", () => {
+    const clear = playLevelSteps(7);
+    /** What is written on the sharp canvas from the card's coming on. */
+    const said = (page: { cardSpeaks?: boolean }) => {
+      const { drawn } = scene(true, 7, clearOnly(7), clear + 60, undefined, page);
+      const from = drawn.findIndex((d) => d.card);
+      expect(from).toBeGreaterThan(clear);
+      return drawn.slice(from).some((d) => /^T /m.test(d.text));
+    };
+    expect(said({})).toBe(true);
+    expect(said({ cardSpeaks: true })).toBe(false);
+    const src = (at: string) => readFileSync(join(import.meta.dir, "../../..", at), "utf8");
+    expect(src("apps/viking/src/main.ts")).toContain("cardSpeaks: true");
+    expect(src("apps/iron-maze/src/main.ts")).not.toContain("cardSpeaks");
+  }, 30_000);
 });
 
 /** The step on which the scripted player clears a level at key speed. */

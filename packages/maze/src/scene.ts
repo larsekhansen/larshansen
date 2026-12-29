@@ -40,6 +40,11 @@ export interface MazeHost {
   /** True on the maze's own page, where the feather cannot be kept for the fjord. */
   standalone?: boolean;
   /**
+   * The card after a level says the raven's line alone (order 146): the raven does not say the same words beside it. The fjord's mound asks
+   * for it; without it both say it, as on the maze's own page.
+   */
+  cardSpeaks?: boolean;
+  /**
    * A touch screen (the kit's `isTouch`, or `?debug&touch`): the maze marks the page (`mz-touch` on the body) while it is
    * open, so its cards' buttons and level rows are targets a thumb finds and nothing else moves the page (order 36).
    */
@@ -527,7 +532,7 @@ export function createMaze(host: MazeHost, opts?: { level?: number; steer?: Stee
     sfx.play("door");
     if (prize || level === of) sfx.play("fanfare");
     host.say(t.cleared(level));
-    if (said) speak(said, "stay");
+    if (said && !host.cardSpeaks) speak(said, "stay");
     finishAt = tick;
     const f = finishOf(levelDef(level).map);
     fx.burst("finish", (f.c + 1) * TILE, (f.r + 1) * TILE, tick);

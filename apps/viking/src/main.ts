@@ -589,6 +589,8 @@ async function enterMaze() {
       el: stage,
       say,
       touch,
+      // The card after a level says the raven's line (order 146): the raven does not say the same beside it.
+      cardSpeaks: true,
       topInset: () => (header.getBoundingClientRect().height * view.dpr) / view.k,
       // Only a feather newly won (or newly gold) gets the moment; a level cleared again does not.
       onLeave: (r) => leaveMaze(r.feather ?? null)
