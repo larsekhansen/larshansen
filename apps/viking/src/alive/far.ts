@@ -1,7 +1,8 @@
 import { lit } from "@larshansen/pixelkit/backdrop";
 import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import { mix, view } from "@larshansen/pixelkit/paint";
-import { custom, drawProp, type Piece } from "./ground";
+import { custom, drawProp } from "./ground";
+import { Shelf } from "./shelf";
 
 // The far view's landmarks (order 43, "the far view"): what a person who knows Oslo looks for from a place, drawn in its far
 // layers as a silhouette of its own, by the methods of orders 24 to 28: three or four tones of its material, lit on its left
@@ -20,12 +21,16 @@ interface Pane {
 
 /** A far piece: its pixels, kept, and its windows, of which those marked come on after dusk. */
 export interface Far {
-  piece: Piece;
+  key: string;
   w: number;
   h: number;
+  paint(b: Brush): void;
+  /** Its pixels as they were painted for its windows, until its piece has taken them. */
+  a: Pixels | null;
   panes: (Pane & { on: boolean })[];
 }
 
+type Pixels = (string | null)[];
 /** What a far piece is painted with: x from its left, `up` counted from its foot (1 is the row on the ground). */
 export interface Brush {
   dot(x: number, up: number, c: string): void;
@@ -41,16 +46,19 @@ export interface Brush {
 export const lighter = (c: string, k = 0.2) => mix(c, WHITE, k);
 export const darker = (c: string, k = 0.2) => mix(c, INK, k);
 
-const FARS = new Map<string, Far>();
-/** Every far piece painted so far, by its key: for the tools that draw each one alone. */
-export const farPieces = (): ReadonlyMap<string, Far> => FARS;
+const FARS = new Shelf<string, Far>();
 
 /** A far piece `w` x `h`, painted once by `paint` and kept by `key`. */
 export function farPiece(key: string, w: number, h: number, paint: (b: Brush) => void): Far {
   let f = FARS.get(key);
-  if (f) return f;
-  const a: (string | null)[] = new Array(w * h).fill(null);
-  const panes: Far["panes"] = [];
+  if (!f) FARS.set(key, (f = { key, w, h, paint, a: null, panes: [] })), (f.a = painted(f));
+  return f;
+}
+/** Its pixels, and its windows noted. */
+function painted(f: Far): Pixels {
+  const { key, w, h } = f;
+  const a: Pixels = new Array(w * h).fill(null);
+  const panes: Far["panes"] = (f.panes = []);
   const dot = (x: number, up: number, c: string) => {
     const y = h - up;
     if (x >= 0 && x < w && y >= 0 && y < h) a[y * w + x] = c;
@@ -58,7 +66,7 @@ export function farPiece(key: string, w: number, h: number, paint: (b: Brush) =>
   const fill = (x: number, ww: number, from: number, to: number, c: string) => {
     for (let k = 0; k < ww; k++) for (let u = from; u <= to; u++) dot(x + k, u, c);
   };
-  paint({
+  f.paint({
     dot,
     fill,
     block(x, ww, from, to, c) {
@@ -73,9 +81,15 @@ export function farPiece(key: string, w: number, h: number, paint: (b: Brush) =>
       panes.push({ x, w: ww, from, to, on: ((x * 7 + from * 13 + key.length) % 5) < 3 });
     }
   });
-  f = { piece: custom(`far ${key}`, w, h, (x, y) => a[y * w + x]), w, h, panes };
-  FARS.set(key, f);
-  return f;
+  return a;
+}
+/** What its piece asks for its pixels: painted anew if the piece was let go and he is here again. */
+function cells(f: Far) {
+  let a: Pixels | null = null;
+  return (x: number, y: number) => {
+    if (!a) (a = f.a ?? painted(f)), (f.a = null);
+    return a[y * f.w + x];
+  };
 }
 
 /**
@@ -85,6 +99,6 @@ export function farPiece(key: string, w: number, h: number, paint: (b: Brush) =>
 export function drawFar(f: Far, x: number, foot: number, above = Infinity) {
   x = Math.round(x);
   if (x + f.w < 0 || x > view.w) return;
-  drawProp(f.piece, x + view.camX, Math.round(foot) - f.h, f.w);
+  drawProp(custom(`far ${f.key}`, f.w, f.h, cells(f)), x + view.camX, Math.round(foot) - f.h, f.w);
   for (const p of f.panes) if (p.on && Math.round(foot) - p.from + 1 <= above) lit(x + p.x, Math.round(foot) - p.to, p.w, p.to - p.from + 1);
 }

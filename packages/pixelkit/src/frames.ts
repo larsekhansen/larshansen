@@ -112,14 +112,15 @@ export function paint(f: Frame, x: number, y: number, facing: number, w: number)
   for (let i = 0; i < r.length; i += 4) R(facing > 0 ? x + r[i] : x + w - r[i] - r[i + 2], y + r[i + 1], r[i + 2], 1, f.ink[r[i + 3]]);
 }
 
-const stamps = new Map<Frame, HTMLCanvasElement>();
+/** The stamps kept. A page may keep them in a place of its own that lets them go (order 145, opt-in: the viking page, `alive/shelf.ts`). */
+export const STAMPS: { kept: Pick<Map<Frame, HTMLCanvasElement>, "get"> & { set(f: Frame, c: HTMLCanvasElement): unknown } } = { kept: new Map() };
 /**
  * Draws a frame facing right at world (x, y) as one copy of a canvas it is painted onto once (a skilling, the cheese):
  * a copy a frame instead of a rectangle a run. Where there is no page (the tests, which read the colours), as runs.
  */
 export function stamp(f: Frame, x: number, y: number) {
   if (typeof document === "undefined") return paint(f, x, y, 1, f.x1);
-  let c = stamps.get(f);
+  let c = STAMPS.kept.get(f);
   if (!c) {
     c = document.createElement("canvas");
     c.width = f.x1;
@@ -130,7 +131,7 @@ export function stamp(f: Frame, x: number, y: number) {
       g.fillStyle = f.ink[r[i + 3]];
       g.fillRect(r[i], r[i + 1], r[i + 2], 1);
     }
-    stamps.set(f, c);
+    STAMPS.kept.set(f, c);
   }
   ctx().drawImage(c, Math.round(x) - view.camX, Math.round(y) - view.camY);
 }

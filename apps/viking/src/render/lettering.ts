@@ -1,6 +1,7 @@
 import { view } from "@larshansen/pixelkit/paint";
 import { ROLES, SIGN_PAINT } from "@larshansen/pixelkit/palette";
 import { fontPx, hand, textCtx, type Hand } from "@larshansen/pixelkit/text";
+import { Shelf, letGo } from "../alive/shelf";
 import { CAP, ROWS, paint, path, width } from "./letters";
 
 // The game's own letters set (order 91, ADR 0073): how large each kind of word is drawn and on what, in the bar's hand (order 85): a
@@ -51,7 +52,7 @@ const titleCell = () => titleCellOf(fontPx(), view.dpr);
 
 // Drawn once, copied: each stamp a canvas in device pixels, the oldest let go past a few hundred.
 type Stamp = HTMLCanvasElement;
-const stamps = new Map<string, Stamp>();
+const stamps = new Shelf<string, Stamp>(letGo);
 function stamp(key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): Stamp {
   const hit = stamps.get(key);
   if (hit) return hit;

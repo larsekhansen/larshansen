@@ -4,6 +4,7 @@ import { DRESSED, since, wornIn } from "../alive/dressed";
 import { egg, fell, lift, line, near, shape, tones, upright, within, type Paint, type XY } from "../alive/easel";
 import { lay, sheet, stepsOf, wave } from "../alive/falling";
 import type { Frame } from "../alive/frames";
+import { Shelf } from "../alive/shelf";
 import type { LevelDef } from "./types";
 
 // What Loki has done to Bjørvika (order 142, ADR 0121): a great statue is being raised in Oslo's harbour. It is the Statue of Liberty, it is him, and it
@@ -294,7 +295,7 @@ export function parts(his: His) {
     for (let i = 0; i < 6; i++) { const w = [17, 18, 16.5, 14, 10.5, 6][i]; e.disc(u, base + 4 + i * 7, w, (x, y) => tones(ink, 0.5 + ((x - u) / w) * 0.34 + (y - base - 4 - i * 7) * 0.05), 5); }
   };
   const HIVES = [-29, 27] as const;
-  const bases = new Map<number, Pix>();
+  const bases = new Shelf<number, Pix>();
   /** The half star of locks all its pictures are pressed from: long to make, so it is made in a frame of its own. */
   const locks = (k = size()): Pix => {
     let p = bases.get(k);

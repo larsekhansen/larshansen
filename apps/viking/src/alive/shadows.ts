@@ -5,6 +5,7 @@ import { timedPhase } from "@larshansen/pixelkit/timed";
 import { SHOT, leap } from "../game/enemies";
 import { SHEEP } from "../game/sheep";
 import type { Play } from "../game/play";
+import { Shelf, letGo } from "./shelf";
 
 // A shadow under everything that moves (order 23, section 2): him, every enemy and harmless mover, every thrown thing,
 // every carrier, the troll and the plough. A soft dark ellipse on the ground below it, 1.2 times its width and a
@@ -24,7 +25,7 @@ export const SHADOW_FADE = 8 * TILE;
 /** How far down to look for ground under something, in tiles. */
 const DEEPEST = 10;
 
-const kept = new Map<number, HTMLCanvasElement>();
+const kept = new Shelf<number, HTMLCanvasElement>(letGo);
 /** An ellipse `w` wide and a quarter of that high (two at least): its edge, and a darker middle. */
 function ellipse(w: number): HTMLCanvasElement {
   let c = kept.get(w);

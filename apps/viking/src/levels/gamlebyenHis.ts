@@ -5,6 +5,7 @@ import { DRESSED, FADE, hourOf, since, standsNow } from "../alive/dressed";
 import { band, egg, fell, lift, line, near, shape, tones, upright, within, type Paint, type XY } from "../alive/easel";
 import { glow, lay, mirror, ripplesSoon, sheet, soon, stepsOf, whole } from "../alive/falling";
 import type { Frame } from "../alive/frames";
+import { Shelf, letGo } from "../alive/shelf";
 import type { LevelDef } from "./types";
 
 // What Loki has done to Gamlebyen (order 143, ADR 0122): a fair in the ruins, lit, all through the old town by night. At each flag one ride goes dark, and
@@ -190,8 +191,8 @@ interface Made {
   rim: string | null;
 }
 /** Pictures half made. */
-const halves = new Map<string, Pix>();
-const painted = new Map<string, HTMLCanvasElement>();
+const halves = new Shelf<string, Pix>();
+const painted = new Shelf<string, HTMLCanvasElement>(letGo);
 const inks = new Map<string, number>();
 /** A colour, `#rrggbb`, as a canvas has it in its memory. */
 const inkOf = (c: string) => {
@@ -242,7 +243,7 @@ const steps = (of: () => Made, large: boolean): Step[] =>
  * What stands still, one picture of all its parts (a frame that lays thirty pieces costs a millisecond): laid together the first time it stands so, and
  * copied after that. `half` px to each side of x, from `up` over y to `under` below it; `key` says what is to be seen.
  */
-const rests = new Map<string, HTMLCanvasElement>();
+const rests = new Shelf<string, HTMLCanvasElement>(letGo);
 let resting = false;
 function atRest(key: string, x: number, y: number, [half, up, under]: readonly [number, number, number], draw: () => void) {
   if (typeof document === "undefined") return draw();
@@ -442,7 +443,7 @@ export function rides(his: His) {
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) e.dot(s * 60 - 15 + i * 10, 112);
   }, { side: 0.5, low: [96, 0.66] });
   /** The air going out of it, `q` of the way: every column sinks at its own pace, and the skin creases. */
-  const skins = new Map<string, Pix>();
+  const skins = new Shelf<string, Pix>();
   const skin = () => { const k = `${flatSize(0.5)} ${hourOf()}`; let p = skins.get(k); if (!p) skins.set(k, (p = castle(0).pixels(true))); return p; };
   const SAGS = [0.1, 0.26, 0.44, 0.62, 0.78, 0.9] as const;
   const sagged = (n: number): Pix => {
@@ -737,7 +738,7 @@ export function rides(his: His) {
   } as const satisfies Record<string, { hip: XY; lean: number; legs: readonly XY[]; arms: readonly XY[]; face: "oh" | "wry" }>;
   type Pose = keyof typeof POSES;
   const dir = (deg: number, n: number): XY => [Math.sin((deg * Math.PI) / 180) * n, -Math.cos((deg * Math.PI) / 180) * n];
-  const stars = new Map<string, Pix>();
+  const stars = new Shelf<string, Pix>();
   const whole = (how: Pose, turned = 0) => {
     const name = `all of him ${how} ${turned}`;
     const flat = picture(name, [-22, -4, 22, 40], (e) => {

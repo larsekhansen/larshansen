@@ -5,6 +5,7 @@ import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Enemy, Shot } from "./enemies";
 import type { PlayIntent, ShieldRules, ShieldState } from "./play";
+import { Shelf, letGo } from "../alive/shelf";
 
 // The shield, from the longship at Bygdøy (ADR 0024): a held stance, not a parry. Holding down on the
 // ground raises it, facing the way he faces; it takes six steps to come up and stays up as long as
@@ -189,7 +190,7 @@ function faceMap(size: number): string[] {
   }
   return rows;
 }
-const FACES = new Map<number, HTMLCanvasElement>();
+const FACES = new Shelf<number, HTMLCanvasElement>(letGo);
 /** The shield seen face on, 12 across: leaning at the longship's prow, or hung on his back. `x, y`: its top left. */
 export function drawShieldFace(x: number, y: number, size = 12) {
   if (typeof document !== "undefined") {

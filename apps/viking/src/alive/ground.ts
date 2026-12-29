@@ -9,6 +9,7 @@ import { shakeX } from "@larshansen/pixelkit/doors";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Art, Surface } from "../levels/types";
 import { inkOf, room } from "./pixels";
+import { Shelf, letGo } from "./shelf";
 import { TEXTURED } from "../render/tiles";
 import { guarded, held, kept, lch, step, valued } from "./ramp";
 
@@ -816,6 +817,8 @@ export interface Piece {
   sheet?: HTMLCanvasElement;
   sx?: number;
   sy?: number;
+  /** A prop's own canvas, painted from its runs the first time it is drawn. */
+  c?: HTMLCanvasElement;
   /** A large one on a page: made a part at a time (`inParts`). */
   parts?: Parts;
   /** Its runs joined down the rows where a run is the same as the one under it (x, y, w, h, colour), for drawing where there is no page. */
@@ -1250,8 +1253,11 @@ function painted(p: Piece, x0: number, x1: number) {
   }
   if (got.every(Boolean)) (p.parts!.at = null), (p.parts!.how = {});
 }
-const props = new Map<string, Piece>();
-const propCanvas = new Map<Piece, HTMLCanvasElement>();
+/**
+ * Every piece by its key. What draws one asks for it each time (`custom`, `known`): one that was let go paints itself again from its runs,
+ * but a large one made in parts has none, and held in a constant of a level's it would be empty when he comes back.
+ */
+const props = new Shelf<string, Piece>((p) => (letGo(p.c), letGo(p.parts?.c), (p.c = undefined)));
 /**
  * A piece's runs joined down its rows (order 53): a run with the same start, length and colour as the one under it in the row before is
  * the same rectangle a row taller. The same pixels in fewer rectangles, made once a piece: where there is no page (the tests) a large
@@ -1305,11 +1311,10 @@ export function drawProp(p: Piece, x: number, y: number, w: number) {
     p.parts!.asked = true;
     return drawParts(p, sx, sy);
   }
-  let c = propCanvas.get(p);
+  let c = p.c;
   if (!c) {
-    c = blank(w, p.h);
+    c = p.c = blank(w, p.h);
     runsOnto(c.getContext("2d")!, p, 0, 0, w);
-    propCanvas.set(p, c);
   }
   // A slice of something longer (the sledge run's snow, four pixels a ledge) has no edges of its own.
   if (DRESS.now && w > 6) {

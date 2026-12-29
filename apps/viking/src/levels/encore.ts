@@ -404,7 +404,7 @@ function stackTop(x: number, y: number) {
 /** A light on the roof truss: its black can, its lens in its colour; and its beam down onto the deck, sweeping slowly. */
 const LENSES = [ENEMY.hotPink, ENEMY.white, ENEMY.magenta, ENEMY.magenta, ENEMY.white, ENEMY.hotPink];
 /** A par can on its yoke: 7 x 7 from the truss's foot; the lens (3 x 2, its colour the show's) is drawn over its mouth. */
-const CAN = custom("encore par can", 7, 7, (x, y) => {
+const can = () => custom("encore par can", 7, 7, (x, y) => {
   const rows = ["..YYY..", ".Y...Y.", "lbbbbbd", "lbbbbbd", "lbbbbbd", "lcbbbcd", "lc...cd"];
   const k = rows[y][x];
   return k === "." ? null : k === "Y" ? CHROME[1] : k === "l" ? "#3a3640" : k === "d" ? "#0e0d10" : k === "c" ? CHROME[3] : "#1d1a21";
@@ -419,7 +419,7 @@ function lights(v: View) {
     const x = c * TILE + 4;
     const y = ROOF + 7;
     // Order 59: a par can on its yoke from the truss's foot, its body lit on the left, a chrome ring round the lens (it was a black square).
-    drawProp(CAN, x - 3, y - 1, 7);
+    drawProp(can(), x - 3, y - 1, 7);
     const colour = mix(LENSES[k], "#fff4dc", p);
     R(x - 1, y + 4, 3, 2, colour);
     // The beam: a slow sweep (none with reduced motion, nor once the stage is plain or before the show), down to the deck.
@@ -547,7 +547,7 @@ const cloth = (key: string, w: number, h: number) =>
  * play and not behind it.
  */
 const CLEAR = 4 * TILE;
-const SPANGLES = custom("encore spangles", X1 - X0, ground - ROOF - 10, (x, y) => {
+const spangles = () => custom("encore spangles", X1 - X0, ground - ROOF - 10, (x, y) => {
   const crest = FOLD[x % 10] >= 2;
   const n = hash(x, y, 31);
   const swag = y === 6 + Math.round(9 * Math.sin((Math.PI * (x % 64)) / 64)) && (x + y) % 2 === 0;
@@ -558,7 +558,7 @@ const SPANGLES = custom("encore spangles", X1 - X0, ground - ROOF - 10, (x, y) =
 });
 function sequins() {
   if (!glammed()) return;
-  drawProp(SPANGLES, X0, ROOF + 8, X1 - X0);
+  drawProp(spangles(), X0, ROOF + 8, X1 - X0);
 }
 /** Where the marquee's bulbs hang: a row under the neon along the stage's mouth, every fourteen pixels. */
 const BULB_Y = ROOF + 16;
@@ -729,7 +729,7 @@ const MIRROR_AT = ground + TILE;
  * curtain, the truss towers and the roof, laid faintly into the water and fainter the deeper, broken by the water's ripples. Still:
  * the stage's lights, the neon and Loki are not in it.
  */
-const MIRRORED = custom("encore mirror", X1 - X0 + 16, 140, (x, y) => {
+const mirroring = () => custom("encore mirror", X1 - X0 + 16, 140, (x, y) => {
   // The water's ripples: a row in six broken, and the rows either side of it shifted a pixel.
   if (y % 6 === 0 && (x * 7 + y) % 5 < 3) return null;
   const sx = X0 - 8 + x + (y % 6 === 1 ? 1 : y % 6 === 5 ? -1 : 0);
@@ -752,7 +752,7 @@ const MIRRORED = custom("encore mirror", X1 - X0 + 16, 140, (x, y) => {
 });
 /** On an upright screen only: the mirror image under the stage, before the water's dark goes over it. */
 function mirrored() {
-  if (seen(X0 - 8, X1 + 8)) drawProp(MIRRORED, X0 - 8, MIRROR_AT + 2, X1 - X0 + 16);
+  if (seen(X0 - 8, X1 + 8)) drawProp(mirroring(), X0 - 8, MIRROR_AT + 2, X1 - X0 + 16);
 }
 
 

@@ -4,6 +4,7 @@ import { ENEMY } from "@larshansen/pixelkit/palette";
 import { COLOURS, lettered, lines as letterLines, plate, talkType } from "./lettering";
 import type { Frame } from "../alive/frames";
 import { FACE, heroPortrait, lokiPortrait, type HeroFace, type LokiFace } from "./faces";
+import { Shelf, letGo } from "../alive/shelf";
 
 // The talk panel (order 47, ADR 0057). When a character speaks in his own voice, a large portrait of him stands beside the words,
 // with an expression that fits the line, in place of a bubble: Lars, "So the bigger face panels when talking." At the encore Loki
@@ -251,7 +252,7 @@ export function placePanel(s: Screen, text: readonly string[], measure: (t: stri
 
 // --- Drawing -------------------------------------------------------------------------------------------------------------
 
-const kept = new Map<string, HTMLCanvasElement>();
+const kept = new Shelf<string, HTMLCanvasElement>(letGo);
 /** A portrait painted once into a canvas of its own (kept, ADR 0036) and copied from then on. */
 function portrait(key: string, make: () => Frame): HTMLCanvasElement {
   let c = kept.get(key);

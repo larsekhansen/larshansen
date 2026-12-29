@@ -1,6 +1,7 @@
 import { ctx, layerOrigin, mix, view } from "@larshansen/pixelkit/paint";
 import { frame, stamp } from "./frames";
 import { pixel, room } from "./pixels";
+import { Shelf, letGo } from "./shelf";
 import { PALETTE } from "@larshansen/pixelkit/palette";
 import { sped } from "./speeds";
 
@@ -50,7 +51,7 @@ interface Texture {
  * a texture of its own: `KEPT` of them, and then the oldest one's canvas is painted over (order 125: they were all kept, 127 megapixels
  * of them by the end of Rådhuset seen wide).
  */
-const textures = new Map<string, Texture>();
+const textures = new Shelf<string, Texture>((t) => letGo(t.across));
 const KEPT = 24;
 
 /** How tall a lifted band's texture is: deeper than any level's view goes under its horizon. */
@@ -155,7 +156,8 @@ function texture(p: Plane, w: number): Texture {
   // The oldest kept is let go, its canvas painted over where it is as large.
   let across: HTMLCanvasElement | null = null;
   if (textures.size >= KEPT) {
-    const [old, was] = textures.entries().next().value!;
+    const old = textures.keys().next().value!;
+    const was = textures.get(old)!;
     textures.delete(old);
     if (was.across.width >= need) across = was.across;
   }

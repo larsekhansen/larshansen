@@ -24,6 +24,7 @@ import type { Fall, LevelDef, View } from "../levels/types";
 import { LIP, lipPaint, lipSides } from "../render/tiles";
 import { quality } from "../view";
 import { DRESS } from "./ground";
+import { letGo } from "./shelf";
 import { RISE } from "./midground";
 import { farDown, standsAt } from "../render/farpass";
 
@@ -1149,7 +1150,12 @@ export function dress(def: Pick<LevelDef, "id" | "falls"> | null, phase: Phase, 
   let d = dressed.get(tag);
   if (!d) {
     // One place's pieces are kept at a time, and the line map's beside them.
-    for (const k of dressed.keys()) if (!k.startsWith(`${def.id} ${phase}`) && k.startsWith("kart ") === (def.id === "kart")) dressed.delete(k);
+    for (const [k, o] of dressed)
+      if (!k.startsWith(`${def.id} ${phase}`) && k.startsWith("kart ") === (def.id === "kart")) {
+        dressed.delete(k);
+        o.kept.forEach(letGo);
+        for (const p of o.parts.values()) letGo(p.c);
+      }
     const reach = reachOf(e);
     dressed.set(
       tag,
@@ -1371,6 +1377,7 @@ export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: 
   kept = shelf.kept;
   if (key !== shelf.place) {
     shelf.place = key;
+    kept.forEach(letGo);
     kept.clear();
   }
   const was = ctx();

@@ -1,5 +1,6 @@
 import { ctx, view } from "@larshansen/pixelkit/paint";
 import { room } from "../alive/pixels";
+import { Shelf, letGo } from "../alive/shelf";
 import type { LevelDef } from "./types";
 
 // What Loki has done to Gamle Oslo (order 136, ADR 0115): the northern lights are his head. His hair in curtains of light, his shades two holes in
@@ -445,7 +446,7 @@ function written(ink: Uint8Array, w: number, h: number): HTMLCanvasElement | nul
 
 type Key = readonly [state: number, q: number, wave: number];
 const name = (w: number, k: Key) => `${w} ${k.join(" ")}`;
-const kept = new Map<string, Sheet>();
+const kept = new Shelf<string, Sheet>((s) => letGo(s.c));
 let wanted: Key[] = [];
 let wantedW = 0;
 let job: { name: string; run: Generator<void, Sheet> } | null = null;

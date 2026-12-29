@@ -3,6 +3,7 @@ import { R, mix, view } from "@larshansen/pixelkit/paint";
 import * as V from "@larshansen/pixelkit/swatches/park";
 import type { Pix } from "../alive/wig";
 import { DRESSED, type Worn } from "../alive/dressed";
+import { Shelf } from "../alive/shelf";
 import type { LevelDef, View } from "./types";
 
 // What Loki has done to Vigelandsparken (order 139, ADR 0118): people who stand still and never say no. He has made a band of them.
@@ -208,7 +209,7 @@ const TOOLS = {
   baton: ["W", "W", "W", "W", "W", "W", "W", "k", "k"]
 } as const;
 type Tool = keyof typeof TOOLS;
-const tools = new Map<string, Pix>();
+const tools = new Shelf<string, Pix>();
 const tool = (his: His, n: Tool): Pix => {
   let q = tools.get(n);
   if (!q) {
@@ -268,7 +269,7 @@ interface Mood {
   /** He looks, and it will have seen it at this step. */
   soon: number | null;
 }
-const moods = new Map<string, Mood>();
+const moods = new Shelf<string, Mood>();
 /** How much farther he must be before they dare again; the steps of a start. */
 const DARE = 14;
 const START = 9;
