@@ -451,19 +451,66 @@ export function musicTo(off: boolean, keep = true) {
 }
 /** The choice now, by the page's switch: 0 everything, 1 effects only, 2 nothing. */
 export const choiceOf = (muted: boolean) => (muted ? 2 : musicOff ? 1 : 0);
+
+/**
+ * How long the sound is let go under the pause card when its choice or a volume is changed there, seconds (#502, ADR 0127): the music up,
+ * a bar or so of it, and down again. A pause holds every sound, so until then each press was answered by silence, whatever was chosen.
+ */
+export const TASTE = 3;
+let tasting: ReturnType<typeof setInterval> | null = null;
+/** The page's last frame, to be asked again by the taste: a paused page rests, and draws no more of them. */
+let last: { sfx: Sfx; s: Heard; state: Seen } | null = null;
+/**
+ * What was just chosen, heard (#502): a coin where the effects are what is left or what was moved, and under the pause card the score, for
+ * `TASTE` seconds from the last change. Where the game goes on it sounds already. Not over the encore, whose tune is scheduled by the
+ * level's own clock, which stands still.
+ */
+export function taste(effects = false) {
+  if (tasting) clearInterval(tasting);
+  tasting = null;
+  if (!last) return;
+  const { sfx, s, state } = last;
+  const paused = state.card === "paused" && !s.def.music;
+  if (sfx.muted) return void (paused && sfx.hold?.(true));
+  if (paused) sfx.hold?.(false);
+  if (effects) sfx.play("coin");
+  if (!paused) return;
+  const over = () => (clearInterval(tasting!), (tasting = null));
+  let left = TASTE * 10;
+  tasting = setInterval(() => {
+    // Gone on: the page has let the sound go itself.
+    if (state.card !== "paused") return over();
+    if (--left <= 0 || (typeof document !== "undefined" && document.hidden)) return over(), void sfx.hold?.(true);
+    heard(sfx, s, state);
+  }, 100);
+}
+
 /**
  * The pause card's button (order 93): it names the choice and moves it on, everything to effects only to nothing and round. Nothing is
  * the bar's own switch (`mute`) pressed, so the bar, M and the card say the same. Returns what names it, for the page's card to call.
+ * Since #502 a press is heard (`taste`), and the bar's switch or M turned on brings everything back, the music too: whoever has lost the
+ * music without knowing how has it again in two presses of the button that shows a loudspeaker.
  */
-export function choice(sfx: Pick<Sfx, "muted">, button: HTMLButtonElement, mute: HTMLButtonElement, lang: "en" | "nb") {
+export function choice(sfx: Pick<Sfx, "muted"> & Partial<Pick<Sfx, "toggleMute">>, button: HTMLButtonElement, mute: HTMLButtonElement, lang: "en" | "nb") {
   const named = () => (button.textContent = CHOICES[lang][choiceOf(sfx.muted)]);
   renamed = named;
+  /** While the card itself presses the switch: it says the music's half too. */
+  let mine = false;
+  const flip = sfx.toggleMute;
+  if (flip)
+    sfx.toggleMute = () => {
+      const off = flip.call(sfx);
+      if (!off && !mine && musicOff) musicTo(false);
+      return off;
+    };
   const to = (c: number, keep = true) => {
+    mine = true;
     if ((c === 2) !== sfx.muted) mute.click();
+    mine = false;
     if (c < 2) musicTo(c === 1, keep);
     named();
   };
-  button.onclick = () => to((choiceOf(sfx.muted) + 1) % 3);
+  button.onclick = () => (to((choiceOf(sfx.muted) + 1) % 3), taste(choiceOf(sfx.muted) === 1));
   const q = new URLSearchParams(location.search);
   const asked = q.has("debug") ? ["all", "effects", "none"].indexOf(q.get("sound") ?? "") : -1;
   if (asked >= 0) {
@@ -514,6 +561,7 @@ export const beaten = (p: Heard["play"]) => (p.troll ? p.troll.phase === "stone"
  */
 export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "muted"> {
   given = sfx;
+  last = { sfx, s, state };
   const bus = sfx.bus;
   const now = bus?.now ?? null;
   if (!bus || now === null) return sfx;

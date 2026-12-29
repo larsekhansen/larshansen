@@ -6,7 +6,7 @@ import { ITEMS, WORDS } from "../../listen";
 import { BEDS, WEATHER_WORDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, MUTED_KEY, STILL, TAKEN_UP, UNDER, choice, falls, heard, musicTo, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
+import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, MUTED_KEY, STILL, TAKEN_UP, TASTE, UNDER, choice, falls, heard, musicTo, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
 import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./stings";
 import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, TUNE_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
@@ -918,6 +918,119 @@ describe("the sound as a choice of three (order 93, G73)", () => {
     } finally {
       g.localStorage = was.storage;
       g.location = was.location;
+    }
+  });
+});
+
+describe("what is chosen under the pause card is heard (#502, ADR 0127)", () => {
+  /** The card's button on a page with a store, a switch, a hold and a clock that is turned by hand. */
+  function desk(card: string | null, music?: Heard["def"]["music"]) {
+    const kept = new Map<string, string>();
+    const g = globalThis as unknown as Record<"localStorage" | "location" | "setInterval" | "clearInterval", unknown>;
+    const was = { localStorage: g.localStorage, location: g.location, setInterval: g.setInterval, clearInterval: g.clearInterval };
+    let tick: (() => void) | null = null;
+    g.localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
+    g.location = { search: "" };
+    g.setInterval = (f: () => void) => ((tick = f), 1);
+    g.clearInterval = () => void (tick = null);
+    const { bus, made } = fakeBus();
+    const held: boolean[] = [];
+    const played: string[] = [];
+    let muted = false;
+    const sfx = {
+      ...sfxOf(bus),
+      get muted() {
+        return muted;
+      },
+      toggleMute: () => (muted = !muted),
+      hold: (on: boolean) => void held.push(on),
+      play: (n: string) => void played.push(n)
+    } as unknown as Sfx;
+    const button = { textContent: "", onclick: null as null | (() => void) };
+    choice(sfx, button as never, { click: () => sfx.toggleMute() } as never, "en");
+    const state: Seen = { ...playing, card, finished: card !== null };
+    heard(sfx, level("langkaia", "harbour", music), state);
+    return {
+      sfx,
+      state,
+      button,
+      made,
+      held,
+      played,
+      press: () => button.onclick!(),
+      /** Ticks of the taste's clock; how many it took before it let go of it. */
+      run(n: number) {
+        let i = 0;
+        for (; i < n && tick; i++) tick();
+        return i;
+      },
+      done() {
+        musicTo(false, false);
+        Object.assign(g, was);
+      }
+    };
+  }
+
+  test("under the card a press lets the sound go for some seconds, the score asked while the page rests, and holds it again", () => {
+    const d = desk("paused");
+    try {
+      // Effects only: a coin says what is left.
+      d.press();
+      expect([d.button.textContent, d.held, d.played]).toEqual([CHOICES.en[1], [false], ["coin"]]);
+      expect([d.run(1), d.made.every((l) => l.ended)]).toEqual([1, true]);
+      // Off: held again at once, and nothing left running.
+      d.press();
+      expect([d.button.textContent, d.held.at(-1), d.run(100)]).toEqual([CHOICES.en[2], true, 0]);
+      // Everything: the piece and the bed start again with no frame of the page's, then the sound is held as the pause has it.
+      const before = d.made.length;
+      d.press();
+      expect([d.button.textContent, d.held.at(-1), d.played.length]).toEqual([CHOICES.en[0], false, 1]);
+      expect(d.run(1)).toBe(1);
+      expect(d.made.length).toBeGreaterThan(before);
+      expect(d.run(1000)).toBe(TASTE * 10 - 1);
+      expect(d.held.at(-1)).toBe(true);
+    } finally {
+      d.done();
+    }
+  });
+
+  test("gone on meanwhile, it leaves the sound to the page; in play and over the encore it neither lets go nor holds", () => {
+    const d = desk("paused");
+    try {
+      d.press();
+      d.state.card = null;
+      expect(d.run(100)).toBe(1);
+      expect(d.held).toEqual([false]);
+    } finally {
+      d.done();
+    }
+    for (const make of [() => desk(null), () => desk("paused", {})]) {
+      const e = make();
+      try {
+        e.press();
+        expect([e.held, e.played, e.run(100)]).toEqual([[], ["coin"], 0]);
+      } finally {
+        e.done();
+      }
+    }
+  });
+
+  test("the bar's switch or M turned on again brings the music back; the card's own round still stops at effects only", () => {
+    const d = desk(null);
+    try {
+      d.press();
+      expect(d.button.textContent).toBe(CHOICES.en[1]);
+      d.sfx.toggleMute();
+      expect(d.button.textContent).toBe(CHOICES.en[1]);
+      d.sfx.toggleMute();
+      expect([d.sfx.muted, d.button.textContent]).toEqual([false, CHOICES.en[0]]);
+      d.press();
+      expect(d.button.textContent).toBe(CHOICES.en[1]);
+      d.press();
+      d.press();
+      expect(d.button.textContent).toBe(CHOICES.en[0]);
+    } finally {
+      d.done();
     }
   });
 });

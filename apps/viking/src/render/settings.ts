@@ -6,7 +6,7 @@
 // choices), its new value said in the live region. Keys (Tab or the arrows, Enter or Space, Escape back), touch, a pad (the cross or the
 // stick, A, B) and a screen reader (a modal dialog, its title its name) all reach every row. A setting changes how the game is shown,
 // heard or felt, never its rules; with nothing stored each is today's game (`game/settings.ts`).
-import { CHOICES, choiceOf, musicTo } from "../game/score/heard";
+import { CHOICES, choiceOf, musicTo, taste } from "../game/score/heard";
 import { mono as monoNow } from "../game/score/pan";
 import { VOLUME_STEPS, keep, langNow, movedVolume, shownVolume, motionNow, pulsesOn, putMotion, readSettings, startOver, type LangChoice, type MotionChoice, type Part } from "../game/settings";
 import { setVolume, volumeNow } from "./feel";
@@ -213,15 +213,17 @@ function build(held: { on: boolean }) {
   /**
    * A volume set to a step (order 116): the music's 0 is the choice "effects only" (the level kept for when it plays again is then 10,
    * the game as it was), its 1 and up the music on again at that level; the effects' 0 is every effect silent. Heard at once, by a short
-   * ramp, where the game goes on; under the pause card, when it goes on.
+   * ramp, where the game goes on; under the pause card for some seconds (#502, `taste`), the effects' by a coin.
    */
   const set = (v: (typeof vols)[number], step: number) => {
     const was = choiceOf(mute()?.getAttribute("aria-pressed") === "true");
     const m = movedVolume(v.part, step, was);
+    const before = volumeNow(v.part);
     // Off first (the synth's music down with it), then the level kept; on again after the level is kept (up to it).
     if (m.choice === 1 && was !== 1) musicTo(true);
     setVolume(v.part, m.step);
     if (m.choice === 0 && was === 1) musicTo(false);
+    if (m.step !== before || m.choice !== was) taste(v.part === "effects");
     label();
   };
   /** A step up or down on the focused volume; false where the focus is on no volume. */
