@@ -106,10 +106,10 @@ export function bench(x: number, bottom: number, sitting: boolean) {
 }
 
 // --- The bracteate ----------------------------------------------------------------------------------------------------
-const GOLD_INK: Record<string, string> = { G: COIN.shine, L: lit(COIN.gold, 0.35), g: COIN.gold, d: COIN.goldDark, D: shade(COIN.goldDark, 0.35) };
+export const GOLD_INK: Record<string, string> = { G: COIN.shine, L: lit(COIN.gold, 0.35), g: COIN.gold, d: COIN.goldDark, D: shade(COIN.goldDark, 0.35) };
 /** A gold bracteate, 12 x 12: a raised rim lit at its top left and shaded under, a ring of dots, a beast curled in the middle (an S, as on the old ones). */
 const BEAST = ["..dd..", ".d..dL", ".dL...", "..dd..", "....d.", ".ddd.."];
-const BRACTEATE_MAP = Array.from({ length: 12 }, (_, y) =>
+export const BRACTEATE_MAP = Array.from({ length: 12 }, (_, y) =>
   Array.from({ length: 12 }, (_, x) => {
     const dx = x + 0.5 - 6;
     const dy = y + 0.5 - 6;

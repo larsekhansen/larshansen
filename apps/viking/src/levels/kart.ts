@@ -73,7 +73,7 @@ export const LINE_2_SIGN = (open: boolean): SignDef => ({
 });
 
 /** How the map is drawn, from `kartArt.ts`: fetched on its own. */
-export type KartArt = ((progress: Progress, open: boolean) => Art) & { falls?: LevelDef["falls"] };
+export type KartArt = ((progress: Progress, open: boolean) => Art) & { falls?: LevelDef["falls"]; before?(had: readonly string[]): void };
 /**
  * The map without its look, until `kartArt.ts` comes or if it never does (it comes with `feel`'s file, ADR 0053): its ground,
  * the lines' decks (the shared letter's red band, `render/tiles.ts`), and line 2's gate as plain boards.

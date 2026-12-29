@@ -1654,6 +1654,9 @@ export function createFeel(host: Host) {
       const b = p.body;
       // Loki's wig, going in behind his curtain (order 131).
       if (heard.x !== null) voice("piece", heard.x), (heard.x = null);
+      // On the map (order 144): a bracteate falls into its place, with a coin's small sound.
+      const fell = p.def.art.landed?.(t) ?? null;
+      if (fell !== null) host.sfx.play?.("coin", 0, at(fell));
       // A flag's tick, as it appears at the top of its pole once the flag is up.
       for (let i = 0; i < p.raisedAt.length; i++) {
         const up = p.raisedAt[i];

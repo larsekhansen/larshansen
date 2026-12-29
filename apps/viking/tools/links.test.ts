@@ -44,6 +44,8 @@ describe("Lars's page and its addresses", () => {
     expect(judge(expectOf(`${V}level=korketrekkeren&x=72&card`).want, { ...ride, hx: 700 })).toEqual(["he is at x 700, not by 72"]);
     // The body (order 71): a name the page knows, and the body he plays when it has come up.
     expect(expectOf(`${V}level=slottet&feel=fast`).faults).toEqual(['no body "fast" for feel=']);
+    expect(expectOf(`${V}level=radhuset&try=moving`).faults).toEqual([]);
+    expect(expectOf(`${V}level=slottet&try=moving`).faults).toEqual(['no trial "moving" of slottet for try=']);
     const classic = expectOf(`${V}level=slottet&x=3460&feel=classic`).want;
     expect(judge(classic, { ...got, feel: "classic" })).toEqual([]);
     expect(judge(classic, { ...got, feel: "snappy" })).toEqual(["he plays the snappy body, not the classic one"]);

@@ -3725,6 +3725,20 @@ Before: `tools/review/o143/before.md`; after, with every number: `after.md`; sco
 - **Edges with something lit behind them have a seam** (`besideTheRides`, a list by hand). If a ride is moved, the list has to be gone through again with `bin/contrast6.ts`'s way of measuring (`after.md`, the lane).
 - **Issues**: #498 (what is left), and #499 for Lars.
 
+## Order 144: keep him moving
+
+Order 144 (`orders/144-keep-him-moving.md`; [ADR 0123](../adr/0123-a-trial-behind-an-address.md), [ADR 0124](../adr/0124-the-map-shows-where-the-gold-is.md); P3, S2, S4; S6, S1).
+Before: `tools/review/o144/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **Rådhuset is a trial behind an address,** `?debug&told&level=radhuset&try=moving`: a jump keeps the speed of what it left (`try=jump`), and the rides come to him (`try=ride`). It waits for Lars's yes, no or half (#448, #471). **The live game's rules have not changed:** without the word the 51 run files, the maze's runs and the ghosts are byte for byte as before.
+- **The way through takes 47 s instead of 73,** and he stands still for 19 % of it instead of 47. The careless player loses as many hearts as before and has to try again a fourth as often.
+- **The jump is the kit's `Feel.keep`** (`packages/pixelkit/src/keep.ts`). No body asks for it but the trial's.
+- **The rides are `levels/radhusetTry.ts`,** and there is one trick in it: a thing that waits is a thing whose `offset` goes down by one each step. So the drawing, the warnings and the rules ask as they always did. DESIGN.md, "Keeping him moving: a trial".
+- **What a yes to the jump costs** is counted for every level (`after.md`): three proved ways have to be timed anew (Akerselva, Stortinget, Nabolaget), hearts move by less than four tenths in any level, both ways, and no coin gets out of reach.
+- **After the answer the trial goes away,** whichever it is: ADR 0123, point 5, has the list of files.
+- **The line's map shows where the gold is** (`levels/kartGold.ts`), live for everybody: by each cleared station the bracteate he found, or a dashed empty ring. What he brings back falls into its ring while he looks, once.
+- **Issues**: #501 (what is left, and what a yes would mean). The answer to the trial belongs on #448 and #471.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

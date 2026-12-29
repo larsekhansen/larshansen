@@ -1273,6 +1273,7 @@ function react(ev: Events) {
     sfx.play("gold");
     state.gold++;
     say(t.goldAnnounce);
+    kartArt?.before?.(progress.bracteates);
     saveProgress(findBracteate(progress, p.def.id));
   }
   let pole = false;
@@ -1999,7 +2000,8 @@ async function start() {
     (await debugging).pretendSafe(params.get("safe"));
     harness = (await debugging).readHarness(params);
     asked = (await debugging).askedDay(params);
-    pretend = (await debugging).debugProgress(params);
+    pretend = (await debugging).debugProgress(params, progress);
+    await (await debugging).tryOut(params);
     if (pretend) progress = pretend;
     readFeather();
   }

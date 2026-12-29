@@ -47,6 +47,8 @@ export interface Body {
    * the pole's dash too) stays out of it.
    */
   peak?: number;
+  /** What carried him last and how fast (order 144): kept only by a body with a `keep`, and by `keep.ts` alone. */
+  kept?: { v: number; x: number; y: number; w: number; at: number } | null;
 }
 
 /** The numbers a body plays: its own, or the classic body's. */
@@ -226,6 +228,8 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   const push = extra?.push;
   if (push && push.y) b.vy = Math.max(-fall.speed, Math.min(fall.maxFall, b.vy + push.y));
 
+  // What he left goes on with him (order 144): only a body that asks for it.
+  feel.keep?.(b, world, carriers, dir, wasOnGround);
   const x0 = b.x;
   const dx = b.vx;
   moveX(b, dx, world);
@@ -251,6 +255,7 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
  * Gravity waits until the dash is over; the caller counts its steps.
  */
 export function dashStep(b: Body, dir: 1 | -1, speed: number, world: World): boolean {
+  feelOf(b).keep?.(b, world, undefined, 0, false);
   const x0 = b.x;
   b.vx = dir * speed;
   b.vy = 0;

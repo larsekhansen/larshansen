@@ -112,6 +112,8 @@ Red team: uphold (3 to 3). Fixed step, latched input and a jump buffer are verif
 
 ## P3 Movement & physics feel: 3 of 5 (target 4, weight 3, confidence low)
 
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** A jump that keeps the speed of what it left exists now, but only behind an address (ADR 0123): straight up from the ferry he comes back to where he stood 564 times of 564, against 196 (`apps/viking/tools/review/o144/after.md`). The live game is as it was. The builder proposes 3.5 after a yes, if a thumb agrees, and the lead does too.
+
 **Held after order 98 (the lead, 15 December 2026): 3.** Since order 98: a dash that ends with his feet a pixel or two inside a bobbing raft settles him onto it, both bodies (before, a fifth to two fifths of the bob's phases let him fall through Langkaia's rafts); held by `rules.test.ts` at every phase. Held: a fall that was the game's fault is gone, but the gaps P3 is scored on (the jump's top, two gravities, tuning by a person) are untouched.
 
 **Moved after order 89 (the lead, 14 December 2026): 2.5 to 3.** Since order 89 (ADR 0071), in the snappy body: a head bump within 4 px of a ceiling's corner slides round it, a level dash goes over or under a corner of 4 px or less, and a fall within 3 px under a ledge he moves toward stands him on it, bounded by his own peak and by hazards (tested both ways); half gravity near the top of a held jump (27 to 32 steps in the air); every flight the world throws him into on his clock, the same arcs in space within 0.56 px. The red team's three faults (no corner correction, no apex ease, two gravities) are mended; G08 was done by order 78 (a jump pressed in a dash is kept, `KEEP` in `play.ts`). Not more: nobody has tuned either body by hand (G09), and a running jump is 10 px longer, which a hand may overshoot.
@@ -244,7 +246,11 @@ Decision: 2.5. RED: the view follows his y every frame so the world bobs on each
 - **G24** (P6.1; impact 2, effort S): At full run the lag cancels the lead; turns whip the target 44 px.
 - **G25** (P6.4; impact 2, effort M): No framing for boss arenas or set pieces.
 
-## S1 Core mechanics & systems: 3.5 of 5 (target 4, weight 2, confidence low)
+## S1 Core mechanics & systems: 3 of 5 (target 4, weight 2, confidence low)
+
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The gold is on the map as well as in the header. The coins still only buy lives, and the waiting in the live game is as it was.
+
+**Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 3.5 to 3.** The loop is clear and the set pieces are good, but the coins only buy lives, enemies can be ignored, and in nine levels the test player stands still 30 % of the time or more. The 3 of the rubric still describes the game.
 
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** A clear new rule in every level; the skilling still changes no decision.
 
@@ -265,6 +271,8 @@ Red team: uphold (3 to 3). A rule per level that returns as a twist is real desi
 - **G61** (S1.3; impact 2, effort S): Not every timed or moving rule has been audited for a warning of 0.5 s or more.
 
 ## S2 Level design & spaces: 3 of 5 (target 4, weight 3, confidence low)
+
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** In the trial Rådhuset stands still for 19 % of the way instead of 47. In the live game nothing has changed, and eight other levels stand still for 30 % or more.
 
 **Held on 26 December 2026 (the lead, after order 134, PR #469): 3.** Nothing of a level's shape or difficulty is changed. The longest waits still wait for Lars's word (#448).
 
@@ -317,6 +325,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The trial gives Rådhuset a course: a run, a ride with a view, a run. It is not in the live game, and the tower may have become too even.
+
 **Held on 28 December 2026 (the lead, after order 143, PR #497): 3.** The level has a course, from lit to dark to dawn, and the crossing, its slowest stretch, has somebody to look at for seven seconds. Nothing new to do, and no curve for the whole game.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.** The long crossing on three hooks, thirteen and a half seconds, has somebody to look at for nine of them or more. Nothing new to do, and no curve for the whole game.
@@ -365,7 +375,9 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 **S4.7 Staging of key moments (added after the red team). Sub-score 3, confidence medium** (code and pictures; never seen in motion by a person). The red team found no entrance state in the boss files; there is one, but it is short. The troll, the plough and Loki each have a `"waking"` phase: the troll's lasts 90 steps, the plough's 60, Loki's 90 (`apps/viking/src/game/troll.ts:33,60,140-148`; `plough.ts:40,67,123-128`; `loki.ts:41,81`). The serpent sleeps under the water until he steps onto its quay and rises for about 1.5 s (`serpent.ts:10-12`). Each wake gets a "!" over the boss and a "headliner" sting (`apps/viking/src/render/feel.ts:889-893,131`), and each boss has a line as it wakes. Loki's is "Good evening, Oslo!" (`game/story.ts:150`), shown in the portrait panel over the music's one-bar intro (`game/tune.ts` header). A level's end is staged: the rune flies to its slot for 50 steps (`apps/viking/src/main.ts:268,1200,1274`), a "hurra" or a peal of bells plays, and some levels lift the camera to look up after the rune (`main.ts:1186,1240,1328`), before the clear card. Each level opens on its name and subtitle on a plate (`docs/games/shots/12-vigelandsparken.png`). An ability gained gets a note over him (the shield at Bygdøy). Line 2's opening is told on the card and answered on the map (`main.ts:1111,1199`). Missing: no boss entrance takes the camera, holds the player, changes or silences the sound (except the encore's intro bar), or puts the boss's name on screen. A boss starts inside the level's frame and music (P6.4, A1.3); an ability is a line of text. This matches the rubric's 3 ("stages some ... but not the rest"). **Parent:** S4 stays 3; S4.7 at 3 agrees with it.
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
-## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+## S5 Onboarding & teaching: 3 of 5 (target 4, weight 2, confidence low)
+
+**Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 3.5 to 3.** The words stand clear of the lane and are read to the end, but it teaches by text: a plate is up in about a third of all the pictures along the routes, and nobody has been watched learning.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** Of two who throw by turns one sees now who is next, in the level where the shield is first needed. It is four enemies in one level, and whether anybody reads it is asked.
 
@@ -402,6 +414,8 @@ Red team: uphold (3 to 3). Safe first level; controls taught in the device's wor
 - **G65** (S5.3; impact 2, effort M): Teaching leans on signs in words; the first screen is a text card.
 
 ## S6 Progression, reward & replay: 3 of 5 (target 3, weight 2, confidence medium)
+
+**Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The line's map says which cleared stations still hide their gold, and what he brings back falls into its place while he looks (ADR 0124). That is a reason to go back and says where to. What the gold is for is as little as before, and nobody has been asked whether the empty rings are understood.
 
 Red team: lower (3.5 to 3). Its own 3-anchor says collectibles change little and no reward changes the play; ASSESS confirms both (skilling buys a life at 100; bracteates only recorded). The feather reopening old levels is ability progression, not reward. On phones the rune goal is folded out of sight during play.
 Decision: 3. RED: the model's own 3-anchor says collectibles change little and no reward changes the play, and ASSESS confirms both (progress.ts:2,22-32). Taken.
@@ -629,7 +643,9 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 - **G39** (V4.4; impact 2, effort S): The encore's glitter and cones bury the hero and the stage's threats.
 - **G40** (V4.3; impact 1, effort S): Boss and enemy sizes at phone scale are unmeasured; two are listed as small.
 
-## V5 Depth, parallax & layering: 4 of 5 (target 5, weight 3, confidence medium)
+## V5 Depth, parallax & layering: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 4 to 3.5.** The layers are rich, but on an upright phone the depth is a thin band between sky and dark ground. Judged from stills; confidence low.
 
 **Held on 27 December 2026 (the lead, after order 138, PR #482): 4.** The 4 was given while nobody knew that upright the far layers jumped with him in eleven levels of sixteen, by up to 40 art px; it would have been lower had it been known. That is gone, every level is held to it by `render/still.test.ts`, and a far layer goes its share between two pixels too (`apps/viking/tools/review/o138/after.md`). So the 4 is earned now and not moved. The builder proposed half a step. For more, somebody must have scrolled it on a phone.
 

@@ -1,5 +1,16 @@
 # For Lars, when you are back
 
+## Play these two, then say yes, no or half (144)
+
+Rådhuset, where nothing makes you wait and a jump on the
+ferry lands on the ferry:
+https://larshansen.dev/viking/?debug&told&level=radhuset&try=moving
+Rådhuset as it is:
+https://larshansen.dev/viking/?debug&told&level=radhuset
+
+Yes, no, or half (only the jump, or only the rides)?
+The first page saves nothing.
+
 ## If you have ten minutes
 
 Ten things, the ones that most need your eye and are cheapest

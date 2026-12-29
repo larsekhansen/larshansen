@@ -1,4 +1,5 @@
 import type { Assist } from "./assist";
+import type { Body, Carrier, World } from "./physics";
 
 // Tuning for the game. Distances are world pixels, speeds are per physics step,
 // and physics always runs at 60 steps per second, whatever the screen's refresh rate.
@@ -71,6 +72,11 @@ export interface Feel {
   tap?: number;
   /** A jump kept through a dash is made from moving ground under his feet as from still ground, in the step after the dash ends. */
   deck?: boolean;
+  /**
+   * A jump keeps the speed of what it left (order 144, #471, ADR 0123: a trial, which no body has unless a page gives it one): called once a
+   * step before he moves across, with what carries near him, the way he steers and whether he stood as the step began (`keep.ts`).
+   */
+  keep?(b: Body, world: World, carriers: readonly Carrier[] | undefined, dir: number, stood: boolean): void;
   /** The code of the corner and the ledge (`assist.ts`), carried by the body that has them, so the first script, the classic body's, does not. */
   assist?: Assist;
 }

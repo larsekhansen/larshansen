@@ -158,6 +158,8 @@ export interface View {
 }
 
 export interface Art {
+  /** The line map (order 144): a bracteate fell into its place at this step, and where: for its sound. */
+  landed?(t: number): number | null;
   /** The three far layers, at depths 0.12, 0.2 and 0.4. */
   far?(v: View): void;
   /**
