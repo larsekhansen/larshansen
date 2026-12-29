@@ -17,12 +17,13 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Written and waiting their turn, after Lars's answers of 29 December (on #448, #471, #129, #130, #133, #142 and #503):
+Order 146, easy to see (`orders/146-easy-to-see.md`, branch `easy-to-see`): one glance at a new screen, and he knows where he can go. What he can stand on is measured in every level against what is behind it, and gets one way of saying so; he is easier to find in Slottet and at Ekeberg; and four small answers of Lars's (#129, #130, #133, #142).
 
-1. **Order 146, easy to see:** the platforms easier to tell from what is behind them, him easier to find in Slottet and at Ekeberg, and four small answers of his.
-2. **Order 147, the raven comes along:** a companion with a face that shows what it feels, short talk only where he stands still, and signs that talk less; at Langkaia first. **It waits for his word on the story** (#503).
-3. **Order 148, keeps its speed:** the trial's jump in every level, and Rådhuset's rides that wait for him. If there is no word on the story when 146 is live, this one goes first.
-4. **Then** the enemies that notice him, and one new thing each for the troll and the plough.
+Written and waiting their turn, after Lars's answers of 29 December:
+
+1. **Order 147, the raven comes along:** a companion with a face that shows what it feels, short talk only where he stands still, and signs that talk less; at Langkaia first. **It waits for his word on the story** (#503).
+2. **Order 148, keeps its speed:** the trial's jump in every level, and Rådhuset's rides that wait for him. If there is no word on the story when 146 is live, this one goes first.
+3. **Then** the enemies that notice him, and one new thing each for the troll and the plough.
 
 **The trial at Rådhuset** (`?debug&told&level=radhuset&try=moving`) was answered yes on 29 December. It goes away when order 148 has made it the level (ADR 0123).
 
