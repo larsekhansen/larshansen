@@ -5,6 +5,8 @@ Decided 2026-11-15 by the planner, after Lars reported the game lagging on a pho
 **Amended by [0103](0103-made-as-it-comes-into-view.md) (order 125):** drawn once is not drawn at once. A piece wider than 32 columns is made
 a strip at a time as it comes into view, on the page of the game; what is kept is the same.
 
+**Amended by [0125](0125-a-levels-own-pictures-go.md) (order 145):** kept is not kept for good. A level's own pieces go when he is two levels on.
+
 ## Context
 Every frame redraws the whole view with rectangles. A normal view is 5,000 to 15,000 of them, which
 is fine. Measured with `?debug&perf` at 390 x 844, some views were ten to forty times that: Akershus

@@ -11,6 +11,14 @@ https://larshansen.dev/viking/?debug&told&level=radhuset
 Yes, no, or half (only the jump, or only the rides)?
 The first page saves nothing.
 
+## Does it run evenly, also late in the evening? (145)
+
+Nothing should look different: this is only about how it runs.
+Play four or five levels in one go without closing the page
+(Slottet and Holmenkollen among them), then pause and press
+"How it ran", Copy, and paste it into issue #180.
+https://larshansen.dev/viking/
+
 ## If you have ten minutes
 
 Ten things, the ones that most need your eye and are cheapest

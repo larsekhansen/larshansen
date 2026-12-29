@@ -3443,7 +3443,7 @@ Before: `tools/review/o125/before.md`; after, with every number: `after.md`; sco
   Two new hooks in the kit that only this page sets: `STONEWORK`, `MIXED` (`pixelkit/src/paint.ts`).
 - **Held by**: `game/making.test.ts` (no frame of any route makes more than its share, counted, not timed; every piece the same however it is
   asked for). **Measured by**: `tools/first.ts`.
-- **For a level's author**: DESIGN's "Large pieces: made as they come into view".
+- **For a level's author**: DESIGN's "Large things that cost little".
 - **The shot that was nowhere** (the lead's mend, in the same PR): a thrower with `lead` aims where he will be; at just the shot's own speed
   (`SHOT.fast`, 2, which is the snappy body's full run) or faster and above or below it, the aim was not a number, and drawing the shot stopped
   the game at Bjørvika and Østensjøvannet, and now and then at Gamlebyen (its archers aim so too; found while order 126 was reviewed: 5 of its 120 random
@@ -3738,6 +3738,20 @@ Before: `tools/review/o144/before.md`; after, with every number: `after.md`; sco
 - **After the answer the trial goes away,** whichever it is: ADR 0123, point 5, has the list of files.
 - **The line's map shows where the gold is** (`levels/kartGold.ts`), live for everybody: by each cleared station the bracteate he found, or a dashed empty ring. What he brings back falls into its ring while he looks, once.
 - **Issues**: #501 (what is left, and what a yes would mean). The answer to the trial belongs on #448 and #471.
+
+## Order 145: as light as before
+
+Order 145 (`orders/145-as-light-as-before.md`; [ADR 0125](../adr/0125-a-levels-own-pictures-go.md), [ADR 0126](../adr/0126-a-canvas-knows-where-it-is-drawn-on.md); T1, T4).
+Before: `tools/review/o145/before.md`; after, with every number: `after.md`; scores: `aspects.md`. No picture changed and nothing the game does.
+
+- **A page lasts an evening.** Everything painted stands on a `Shelf` (`alive/shelf.ts`), and what was asked for in neither of the last two levels goes when he comes into the next. After all seventeen the page holds 20.4 megapixels of canvas, not 50.3, and it no longer grows.
+- **If you keep canvases of your own, keep them on a `Shelf`,** and ask for a piece by its name each time you draw it. `alive/shelf.test.ts` names the file that does not.
+- **A canvas knows where it is drawn on** (`alive/drawnon.ts`), so haze, tint and copies go no further than that, and what falls beside the view is not drawn. You need do nothing for it. A stroke, a path or a line of text on a watched layer counts as the whole of it. The two farthest layers (0.12, 0.2) are not watched: noting thousands of columns cost more there than it saved.
+- **What it came to:** 26.3 ms a frame upright on the mean of all levels (main 29.1, before the dressing 29.3), 26.7 on its side (28.2, 26.9). **Not met:** the mean on its side in Ekeberg, Stortinget, Holmenkollen and Bygdøy; the slowest twentieth in four levels upright and nine on its side; and the frames that hold because something is made in them, which nobody worked on (56 upright, each named in `after.md`).
+- **For a level's author**: DESIGN's "Large things that cost little", all of it in one place (orders 125, 143 and 145).
+- **Measured by**: `tools/first.ts`, which has two new ways: `--runs --laps` (a build by `tools/laps.ts`: each frame by drawer) and `--evening` (what one page holds after every level).
+- **Gamle Oslo's sky is made in the time a frame has over,** so two runs of the same build may differ there for some steps after a flag. To compare pictures along its route, hold the clock still (`performance.now`).
+- **The routes' tests ask that every number in the play is a number** (`numberless` in `game/bot.ts`; #443, item 5).
 
 ## Known weak spots, as of order 16
 
