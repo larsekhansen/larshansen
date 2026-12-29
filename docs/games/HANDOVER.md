@@ -3755,6 +3755,7 @@ Before: `tools/review/o145/before.md`; after, with every number: `after.md`; sco
 - **The routes' tests ask that every number in the play is a number** (`numberless` in `game/bot.ts`; #443, item 5).
 - **Two things of the lead's went with it.** The sound's choice is heard under the pause card (ADR 0127, #502). And a player that has never been here
   (`apps/viking/tools/player/`, asked for by Lars): a Claude that sees only the phone's screen, with hands as late as a person's, plays a level and says what it did not understand.
+- **Issues**: #505 (what is left). #502 stays open until Lars has heard the music on his phone.
 
 ## Known weak spots, as of order 16
 

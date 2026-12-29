@@ -10,6 +10,21 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 145: as light as before
+
+Order 145 (`orders/145-as-light-as-before.md`; branch `light-again`; built and reviewed on 29 December, PR #504; ADR 0125, 0126 and the lead's 0127). Ten rounds of dressing had each been measured against the one before, and nobody had asked what they cost together. The answer was: almost nothing upright, and 1.3 ms a frame on its side. The dear things were older. A haze was laid over
+empty canvas, a thousand pieces were drawn beside the view, and 136 children paraded along the whole of Slottet for nobody. With those gone a frame is lighter than before the dressing upright and as light on its side, and every picture is the same.
+
+The other half was the page itself. Every level's pictures stayed until the page was closed, so it grew all evening. Now a level's own go when he is two levels on.
+
+The aim, every level at most half a millisecond over what it was, was missed on its side in four levels, and the frames that hold because something is made in them were not worked on.
+
+Two things went with it. Lars had lost the music on his phone after a reload and could not get it back: a choice made under the pause card was kept and never heard, and now it is heard. And another of his sessions wrote a player that has never been here, a Claude that sees only the phone's screen. It found in one afternoon what the scripted player cannot say: that a warning was read as an invitation, and that nobody knew what Loki's things were for.
+
+What was learned: three cuts that were proved on a bench were worth nothing in the game, and one made it dearer. And a cut that paid upright took half of it back on its side.
+
+What it left is in #505.
+
 ## Order 144: keep him moving
 
 Order 144 (`orders/144-keep-him-moving.md`; branch `keep-moving`; built on 28 December, reviewed on 29 December, PR #500; ADR 0123 and 0124). An independent look at the whole game had said that it was getting prettier and not better to play, so the dressing stopped. Two questions about how he moves had waited for Lars since Christmas as text, and nobody can
