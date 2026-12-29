@@ -2,7 +2,7 @@
 // and takes the mean, which hides the first drawing; this plays each level by its own scripted route, at the speed it is run, from a cold
 // page, draws the frames he would see and names every frame that took much longer than its neighbours, with what was made in it.
 //
-//   bun tools/first.ts <dist> [--phone=iphone] [--levels=akershus,bygdoy] [--every=2] [--over=12] [--passes=2] [--port=5185] [--out=<file.jsonl>] [--runs | --ways | --evening] [--query=nolight]
+//   bun tools/first.ts <dist> [--phone=iphone] [--levels=akershus,bygdoy] [--every=2] [--over=12] [--passes=2] [--port=5185] [--out=<file.jsonl>] [--runs [--laps] | --ways | --evening] [--query=nolight]
 //
 // <dist> is a built game (`apps/viking/dist`), served from here with one script put into its page. For each level:
 //   the run (`--runs`, one browser): the page's first frame, then the whole route, a frame every `--every` steps (2: the frames a second of a
@@ -10,6 +10,7 @@
 //     round it AND something was made in it (a canvas, or a piece kept by its key); "slow, nothing made" is the machine's own. The browser
 //     clears up when it likes, 12 to 60 ms in some frame or other; the game plays the same steps each time, so with `--passes=2` (what it
 //     does if not told) each frame counts at the quicker of two passes: what is made is in both, the clearing up hardly ever.
+//     `--laps`, of a build `tools/laps.ts` made: also where the time goes, drawer by drawer, in the ten dearest stretches of two hundred steps.
 //   the ways in (`--ways`, one browser): from the line's map as through a T-bane door, cold; drawn again; out to the map and in again; after a
 //     lost life: the first frame of each against the same frame drawn again.
 //   an evening (`--evening`, one browser for all the levels, only when asked for; order 145): every level played one after another on one page,
@@ -46,6 +47,8 @@ interface Frame {
   step: number;
   x: number;
   ms: number;
+  /** A build with the laps in: each drawer's ms. */
+  laps?: Record<string, number>;
   /** What was made in it: a kept piece's key or a canvas's size, and the ms since the one before (its own making, and what was drawn between). */
   made?: string[];
 }
@@ -139,17 +142,31 @@ const inPage = (every: number) => {
     }
     return false;
   };
+  // Where a frame's time goes, in a build with the laps in (`tools/laps.ts`): each runs from its name to the next one's.
+  let laps: Record<string, number> | null = null;
+  let lap = "";
+  let since = 0;
+  const withLaps = new URLSearchParams(location.search).has("laps");
+  if (withLaps)
+    (globalThis as unknown as { __lap: (n: string) => void }).__lap = (name) => {
+      const at = performance.now();
+      if (laps && lap) laps[lap] = (laps[lap] ?? 0) + at - since;
+      lap = name;
+      since = at;
+    };
   /** One frame as the loop draws it, timed. */
   const frame = (elapsed: number): [number, string[]] => {
     made = [];
     n = canvases.length;
     const from = (last = performance.now());
+    if (withLaps) (laps = {}), (lap = "before"), (since = from);
     try {
       game().draw(1, elapsed, elapsed);
     } catch (e) {
       threw.push(`${e} ${(e as Error).stack?.split("\n").slice(0, 5).join(" < ") ?? ""}`);
     }
     const ms = performance.now() - from;
+    if (laps && lap) laps[lap] = (laps[lap] ?? 0) + performance.now() - since;
     const what = made;
     made = null;
     for (; n < canvases.length; n++) what.push(`canvas ${canvases[n].width}x${canvases[n].height}`);
@@ -286,7 +303,7 @@ const inPage = (every: number) => {
       // Flags raised by now, and the rune taken.
       while ([...g.play.raisedAt, g.play.runeAt].filter((at) => at !== null).length > raised.length) raised.push(steps);
       const [ms, what] = frame((every * 1000) / 60);
-      frames.push({ step: steps, x: Math.round(g.play.body.x), ms, ...(what.length ? { made: what } : {}) });
+      frames.push({ step: steps, x: Math.round(g.play.body.x), ms, ...(what.length ? { made: what } : {}), ...(laps ? { laps: Object.fromEntries(Object.entries(laps).map(([k, v]) => [k, +v.toFixed(2)])) } : {}) });
       // The page breathes, as between two frames: files it asked for arrive, and the browser clears up after the frame, not in one.
       await pause(0);
     }
@@ -370,6 +387,26 @@ export const overs = (f: { ms: number }[]) => f.map((o, i) => o.ms - median(f.sl
 
 const ms2 = ([mean, slow]: [number, number]) => `${mean.toFixed(2)}, the slowest twentieth ${slow.toFixed(1)}`;
 
+/** The dearest stretches of `STRETCH` steps, each with its drawers' mean ms, the dearest first. */
+const STRETCH = 200;
+interface Stretch {
+  level: string;
+  from: number;
+  x: number;
+  ms: number;
+  laps: Record<string, number>;
+}
+function stretches(level: string, f: Pick<Frame, "step" | "x" | "ms" | "laps">[]): Stretch[] {
+  const by = new Map<number, typeof f>();
+  for (const o of f) by.set(Math.floor(o.step / STRETCH), [...(by.get(Math.floor(o.step / STRETCH)) ?? []), o]);
+  return [...by].map(([k, all]) => {
+    const laps: Record<string, number> = {};
+    for (const o of all) for (const [n, ms] of Object.entries(o.laps ?? {})) laps[n] = (laps[n] ?? 0) + ms / all.length;
+    return { level, from: k * STRETCH, x: all[0].x, ms: all.reduce((s, o) => s + o.ms, 0) / all.length, laps };
+  });
+}
+const dear: Stretch[] = [];
+
 /** The passes as one: the quicker of each frame. */
 function quickest(all: Pass[]): Pass {
   const [a, ...rest] = all;
@@ -398,7 +435,7 @@ for (const level of levels) {
   for (const pass of passes) {
     const all: Pass[] = [];
     for (let i = 0; i < PASSES; i++) {
-      all.push(await open(pass === "run" ? `&auto&level=${level}` : `&way=${level}#kart`, level, pass));
+      all.push(await open(pass === "run" ? `&auto&level=${level}${args.includes("--laps") ? "&laps" : ""}` : `&way=${level}#kart`, level, pass));
       if (OUT) appendFileSync(OUT, `${JSON.stringify({ phone: opt("phone", "iphone"), dist, ...all[i] })}\n`);
     }
     const r = quickest(all);
@@ -412,6 +449,7 @@ for (const level of levels) {
       continue;
     }
     const f = r.frames!;
+    if (args.includes("--laps")) dear.push(...stretches(level, f));
     const d = overs(f);
     const over = f.map((o, i) => ({ ...o, by: d[i] })).filter((o) => o.by > OVER);
     const bad = over.filter((o) => o.made);
@@ -424,6 +462,11 @@ for (const level of levels) {
       console.log(`  step ${o.step} x ${o.x}: ${o.ms} ms, ${o.by.toFixed(1)} over; ${o.made!.length} made: ${what.slice(0, 3).join("; ")}`);
     }
   }
+}
+if (dear.length) {
+  console.log(`the ten dearest stretches of ${STRETCH} steps, a frame's ms, drawer by drawer (tools/laps.ts):`);
+  for (const s of dear.sort((a, b) => b.ms - a.ms).slice(0, 10))
+    console.log(`  ${s.level} from step ${s.from}, x ${s.x}: ${s.ms.toFixed(1)} ms; ${Object.entries(s.laps).sort((a, b) => b[1] - a[1]).filter(([, v]) => v >= 0.1).map(([n, v]) => `${n} ${v.toFixed(1)}`).join(", ")}`);
 }
 server.stop(true);
 process.exit(0);
