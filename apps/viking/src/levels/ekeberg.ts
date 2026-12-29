@@ -1299,7 +1299,8 @@ export const EKEBERG: LevelDef = {
   enemies: ENEMIES,
   zones: GUSTS,
   sheepRange: 0,
-  haze: [0.12, 0.2, 0.15],
+  // (Order 146: the wood behind the lane was the lane's own brown and mauve; it lies a step further into the dusk now.)
+  haze: [0.12, 0.26, 0.3],
   flourish: 130,
   floor: (x) => {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
@@ -1360,8 +1361,8 @@ export const EKEBERG: LevelDef = {
       // After dark the viewpoint's old lamp lights the deck under it (order 32, ADR 0054).
       pool(VIEW_LAMP + 1, T * TILE);
     },
-    ground: () => ({ top: HILL.grass, dot: HILL.grassDark, fill: HILL.soil }),
     edge: ["#fff0e4", "#261a26"],
+    ground: () => ({ top: HILL.grass, dot: HILL.grassDark, fill: HILL.soil }),
     // On an upright screen (order 45): the evening's first stars high over the Scream's bands, a few crows; under the hillside,
     // its stones and the oaks' roots, darkening into the rock.
     sky: (v, top) => skyBand(v, { stars: 30, birds: "few", far: 2, windows: 30, glow: "#5a4868", cirrus: 2, plane: true, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
