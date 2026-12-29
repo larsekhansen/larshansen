@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Written and waiting its turn: order 145, as light as before (what ten rounds of dressing cost a frame and a page's memory; T1).
+Order 145, as light as before (`orders/145-as-light-as-before.md`, branch `light-again`): what ten rounds of dressing cost a frame, and what one page holds after all sixteen levels, measured on three builds; then the dearest cut, and a page that lets go of a level's pictures when he leaves it (T1). Every picture stays the same.
 
 **A trial waits for Lars:** Rådhuset behind `?debug&told&level=radhuset&try=moving` (first in `for-lars.md`; #448 question 1 and #471). It goes away a round after his answer, whichever it is; without one the lead asks once more at order 154 and then takes it out (ADR 0123).
 
