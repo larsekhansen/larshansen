@@ -652,6 +652,9 @@ function run(id: string, def: any, moves: any[], ref: Ref, cfg: Cfg): RunResult 
     const before = { x: cx(p), feet: feet(p), vx: p.body.vx, vy: p.body.vy };
     (globalThis as any).__trace?.push(out);
     const ev = stepPlay(p, out);
+    // A shot that is nowhere hits nobody, and such a run looked like any other (order 145, #443 item 5).
+    const lost = BOT.numberless(n % 30 ? p.shots : p);
+    if (lost) throw new Error(`${p.def.id}, step ${p.t}: ${lost} is not a number`);
     (globalThis as any).__onStep?.(p, ev, A, moves);
     if (ev.hurt) {
       let cause = "?";
