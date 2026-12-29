@@ -100,20 +100,26 @@ const inPage = (every: number) => {
       .filter((n) => n && !/^(canvas|blank|scratch|make)\$?\d*$/.test(n))
       .slice(0, 3)
       .join(" < ");
+  /** Who made each, when it is asked (`--query=whose`, a build that is not made small): the time of asking is in the frame. */
+  const asked = new URLSearchParams(location.search).has("whose");
+  const makers: string[] = [];
   document.createElement = ((tag: string, o?: ElementCreationOptions) => {
     const e = make(tag, o);
+    if (tag === "canvas" && asked) (makers[canvases.length] = `, ${maker()}`), note("a canvas");
     if (tag === "canvas") evening ? weak.push({ c: new WeakRef(e as HTMLCanvasElement), by: maker() }) : canvases.push(e as HTMLCanvasElement);
     return e;
   }) as typeof document.createElement;
   // A piece is kept by its key in a Map: what goes in, when its value is a canvas or holds one or its runs, is a piece made just now.
   const set = Map.prototype.set;
-  Map.prototype.set = function (k: unknown, v: unknown) {
+  Map.prototype.set = function (k: unknown, kept: unknown) {
+    // (On a shelf it stands with where he was, `alive/shelf.ts`.)
+    const v = kept && typeof kept === "object" && "v" in kept && "at" in kept ? kept.v : kept;
     if (made && v && typeof v === "object") {
       const o = v as Record<string, unknown> & { width?: number; h?: number; canvas?: HTMLCanvasElement; whole?: HTMLCanvasElement };
       const c = v instanceof HTMLCanvasElement ? v : o.canvas instanceof HTMLCanvasElement ? o.canvas : o.whole instanceof HTMLCanvasElement ? o.whole : null;
       if (c || o.runs) note(`${typeof k === "string" ? (k.length > 60 ? `${k.slice(0, 57)}...` : k) : o.runs ? "piece" : "a piece's canvas"}${v instanceof HTMLCanvasElement ? ` ${v.width}x${v.height}` : ""}`);
     }
-    return set.call(this, k, v);
+    return set.call(this, k, kept);
   };
   const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const send = (o: object) => fetch("/done", { method: "POST", body: JSON.stringify({ ...o, ask: new URLSearchParams(location.search).get("ask") }) });
@@ -169,7 +175,7 @@ const inPage = (every: number) => {
     if (laps && lap) laps[lap] = (laps[lap] ?? 0) + performance.now() - since;
     const what = made;
     made = null;
-    for (; n < canvases.length; n++) what.push(`canvas ${canvases[n].width}x${canvases[n].height}`);
+    for (; n < canvases.length; n++) what.push(`canvas ${canvases[n].width}x${canvases[n].height}${makers[n] ?? ""}`);
     return [+ms.toFixed(1), what];
   };
   const size = () => `${innerWidth}x${innerHeight}@${devicePixelRatio}, ${game().view.w}x${game().view.h}`;
