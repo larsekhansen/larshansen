@@ -958,13 +958,27 @@ function crossing(t: number) {
   }
 }
 
-/** A low spruce branch over the run, its needles hanging to head height, snow on it. */
+/**
+ * A low spruce branch over the run, its needles hanging to head height, snow on it. It comes down out of the wood and bends under its snow
+ * (order 146: it was a level bar, and both who were asked where one can stand took it for a shelf).
+ */
 function branchArt(h: Hazard, dusk: boolean) {
-  if (!seen(h.x - 30, Math.max(h.x + 20, h.x + h.w + 3))) return;
+  const [W, H] = [56, 34];
+  if (!seen(h.x - 34, h.x - 34 + W)) return;
   const green = dusk ? mix(PLANTS.spruce, K.dusk, 0.3) : PLANTS.spruce;
-  R(h.x - 30, h.y - 4, 50, 3, PLANTS.spruceTrunk);
-  for (let k = 0; k < h.w + 6; k++) R(h.x - 3 + k, h.y - 2, 1, 4 + ((k * 3) % 5), green);
-  for (let k = 0; k < h.w; k += 3) R(h.x + k, h.y - 4, 2, 1, K.bank);
+  // The wood's middle line: down from the left, lowest over the needles that hurt (their top is row 24, columns 34 to 47), its tip up again.
+  const at = (x: number) => Math.round(x < 40 ? 21 - 17 * (1 - x / 40) ** 1.6 : 21 - ((x - 40) / 16) ** 2 * 5);
+  const branch = custom(`kt-branch ${dusk}`, W, H, (x, y) => {
+    const d = y - at(x);
+    const thick = x < 14 ? 3 : x < 44 ? 2 : 1;
+    if (d < 0) return d >= -(x % 11 < 6 ? 2 - (x % 11 === 0 || x % 11 === 5 ? 1 : 0) : 0) && x > 4 && x < 53 ? K.bank : null;
+    if (d < thick) return d ? mix(PLANTS.spruceTrunk, INK, 0.25) : PLANTS.spruceTrunk;
+    // The needles: in sprays, short up by the wood and to head height where they hurt.
+    const hurts = x >= 31 && x < 51;
+    const long = hurts ? 24 + 2 + ((x * 3) % 5) - at(x) : x > 3 && x % 8 < 5 ? 3 + ((x * 5) % 4) : 0;
+    return d < long ? ((x + y) % 3 ? green : mix(green, INK, 0.25)) : null;
+  });
+  drawProp(branch, h.x - 34, h.y - 24, W);
 }
 
 /** The lit trail's poles (order 31): tarred wood, as the restaurant's logs are, darkest first. */
@@ -1401,6 +1415,7 @@ export const KORKETREKKEREN: LevelDef = {
         if (!view.reduced && speedAt(hx) >= 1.5) for (let k = 0; k < 3; k++) R(Math.round(hx) - 16 - k * 7 - ((v.t * 3) % 7), feet - 4 - k * 4, 6, 1, mix(K.bank, WHITE, 0.5));
       }
     },
+    edge: EDGE,
     ground: () => ({ top: K.bank, dot: K.runGroove, fill: K.slope, kind: "snow" }),
     // On an upright screen (order 45): the evening's high streaks lit from below, a plane's trail, small clouds far off over
     // the town, the air thick toward the horizon, crows; under the run's snow, stones, darkening into the hill.
@@ -1415,7 +1430,6 @@ export const KORKETREKKEREN: LevelDef = {
         snowBody(c, r, x, y);
         return true;
       }
-    edge: EDGE,
       // Its top from the textured set (order 26): a bright crust with sparkles, wind-packed layers, a blue shadow side.
       textured(CRUST, c, r, x, y, map, null);
       if (c % 5 === 2) R(x + 2, y - 3, 10, 3, K.bank);
