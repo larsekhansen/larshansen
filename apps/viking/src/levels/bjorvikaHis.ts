@@ -570,31 +570,9 @@ type Who = readonly [keyof typeof HEADS, keyof typeof BODIES];
 
 // --- What moves ------------------------------------------------------------------------------------------------------------------------------------------
 
-export function hisBjorvika(plain: His, at: { quay: number; open: number; upper: number; roof: number; flags: readonly number[]; jib: number }): readonly Worn[] {
-  /**
-   * What the piece that is being drawn has covered in the picture. The layer's pass hazes, tints and copies no more of the view than its pieces
-   * have marked. (What is out of the picture counts for nothing: the hand over it and the man beside it would else mark all there is between them.)
-   */
-  const got = { x0: 0, y0: 0, x1: 0, y1: 0 };
-  const drew = (x: number, y: number, w: number, h: number) => {
-    if (x + w <= view.camX || x >= view.camX + view.w || y + h <= view.camY || y >= view.camY + view.h) return;
-    got.x0 = Math.min(got.x0, x);
-    got.y0 = Math.min(got.y0, y);
-    got.x1 = Math.max(got.x1, x + w);
-    got.y1 = Math.max(got.y1, y + h);
-  };
-  const his: His = {
-    ...plain,
-    R: (x, y, w, h, c) => { drew(x, y, w, h); plain.R(x, y, w, h, c); },
-    stamp: (f, x, y) => { drew(x, y, f.x1, f.y1); plain.stamp(f, x, y); }
-  };
+export function hisBjorvika(his: His, at: { quay: number; open: number; upper: number; roof: number; flags: readonly number[]; jib: number }): readonly Worn[] {
   const { R, once, stamp, smooth, clamp } = his;
   const P = parts(his);
-  const told = (draw: Worn["draw"]): Worn["draw"] => (...a) => {
-    Object.assign(got, { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 });
-    draw(...a);
-    if (got.x1 > got.x0) his.marks(got.x0, got.y0, got.x1 - got.x0, got.y1 - got.y0);
-  };
   const crew = (who: Who) => once(`crew ${who}`, () => { const p = his.pix(12, 19); his.rows(p, 1, 1, [...HEADS[who[0]], ...BODIES[who[1]], ...LEGS], CLOTH); return p; }, "#2c2433");
   const man = (x: number, foot: number, who: Who) => stamp(crew(who), Math.round(x) - 6, Math.round(foot) - 18);
   /** One who looks at it and shakes his head, and is glad of what it was. */
@@ -858,7 +836,7 @@ export function hisBjorvika(plain: His, at: { quay: number; open: number; upper:
     P.sitter(how).at(sx + sway, foot + shake);
     // To a gull he is a statue. He may not shoo it.
     const o = P.SITS[how];
-    if (how !== "sees") drew(sx + sway + Math.round(o.turn * 2 * k) - 14, foot - Math.round((83 + o.chin) * k) - 14, 28, 18), his.gull(sx + sway + Math.round(o.turn * 2 * k), foot - Math.round((83 + o.chin) * k) + shake, 1, 999, t);
+    if (how !== "sees") his.gull(sx + sway + Math.round(o.turn * 2 * k), foot - Math.round((83 + o.chin) * k) + shake, 1, 999, t);
   };
 
   // The end. Four of the crew on a beam with a thermos; the wreath against the last sun.
@@ -941,17 +919,17 @@ export function hisBjorvika(plain: His, at: { quay: number; open: number; upper:
     beam: [...SEATS.flatMap((heads, i) => heads.map((h) => () => seat(h, i === 1 ? 1 : 0))), () => LEGS_DOWN(0), () => LEGS_DOWN(1), boat]
   };
   return [
-    { name: "boot", flag: 0, at: 0.4, own: true, marked: true, half: 100, ends: 130, x: near(F[0], -75), y: () => at.quay + lift(), ahead: AHEAD.boot, draw: told(boots) },
-    { name: "hand", flag: 1, at: 0.4, own: true, marked: true, half: 100, ends: 130, x: near(F[1], -34), y: () => at.open + lift() - lowered(), ahead: AHEAD.hand, draw: told(hands) },
-    { name: "robe", flag: 2, at: 0.4, own: true, marked: true, half: 74, ends: 124, x: near(F[2], -34), y: () => at.open + lift(), ahead: AHEAD.robe, draw: told(robes) },
-    { name: "tablet", flag: 3, at: 0.4, own: true, marked: true, half: 60, ends: 124, x: near(F[3], -34), y: () => at.upper + lift() - (upright() ? 42 : 26), ahead: AHEAD.tablet, draw: told(mirrors) },
-    { name: "shades", flag: 4, at: 0.4, own: true, marked: true, half: 100, ends: 100, x: near(F[4], -47), y: () => at.upper + lift(), ahead: AHEAD.shades, draw: told(glasses) },
-    { name: "crown", flag: 5, at: 0.4, own: true, marked: true, half: 84, ends: 110, x: near(F[5], -34), y: () => at.upper + lift() - (upright() ? 74 : 20), ahead: AHEAD.crown, draw: told(crowns) },
-    { name: "wig", flag: 6, at: 0.4, own: true, marked: true, half: 84, ends: 90, x: near(F[6], -20), y: () => at.roof + 1 + lift(), ahead: AHEAD.wig, draw: told(wigs) },
-    { name: "arm", flag: 7, at: 0.4, own: true, marked: true, half: 60, ends: 90, x: near(F[7], -12), y: () => at.roof + lift(), ahead: AHEAD.arm, draw: told(masts) },
-    { name: "himself", flag: 8, at: 0.4, own: true, marked: true, get half() { return view.reduced ? 420 : 900; }, ends: 160, x: near(F[8], -88), y: () => at.roof + lift(), ahead: AHEAD.himself, draw: told(himself) },
-    { name: "beam", flag: 8, at: 0.4, own: true, marked: true, half: 48, ends: 360, x: 4024, y: () => 96 + lift(), ahead: AHEAD.beam, draw: told(beam) },
-    { name: "head", flag: 8, at: 0.4, own: true, marked: true, half: 120, ends: 380, x: near(F[8], 34), y: () => at.roof + lift(), ahead: AHEAD.head, draw: told(heads) }
+    { name: "boot", flag: 0, at: 0.4, own: true, half: 100, ends: 130, x: near(F[0], -75), y: () => at.quay + lift(), ahead: AHEAD.boot, draw: boots },
+    { name: "hand", flag: 1, at: 0.4, own: true, half: 100, ends: 130, x: near(F[1], -34), y: () => at.open + lift() - lowered(), ahead: AHEAD.hand, draw: hands },
+    { name: "robe", flag: 2, at: 0.4, own: true, half: 74, ends: 124, x: near(F[2], -34), y: () => at.open + lift(), ahead: AHEAD.robe, draw: robes },
+    { name: "tablet", flag: 3, at: 0.4, own: true, half: 60, ends: 124, x: near(F[3], -34), y: () => at.upper + lift() - (upright() ? 42 : 26), ahead: AHEAD.tablet, draw: mirrors },
+    { name: "shades", flag: 4, at: 0.4, own: true, half: 100, ends: 100, x: near(F[4], -47), y: () => at.upper + lift(), ahead: AHEAD.shades, draw: glasses },
+    { name: "crown", flag: 5, at: 0.4, own: true, half: 84, ends: 110, x: near(F[5], -34), y: () => at.upper + lift() - (upright() ? 74 : 20), ahead: AHEAD.crown, draw: crowns },
+    { name: "wig", flag: 6, at: 0.4, own: true, half: 84, ends: 90, x: near(F[6], -20), y: () => at.roof + 1 + lift(), ahead: AHEAD.wig, draw: wigs },
+    { name: "arm", flag: 7, at: 0.4, own: true, half: 60, ends: 90, x: near(F[7], -12), y: () => at.roof + lift(), ahead: AHEAD.arm, draw: masts },
+    { name: "himself", flag: 8, at: 0.4, own: true, get half() { return view.reduced ? 420 : 900; }, ends: 160, x: near(F[8], -88), y: () => at.roof + lift(), ahead: AHEAD.himself, draw: himself },
+    { name: "beam", flag: 8, at: 0.4, own: true, half: 48, ends: 360, x: 4024, y: () => 96 + lift(), ahead: AHEAD.beam, draw: beam },
+    { name: "head", flag: 8, at: 0.4, own: true, half: 120, ends: 380, x: near(F[8], 34), y: () => at.roof + lift(), ahead: AHEAD.head, draw: heads }
   ];
 }
 /** The steps from each flag until the far statue loses the piece: a beat after the near one, and sooner where something is about to come before it. */
