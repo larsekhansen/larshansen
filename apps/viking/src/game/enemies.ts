@@ -297,7 +297,7 @@ export function stepEnemies(enemies: Enemy[], shots: Shot[], map: TileMap, t: nu
       }
     }
   });
-  // Shots fly, and stop at the first thing they hit: ground, a ledge from above, or the end of the map.
+  // Shots fly, and stop at the first thing they hit: ground, a ledge or a slope from above (a kid may stand under one: order 146, #129), or the end of the map.
   for (let k = shots.length - 1; k >= 0; k--) {
     const s = shots[k];
     if (!s.flat || s.spent !== undefined) s.vy += SHOT.gravity;
@@ -306,7 +306,7 @@ export function stepEnemies(enemies: Enemy[], shots: Shot[], map: TileMap, t: nu
     const c = Math.floor(s.x / TILE);
     const r = Math.floor((s.y + SHOT.h / 2) / TILE);
     const ramp = map.rampAt(s.x);
-    const hit = map.isSolid(c, r) || (s.vy > 0 && map.isOneWay(c, r) && s.y + SHOT.h / 2 - s.vy <= r * TILE) || (ramp !== null && s.y + SHOT.h / 2 >= ramp) || map.isWater(c, r);
+    const hit = map.isSolid(c, r) || (s.vy > 0 && map.isOneWay(c, r) && s.y + SHOT.h / 2 - s.vy <= r * TILE) || (ramp !== null && s.y + SHOT.h / 2 >= ramp && s.y + SHOT.h / 2 - s.vy <= (map.rampAt(s.x - s.vx) ?? ramp)) || map.isWater(c, r);
     if (hit || s.y > map.height || s.x < 0 || s.x > map.width || t - s.born > SHOT.life) shots.splice(k, 1);
   }
   return thrown;
