@@ -212,7 +212,7 @@ export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift:
   const bounds = { width: p.map.width, bottom, top: s.bar };
   const plain = frame(cam, focus, bounds, v, 1000 / 60, snap);
   const btns = buttons(s, p);
-  const at = frame(cam, focus, bounds, v, 1000 / 60, snap, { buttons: btns, unit: s.unit, him: b, facing: b.facing, vy: b.vy });
+  const at = frame(cam, focus, bounds, v, 1000 / 60, snap, { buttons: btns, unit: s.unit, him: b, facing: b.facing, vy: b.vy, held: PLANT === "bob" ? undefined : y - PLAYER.h / 2 });
   if (s.cam) s.move = Math.max(s.move, Math.abs(at.y - s.cam.y) * s.unit);
   s.cam = at;
   if (how.stands) s.stands = stand(s.stood, y, frame(cam, focus, bounds, v, 0, true, { buttons: btns, unit: s.unit, him: { x: b.x, y: y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y, at.y, b.onGround, 1000 / 60, snap);
