@@ -81,6 +81,8 @@ takes the 28 pictures and compares them with the references on disk, serves the 
 builds on 5184 and 5185 and opens every address in `for-lars.md` (order 59), and counts stale
 browsers. It writes `~/.cache/claude-scratch-larshansen/review/oNN-check.txt` (a second argument or
 `S` for another folder) and fails with a sentence if a port is in use or something is missing.
+The viking suite may be split into groups to save time while a round is built, but before a merge it runs once whole, in one process,
+as the deploy runs it: a file can fail on what another left behind (order 145).
 Wanted: exit 0 everywhere, 0 fail, under 60,000 bytes, "28 of 28 byte-identical", "N of N
 addresses came up as named".
 
