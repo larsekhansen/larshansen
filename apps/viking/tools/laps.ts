@@ -104,9 +104,13 @@ export function feelEdits(): Edit[] {
     ["      drawWorn(def, 1, v.t);\n", `      ${at("worn")}\n      drawWorn(def, 1, v.t);\n      ${at("back")}\n`]
   ];
 }
-/** The light file's own pass, the one a clean canvas gets (ADR 0101): its haze and its hour. */
+/** The light file's own pass, the one a clean canvas gets (ADR 0101): its haze and its hour; and the copy of the one laid over what stands there (ADR 0126). */
 export function lightEdits(): Edit[] {
-  return [["  draw();\n  const tint = TINT[phase];\n", `  draw();\n  ${LAP}?.("l.haze");\n  const tint = TINT[phase];\n`], ["    onto.globalAlpha = 1;\n  }\n  if (tint) {", `    onto.globalAlpha = 1;\n  }\n  ${LAP}?.("l.tint");\n  if (tint) {`]];
+  return [
+    ["  draw();\n  const tint = TINT[phase];\n", `  draw();\n  ${LAP}?.("l.haze");\n  const tint = TINT[phase];\n`],
+    ["    onto.globalAlpha = 1;\n  }\n  if (tint) {", `    onto.globalAlpha = 1;\n  }\n  ${LAP}?.("l.tint");\n  if (tint) {`],
+    ["    const on = drawnOn(spare);\n", `    ${LAP}?.("l.copy");\n    const on = drawnOn(spare);\n`]
+  ];
 }
 
 /** The edits made to a file's text: each place must be found exactly once (else the frame has changed and the tool must be mended). */

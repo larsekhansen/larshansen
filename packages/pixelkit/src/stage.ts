@@ -18,6 +18,8 @@ export interface Stage {
   resize(): void;
   /** `air` (the viking game's, opt-in): the colour the haze goes toward, in place of the horizon's. */
   pass(onto: CanvasRenderingContext2D, draw: () => void, phase: Phase, haze?: number, air?: string): void;
+  /** The canvas a pass is drawn on before it is copied (order 145: the viking page lays its passes together itself, and needs no other). */
+  spare: CanvasRenderingContext2D;
   nudge(canvas: HTMLCanvasElement, fracX: number): void;
 }
 
@@ -115,6 +117,6 @@ export function createStage(opts: { stage: HTMLElement; px: HTMLCanvasElement; u
     canvas.style.transform = `translate3d(${-toCss(fracX)}px, ${-toCss(view.camYf - view.camY)}px, 0)`;
   }
 
-  const kit: Stage = { px, ui, g, depths, depth, minWidth: opts.minWidth, resize, pass, nudge };
+  const kit: Stage = { px, ui, g, depths, depth, minWidth: opts.minWidth, resize, pass, spare: sg, nudge };
   return kit;
 }

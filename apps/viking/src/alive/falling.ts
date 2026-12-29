@@ -25,6 +25,7 @@ import { LIP, lipPaint, lipSides } from "../render/tiles";
 import { quality } from "../view";
 import { DRESS } from "./ground";
 import { letGo } from "./shelf";
+import { drawnOn } from "./drawnon";
 import { RISE } from "./midground";
 import { farDown, standsAt } from "../render/farpass";
 
@@ -297,12 +298,18 @@ function fill(g: G, colour: string, x: number, y0: number, w: number, y1: number
   }
 }
 
+const NOWHERE = { x0: 0, y0: 0, x1: 0, y1: 0 };
 /** One colour over all that a canvas shows, from row `y0` to `y1` (nothing where it is empty). */
 export function over(g: G, colour: string, y0 = 0, y1 = view.h, x0 = 0, x1 = view.w) {
+  const on = drawnOn(g) ?? NOWHERE;
   if (y1 <= y0 || x1 <= x0) return;
+  // No more of it than there is something under (order 145), as in the two below.
+  const [l, t] = [Math.round(x0), Math.round(y0)];
+  const [a, b] = [Math.max(l, on.x0), Math.max(t, on.y0)];
+  const [w, h] = [Math.min(l + Math.round(x1 - x0), on.x1) - a, Math.min(t + Math.round(y1 - y0), on.y1) - b];
   g.globalCompositeOperation = "source-atop";
   g.fillStyle = colour;
-  g.fillRect(Math.round(x0), Math.round(y0), Math.round(x1 - x0), Math.round(y1 - y0));
+  if (w > 0 && h > 0) g.fillRect(a, b, w, h);
   g.globalCompositeOperation = "source-over";
 }
 
@@ -312,9 +319,15 @@ export function lay(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, ato
   y = Math.round(y);
   if (a <= 0 || x >= view.w || y >= view.h || x + w <= 0 || y + h <= 0) return;
   need(c, -x, Math.min(w, view.w - x));
+  let [u, v] = [0, 0];
+  if (atop) {
+    const on = drawnOn(g) ?? NOWHERE;
+    (u = Math.max(0, on.x0 - x)), (v = Math.max(0, on.y0 - y));
+    (w = Math.min(w, on.x1 - x) - u), (h = Math.min(h, on.y1 - y) - v);
+    g.globalCompositeOperation = "source-atop";
+  }
   g.globalAlpha = a;
-  if (atop) g.globalCompositeOperation = "source-atop";
-  g.drawImage(c, 0, 0, w, h, x, y, w, h);
+  if (w > 0 && h > 0) g.drawImage(c, u, v, w, h, x + u, y + v, w, h);
   g.globalCompositeOperation = "source-over";
   g.globalAlpha = 1;
 }
@@ -323,7 +336,11 @@ export function lay(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, ato
 export function across(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, atop = false, x0 = 0, x1 = view.w) {
   const w = c.width;
   y = Math.round(y);
+  const on = atop ? (drawnOn(g) ?? NOWHERE) : null;
   if (a <= 0 || y >= view.h || y + c.height <= 0) return;
+  const v = on ? Math.max(0, on.y0 - y) : 0;
+  const h = (on ? Math.min(c.height, on.y1 - y) : c.height) - v;
+  if (on) (x0 = Math.max(x0, on.x0)), (x1 = Math.min(x1, on.x1));
   g.globalAlpha = a;
   if (atop) g.globalCompositeOperation = "source-atop";
   let at = Math.round(x) % w;
@@ -331,7 +348,7 @@ export function across(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, 
   for (; at < x1; at += w) {
     const a0 = Math.max(at, x0);
     const a1 = Math.min(at + w, x1);
-    if (a1 > a0) need(c, a0 - at, a1 - at), g.drawImage(c, a0 - at, 0, a1 - a0, c.height, a0, y, a1 - a0, c.height);
+    if (a1 > a0 && h > 0) need(c, a0 - at, a1 - at), g.drawImage(c, a0 - at, v, a1 - a0, h, a0, y + v, a1 - a0, h);
   }
   g.globalCompositeOperation = "source-over";
   g.globalAlpha = 1;
