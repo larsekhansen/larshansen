@@ -80,6 +80,8 @@ export default defineConfig({
           if (/\/src\/game\/bot\.ts$/.test(id)) return "routes";
           // What only `?debug` needs, and the kit's pretended notch (order 37), which only it sets, and the kit's harness (order 42).
           if (/\/src\/debug\.ts$/.test(id) || /\/packages\/pixelkit\/src\/(safe|harness)\.ts$/.test(id)) return "debug";
+          // A page of the story (order 147, ADR 0133): its two ravens, its pictures and its turning, fetched by `?debug&page=` alone.
+          if (/\/src\/page\//.test(id)) return "page";
           // The grain study (order 22, part B): only under `?debug&grain`.
           if (/\/src\/grain\//.test(id)) return "grain";
           // Walking carefully to a clicked spot in a level (order 22), and since order 90 the kit's walk to a click itself: fetched as
