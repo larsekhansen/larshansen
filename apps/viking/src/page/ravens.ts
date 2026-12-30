@@ -468,8 +468,8 @@ export function lying(pen: Pen, f: Face, p: Plumage): Shape {
     pen.stroke([[x + 6, y - 4], [x, y], [x + 6, y + 4]], [0, 1.9, 0], (j + k) % 3 ? p.dim : p.sheen, body);
   }
   plate.edge(body, p.light[0], p.light[1], (x, y) => Math.max(1, pen.s * (1.2 + rnd(x >> 2, y >> 2) * 1.4)), p.rim);
-  // The legs, let go, lie on the boards along his tail: the toes closed.
-  const leg = mix(p.billLit, p.bill, 0.35);
+  // The legs, let go, lie on the boards along his tail: the toes closed. Dark, so that nobody looks at them: pale, they were a bird's with its feet up.
+  const leg = mix(p.bill, p.deep, 0.35);
   for (const [x, y, lean, l] of [[-128, 6, -1.62, 1], [-122, 24, -1.86, 0.96]] as const) {
     const q = pen.from(x, y, l, lean);
     q.fill([[-8, 8], [-7, -5], [0, -13], [7, -5], [8, 8]], p.deep);

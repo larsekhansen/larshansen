@@ -9,7 +9,7 @@ export const SAID = {
   answer: { nb: "Váfuðr.", en: "Váfuðr." },
   seat: { nb: "Jeg holdt av en plass.", en: "I saved you a seat." },
   wig: { nb: "Han kom bare for parykken.", en: "He only came for the wig." },
-  mouthful: { nb: "Fø'gh mhe'.", en: "Hee' uh'." },
+  mouthful: { nb: "Følll mmed.", en: "Keeph uph." },
   brother: { nb: "Bróðir minn.", en: "Bróðir minn." }
 } as const satisfies Record<string, Words>;
 
