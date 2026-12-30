@@ -48,6 +48,11 @@ export function nei(plate: Plate, s: Shape, x: number, y: number, w: number, h: 
   const reds = [hex("#5e2734"), hex(HILL_BANDS[0]), hex("#7a3340"), mix(hex(HILL_BANDS[1]), NIGHT, 0.2), hex("#4a2234"), mix(hex(HILL_BANDS[0]), NIGHT, 0.35)];
   const hot: Ink[] = [FIRE, hex(HILL_BANDS[3]), mix(FIRE, 0xffffffff, 0.45), mix(hex(HILL_BANDS[2]), FIRE, 0.6), hex("#ffe9c8"), mix(hex(HILL_BANDS[3]), FIRE, 0.55)];
   const top = s.y0;
+  // Every tone there is, once: the letters' own, and the sky's for the row it is on (it is colder the higher up).
+  const word = hot.map((c) => [c, mix(c, hex(HILL_BANDS[2]), 0.42), mix(c, hex(HILL_BANDS[0]), 0.62)] as const);
+  const line = mix(NIGHT, LINE, 0.3);
+  let row = -1;
+  let tones: (readonly [Ink, Ink, Ink, Ink])[] = [];
   plate.fill(s, (px, py) => {
     const g = groove(px, py);
     const i = Math.floor(g);
@@ -55,18 +60,13 @@ export function nei(plate: Plate, s: Shape, x: number, y: number, w: number, h: 
     // Each band of a letter is pulled its own way, so its edges are torn along the grooves.
     const pulled = dist(px + (rnd(i, 3) - 0.5) * 6 * kx + Math.sin(i * 1.7 + py * 0.02) * 2 * kx, py);
     const n = ((i % 6) + 6) % 6;
-    if (pulled < 0) {
-      if (f > 0.87) return mix(hot[n], hex(HILL_BANDS[0]), 0.62);
-      if (f > 0.62) return dither(px, py, (f - 0.6) * 2.6) ? mix(hot[n], hex(HILL_BANDS[2]), 0.42) : hot[n];
-      return hot[n];
+    if (pulled < 0) return word[n][f > 0.87 ? 2 : f > 0.62 && dither(px, py, (f - 0.6) * 2.6) ? 1 : 0];
+    if (pulled < 3 * kx) return line;
+    if (row !== py) {
+      row = py;
+      const cold = clamp(0.62 - clamp((py - top) / Math.max(1, s.h)) * 0.9);
+      tones = reds.map((r) => ((c) => [c, mix(c, NIGHT, 0.28), mix(c, NIGHT, 0.7), mix(c, FIRE, 0.2)] as const)(mix(r, VIOLET, cold)));
     }
-    if (pulled < 3 * kx) return mix(NIGHT, LINE, 0.3);
-    const far = clamp((py - top) / Math.max(1, s.h));
-    const cold = clamp(0.62 - far * 0.9);
-    const c = mix(reds[n], VIOLET, cold);
-    if (f > 0.84) return mix(c, NIGHT, 0.7);
-    if (f < 0.1) return mix(c, FIRE, 0.2);
-    if (f > 0.55) return dither(px, py, (f - 0.5) * 2) ? mix(c, NIGHT, 0.28) : c;
-    return c;
+    return tones[n][f > 0.84 ? 2 : f < 0.1 ? 3 : f > 0.55 && dither(px, py, (f - 0.5) * 2) ? 1 : 0];
   });
 }

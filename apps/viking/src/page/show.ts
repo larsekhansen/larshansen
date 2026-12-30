@@ -26,7 +26,7 @@ export const STANDS = 1000;
 /** What is shown: a painter for each picture, and what a screen reader is given with it. */
 interface Scene {
   title: Words;
-  turns: readonly { paint(p: Plate, lang: Lang): void; heard: Words }[];
+  turns: readonly { over?: true; paint(p: Plate, lang: Lang): void; heard: Words }[];
   /** The picture before anybody speaks, where the scene opens on one. */
   before?: { paint(p: Plate, lang: Lang): void; heard: Words };
   /** Where it snows on a picture (-1 the one before). */
@@ -34,7 +34,7 @@ interface Scene {
 }
 
 function scene(which: string): Scene | null {
-  if (which === "ekeberg") return { title: TITLES.ekeberg, turns: EKEBERG.map((t) => ({ paint: t.paint, heard: EKEBERG_HEARD[t.id] })) };
+  if (which === "ekeberg") return { title: TITLES.ekeberg, turns: EKEBERG.map((t) => ({ ...t, heard: EKEBERG_HEARD[t.id] })) };
   if (which !== "again") return null;
   // The lane is one picture, painted once, and each line lies over a copy of it.
   let there: Plate | null = null;
@@ -97,6 +97,7 @@ export function show(which: string, params: URLSearchParams): Promise<void> | nu
     const had = kept.get(n);
     if (had) return had;
     const p = new Plate(size.w, size.h, 0xff100a0c);
+    if (n > 0 && s.turns[n].over) p.px.set(new Uint32Array(painted(n - 1).data.buffer));
     (n < 0 ? s.before! : s.turns[n]).paint(p, lang);
     const made = new ImageData(new Uint8ClampedArray(p.px.buffer as ArrayBuffer), size.w, size.h);
     kept.set(n, made);

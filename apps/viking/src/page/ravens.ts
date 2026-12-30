@@ -68,7 +68,7 @@ export const BROTHERS = {
   tipped: face({ open: 1.15, brow: 0.7, tilt: 0.1, pupil: 0.36, look: [0.3, -0.1], crown: 1 }),
   rest: face({ open: 0, low: 0.15, brow: 0.2, tilt: 0, crown: 0.5, glint: false }),
   /** Lying still: the white lid half over an eye that looks at nothing. */
-  still: face({ open: 0.52, low: 0.05, brow: 0.2, tilt: 0.1, pupil: 0.78, look: [0, 0], white: 0.62, throat: -0.5, crown: -1, glint: false })
+  still: face({ open: 0.5, low: 0, brow: 0.2, tilt: 0.1, pupil: 0.7, look: [0, 0], white: 1, throat: -0.5, crown: -1, glint: false })
 } as const satisfies Record<string, Face>;
 interface Build {
   crown: readonly Pt[];
@@ -149,6 +149,8 @@ export function head(pen: Pen, who: Who, f: Face, p: Plumage, neck = true): Shap
   const quills: [number, number, number, number][] = [];
   const rows = ours ? [[17, 19, 13], [20, 25, 16], [21, 32, 18], [23, 40, 18], [24, 48, 17], [12, 24, 14], [15, 36, 16]] : [[11, 15, 8], [8, 23, 10], [6, 32, 10], [5, 41, 9]];
   rows.forEach(([x, y, l], k) => {
+    // (With no neck under them the lowest would hang on nothing.)
+    if (!neck && y > 26) return;
     const a = Math.PI * (0.5 - (0.12 + raise * (ours ? 0.27 : 0.2))) + (rnd(k, 3) - 0.5) * 0.25;
     const long = l * (0.85 + Math.max(0, raise) * 0.35 + rnd(k, 4) * 0.25);
     quills.push([x, y, x + Math.cos(a) * long, y + Math.sin(a) * long]);
@@ -419,53 +421,68 @@ export function front(pen: Pen, who: Who, left: Face, right: Face, p: Plumage, o
 }
 
 /**
- * A raven who lies where he fell, on his side, his bill toward the other's. (0, 0) is his eye. No blood, no wound, nothing torn: a bird who does not
- * move, whose feathers are no longer held to him, with one wing come open on the planks.
+ * A raven who lies where he fell, seen from above and a little from the side: on his back, his head fallen over with its bill toward the other's, both
+ * wings slack and half open, the feet closed on nothing. (0, 0) is his eye. No blood, no wound, nothing torn: only a bird no live bird lies like.
  */
 export function lying(pen: Pen, f: Face, p: Plumage): Shape {
   const { plate } = pen;
-  const leg = mix(p.bill, p.deep, 0.35);
-  // The tail, and the feet, with nothing under them.
-  const tail = pen.shape([[-150, 34], [-206, 50], [-252, 66], [-262, 78, 1], [-240, 80], [-206, 78], [-148, 62]]);
-  plate.fill(tail, p.deep);
-  for (let k = 0; k < 4; k++) pen.stroke([[-156, 40 + k * 5], [-206, 54 + k * 5.5], [-248, 68 + k * 3]], [0.6, 1.4, 0], k ? p.dim : p.sheen, tail);
-  plate.edge(tail, p.light[0], p.light[1], Math.max(1, pen.s * 1.2), p.rim);
-  for (const [x, y, a] of [[-138, 16, 0], [-150, 24, 0.24]] as const) {
-    const q = pen.from(x, y, 1, a);
-    q.stroke([[0, 0], [-16, -12], [-38, -8]], [6, 4, 3.4], leg);
-    for (const [dx, dy] of [[-15, 3], [-13, 8], [-9, 11], [7, 7]] as const) q.stroke([[-38, -8], [-38 + dx * 0.8, -8 + dy * 0.2], [-38 + dx * 0.9, -8 + dy]], [3, 2.6, 0.6], leg);
-  }
-  const body = pen.shape([[-14, -16], [-40, -22], [-74, -26], [-112, -20], [-146, 4], [-166, 36], [-160, 62], [-120, 74], [-70, 76], [-28, 66], [2, 44], [10, 22]]);
+  const fan = (root: (k: number) => readonly [number, number], tips: readonly (readonly [number, number])[], w: number) => {
+    let all = new Shape(0, 0, 0, 0);
+    tips.forEach(([x, y], k) => {
+      const [ax, ay] = root(k);
+      const [dx, dy] = [x - ax, y - ay];
+      const d = Math.hypot(dx, dy);
+      const [nx, ny] = [(-dy / d) * w, (dx / d) * w];
+      const q = pen.shape([[ax + nx, ay + ny, 1], [ax + dx * 0.62 + nx, ay + dy * 0.62 + ny], [x, y, 1], [ax + dx * 0.62 - nx, ay + dy * 0.62 - ny], [ax - nx, ay - ny, 1]]);
+      plate.fill(q, k % 2 ? p.deep : p.black);
+      plate.edge(q, p.light[0], p.light[1], Math.max(1, pen.s * 1.2), k % 2 ? p.dim : p.sheen);
+      pen.stroke([[ax, ay], [ax + dx * 0.55, ay + dy * 0.55], [x, y]], [1.2, 1, 0], p.dim, q);
+      all = all.or(q);
+    });
+    return all;
+  };
+  const scales = (s: Shape, x0: number, y0: number, dx: number, rows: number, n: number) => {
+    for (let j = 0; j < rows; j++) for (let k = 0; k < n; k++) {
+      const [x, y] = [x0 - k * dx + (j % 2) * 5, y0 + j * 11];
+      pen.stroke([[x - 5, y], [x, y + 5], [x + 5, y]], [0.4, 1.8, 0.4], j < 1 ? p.bright : j < 2 ? p.sheen : p.dim, s);
+    }
+  };
+  const tail = fan((k) => [-128, -2 + k * 7], [[-204, -18], [-216, 0], [-216, 18], [-206, 36]], 7);
+  // The far wing, fallen back over the boards.
+  let all = tail.or(fan((k) => [-58 - k * 9, -20 - k * 2], [[-60, -92], [-84, -106], [-110, -110], [-136, -104], [-156, -88], [-164, -68]], 9));
+  const upper = pen.shape([[-34, -8], [-44, -32], [-66, -50], [-98, -54], [-124, -42], [-118, -14], [-80, -4]]);
+  plate.fill(upper, p.black);
+  scales(upper, -52, -44, 11, 3, 7);
+  plate.edge(upper, p.light[0], p.light[1], (x, y) => Math.max(1, pen.s * (1 + rnd(x >> 2, y >> 1))), p.rim);
+  // The near one, toward us.
+  all = all.or(upper).or(fan((k) => [-50 - k * 9, 36 + k * 2], [[-62, 78], [-84, 92], [-110, 100], [-136, 100], [-158, 90], [-172, 74]], 8.5));
+  const lower = pen.shape([[-26, 14], [-32, 34], [-50, 50], [-84, 60], [-116, 58], [-126, 34], [-76, 14]]);
+  plate.fill(lower, p.black);
+  scales(lower, -42, 34, 11, 3, 7);
+  // The breast between them, up, and quite still.
+  const body = pen.shape([[-8, -12], [-34, -20], [-70, -26], [-108, -22], [-136, -8], [-146, 8], [-134, 26], [-104, 36], [-66, 36], [-30, 28], [-6, 14]]);
   plate.fill(body, p.black);
   for (let j = 0; j < 7; j++) for (let k = 0; k < 4; k++) {
-    const x = -40 - j * 15 - (k % 2) * 6;
-    const y = -8 + k * 11 + (j % 2) * 3;
-    pen.stroke([[x + 5, y - 3], [x - 1, y], [x - 4, y + 7]], [0, 2, 0], (j + k) % 3 ? p.dim : p.sheen, body);
+    const [x, y] = [-28 - j * 14 - (k % 2) * 7, -14 + k * 12];
+    pen.stroke([[x + 6, y - 4], [x, y], [x + 6, y + 4]], [0, 1.9, 0], (j + k) % 3 ? p.dim : p.sheen, body);
   }
-  plate.edge(body, p.light[0], p.light[1], (x, y) => Math.max(1, pen.s * (1 + rnd(x >> 2, y >> 2) * 1.2)), p.rim);
-  // The wing, come open toward us, its long feathers apart on the boards.
-  let wing = pen.shape([[-34, 8], [-62, 2], [-96, 14], [-116, 40], [-112, 66], [-84, 82], [-52, 74], [-34, 44]]);
-  const long: [number, number][] = [[-14, 112], [-34, 128], [-58, 138], [-84, 140], [-110, 134], [-134, 122], [-152, 106]];
-  long.forEach(([x, y], k) => {
-    const root: [number, number] = [-58 - k * 7, 58 - Math.abs(k - 3) * 1.5];
-    const [dx, dy] = [x - root[0], y - root[1]];
-    const d = Math.hypot(dx, dy);
-    const [nx, ny] = [(-dy / d) * 8.5, (dx / d) * 8.5];
-    const quill = pen.shape([[root[0] + nx, root[1] + ny, 1], [root[0] + dx * 0.6 + nx, root[1] + dy * 0.6 + ny], [x, y, 1], [root[0] + dx * 0.6 - nx, root[1] + dy * 0.6 - ny], [root[0] - nx, root[1] - ny, 1]]);
-    plate.fill(quill, k % 2 ? p.deep : p.black);
-    plate.edge(quill, p.light[0], p.light[1], Math.max(1, pen.s * 1.1), k % 2 ? p.sheen : p.bright);
-    pen.stroke([[root[0], root[1]], [root[0] + dx * 0.55, root[1] + dy * 0.55], [x, y]], [1.2, 1, 0], p.dim, quill);
-    wing = wing.or(quill);
-  });
-  const cover = pen.shape([[-34, 8], [-62, 2], [-96, 14], [-118, 40], [-114, 68], [-84, 84], [-50, 76], [-32, 44]]);
-  plate.fill(cover, p.black);
-  for (let j = 0; j < 5; j++) for (let k = 0; k < 7; k++) {
-    const x = -42 - k * 11 + (j % 2) * 5;
-    const y = 16 + j * 13 + Math.abs(k - 3) * 1.4;
-    pen.stroke([[x - 5, y], [x, y + 5], [x + 5, y]], [0.4, 1.8, 0.4], j < 2 ? p.bright : j < 4 ? p.sheen : p.dim, cover);
+  plate.edge(body, p.light[0], p.light[1], (x, y) => Math.max(1, pen.s * (1.2 + rnd(x >> 2, y >> 2) * 1.4)), p.rim);
+  // The legs, let go, over his own breast: the toes closed.
+  const leg = mix(p.billLit, p.bill, 0.35);
+  for (const [x, y, lean, l] of [[-112, -4, -0.78, 1], [-116, 16, -1.12, 0.96]] as const) {
+    const q = pen.from(x, y, l, lean);
+    q.fill([[-8, 8], [-7, -5], [0, -13], [7, -5], [8, 8]], p.deep);
+    for (const c of [p.deep, leg] as const) {
+      const w = c === leg ? 0 : 2.6;
+      q.stroke([[0, -8], [1, -22], [-3, -36]], [5 + w, 4.2 + w, 3.8 + w], c);
+      for (const [ax, ay, bx, by] of [[-12, -42, -15, -33], [-7, -48, -11, -39], [0, -47, -3, -39], [5, -39, 6, -31]] as const) q.stroke([[-3, -35], [ax, ay], [bx, by]], [3.2 + w, 3.2 + w, 1 + w], c);
+    }
   }
-  plate.edge(cover, p.light[0], p.light[1], (x, y) => Math.max(1, pen.s * (1 + rnd(x >> 2, y >> 1))), p.rim);
-  return tail.or(body).or(wing).or(head(pen, "brother", f, p, false));
+  // The neck, slack, and the head fallen over on its crown.
+  const neck = pen.shape([[0, 14], [-16, 20], [-40, 26], [-56, 12], [-52, -10], [-34, -20], [-10, -15]]);
+  plate.fill(neck, p.black);
+  for (let k = 0; k < 5; k++) pen.stroke([[-10 - k * 8, -9 + k], [-16 - k * 8, -1 + k], [-24 - k * 7, 4 + k]], [0, 2, 0], k % 2 ? p.sheen : p.dim, neck);
+  return all.or(lower).or(body).or(neck).or(head(pen.mirrored(), "brother", f, p, false));
 }
 
 /** Ours from the front with his wings over his ears (`up`), or come down again. It is Loki's pose at the last flag (`show/railing.ts`) turned inside out: the elbows out, whatever is on his head on end, and his mouth shut. (0, 0) is between his eyes. */

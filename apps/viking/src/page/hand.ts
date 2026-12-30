@@ -23,7 +23,7 @@ export function openHand(pen: Pen, l: Lit): Shape {
   const cloth = hex("#faf5ee");
   const line = c(mix(NIGHT, LINE, 0.4));
   // From the shade in its hollow to the light on its fingertips.
-  const ramp = [c(mix(cloth, VIOLET, 0.76)), c(mix(cloth, DUSK, 0.68)), c(mix(cloth, DUSK, 0.46)), c(mix(cloth, DUSK, 0.24)), c(mix(cloth, DUSK, 0.08)), c(0xffffffff)];
+  const ramp = [c(mix(cloth, VIOLET, 0.68)), c(mix(cloth, DUSK, 0.52)), c(mix(cloth, DUSK, 0.32)), c(mix(cloth, DUSK, 0.15)), c(mix(cloth, DUSK, 0.04)), c(0xffffffff)];
   const [lx, ly] = (() => { const d = Math.hypot(...l.light); return [l.light[0] / d, l.light[1] / d]; })();
 
   // The sleeve and the cuff, going back into the dark it comes from.

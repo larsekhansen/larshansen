@@ -12,8 +12,8 @@ export type Fill = Ink | ((x: number, y: number) => Ink);
 export const hex = (c: string): Ink => (0xff000000 | (parseInt(c.slice(5, 7), 16) << 16) | (parseInt(c.slice(3, 5), 16) << 8) | parseInt(c.slice(1, 3), 16)) >>> 0;
 /** `t` of the way from `a` to `b`. */
 export function mix(a: Ink, b: Ink, t: number): Ink {
-  const c = (s: number) => Math.round(((a >>> s) & 255) + (((b >>> s) & 255) - ((a >>> s) & 255)) * t);
-  return (0xff000000 | (c(16) << 16) | (c(8) << 8) | c(0)) >>> 0;
+  const [r, g, u] = [a & 255, (a >>> 8) & 255, (a >>> 16) & 255];
+  return (0xff000000 | (Math.round(u + (((b >>> 16) & 255) - u) * t) << 16) | (Math.round(g + (((b >>> 8) & 255) - g) * t) << 8) | Math.round(r + ((b & 255) - r) * t)) >>> 0;
 }
 /** The same number, 0 to 1, for the same two numbers, every time. */
 export function rnd(a: number, b = 0): number {
@@ -69,6 +69,9 @@ export function curve(pts: readonly Pt[], closed = true, fine = 7): [number, num
 /** A shape on a plate: which pixels are in it, within its own box. */
 export class Shape {
   constructor(readonly x0: number, readonly y0: number, readonly w: number, readonly h: number, readonly a: Uint8Array = new Uint8Array(Math.max(0, w * h))) {}
+  /** The first pixel of each row that can be in it and the one after the last, where that is known: a hair on its slant is a small part of its box. */
+  from: Int32Array | null = null;
+  to: Int32Array | null = null;
   has(x: number, y: number): boolean {
     const i = x - this.x0;
     const j = y - this.y0;
@@ -77,16 +80,31 @@ export class Shape {
   each(f: (x: number, y: number) => void) {
     for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) if (this.a[j * this.w + i]) f(this.x0 + i, this.y0 + j);
   }
-  private made(o: Shape, all: boolean, keep: (a: boolean, b: boolean) => boolean): Shape {
-    const x0 = all ? Math.min(this.x0, o.x0) : this.x0;
-    const y0 = all ? Math.min(this.y0, o.y0) : this.y0;
-    const s = all ? new Shape(x0, y0, Math.max(this.x0 + this.w, o.x0 + o.w) - x0, Math.max(this.y0 + this.h, o.y0 + o.h) - y0) : new Shape(x0, y0, this.w, this.h);
-    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) if (keep(this.has(x0 + i, y0 + j), o.has(x0 + i, y0 + j))) s.a[j * s.w + i] = 1;
+  or = (o: Shape): Shape => {
+    if (!o.w || !o.h) return this;
+    if (!this.w || !this.h) return o;
+    const [x0, y0] = [Math.min(this.x0, o.x0), Math.min(this.y0, o.y0)];
+    const s = new Shape(x0, y0, Math.max(this.x0 + this.w, o.x0 + o.w) - x0, Math.max(this.y0 + this.h, o.y0 + o.h) - y0);
+    for (let j = 0; j < this.h; j++) s.a.set(this.a.subarray(j * this.w, (j + 1) * this.w), (this.y0 - y0 + j) * s.w + this.x0 - x0);
+    for (let j = 0; j < o.h; j++) {
+      const at = (o.y0 - y0 + j) * s.w + o.x0 - x0;
+      const from = j * o.w;
+      for (let k = 0; k < o.w; k++) if (o.a[from + k]) s.a[at + k] = 1;
+    }
+    return s;
+  };
+  private kept(o: Shape, want: 0 | 1): Shape {
+    const s = new Shape(this.x0, this.y0, this.w, this.h, want ? undefined : this.a.slice());
+    const [x0, x1] = [Math.max(this.x0, o.x0), Math.min(this.x0 + this.w, o.x0 + o.w)];
+    for (let y = Math.max(this.y0, o.y0); y < Math.min(this.y0 + this.h, o.y0 + o.h); y++) {
+      const at = (y - this.y0) * this.w - this.x0;
+      const from = (y - o.y0) * o.w - o.x0;
+      for (let x = x0; x < x1; x++) if (o.a[from + x]) s.a[at + x] = want ? this.a[at + x] : 0;
+    }
     return s;
   }
-  or = (o: Shape) => this.made(o, true, (a, b) => a || b);
-  and = (o: Shape) => this.made(o, false, (a, b) => a && b);
-  not = (o: Shape) => this.made(o, false, (a, b) => a && !b);
+  and = (o: Shape) => this.kept(o, 1);
+  not = (o: Shape) => this.kept(o, 0);
   /** How many pixels are in it. */
   get size() {
     let n = 0;
@@ -129,19 +147,27 @@ export function cut(given: readonly (readonly (readonly [number, number])[])[], 
         rows[y].push(tx + (m - ty) * k, up ? -1 : 1);
       }
     }
+  const [first, last] = [new Int32Array(s.h).fill(s.w), new Int32Array(s.h)];
+  (s.from = first), (s.to = last);
   for (let y = 0; y < s.h; y++) {
     const r = rows[y];
-    if (!r.length) continue;
-    const at: [number, number][] = [];
-    for (let i = 0; i < r.length; i += 2) at.push([r[i], r[i + 1]]);
-    at.sort((a, b) => a[0] - b[0]);
+    // In order from the left (there are few of them: put in place one by one).
+    for (let i = 2; i < r.length; i += 2) {
+      const [x, d] = [r[i], r[i + 1]];
+      let k = i - 2;
+      for (; k >= 0 && r[k] > x; k -= 2) (r[k + 2] = r[k]), (r[k + 3] = r[k + 1]);
+      (r[k + 2] = x), (r[k + 3] = d);
+    }
     let wind = 0;
-    for (let i = 0; i + 1 < at.length; i++) {
-      wind += at[i][1];
+    for (let i = 0; i + 2 < r.length; i += 2) {
+      wind += r[i + 1];
       if (!wind) continue;
-      const from = Math.max(0, Math.ceil(at[i][0] - 0.5 - x0));
-      const to = Math.min(s.w, Math.ceil(at[i + 1][0] - 0.5 - x0));
-      if (to > from) s.a.fill(1, y * s.w + from, y * s.w + to);
+      const from = Math.max(0, Math.ceil(r[i] - 0.5 - x0));
+      const to = Math.min(s.w, Math.ceil(r[i + 2] - 0.5 - x0));
+      if (to <= from) continue;
+      s.a.fill(1, y * s.w + from, y * s.w + to);
+      if (from < first[y]) first[y] = from;
+      if (to > last[y]) last[y] = to;
     }
   }
   return s;
@@ -166,17 +192,23 @@ export class Plate {
   }
   /** Fills a shape, only where it is in `clip` when one is given. */
   fill(s: Shape, f: Fill, clip?: Shape | null) {
-    const plain = typeof f === "number";
-    const x0 = Math.max(0, s.x0);
-    const x1 = Math.min(this.w, s.x0 + s.w);
-    const y1 = Math.min(this.h, s.y0 + s.h);
     const { within } = this;
-    for (let y = Math.max(0, s.y0); y < y1; y++) {
+    let x0 = Math.max(0, s.x0);
+    let x1 = Math.min(this.w, s.x0 + s.w);
+    let y0 = Math.max(0, s.y0);
+    let y1 = Math.min(this.h, s.y0 + s.h);
+    for (const c of [clip, within]) if (c) [x0, x1, y0, y1] = [Math.max(x0, c.x0), Math.min(x1, c.x0 + c.w), Math.max(y0, c.y0), Math.min(y1, c.y0 + c.h)];
+    const { a } = s;
+    const [ca, wa] = [clip?.a, within?.a];
+    for (let y = y0; y < y1; y++) {
       const row = (y - s.y0) * s.w - s.x0;
       const at = y * this.w;
-      for (let x = x0; x < x1; x++) {
-        if (!s.a[row + x] || (clip && !clip.has(x, y)) || (within && !within.has(x, y))) continue;
-        const c = plain ? f : f(x, y);
+      const cr = clip ? (y - clip.y0) * clip.w - clip.x0 : 0;
+      const wr = within ? (y - within.y0) * within.w - within.x0 : 0;
+      const [f0, f1] = s.from && s.to ? [Math.max(x0, s.x0 + s.from[y - s.y0]), Math.min(x1, s.x0 + s.to[y - s.y0])] : [x0, x1];
+      for (let x = f0; x < f1; x++) {
+        if (!a[row + x] || (ca && !ca[cr + x]) || (wa && !wa[wr + x])) continue;
+        const c = typeof f === "number" ? f : f(x, y);
         if (c) this.px[at + x] = c;
       }
     }
@@ -187,14 +219,23 @@ export class Plate {
     const [ux, uy] = [dx / len, dy / len];
     const most = typeof deep === "number" ? deep : 0;
     const out = new Shape(s.x0, s.y0, s.w, s.h);
-    s.each((x, y) => {
-      const d = most || (deep as (x: number, y: number) => number)(x, y);
-      for (let k = 1; k <= d; k++)
-        if (!s.has(Math.round(x + ux * k), Math.round(y + uy * k))) {
-          out.a[(y - s.y0) * s.w + x - s.x0] = 1;
-          return;
+    const { a, w, h } = s;
+    // The steps toward the light, as whole pixels, once for all of them.
+    const steps = Math.ceil(most || 64);
+    const [sx, sy] = [ux, uy].map((n) => Int32Array.from({ length: steps + 1 }, (_, k) => Math.round(n * k)));
+    for (let j = 0; j < h; j++)
+      for (let i = 0, at = j * w; i < w; i++, at++) {
+        if (!a[at]) continue;
+        const d = Math.min(steps, most || (deep as (x: number, y: number) => number)(s.x0 + i, s.y0 + j));
+        for (let k = 1; k <= d; k++) {
+          const p = i + sx[k];
+          const q = j + sy[k];
+          if (p < 0 || q < 0 || p >= w || q >= h || !a[q * w + p]) {
+            out.a[at] = 1;
+            break;
+          }
         }
-    });
+      }
     this.fill(out, f, clip);
     return out;
   }
@@ -218,6 +259,11 @@ export class Pen {
     const k = flip ? [-c, -n, -n, c] : [c, n, -n, c];
     const [ox, oy] = this.at(x, y);
     return new Pen(this.plate, 0, 0, this.s * s, 0, this.flip !== flip, [m[0] * k[0] + m[2] * k[1], m[1] * k[0] + m[3] * k[1], m[0] * k[2] + m[2] * k[3], m[1] * k[2] + m[3] * k[3], ox, oy]);
+  }
+  /** The same place, with up turned to down: a head that lies on its crown. */
+  mirrored(): Pen {
+    const m = this.m;
+    return new Pen(this.plate, 0, 0, this.s, 0, !this.flip, [m[0], m[1], -m[2], -m[3], m[4], m[5]]);
   }
   /** The shape inside a soft line through the points (or through each of several). */
   shape(...outlines: readonly (readonly Pt[])[]): Shape {
@@ -268,7 +314,10 @@ export class Pen {
       for (let k = 0; k <= n; k++) {
         if (wide(len ? (far[i - 1] + ((far[i] - far[i - 1]) * k) / n) / len : 0) <= 0) continue;
         const [x, y] = [Math.floor(line[i - 1][0] + ((line[i][0] - line[i - 1][0]) * k) / n) - s.x0, Math.floor(line[i - 1][1] + ((line[i][1] - line[i - 1][1]) * k) / n) - s.y0];
-        if (x >= 0 && y >= 0 && x < s.w && y < s.h) s.a[y * s.w + x] = 1;
+        if (x < 0 || y < 0 || x >= s.w || y >= s.h) continue;
+        s.a[y * s.w + x] = 1;
+        if (s.from && x < s.from[y]) s.from[y] = x;
+        if (s.to && x >= s.to[y]) s.to[y] = x + 1;
       }
     }
     this.plate.fill(s, f, clip);

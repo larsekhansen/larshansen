@@ -170,7 +170,7 @@ export function theHand(plate: Plate, r: Box, beyond?: Shape) {
   // The bands bend in round it, and it is dark where it comes from.
   sky(plate, area(r), { x: cx, y: cy + 150 * u, band: 44 * u, wind: 1.1, light: 0.4, seed: 11, pull: (x, y) => { const d = Math.hypot(x - px, y - py) / (150 * u); return ((y - py) * 0.55) / (0.5 + d * d); } });
   if (beyond && plate.within) plate.within = plate.within.or(beyond);
-  openHand(new Pen(plate, px + 2 * u, py - 2 * u, 1.3 * u, -2.2), { over: NIGHT, much: 0.06, rim: FIRE, light: [-0.45, -1] });
+  openHand(new Pen(plate, px - 14 * u, py + 10 * u, 1.24 * u, -2.2), { over: NIGHT, much: 0.02, rim: FIRE, light: [-0.45, -1] });
 }
 
 /** The light when it has gone out of everything. */
@@ -184,14 +184,27 @@ export function noAnswer(plate: Plate, r: Box, at: Place, lang: Lang) {
   const { cx, cy, u } = at;
   const s = area(r);
   const Y = (y: number) => cy + (y - 390) * u;
-  sky(plate, box(r.x, r.y, r.x + r.w, Y(316)), { x: cx, y: Y(300), band: 26 * u, wind: 0.1, light: 0.5 });
-  below(plate, box(r.x, Y(270), r.x + r.w, Y(420)), Y(312), Y(420), u, 0.5);
-  if (lies(r)) poster(plate, cx + 132 * u, Y(298), 0.78 * u, 0, lang, { over: NIGHT, much: 0.42 });
-  else poster(plate, cx + 96 * u, Y(214), 0.78 * u, 0, lang, { over: NIGHT, much: 0.42 });
-  planks(plate, box(r.x, Y(404), r.x + r.w, r.y + r.h), Y(404), cx, Y(250), 14, 0.35);
-  railing(plate, s, Y(330), Y(412), 92 * u, cx - 140 * u, u, 0.45);
-  // What little light there is lies on the boards under them.
-  lying(new Pen(plate, cx + 46 * u, Y(408), 0.7 * u, 0.12, true), BROTHERS.still, { ...AFTER, light: [0.2, -1] });
+  // We stand nearer now, and look down.
+  const deck = Y(334);
+  sky(plate, box(r.x, r.y, r.x + r.w, Y(262)), { x: cx, y: Y(250), band: 26 * u, wind: 0.1, light: 0.5 });
+  below(plate, box(r.x, Y(230), r.x + r.w, deck + 4), Y(258), deck + 4, u, 0.45);
+  railing(plate, s, Y(272), deck + 2, 92 * u, cx - 140 * u - 92 * u * Math.ceil((cx - r.x) / (92 * u)), u, 0.45);
+  planks(plate, box(r.x, deck, r.x + r.w, r.y + r.h), deck, cx + 20 * u, Y(110), 15, 0.4);
+  // The last of the light has come to lie on the boards round him; the rest of the deck has none.
+  const [gx, gy] = [cx + 58 * u, Y(424)];
+  const [pale, warm] = [mix(hex(HILL_BANDS[2]), FIRE, 0.22), hex(HILL_BANDS[0])];
+  plate.fill(box(r.x, deck, r.x + r.w, r.y + r.h), (x, y) => {
+    const d = Math.hypot((x - gx) / (190 * u), (y - gy) / (92 * u));
+    if (d > 1.3) return 0;
+    const c = plate.at(x, y);
+    return dither(x, y, 2.4 - d * 2.6) ? mix(c, pale, 0.62) : dither(x, y, 2.6 - d * 2) ? mix(c, warm, 0.36) : 0;
+  });
+  if (lies(r)) poster(plate, cx + 132 * u, Y(268), 0.62 * u, 0, lang, { over: NIGHT, much: 0.42 });
+  else poster(plate, cx + 98 * u, Y(208), 0.72 * u, 0, lang, { over: NIGHT, much: 0.42 });
+  const under = mix(hex("#3c2a3c"), NIGHT, 0.45);
+  plate.fill(new Pen(plate, cx + 122 * u, Y(426), u).oval(0, 0, 74, 25), under);
+  plate.fill(new Pen(plate, cx - 60 * u, Y(474), u).oval(0, 0, 86, 11), under);
+  lying(new Pen(plate, cx + 45 * u, Y(417), 0.68 * u, 0, true), BROTHERS.still, { ...AFTER, light: [0.2, -1] });
   beside(plate, at, { ...OURS.worried, look: [0.35, 0.35] }, AFTER);
   // He took one step.
   boot(new Pen(plate, lies(r) ? cx - 200 * u : cx - 152 * u, Y(lies(r) ? 566 : 586), 0.86 * u), { over: NIGHT, much: 0.6, rim: mix(FIRE, NIGHT, 0.45), light: [0.4, -1] });
@@ -348,6 +361,11 @@ export function theFeather(plate: Plate, r: Box) {
   plate.fill(block, (x, y) => (dither(x, y, 0.45) ? mix(hex("#6c665e"), NIGHT, 0.55) : mix(hex("#6c665e"), NIGHT, 0.45)));
   for (const y of [-64, -32]) stone.stroke([[-30, y], [60, y]], 1.6, mix(NIGHT, LINE, 0.3), block);
   plate.edge(block, -0.5, -1, 2 * u, mix(FIRE, NIGHT, 0.35));
+  // The rune he was running for, the same as on the flag, still to be taken.
+  for (const q of [[[4, -22], [4, -76]], [[38, -22], [38, -76]], [[4, -76], [21, -56], [38, -76]]] as const) {
+    stone.stroke(q as unknown as Pt[], 7, mix(NIGHT, LINE, 0.3), block);
+    stone.stroke(q as unknown as Pt[], 2.6, mix(LAMP, NIGHT, 0.12), block);
+  }
   const still: Lit = { over: NIGHT, much: 0.42, rim: mix(FIRE, DUSK, 0.35), light: [-0.2, -1] };
   whole(new Pen(plate, X(264), Y(540), 1.16 * u), still, { from: "side" });
   const wood = { rim: mix(FIRE, NIGHT, 0.4), wood: mix(hex("#4a3038"), NIGHT, 0.35) };

@@ -11,6 +11,8 @@ import type { Lang } from "./said";
 /** One turn of the page: what is painted, on a screen of any size. */
 export interface Turn {
   id: string;
+  /** Another frame on the same screen: it is painted over a copy of the turn before it. */
+  over?: true;
   paint(plate: Plate, lang: Lang): void;
 }
 
@@ -22,17 +24,15 @@ function meet(p: Plate): Place {
 }
 const M = 12;
 
-function wig(p: Plate, lang: Lang, second: boolean) {
-  p.px.fill(DARK);
+/** The second and the third frame, on one screen: the smile, and the same smile gone. */
+function two(p: Plate): readonly [Box, Box] {
+  const [w, h] = [p.w - 2 * M, p.h - 2 * M];
   if (lies(p)) {
-    const w = Math.round((p.w - 2 * M - 10) * 0.53);
-    frame(p, { x: M, y: M, w, h: p.h - 2 * M }, 2, (b) => secondChair(p, b, lang));
-    if (second) frame(p, { x: M + w + 10, y: M, w: p.w - 2 * M - 10 - w, h: p.h - 2 * M }, 3, (b) => onlyTheWig(p, b, lang));
-    return;
+    const a = Math.round((w - 10) * 0.53);
+    return [{ x: M, y: M, w: a, h }, { x: M + a + 10, y: M, w: w - 10 - a, h }];
   }
-  const h = Math.round((p.h - 2 * M - 10) * 0.55);
-  frame(p, { x: M, y: M, w: p.w - 2 * M, h }, 2, (b) => secondChair(p, b, lang));
-  if (second) frame(p, { x: M, y: M + h + 10, w: p.w - 2 * M, h: p.h - 2 * M - 10 - h }, 3, (b) => onlyTheWig(p, b, lang));
+  const a = Math.round((h - 10) * 0.55);
+  return [{ x: M, y: M, w, h: a }, { x: M, y: M + a + 10, w, h: h - 10 - a }];
 }
 
 export const EKEBERG: readonly Turn[] = [
@@ -45,8 +45,14 @@ export const EKEBERG: readonly Turn[] = [
       frame(p, { x: M, y: M + 2, w: p.w - 2 * M, h: p.h - 2 * M - 4 }, 1, (b) => together(p, b, meet(p)));
     }
   },
-  { id: "seat", paint: (p, lang) => wig(p, lang, false) },
-  { id: "wig", paint: (p, lang) => wig(p, lang, true) },
+  {
+    id: "seat",
+    paint(p, lang) {
+      p.px.fill(DARK);
+      frame(p, two(p)[0], 2, (b) => secondChair(p, b, lang));
+    }
+  },
+  { id: "wig", over: true, paint: (p, lang) => frame(p, two(p)[1], 3, (b) => onlyTheWig(p, b, lang)) },
   {
     id: "mouthful",
     paint(p, lang) {

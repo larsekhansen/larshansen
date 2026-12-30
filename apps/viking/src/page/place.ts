@@ -83,10 +83,14 @@ export function below(plate: Plate, s: Shape, y: number, foot: number, u: number
   const water = [cold(mix(hex(HILL_BANDS[3]), FIRE, 0.35)), cold(hex(HILL_BANDS[2])), cold(mix(hex(HILL_BANDS[1]), DUSK, 0.35)), cold(mix(DUSK, VIOLET, 0.3))];
   const ridge = (x: number) => y - (9 + 7 * Math.sin(x * 0.011 + 0.6) + 3 * Math.sin(x * 0.037) + wander(x * 0.3, 7) * 1.2) * u;
   const shore = (x: number) => y + (foot - y) * (0.52 - 0.3 * Math.sin((x - s.x0) / s.w * 3.4 + 0.35) + 0.05 * wander(x * 0.05, 11));
+  // (What is the same down a whole column is worked out once for it.)
+  const [ridges, shores] = [ridge, shore].map((f) => Float64Array.from({ length: s.w }, (_, i) => f(s.x0 + i)));
+  const [crest, hills, dark, dusk] = [cold(mix(DUSK, FIRE, 0.2)), cold(mix(DUSK, VIOLET, 0.55)), cold(mix(NIGHT, VIOLET, 0.35)), cold(mix(VIOLET, DUSK, 0.25))];
   plate.fill(s, (x, yy) => {
-    if (yy < ridge(x)) return 0;
-    if (yy < y) return cold(yy < ridge(x) + 2 * u ? mix(DUSK, FIRE, 0.2) : mix(DUSK, VIOLET, 0.55));
-    const sh = shore(x);
+    const top = ridges[x - s.x0];
+    if (yy < top) return 0;
+    if (yy < y) return yy < top + 2 * u ? crest : hills;
+    const sh = shores[x - s.x0];
     if (yy < sh) {
       // The fjord: the sky's bands lying flat on it, broken by the wind.
       const t = (yy - y) / Math.max(1, foot - y);
@@ -95,7 +99,7 @@ export function below(plate: Plate, s: Shape, y: number, foot: number, u: number
       return water[k < 0.7 ? 0 : k < 1.5 ? 1 : k < 2.3 ? 2 : 3];
     }
     const t = clamp((yy - sh) / Math.max(1, foot - sh));
-    return cold(dither(x, yy, t * 1.6) ? mix(NIGHT, VIOLET, 0.35) : mix(VIOLET, DUSK, 0.25));
+    return dither(x, yy, t * 1.6) ? dark : dusk;
   });
   // The lights: small and many by the water, a few larger ones nearer.
   const n = Math.round((s.w * (foot - y)) / (170 * u * u));
