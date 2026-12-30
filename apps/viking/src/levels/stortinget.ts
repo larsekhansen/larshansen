@@ -1643,9 +1643,9 @@ export const STORTINGET: LevelDef = {
       // The walkway's belt, moving against him.
       const tt = view.reduced ? 0 : v.t;
       const [a, b] = onCanvas(WALKWAY.x0, WALKWAY.x1);
-      // (Order 146: the platform's edge goes on over it, its marks marching. The belt lay over the edge in the dark of the bed behind it.)
+      // (Order 146: the platform's edge goes on over it, unbroken, its marks marching in its lower row. The belt was in the dark of the bed behind it.)
       R(a, WALKWAY.y, b - a, 2, PLATFORM_EDGE[0]);
-      for (let x = a - (((a - Math.floor(tt * BELT.walkway)) % 6) + 6) % 6; x < b; x += 6) if (x >= a) R(x, WALKWAY.y, 2, 2, METRO.steps);
+      for (let x = a - (((a - Math.floor(tt * BELT.walkway)) % 6) + 6) % 6; x < b; x += 6) if (x >= a) R(x, WALKWAY.y + 1, 3, 1, METRO.steps);
       R(WALKWAY.x0, WALKWAY.y - 12, WALKWAY.x1 - WALKWAY.x0, 2, METRO.handrail);
       for (const x of [WALKWAY.x0, WALKWAY.x1 - 2]) R(x, WALKWAY.y - 12, 2, 12, METRO.steel);
     },
