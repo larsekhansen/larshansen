@@ -60,7 +60,8 @@ export const NORDMARKA_ROUTE: Move[] = [
   wait("the moose at this end", (q) => carrier(q, MOOSE).x <= MOOSE.from.x + 2),
   jump(1, { release: 10 }),
   wait("across on the moose", (q) => riding(q) && carrierAt(MOOSE, q.t).x >= MOOSE.to.x - 2),
-  jump(1, { release: 30 }),
+  // (Held a moment longer since order 148: the moose turns as he leaps, and he goes along with it until he is past its nose.)
+  jump(1, { release: 32 }),
   // Past Ullevålseter (under the squirrel just after it has thrown) and Jernhaugen; the gorge, with the dash.
   walk(tile(103)),
   wait("the squirrel by the hut has thrown", (q) => untilThrow(q.enemies.find((e) => e.def.c === 111)!, q.t) > 110 && q.shots.length === 0),

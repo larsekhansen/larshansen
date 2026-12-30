@@ -43,6 +43,8 @@ import { GATE_COL, LINE_1_END, STATIONS, kartDef, lineTwoOpen } from "./kart";
 import { kartArt } from "./kartArt";
 import { LANGKAIA, RAFT } from "./langkaia";
 import { BELLS, CARILLON, CLOCK, HANDS, LOW_BELLS, POOL_BELLS, RADHUSET, SWING, SWING_ENDS } from "./radhuset";
+import { RIDE as HARBOUR_RIDE, RIDES } from "./radhusetRides";
+import type { Waits } from "./waits";
 import { MARKS, type LevelDef } from "./types";
 import { leastOf } from "../alive/closer";
 
@@ -75,6 +77,17 @@ const ROUTE: Record<string, Move[]> = {
   gamlebyen: GAMLEBYEN_ROUTE
 };
 
+/** Two jumps up off a ride that goes (order 148: he keeps its speed), leaning back as a thumb does to stay under what hangs at `x`. */
+const under = (x: number, second: number): Move => ({
+  name: `two jumps up to what hangs at ${x}`,
+  keys(q, s) {
+    if (s.air && q.body.onGround) return "done";
+    if (!q.body.onGround) s.air = true;
+    const aim = x - cx(q) - (q.body.vx + (q.body.kept?.v ?? 0)) * 6;
+    return { left: aim < -3, right: aim > 3, jumpHeld: s.i < second + 30, jumpPressed: s.i === 0 || s.i === second };
+  }
+});
+
 /**
  * The way to each level's bracteate with the feather, from the start, along a table of routes (`ROUTE`; since order 72 also the snappy
  * body's, `SNAPPY_ROUTE`, where a level's way begins with its route).
@@ -97,10 +110,10 @@ const goldWays = (R: Record<string, Move[]>): Record<string, Move[]> => ({
     walk(mid(103)),
     jump(0, { second: 18 })
   ],
-  // On the moose's back, two jumps up where it crosses under the bracteate.
-  nordmarka: [...R.nordmarka.slice(0, R.nordmarka.findIndex((m) => m.name === "across on the moose")), wait("on the moose under the bracteate", (q) => riding(q) && cx(q) >= tile(95) + 2), jump(0, { second: 18 })],
+  // On the moose's back, two jumps up as it comes under the bracteate.
+  nordmarka: [...R.nordmarka.slice(0, R.nordmarka.findIndex((m) => m.name === "across on the moose")), wait("on the moose, near under the bracteate", (q) => riding(q) && cx(q) >= tile(93) - 8), under(mid(95), 18)],
   // On the express, a jump and a second one up into the cavern's vault.
-  stortinget: [...R.stortinget.slice(0, R.stortinget.findIndex((m) => m.name === "the express comes over him") + 2), jump(1, { second: 14 })],
+  stortinget: [...R.stortinget.slice(0, R.stortinget.findIndex((m) => m.name === "the express comes over him") + 2), under(mid(200), 14)],
   // Up the head to the ring, and two jumps up from the ring.
   ekeberg: [...R.ekeberg.slice(0, R.ekeberg.findIndex((m) => m.name === `walk to ${tile(88) + 4}`)), walk(mid(86)), jump(0, { second: 18 })],
   // Up in the chimney's warm air, and the second jump at the top of it.
@@ -128,8 +141,8 @@ const goldWays = (R: Record<string, Move[]>): Record<string, Move[]> => ({
   // On the second hook of the traverse, under the top crane's jib: two jumps up as it passes under the bracteate.
   bjorvika: [
     ...R.bjorvika.slice(0, R.bjorvika.findIndex((m) => m.name === "hop onto the second hook of the traverse") + 1),
-    wait("on the hook under the bracteate", (q) => Math.abs(cx(q) - (tile(BJ_BRACTEATE) + 8)) < 6),
-    jump(0, { second: 18 })
+    wait("on the hook, near under the bracteate", (q) => Math.abs(cx(q) - (tile(BJ_BRACTEATE) - 8)) < 6),
+    under(mid(BJ_BRACTEATE), 18)
   ],
   korketrekkeren: [
     ...R.korketrekkeren.slice(0, R.korketrekkeren.findIndex((m) => m.name === "jump the gap")),
@@ -151,7 +164,7 @@ const GOLD = goldWays(ROUTE);
 /**
  * The scripted players with the snappy body (orders 71 and 72, ADR 0059). Order 71 played the classic body's routes with it, and four went
  * another way; since order 72 the snappy body has a route of its own where the classic one's timing does not fit it (`SNAPPY_OWN` in
- * `./routes`: Rådhuset, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen, each the classic route with a move or a few changed,
+ * `./routes`: Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen, each the classic route with a move or a few changed,
  * beside it in the level's route file; Stortinget's and Ekeberg's for the sloppy player, whose timing they did not fit), and the classic
  * routes are as they were (its run files must not move). Every level is held to all the classic route's asks with the snappy body
  * but the time floor (`SNAPPY_FLOOR`, below). A level whose snappy route could not be would be named here with what it does, and held
@@ -893,6 +906,8 @@ describe("what the levels promise", () => {
   });
 
   test("Rådhuset: neighbouring bells are both there for over a second, so a patient player can always go on", () => {
+    // Their beats with nobody there: with him on one the next waits for him (order 148, `radhusetRides.test.ts`).
+    RIDES.create();
     const pairs = [...[1, 2].map((i) => [LOW_BELLS[i - 1], LOW_BELLS[i]]), ...[1, 2].map((i) => [POOL_BELLS[i - 1], POOL_BELLS[i]]), ...[1, 2, 3, 5, 6, 7, 8, 9].map((i) => [CARILLON[i - 1], CARILLON[i]])];
     for (const [a, b] of pairs) {
       let bothThere = 0;
@@ -902,6 +917,8 @@ describe("what the levels promise", () => {
   });
 
   test("Rådhuset: the swinging bell comes back to the fourth bell while it is there, and the clock's hand passes within a jump of the first ledge and under the balcony", () => {
+    // By their own clocks, as they go where he is not (order 148).
+    RIDES.create();
     // The swing stands at its right end while the fourth bell of the carillon is on, once a round.
     let together = 0;
     for (let t = 0; t < carrierPeriod(SWING); t++) if (carrierAt(SWING, t).x >= SWING_ENDS.right - 8 && timedPhase(t, CARILLON[3]) !== "off") together++;
@@ -1783,19 +1800,15 @@ describe("no way out but the restart button, fixed", () => {
     expect(Math.abs(cx(p) - flag.x)).toBeLessThan(2);
   });
 
-  test("Rådhuset: a missed clock hand drops him on the tower roof, where a hop catches a tip as it comes round the bottom", () => {
-    const p = newPlay(RADHUSET, { start: { x: tile(202), bottom: tile(16) } });
-    const low = (q: Play) => HANDS.some((d) => carrierAt(d, q.t).y >= CLOCK.cy + CLOCK.r - 6);
-    let rode = -1;
-    for (let i = 0; i < 60 * 10 && rode < 0; i++) {
-      stepPlay(p, { ...IDLE, jumpHeld: true, jumpPressed: p.body.onGround && low(p) });
-      if (p.body.onGround && !p.map.supports(p.body)) rode = i;
+  test("Rådhuset: a missed clock hand drops him on the tower roof, where the hand comes to him: a hop up under its tip, and it takes him up", () => {
+    for (const feel of [undefined, SNAPPY]) {
+      const p = newPlay(RADHUSET, { start: { x: tile(202), bottom: tile(16) }, feel });
+      // It comes round to stand low on his left, and stays (order 148).
+      const waits = (q: Play) => (q.grounds!.state as Waits).held[HARBOUR_RIDE.hand] > 0;
+      const r = playMoves(p, [wait("the hand waits", waits), walk(CLOCK.cx - 42), jump(0)], { until: (q) => feet(q) < tile(10) && riding(q), max: 60 * 10 });
+      expect([r.done, r.hurt.length]).toEqual([true, 0]);
+      expect(r.seconds).toBeLessThan(4);
     }
-    expect(rode).toBeGreaterThanOrEqual(0);
-    expect(rode / 60).toBeLessThan(8);
-    // And it carries him up the side of the clock.
-    for (let i = 0; i < 90; i++) stepPlay(p, IDLE);
-    expect(feet(p)).toBeLessThan(tile(14));
   });
 
   test("Slottet: the palace's terrace goes on to the edge of the map, so there is no slot beside it to fall into", () => {

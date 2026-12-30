@@ -61,7 +61,7 @@ export interface EnemyDef {
   /**
    * Keeps the box it had before enemies were drawn a quarter larger (order 18): a bigger one broke the
    * level (its scripted clear, its searches, a jump's landing) or cost the sloppy player more than 0.3
-   * hearts a run. Its picture keeps its new width and is drawn to the box's height (`parts`), so he still
+   * hearts a run (the bound then; ADR 0131 has today's). Its picture keeps its new width and is drawn to the box's height (`parts`), so he still
    * lands on its head where the head is drawn.
    */
   small?: boolean;

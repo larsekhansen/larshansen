@@ -41,3 +41,8 @@ game plays the snappy body.
 a dash is gone round, a ledge reached a pixel or two short is stood on, gravity halves near the top of a held jump, and the world's
 throws fly on his own clock. The classic body (`MOVE`, `JUMP`, the front page's) is as this record has it. The snappy body's held jump is
 46.1 px high and 64 px far at a run; no rule lifts him higher than his feet have been, so the levels' "at most 2 up" holds for it too.
+
+## Amended by 0129 (30 December 2026, order 148)
+
+[0129](0129-a-jump-keeps-its-speed.md): in the viking game, in both bodies, a jump keeps the speed of what it left. No number of his is changed and no level retunes him; the speed is the ride's. What no longer holds is that every
+gap can be measured against two numbers: from the ground it can, off a ride that goes his way he gets further. The front page and the maze are as this record has them.

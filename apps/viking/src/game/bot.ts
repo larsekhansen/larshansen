@@ -3,7 +3,7 @@ import { PLAYER, STEP_MS, TILE } from "@larshansen/pixelkit/config";
 import type { Intent } from "@larshansen/pixelkit/physics";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { enemyBox } from "./enemies";
-import { stepPlay, type Events, type Play, type PlayIntent } from "./play";
+import { restore, stepPlay, type Events, type Play, type PlayIntent } from "./play";
 
 // A scripted player for the tests: a list of moves, each one deciding the keys for a step by
 // looking at the level as it is (where he is, where the rafts and bells are), until it is done.
@@ -205,6 +205,7 @@ export function playMoves(p: Play, moves: Move[], opts: { max?: number; until?: 
     if (p.run.state === "done" || opts.until?.(p)) return { steps: n, seconds: (p.run.steps * STEP_MS) / 1000, events, done: true, stuck: null, hurt };
     if (p.run.state === "over") break;
     let intent: PlayIntent = NONE;
+    restore(p);
     while (m < moves.length) {
       const k = moves[m].keys(p, mem);
       if (k === "done") {
@@ -234,6 +235,7 @@ export function autopilot(moves: Move[]) {
   let m = 0;
   let mem: Mem = { i: 0, air: false };
   return (p: Play) => {
+    restore(p);
     while (m < moves.length) {
       const k = moves[m].keys(p, mem);
       if (k !== "done") {

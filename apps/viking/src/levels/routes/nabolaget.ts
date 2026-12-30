@@ -22,6 +22,20 @@ const steer = (q: Play, x: number) => {
   return { left: dir < 0, right: dir > 0, jumpHeld: true, jumpPressed: false };
 };
 
+/**
+ * Where a tram stands at the terrace, the jump up comes down on its roof: off it before it takes him along (order 148: a jump from it would
+ * go at its speed). One that has set off is walked against, and goes on from under him.
+ */
+const offTheRoof: Move = {
+  name: "off the tram's roof, onto the terrace",
+  keys(q) {
+    const d = TRAMS.find((t) => rides(t, q.t, q.body));
+    if (!d) return q.body.onGround ? "done" : NONE;
+    const goes = carrierAt(d, q.t + 1).x !== carrierAt(d, q.t).x;
+    return { ...NONE, left: goes, right: !goes };
+  }
+};
+
 /** Back up onto the terrace by the crate on its street side, to its edge. */
 const backUp = (n: number): Move[] => [
   wait(`down, round ${n}`, (q) => q.body.onGround && plough(q).phase !== "hit"),
@@ -29,6 +43,7 @@ const backUp = (n: number): Move[] => [
   jump(-1, { release: 10 }),
   walk(tile(174) + 4, { careless: true }),
   jump(-1, { release: 12 }),
+  offTheRoof,
   walk(TERRACE.right - 6, { careless: true })
 ];
 

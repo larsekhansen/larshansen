@@ -407,7 +407,8 @@ and colour says what a thing is (ADR 0039, DESIGN's "Colour says what a thing is
 outlined, in a palette of their own; what he stands on with a mint top; pickups, him and the bosses' tells held
 apart; `render/palette.test.ts` holds it. What it left:
 - Boxes grew only on eight levels (Holmenkollen, Nordmarka, Ekeberg, Vålerenga, Bygdøy, Vigelandsparken,
-  Korketrekkeren, Østensjøvannet). On the other eight growing cost the sloppy player more than 0.3 hearts a run,
+  Korketrekkeren, Østensjøvannet). On the other eight growing cost the sloppy player more than 0.3 hearts a run
+  (the bound then; [ADR 0131](../adr/0131-how-much-harder-or-easier.md) has today's),
   so their enemies keep their old boxes and are drawn to them (`keepBoxes`); `tools/review/o18/summary.md`.
 - His tunic's blue is held off every field by day only: under the evening tint the game's water comes within
   5 to 7 of it. (Order 19: a warm rim round him after dusk tells him apart, tested.)
@@ -2808,7 +2809,7 @@ and after in `apps/viking/tools/review/o100/`). Nothing a player meets changed. 
   a run past 15 % (Slottet +160 % classic), so each was put back (ADR 0082's table). Bygdøy was not tried.
 - **Why a cut moves the difficulty:** a shorter ride brings him to every timed thing after it sooner, in another phase of its beat;
   the routes then need new waits, and the sloppy player's hurts follow the new phases. Walkers cannot be given a phase (`walk()` in
-  `game/enemies.ts` steps them from the level's start). A later order that cuts a ride needs either a start phase for a walker's patrol
+  `game/enemies.ts` steps them from the level's start). (Lars gave that leave on 29 December 2026: ADR 0131.) A later order that cuts a ride needs either a start phase for a walker's patrol
   (so what follows the ride can keep its phase relative to him) or Lars's leave to move the difficulty. The built changes, with a
   per-leg speed for a path carrier in the kit (`legs`), are a patch in the order's scratch folder
   (`~/.cache/claude-scratch-larshansen/o100/work/item1-tried.patch`): apply it to start from there.
@@ -3730,7 +3731,8 @@ Before: `tools/review/o143/before.md`; after, with every number: `after.md`; sco
 Order 144 (`orders/144-keep-him-moving.md`; [ADR 0123](../adr/0123-a-trial-behind-an-address.md), [ADR 0124](../adr/0124-the-map-shows-where-the-gold-is.md); P3, S2, S4; S6, S1).
 Before: `tools/review/o144/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
 
-- **Rådhuset is a trial behind an address,** `?debug&told&level=radhuset&try=moving`: a jump keeps the speed of what it left (`try=jump`), and the rides come to him (`try=ride`). It waits for Lars's yes, no or half (#448, #471). **The live game's rules have not changed:** without the word the 51 run files, the maze's runs and the ghosts are byte for byte as before.
+- **Lars said yes to both on 29 December, and order 148 put them into the game** (below). The address `try=` and `radhusetTry.ts` are gone. What follows is how it was while it waited.
+- **Rådhuset was a trial behind an address:** a jump kept the speed of what it left, and the rides came to him. The live game's rules had not changed: without the word the 51 run files, the maze's runs and the ghosts were byte for byte as before.
 - **The way through takes 47 s instead of 73,** and he stands still for 19 % of it instead of 47. The careless player loses as many hearts as before and has to try again a fourth as often.
 - **The jump is the kit's `Feel.keep`** (`packages/pixelkit/src/keep.ts`). No body asks for it but the trial's.
 - **The rides are `levels/radhusetTry.ts`,** and there is one trick in it: a thing that waits is a thing whose `offset` goes down by one each step. So the drawing, the warnings and the rules ask as they always did. DESIGN.md, "Keeping him moving: a trial".
@@ -3770,6 +3772,19 @@ Before: `tools/review/o146/before.md`; after, with every number: `after.md`; sco
 - **A jump does not move the view on its side either** (`held` in `game/frame.ts`; `game/jump-still.test.ts`): the room the thumbs need under him was let go as he rose and taken back as he fell. Upright it never moved.
 - **Holmenkollen's kid under the jump throws** (#129): a slope stops a shot only where the shot comes down on it from over it. `game/faults.test.ts` is gone, for it held nothing else.
 - **Issues**: #508 (what is left). #129, #130 and #142 are done; #133 stays open for its other half.
+
+## Order 148: a jump keeps its speed, and Rådhuset waits for him
+
+Order 148 (`orders/148-keeps-its-speed.md`; [ADR 0129](../adr/0129-a-jump-keeps-its-speed.md), [ADR 0130](../adr/0130-rides-that-wait-for-him.md), [ADR 0131](../adr/0131-how-much-harder-or-easier.md); P3, S2, S4; #471, #448, #501).
+Before: `tools/review/o148/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **A jump keeps the speed of what it left,** in both bodies and every level. It is given in one place, `his()` in `game/play.ts`. Make him with `newPlay`; a body made any other way does not have it. The front page and the maze do not have it.
+- **In Rådhuset the rides wait for him** (`levels/waits.ts` for any level, `levels/radhusetRides.ts` for this one). A ride that waits is one whose `offset` goes down by one each step. DESIGN, "Keeping him moving", has the table and how the next level gets it.
+- **Module data that a run moves.** Rådhuset's carriers and bells hold the last run's clocks. Who looks at them between two runs calls `restore(p)`, and a test that wants them at rest calls `RIDES.create()`.
+- **One proved way for Rådhuset,** both bodies. It is under 50 s, and a test holds that he stands still for no more than a fifth of it.
+- **How hard a level may get has a new rule:** at most about half a heart a run either way, and nobody shut out (ADR 0131). The old bounds (0.3 hearts, 15 %) are history.
+- **The careless player's tool** knows three more ways back (`RECOVER` in `tools/review/sloppy.ts`): Akerselva's pocket before the curtain, Rådhuset's tower roof, and behind Stortinget's last steps. Without them a run that comes there is given up as if he were stuck.
+- **Issues**: #471 and #501 are done; #448 has two more of its three; #511 has what is left. Next for waiting rides: `after.md`, section 7.
 
 ## Known weak spots, as of order 16
 

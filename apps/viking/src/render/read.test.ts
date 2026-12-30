@@ -172,7 +172,7 @@ describe("whose words are up", () => {
     const all: string[] = [];
     let n = 0;
     for (const st of BUILT) (await loadLevel(st.id)).signs.forEach((s, i) => (n++, s.warns && all.push(`${st.id} ${i} ${s.label.en}`)));
-    expect(all).toEqual(["langkaia 2 The saunas", "akershus 1 The moat", "akershus 2 The saluting battery", "radhuset 3 The roof", "nordmarka 2 The clearing", "stortinget 1 Live rail", "ekeberg 1 The wind", "bygdoy 2 Kon-Tiki", "korketrekkeren 1 The sledge"]);
+    expect(all).toEqual(["langkaia 2 The saunas", "akershus 1 The moat", "akershus 2 The saluting battery", "radhuset 0 The roof", "nordmarka 2 The clearing", "stortinget 1 Live rail", "ekeberg 1 The wind", "bygdoy 2 Kon-Tiki", "korketrekkeren 1 The sledge"]);
     expect(n).toBe(58);
   });
 

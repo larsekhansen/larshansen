@@ -111,6 +111,8 @@ describe("the mid-ground keeps off water and from behind edge markers (order 82,
         const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
         if (!m) continue;
         const map = newPlay(def, {}).map;
+        // Whether ground of its own carries him there, where the map has no tiles (Rådhuset's, order 148, only holds its rides: `waits.ts`).
+        const moves = !!def.grounds?.everywhere().length;
         for (const w of [240, 420]) {
           Object.assign(view, { w, h: 200 });
           const last = new Map<number, number>();
@@ -146,7 +148,7 @@ describe("the mid-ground keeps off water and from behind edge markers (order 82,
                     top = r;
                     break;
                   }
-                const what = top < 0 && !def.grounds && !map.ramps.length ? "a pit" : top >= 0 && map.isWater(c, top) && q.p.kind !== "ship" ? "water" : null;
+                const what = top < 0 && !moves && !map.ramps.length ? "a pit" : top >= 0 && map.isWater(c, top) && q.p.kind !== "ship" ? "water" : null;
                 const ledge = [Math.floor((street - TILE) / TILE), Math.floor(street / TILE)].some((r) => r >= 0 && r < map.rows && map.isOneWay(c, r));
                 if (what || ledge) {
                   wrong.push(`${st.id}: a ${q.p.kind} at x ${Math.round(x)} over ${what ?? "a ledge's paint"}`);

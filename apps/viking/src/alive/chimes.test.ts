@@ -192,6 +192,11 @@ function wrong(id: string, r: Row): string[] {
         whole(p);
         p.t = s.t;
         stand(p, s.x, s.feet);
+        // Rides that wait for him (Rådhuset's, order 148) go by where he is: each jump from where they stand of themselves, and with him known aboard.
+        if (p.grounds && r.kind === "lift") {
+          p.grounds.state = p.grounds.rules.create();
+          stepPlay(p, NONE);
+        }
         const j = straightUp(p, r, held);
         if (!j.met.size) continue;
         tried++;

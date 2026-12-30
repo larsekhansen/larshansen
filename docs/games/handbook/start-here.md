@@ -173,6 +173,7 @@ in your testing." [`playbook.md`](playbook.md) has the steps.
 | 144 keep him moving | #500 | The lead's order after the independent look of 28 December, the aspect map's P3, S2 and S4, S6 and S1 for its second part (ADR 0123, 0124): Rådhuset behind `?debug&told&level=radhuset&try=moving` with a jump that keeps the speed of what it left (`packages/pixelkit/src/keep.ts`, an opt-in nobody else asks for) and rides that come to him (`levels/radhusetTry.ts`), 47 s instead of 73 and 19 % of it standing instead of 47; what a yes would cost in every level, counted; without the word not a step is different; the map's gold (`levels/kartGold.ts`), live for all (`o144/after.md`) |
 | 145 as light as before | #504 | The lead's order after the independent look of 28 December, the aspect map's T1, and T4 (ADR 0125, amending 0036; ADR 0126, amending 0101): the mean frame 26.3 ms upright (main 29.1, before the dressing 29.3) and 26.7 on its side (28.2, 26.9), every picture the same; a page holds 20.4 megapixels after all levels and not 50.3; the aim missed on its side in four levels, in the slowest twentieth in more, and in the frames that hold because something is made (`o145/after.md`) |
 | 146 easy to see | #507 | The lead's order from Lars's own words (#133: "platforms still arent easy enough to see"), the aspect map's V4 (ADR 0128, amending 0039 and 0044): what he can stand on measured in every level on his phone's screen (`o146/before.md`), one edge for all of it drawn in one place (`alive/ground.ts`), `render/easy.test.ts` that holds it in five seconds without a browser; what is about to vanish crumbles and has no white frame; Slottet's children in the shade and its digs holes; Ekeberg's wood a step into the dusk; and four of Lars's answers: #129, #130, #142, and a jump that does not move the view on its side either (#133) (`o146/after.md`) |
+| 148 keeps its speed | #510 | The lead's order from Lars's two yeses of 29 December (#471, #448), the aspect map's P3, S2 and S4 (ADR 0129, amending 0003; 0130; 0131, in place of the old bounds in 0039, 0082 and 0083; the trial of 0123 is over): a jump keeps the speed of what it left in every level, both bodies, given in one place (`his()` in `game/play.ts`); Rådhuset's ferry, lift, bells and clock wait for him (`levels/waits.ts`, `levels/radhusetRides.ts`), 47 s instead of 73 and 19 % of it standing instead of 47; its rune no longer hangs before its gold; no level moved by half a heart, counted in all seventeen (`o148/after.md`) |
 
 **The single most important fact:** nothing has been judged by a person at speed or on a real
 phone before going live. The Pi cannot run the game in a headless browser (HANDOVER,
@@ -196,7 +197,10 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
 - **ADR 0003**: the body's `MOVE` and `JUMP` are fixed (one exception, ADR 0048); since ADR 0059 they are the classic body, and the
   viking game plays a second, snappy one. Read a body's numbers with `feelOf(b)`; with the classic body nothing may change. Since
   ADR 0071 the snappy body has four rules the classic one has not (`corner`, `ledge`, `apex`, `clock` in `snappy.ts`): a new rule is a
-  field of `Feel` that `CLASSIC` leaves off.
+  field of `Feel` that `CLASSIC` leaves off. Since ADR 0129 both bodies, in the viking game alone, keep the speed of what they left
+  (`his()` in `game/play.ts`): make him with `newPlay`, never with a body of your own.
+- **ADR 0131**: a level may get a little harder or easier when the waiting is cut or an enemy answers him, at most about half a heart a
+  run for the careless player at ±2 and ±4, and never so that somebody who gets through today does not.
 - **ADR 0014**: Lars's personal places are used discreetly; no addresses, nothing about a
   wedding, in any committed file. The private notes are in the session memory directory, not
   here.

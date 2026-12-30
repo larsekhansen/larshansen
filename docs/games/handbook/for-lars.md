@@ -1,5 +1,14 @@
 # For Lars, when you are back
 
+## He lands on what he jumped from, and Rådhuset moves (148)
+
+Jump straight up on the ferry, and on the roof of the train: do you
+land on it? And Rådhuset: does it go along with you, or hurry you?
+The first sign there says "Vent på den neste", and the next bell
+comes to you now. May it say "Den neste kommer når du lander"?
+https://larshansen.dev/viking/?debug&told&level=radhuset
+https://larshansen.dev/viking/?debug&told&level=stortinget&x=1440&y=288
+
 ## Do you see at once where to stand? (146, #133)
 
 Look one second at each, on the phone: do you know where you
@@ -8,13 +17,6 @@ floor and is none?
 https://larshansen.dev/viking/?debug&level=slottet&x=600&y=384
 https://larshansen.dev/viking/?debug&level=holmenkollen&x=640&y=120
 https://larshansen.dev/viking/?debug&level=gamlebyen&x=2360&y=136
-
-## Rådhuset that does not make you wait (144)
-
-You said yes to both on 29 December. It comes to the
-real level in a coming round (order 148); until then it
-can still be played here, and saves nothing:
-https://larshansen.dev/viking/?debug&told&level=radhuset&try=moving
 
 ## Is the music back on your S25? (145, #502)
 

@@ -25,7 +25,7 @@
 
 import { HELP, LEVELS, POLE, bot as BOT, play as P } from "./common.ts";
 
-const { newPlay, stepPlay } = P;
+const { newPlay, restore, stepPlay } = P;
 const { enemyBox, shotBox } = await import("../../src/game/enemies.ts");
 const { trollHurts } = await import("../../src/game/troll.ts");
 
@@ -130,6 +130,7 @@ function personWalk(move: any, p: any, mem: any, k: any): any {
 }
 
 function botKeys(moves: any[], p: any, A: Auto, hes?: Hesitate): Intent {
+  restore(p);
   if (A.hold) {
     A.hold--;
     return NONE;
@@ -327,16 +328,36 @@ const seq = (list: any[]) => ({
  * step leads back up to the floor before the bay.
  */
 const RECOVER: Record<string, { at: (p: any) => boolean; moves: (p: any) => any[]; resume: string }> = {
+  // Short of the curtain, down into the pocket under the bank (the cheese is there): up its two ledges and on. Before order 148 the
+  // tool gave these runs up, 3 of 120 on the game as it was.
+  akerselva: {
+    at: (p) => Math.abs(feet(p) - 23 * 16) < 1 && cx(p) > 136 * 16 && cx(p) < 144 * 16,
+    moves: () => [BOT.walk(138 * 16), BOT.jump(0), BOT.jump(0)],
+    resume: "walk to 2260"
+  },
   bjorvika: {
     at: (p) => (Math.abs(feet(p) - 21 * 16) < 1 || Math.abs(feet(p) - 19 * 16) < 1) && cx(p) > 75 * 16 && cx(p) < 84 * 16,
     moves: (p) => (feet(p) > 20 * 16 ? [BOT.walk(77 * 16 + 4), BOT.jumpTo(76 * 16), BOT.jumpTo(73 * 16 + 8)] : [BOT.jumpTo(73 * 16 + 8)]),
     resume: "the first hook at this end"
+  },
+  // Over the rune, off the roof of an express that goes by the last steps, and down behind them: back up. (Order 148: he keeps the train's
+  // speed now. On the game as it was no run came there.)
+  stortinget: {
+    at: (p) => (Math.abs(feet(p) - 16 * 16) < 1 || Math.abs(feet(p) - 15 * 16) < 1) && cx(p) > 272 * 16,
+    moves: (p) => (feet(p) > 15 * 16 + 1 ? [BOT.jumpTo(272 * 16 + 8), BOT.jumpTo(270 * 16 + 8)] : [BOT.jumpTo(270 * 16 + 8)]),
+    resume: `walk to ${270 * 16 + 8}`
   },
   // Off St. Clement's rising stones onto the floor inside the ruin: back up the west wall's stub.
   gamlebyen: {
     at: (p) => Math.abs(feet(p) - 19 * 16) < 1 && cx(p) > 35 * 16 && cx(p) < 48 * 16,
     moves: () => [BOT.walk(35 * 16 + 4), BOT.jumpTo(34 * 16 + 8)],
     resume: "the stone at 37,15 risen"
+  },
+  // Off the clock's hand or the balcony down on the tower's roof: up the step to the ledge by the flag, and the hand comes again.
+  radhuset: {
+    at: (p) => Math.abs(feet(p) - 16 * 16) < 1 && cx(p) > 197 * 16,
+    moves: () => [BOT.walk(198 * 16), BOT.jumpTo(195 * 16 + 8)],
+    resume: "a tip of the clock's hand waiting"
   }
 };
 
@@ -533,6 +554,7 @@ function run(id: string, def: any, moves: any[], ref: Ref, cfg: Cfg): RunResult 
         stepPlay(q, F[j - 1]);
         F.push(q.run.state === "done" || q.run.state === "over" ? NONE : botKeys(moves, q, B, hes));
       }
+      restore(p);
     }
     const src = (t: number): Intent => (t < 0 ? NONE : t <= n ? H[t] ?? NONE : F[t - n] ?? F[F.length - 1]);
     const dir = (t: number) => (src(t).left ? -1 : src(t).right ? 1 : 0);

@@ -6,7 +6,7 @@ import { bounce, createBody, dashStep, feelOf, stepBody, type Body, type Carrier
 import { zonePush } from "@larshansen/pixelkit/zone";
 import { MARKS, type LevelDef } from "../levels/types";
 import { KIND, sizeOf } from "./enemies";
-import { STOMP, cannonsOf, drumsOf, levelMap, type Box } from "./play";
+import { STOMP, cannonsOf, drumsOf, his, levelMap, type Box } from "./play";
 import { SHEEP } from "./sheep";
 
 // A search over where he can get to, for the tests. It plays the real `stepBody`, from every place
@@ -16,6 +16,8 @@ import { SHEEP } from "./sheep";
 // land on, and every sheep, is a trampoline all along its patrol and at all its heights at once, at
 // the highest bounce: a world with more to stand on and bounce off than the real one. Zones push as
 // they do in the level (gusts on a beat are searched blowing all the time and again not at all).
+// A jump keeps the speed of what it left (order 148): from ground that goes sideways each move is also made with that ground's
+// greatest speed, each way it goes, which does not fade while he is anywhere over its way and then as it does in the game.
 // Standing on moving ground where the map holds nothing, he may also drop through it, as he does
 // when the real thing moves away from under him (a train's roof, put everywhere at once, would
 // otherwise be a ceiling over every platform he could never get down from). So what this
@@ -68,6 +70,44 @@ export function everywhere(def: LevelDef): Carrier[] {
     merged.push({ ...cur, y });
   }
   return merged;
+}
+
+/** Ground that goes sideways, for the search: from where to where, the most it does in a step each way, and where along it he can stand on it at each height. */
+interface Roll {
+  x0: number;
+  x1: number;
+  speeds: number[];
+  tops: Map<number, { x: number; w: number }[]>;
+}
+
+/** Every ride of the level that goes sideways. */
+function rolls(def: LevelDef): Roll[] {
+  return def.carriers.flatMap((d) => {
+    const speeds = [0, 0];
+    const xs = new Map<number, Set<number>>();
+    for (let t = 1; t <= Math.min(carrierPeriod(d), 4000); t++) {
+      if (!carrierShown(d, t)) continue;
+      const at = carrierAt(d, t);
+      const dx = carrierShown(d, t - 1) ? at.x - carrierAt(d, t - 1).x : 0;
+      speeds[dx > 0 ? 1 : 0] = dx > 0 ? Math.max(speeds[1], dx) : Math.min(speeds[0], dx);
+      if (!xs.has(at.y)) xs.set(at.y, new Set());
+      xs.get(at.y)!.add(at.x);
+    }
+    const way = speeds.filter((v) => v !== 0);
+    if (!way.length) return [];
+    const tops = new Map<number, { x: number; w: number }[]>();
+    for (const [y, set] of xs) {
+      const list: { x: number; w: number }[] = [];
+      for (const x of [...set].sort((a, b) => a - b)) {
+        const last = list[list.length - 1];
+        if (last && x <= last.x + last.w) last.w = x + d.w - last.x;
+        else list.push({ x, w: d.w });
+      }
+      tops.set(y, list);
+    }
+    const all = [...tops.values()].flat();
+    return [{ x0: Math.min(...all.map((q) => q.x)), x1: Math.max(...all.map((q) => q.x + q.w)), speeds: way, tops }];
+  });
 }
 
 function gcd(a: number, b: number): number {
@@ -201,8 +241,8 @@ export interface Graph {
  */
 export function search(def: LevelDef, start: Spot, feather: boolean, boxes: Box[], opts: { pole?: boolean; calm?: boolean; graph?: boolean; edge?: readonly number[]; feel?: Feel } = {}): { spots: Spot[]; hit: boolean[]; graph?: Graph } {
   const world = fastWorld(def);
-  // The body searched (order 71): the classic one unless given; every body below is made with it, and plays its numbers.
-  const feel = opts.feel;
+  // The body searched (order 71): the classic one unless given, as the game plays it; every body below is made with it, and plays its numbers.
+  const feel = his(opts.feel);
   const { dash: DASH, move: MOVE } = feelOf({ feel });
   const map = levelMap(def);
   // The moving ground, everywhere at once, in buckets of 64 px so each step only sees what is near.
@@ -224,6 +264,13 @@ export function search(def: LevelDef, start: Spot, feather: boolean, boxes: Box[
     return c ? { x: (z?.x ?? 0) + c, y: z?.y ?? 0 } : z;
   };
   const near = (b: Body, loose = false) => ({ carriers: loose ? [] : buckets.get(Math.floor((b.x + PLAYER.w / 2) / 64)) ?? [], surfaceAt, push: pushed(b) });
+  const going = rolls(def);
+  /** The speeds he may take along from where he stands: none, and those of each ride there. */
+  const taken = (s: Spot) => {
+    const out: (null | { v: number; x0: number; x1: number })[] = [null];
+    for (const g of going) if (g.tops.get(s.feet)?.some((q) => s.x + PLAYER.w > q.x && s.x < q.x + q.w)) for (const v of g.speeds) if (!out.some((o) => o && o.v === v && o.x0 === g.x0 && o.x1 === g.x1)) out.push({ v, x0: g.x0, x1: g.x1 });
+    return out;
+  };
   const launchers = [...cannonsOf(def, map), ...drumsOf(def, map)];
   const trampolines = pads(def);
   const hit = boxes.map(() => false);
@@ -303,8 +350,10 @@ export function search(def: LevelDef, start: Spot, feather: boolean, boxes: Box[
     const held = map.supports(createBody(s.x + PLAYER.w / 2, s.feet, feel));
     // Carried (on the sledge) he cannot dash: the sledge's rules take the key away.
     const carried = !!carry?.(s.x + PLAYER.w / 2);
-    for (const m of held ? list : [...list, ...DROPS]) {
+    for (const kept of taken(s)) for (const m of held ? list : [...list, ...DROPS]) {
       if (carried && m.dash > 0) continue;
+      // With a ride's speed only what goes its way, for that is where it gets him farther: at a run or from standing, held and let go.
+      if (kept && (m.dir * kept.v < 0 || m.hold === 5 || m.turn || m.release === 4 || m.release === 18)) continue;
       bit = m.dash > 0 ? 2 : 1;
       const b = createBody(s.x + PLAYER.w / 2, s.feet, feel);
       if (m.running) b.vx = m.dir * MOVE.run;
@@ -330,6 +379,9 @@ export function search(def: LevelDef, start: Spot, feather: boolean, boxes: Box[
             stepBody(b, { left: dir < 0, right: dir > 0, jumpHeld: pressed >= 0 && i < pressed + m.hold, jumpPressed: pressed === i }, world, { doubleJump: feather }, near(b, loose));
           } else stepBody(b, { left: dir < 0, right: dir > 0, jumpHeld: (m.hold > 0 && i < m.hold) || second, jumpPressed: (m.hold > 0 && i === 0) || second }, world, { doubleJump: feather }, near(b, loose));
         }
+        // Off the ride: its speed is his, all of it for as long as he is over any of its way. (Everything here stands still: else he has none.)
+        if (!kept) b.kept = null;
+        else if (!b.onGround && (air === 0 || (b.kept && b.x + PLAYER.w > kept.x0 && b.x < kept.x1))) b.kept = { v: kept.v, x: NaN, y: NaN, w: 0, at: b.x };
         touch(b);
         if (fellOut(b, world)) {
           fell();

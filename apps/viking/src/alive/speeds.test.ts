@@ -15,10 +15,12 @@ type Seen = { anywhere: (number | string)[]; most: (number | string)[]; sky: (nu
  */
 // Order 130 (ADR 0109): drawn closer upright, three of these are one or two lower than order 103 left them, the view showing less at once:
 // Slottet's across most of it 20 before, Akerselva's anywhere 22, Ekeberg's across most of it 19.
+// Order 148: Rådhuset's across most of it on its side 11 before. He no longer stands in the towers, where the layer at 0.4 is in view (with
+// 24 places it is 11, before and after).
 const HELD: Record<string, { side: number; upright: number; mostSide: number; mostUpright: number }> = {
   langkaia: { side: 12, upright: 31, mostSide: 11, mostUpright: 30 },
   akershus: { side: 13, upright: 23, mostSide: 7, mostUpright: 19 },
-  radhuset: { side: 12, upright: 20, mostSide: 11, mostUpright: 20 },
+  radhuset: { side: 12, upright: 20, mostSide: 10, mostUpright: 20 },
   slottet: { side: 12, upright: 23, mostSide: 11, mostUpright: 19 },
   holmenkollen: { side: 11, upright: 28, mostSide: 9, mostUpright: 28 },
   akerselva: { side: 12, upright: 20, mostSide: 10, mostUpright: 19 },
@@ -34,6 +36,10 @@ const HELD: Record<string, { side: number; upright: number; mostSide: number; mo
   gamlebyen: { side: 11, upright: 32, mostSide: 9, mostUpright: 30 },
   encore: { side: 10, upright: 24, mostSide: 10, mostUpright: 21 },
 };
+
+// Order 148: one fewer than in the table. Nothing in Slottet is changed: the route goes on from the second dig sooner, so the places fall
+// elsewhere and none of them is by the one thing in front that goes at 1.75 (with 36 places instead of `AT` it is 23, before and after).
+HELD.slottet.upright = 22;
 
 async function measured(ids: string[]): Promise<Map<string, { side: Seen; upright: Seen }>> {
   const out = new Map<string, { side: Seen; upright: Seen }>();

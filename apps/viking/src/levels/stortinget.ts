@@ -110,6 +110,9 @@ b.put(254, U + 1, "#").put(263, U + 1, "#");
 b.fill(258, 260, P, P, ".");
 b.put(267, U - 1, "W");
 b.fill(269, 271, U - 3, U - 1, "Z");
+// And behind them: off the roof of an express that goes by he can fly over the rune (he keeps its speed, order 148), and the steps are two
+// px higher than he jumps.
+b.put(272, U - 1, "W");
 
 // Marks: the start, doors, signs, flags, benches, the rune, the bracteate, the cheese.
 b.put(2, H - 1, "t").put(4, H - 1, "S").put(7, H - 1, "i");
@@ -140,7 +143,8 @@ const COINS: [number, number][] = [
   [144, 15], [148, 15],
   [153, 16], [154, 16], [155, 16], [156, 16], [157, 16],
   [160, 15], [162, 15],
-  [164, 13], [166, 13],
+  // (One of them stood at 164 until order 148: he who jumps straight up off a train goes on with it now, and flew past it there.)
+  [166, 13], [167, 13],
   [182, 15], [187, 15],
   [194, 13], [198, 13], [206, 13], [212, 13], [218, 13], [224, 13],
   [237, 13], [242, 15], [243, 15],

@@ -71,7 +71,8 @@ export const STORTINGET_ROUTE: Move[] = [
   wait("on the local's roof", (q) => onLocal(q)),
   walk(tile(171)),
   wait("the express comes over him", expressOver),
-  jump(1, { hold: 30 }),
+  // Straight up: he keeps the local's speed as he jumps, and the express goes only a little faster than it (order 148).
+  jump(0, { hold: 30 }),
   wait("on the express, to platform 3", (q) => riding(q) && q.body.y + PLAYER.h === HIGH && carrierAt(EXPRESSES[0], q.t).x >= 0 && cx(q) > tile(229) && EXPRESSES.some((d) => rides(d, q.t, q.body) && carrierAt(d, q.t).x === tile(228))),
   walk(tile(236) + 8, { careless: true }),
   leap(tile(237) - 1, 1, { release: 14 }),
@@ -79,6 +80,8 @@ export const STORTINGET_ROUTE: Move[] = [
   walk(tile(246) + 8),
   jump(1, { release: 14 }),
   walk(tile(251) + 8),
+  // The express he came with goes on past here: he lets it, and does not step down onto its roof (which took him off over the siding's rat).
+  wait("the express has gone by", (q) => !EXPRESSES.some((d) => carrierShown(d, q.t) && carrierAt(d, q.t).x + d.w > tile(251) && carrierAt(d, q.t).x < tile(259))),
   walk(tile(257) - 2, { careless: true }),
   wait("the rat in the siding is down", ratDown(10)),
   leap(tile(258) - 2, 1),

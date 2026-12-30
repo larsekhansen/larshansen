@@ -290,6 +290,11 @@ export interface Boss<S = unknown> {
  */
 export interface Grounds<S = unknown> {
   create(): S;
+  /**
+   * The level's own carriers and ledges put where this run has them (order 148, `waits.ts`): they are the level's, one set for every play of
+   * it. As each step begins, and before anybody looks ahead for a run (`restore` in play.ts).
+   */
+  put?(s: S): void;
   /** The ground it gives him this step, as the physics takes it. */
   carriers(s: S, t: number, him: Body): Carrier[];
   /** After his step: what it notices of him (the pad he stands on). */

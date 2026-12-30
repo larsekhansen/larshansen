@@ -24,3 +24,7 @@ off Rådhuset, Holmenkollen, Nordmarka and Nabolaget without taking anything to 
 ## Not chosen
 - Keeping 60 s and adding walking or things to wait for. That is what the order forbids.
 - Measuring "time moving" instead of the clear: a ride is part of a level, not idle.
+
+## Goes with 0130 (30 December 2026, order 148)
+
+[0130](0130-rides-that-wait-for-him.md): what this record began by making waits shorter, that one does by letting the ride wait for him, in Rådhuset first: its proved way went from 73 to 47 seconds with every danger on it left. The floor of 40 s holds.
