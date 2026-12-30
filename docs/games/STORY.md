@@ -33,7 +33,7 @@ Did the brother mean to die? Four answers, each with one strong clue of its own.
 ## What the player does himself
 
 - **The raven sits on the next flag.** At each level's first flag he calls «Vindr.» and listens. Nobody answers. So the goal can be seen, and it is the player who sets off the call.
-- **You run to the brother with your own feet,** and you take the rune that does not help.
+- **You run to the brother with your own feet,** towards the only right answer in the game, and you take the rune that does not help.
 - **When a crow is stomped** the raven leans in, looks, and shakes his head. On line 2 he no longer looks. No words.
 - **The board stands on every bench of line 2,** so the viking can rest there but never sit. The last press of the game is Sit.
 - **The feather** goes with him from Gamle Oslo on, in his belt, and stirs a little more after each of line 2's six runes. It must not be taken for the mound's.
@@ -119,12 +119,20 @@ It is Loki, a giant's son, playing along in his own tongue. The word means the w
 
 ### Ekeberg
 
-At the last flag Loki turns and screams for fun, as he does today, and ducks. Then it is quiet, and far out on the deck stands a chair with a small black bird in it. **You run,
-into the wind.** At the chair the page begins.
+At the last flag Loki turns and screams for fun, as he does today, and ducks. Then it is quiet, and the raven calls, as he has at every first flag. This time the right word comes
+back, from far out in the wind.
+
+| | Norsk | English |
+|---|---|---|
+| Raven | Vindr. | Vindr. |
+| From out there | Váfuðr. | Váfuðr. |
+
+The raven is gone before the word is over. **You run after him, into the wind, towards a voice.** At the end of the deck stands a chair with a small black bird in it. There the page
+begins.
 
 No jokes on this page. The viking stands in the first frame with his back to us, and says nothing the whole way, not even «Hm». In the fifth he has taken one step, too late.
 
-1. The chair, the railing, the lights of the town. Raven: «Vindr.» Brother: «Váfuðr.» Their beaks close together.
+1. The chair, the railing, the lights of the town. The two of them, their beaks close together. No words.
 2. Loki, delighted and polite, sets out a second chair. Behind him his tour poster: Oslo crossed out, then Bergen, then everywhere. **«Sett deg.» / "Sit down. Please."**
 3. Raven: **«Han kom ikke for din skyld.» / "He didn't come for you."** While the line stands, Loki's smile goes out.
 4. The brother, up on the back of the chair. He looks at ours, not at Loki. **«Følg med.» / "Watch this."**
@@ -287,9 +295,11 @@ Whoever plays again after the end gets the talks again, and at the first flag in
 
 ## For whoever builds it
 
-- **Ekeberg, the first time:** Loki ducks at the last flag as today; the chair stands near the end of the deck, so that the feather is in the picture when the rune is taken. No crow,
+- **Ekeberg, the first time:** Loki ducks at the last flag as today. From there the chair is about 45 tiles off and cannot be seen on a phone, so the answer is what he runs towards; it
+  is written on the screen as well as heard. The chair stands near the end of the deck, so that the feather is in the picture when the rune is taken. No crow,
   magpie or coin on the way there, no cheer at the rune, the leaves without a gust afterwards.
-- **"Again":** his thumb is on Jump in that lane, so each press turns one line and walking on closes it. The first line stands for a second whatever is pressed.
+- **"Again":** his thumb is on Jump in that lane, so each press turns one line and walking on closes it. The first line stands for a
+  second; a press before that is remembered and turns it when the second is over.
 - **Gamle Oslo's sky** is Loki's grinning head until the flags take it apart; the grin has to go first, or he gloats.
 - **`endOne` and `endTwo`** in `game/story.ts` end the story too early, and mention the money. In their place: «Linje 1 er vanlige Oslo igjen. Én mangler.» / "Line 1 is plain Oslo
   again. One is missing." and «Synkvervingen letter. Det er én forestilling igjen.» / "The glamour lifts. There is one show left."
