@@ -159,7 +159,7 @@ export function mouthful(plate: Plate, r: Box, lang: Lang) {
   plate.edge(bill, -0.6, -1, 3 * u, EVENING.billLit);
   b.stroke([[0, -4], [0.8, 12], [0.4, 29]], [2.4, 4, 1.4], mix(EVENING.bill, EVENING.billLit, 0.55), bill);
   for (let k = 0; k < 9; k++) b.stroke([[(k - 4) * 1.8, -10], [(k - 4) * 2.2, -2], [(k - 4) * 2.4, 6 + rnd(k, 19) * 6]], [2.6, 2.6, 0], k % 3 === 1 ? EVENING.dim : EVENING.black);
-  if (lies(r)) mumble(plate, X(-66), Y(176), 1.05 * u, [X(98), Y(252)], lang);
+  if (lies(r)) mumble(plate, X(-56), Y(176), 1.02 * u, [X(98), Y(252)], lang);
   else mumble(plate, X(86), Y(74), 0.92 * u, [X(118), Y(236)], lang);
 }
 
