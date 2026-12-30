@@ -525,6 +525,8 @@ export const SFX_OPTS = {
   rank: new Map<readonly Voice[], Rank>([...[...WORLDLY, ...HIS_VOICE].map((n) => [VOICES[n] as readonly Voice[], RANK.world] as const), ...UNDER.map((n) => [VOICES[n] as readonly Voice[], RANK.music] as const), ...SOUND_LISTS.map((l) => [l, RANK.bed] as const)]),
   ...(MIX92 ? {} : { fxCut: MIX_CUT, carve: MIX_CARVE, depth: DUCK_DEPTH, coin: MIX_COIN, limit: MIX_LIMIT }),
   volumes: { music: gainOf(steps.music), effects: gainOf(steps.effects) },
+  // "Effects only": an iPhone lets the player's own music go on (order 149, #204). Undo: this line.
+  mixes: () => musicOff,
   ...(MIX115 ? {} : { named: { door: { body: DOOR_BODY }, gate: { body: GATE_BODY }, step: { db: LOUDER.step }, land: { db: LOUDER.land }, ...(MIX118 ? {} : { stone: { body: STONE_BODY } }) } })
 } satisfies SfxOptions;
 
