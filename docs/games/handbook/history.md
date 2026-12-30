@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 147: the page on Ekeberg, and "Again"
+
+Order 147 (`orders/147-the-page-on-ekeberg.md`; branch `the-page-on-ekeberg`; built and reviewed on 30 December, PR #512; ADR 0133). The first round of the story. Two scenes of it as still pictures behind two addresses, so that Lars can say whether they hit before anything in the game moves.
+
+The raven got a brother and both of them got faces, made of an eye, a brow of feathers, a bill and a throat. The page is twelve pictures he turns himself. The talk in the lane is twelve more, and opens on a silence of three lengths to choose from.
+
+What was learned: **ask what a picture says, not whether it is good.** Readers who had not seen the text were shown the pictures one at a time. They were moved, or said so, and that proves nothing. What helped was what they got wrong: a dead bird that seemed to be playing, a bow that was a dance, and the largest word in the story, which three of three read as another word.
+
+At the review the lead laid Loki's arm on his back in the bow. Flung out it was a clown's. He also laid the raven's bill on his brother's, for tip to tip they were two who pull at something. And the brother's last words were written again, by the session that writes the story: the old ones were heard as something rude.
+
+What it left: it is not in the game. The round that puts it into Ekeberg starts at section 8 of its `after.md`; the rest is in #513.
+
 ## Order 148: a jump keeps its speed, and Rådhuset waits for him
 
 Order 148 (`orders/148-keeps-its-speed.md`; branch `keeps-its-speed`; built and reviewed on 30 December, PR #510; ADR 0129, 0130, 0131). Order 144 had built both behind an address and asked Lars. He said yes to both on 29 December, and to a third thing that made them possible: a level may get a little harder or easier.

@@ -46,8 +46,12 @@ export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterda
  * on for one page, `main.ts`, order 106; `beat`, a beat of the way in, `render/wayin.ts`, order 108; `back`, a kept run pretended at a
  * flag or the last bench, with `time` on its clock, `hits` on its boss, and `go`, as after Resume, `alive/back.ts`, order 111; `padfocus`,
  * the pause card or the settings card as a pad player sees it, the focus on its button N, `alive/padpause.ts`, order 113; `volumes`, the
- * music's and the effects' volumes for the visit, `render/feel.ts`, order 116). */
-export const VIKING_OPTIONS = ["volumes", "thrown", "debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "padfocus", "motionset", "paused", "nolight", "date", "glamour", "undressed", "unseen", "unplayed", "wide"];
+ * music's and the effects' volumes for the visit, `render/feel.ts`, order 116; `page`, a page of the story over the game, with `turn`, `lang` and
+ * `quiet`, `src/page/show.ts`, order 147). */
+export const VIKING_OPTIONS = ["page", "turn", "lang", "quiet", "volumes", "thrown", "debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "padfocus", "motionset", "paused", "nolight", "date", "glamour", "undressed", "unseen", "unplayed", "wide"];
+/** The pages of the story (`page=`), and the silences the talk in the lane may open with (`quiet=`; how long each is, `src/page/show.ts` says). */
+export const STORY = ["ekeberg", "again"];
+export const SILENCES = ["a", "b", "c"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -73,6 +77,8 @@ export interface Expect {
   moves: boolean;
   /** It opens on the sledge run, and he rides on from there. */
   rides?: boolean;
+  /** A page of the story, which lies over the game and hides it (order 147). */
+  story?: string;
   /** The mound inside the viking page (`#jernhaugen`, order 62): `level` is the maze's level, held as the maze's own page's is. */
   mound?: boolean;
 }
@@ -115,6 +121,14 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
   const known = page === "maze" ? MAZE_OPTIONS : VIKING_OPTIONS;
   for (const k of p.keys()) if (!known.includes(k)) faults.push(`the ${page} page does not read "${k}"`);
   if (!p.has("debug")) faults.push("no ?debug: nothing in it is read");
+  if (page === "viking" && p.has("page")) {
+    const story = p.get("page")!;
+    if (!STORY.includes(story)) faults.push(`no page "${story}"`);
+    if (p.has("quiet") && !SILENCES.includes(p.get("quiet")!)) faults.push(`no silence "${p.get("quiet")}" for quiet=`);
+    if (p.has("lang") && !["nb", "en"].includes(p.get("lang")!)) faults.push(`no language "${p.get("lang")}" for lang=`);
+    if (p.has("turn") && !(Number(p.get("turn")) >= 1)) faults.push("turn is not a number from 1");
+    return { want: { page, level: "any", story, states: [], moves: false }, faults };
+  }
   const states: string[] = [];
   let level: string | number;
   if (page === "maze") {
@@ -183,7 +197,8 @@ function measure(w: any, page: string) {
   const g = w.__game;
   const shown = (el: Element | null) => !!el && !(el as HTMLElement).hidden && w.getComputedStyle(el).display !== "none" && el.getClientRects().length > 0;
   const help = d.getElementById("help");
-  const base = { help: help && shown(help) ? (help.textContent ?? "").slice(0, 160) : "", cards: [...d.querySelectorAll(".card, .wayin")].filter(shown).map((c) => c.id || c.className) };
+  const story = d.querySelector("section button canvas") ? new URLSearchParams(w.location.search).get("page") : null;
+  const base = { story, help: help && shown(help) ? (help.textContent ?? "").slice(0, 160) : "", cards: [...d.querySelectorAll(".card, .wayin")].filter(shown).map((c) => c.id || c.className) };
   if (!g) return { ...base, error: "no window.__game" };
   if (page === "maze") return { ...base, level: g.state.level, phase: g.state.phase, x: Math.round(g.state.x), y: Math.round(g.state.y) };
   // The mound inside this page (order 62): the maze's level and where he is in it.
@@ -218,6 +233,7 @@ function measure(w: any, page: string) {
 /** Whether what came up is what the address names: a list of what is not. */
 export function judge(want: Expect, got: any): string[] {
   const bad: string[] = [];
+  if (want.story) return got?.story === want.story ? [] : [`no page "${want.story}" over the game`];
   if (want.level === "any") return [];
   if (!got) return ["nothing came back from the page"];
   if (got.error) return [got.error];
@@ -392,7 +408,7 @@ if (import.meta.main) {
     if (!existsSync(file) || statSync(file).size === 0) bad.push("no picture");
     // The game's own address (no `?debug`) is a live page nothing can step here: headless Firefox fires no frames, so its picture is the
     // bar over the page's background. Until order 61 the map's tall bar reached into the middle the blank test reads, and it passed.
-    else if (want.level !== "any" && isBlank(file)) bad.push("the picture is blank: nothing drawn in its middle");
+    else if ((want.level !== "any" || want.story) && isBlank(file)) bad.push("the picture is blank: nothing drawn in its middle");
     if (bad.length) failed++;
     appendFileSync(out, JSON.stringify({ n: i + 1, line: k.line, url: k.url, want, got, bad }) + "\n");
     console.log(`${bad.length ? "FAILED" : "ok    "} ${((performance.now() - started) / 1000).toFixed(1).padStart(5)} s  ${key}  line ${k.line}${bad.length ? `: ${bad.join("; ")}` : ""}`);

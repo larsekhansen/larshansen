@@ -6,40 +6,40 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
-| 1 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
-| 2 | A1 Music & score | 3 | 5 | 3.5 | low | 4.5 |
-| 3 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
-| 4 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 5 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 6 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 7 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 8 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 9 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 10 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 11 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
-| 12 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 13 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 14 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 15 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 16 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
-| 17 | V4 Readability & visual hierarchy | 3 | 4 | 3.5 | medium | 1.5 |
-| 18 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 19 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 20 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 21 | Q1 Vision, coherence & identity | 2 | 4 | 3.5 | medium | 1 |
-| 22 | S1 Core mechanics & systems | 2 | 4 | 3.5 | low | 1 |
-| 23 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
-| 24 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
-| 25 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
-| 26 | V3 Colour, light & atmosphere | 2 | 4 | 3.5 | medium | 1 |
-| 27 | W2 World, setting & sense of place | 2 | 4 | 3.5 | medium | 1 |
-| 28 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
-| 29 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
-| 30 | I2 Menus, screens & flow | 2 | 4 | 4 | medium | 0 |
-| 31 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
-| 32 | T3 Save, session & continuity | 2 | 4 | 4 | high | 0 |
-| 33 | W1 Narrative & characters | 1 | 3 | 3.5 | medium | 0 |
-| 34 | W3 Tone, humour & writing | 1 | 3 | 3 | medium | 0 |
+| 1 | W3 Tone, humour & writing | 3 | 5 | 3 | medium | 6 |
+| 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 3 | A1 Music & score | 3 | 5 | 3.5 | low | 4.5 |
+| 4 | W1 Narrative & characters | 3 | 5 | 3.5 | medium | 4.5 |
+| 5 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
+| 6 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
+| 7 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 8 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
+| 9 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 10 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 11 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 12 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 13 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
+| 14 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 15 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 16 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 17 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 18 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
+| 19 | V4 Readability & visual hierarchy | 3 | 4 | 3.5 | medium | 1.5 |
+| 20 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 21 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 22 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 23 | Q1 Vision, coherence & identity | 2 | 4 | 3.5 | medium | 1 |
+| 24 | S1 Core mechanics & systems | 2 | 4 | 3.5 | low | 1 |
+| 25 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 26 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 27 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
+| 28 | V3 Colour, light & atmosphere | 2 | 4 | 3.5 | medium | 1 |
+| 29 | W2 World, setting & sense of place | 2 | 4 | 3.5 | medium | 1 |
+| 30 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
+| 31 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
+| 32 | I2 Menus, screens & flow | 2 | 4 | 4 | medium | 0 |
+| 33 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
+| 34 | T3 Save, session & continuity | 2 | 4 | 4 | high | 0 |
 | 35 | X1 Accessibility & options | 1 | 3 | 3.5 | high | 0 |
 | 36 | X2 Localisation & culturalisation | 1 | 3 | 3.5 | medium | 0 |
 
@@ -453,7 +453,11 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 **Gaps.**
 - **G94** (S7.2; impact 1, effort S): No way to share a result; no decision about social play.
 
-## W1 Narrative & characters: 3.5 of 5 (target 3, weight 1, confidence medium)
+## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Target 3 to 5 and weight 1 to 3 on 30 December 2026 (the lead).** Lars, 29 and 30 December 2026: the game is "missing... intent i think", he misses "a good story, and a motivating goal", and the story is to be "at the level of a great literary work" (#503, ADR 0132). What stands below was written when it was one of the lightest aspects there are.
+
+**Held on 30 December 2026 (the lead, after order 147, PR #512): 3.5.** The first scene of the story can be seen, by its address (`apps/viking/tools/review/o147/after.md`): the raven has a brother, and loses him. Of fifteen blind readers of the page as it is told now fourteen knew at its end that he had died, though several were not sure at the picture itself. Nothing of it is in the game yet, so the score stands.
 
 **Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Between the first minute and the encore he was a name on signs. Now he is seen once more on the way, and he has seen the viking. It is above its target already.
 
@@ -518,7 +522,11 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 **Gaps.**
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
-## W3 Tone, humour & writing: 3 of 5 (target 3, weight 1, confidence medium)
+## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Target 3 to 5 and weight 1 to 3 on 30 December 2026 (the lead).** Lars, 29 and 30 December 2026: the game is "missing... intent i think", he misses "a good story, and a motivating goal", and the story is to be "at the level of a great literary work" (#503, ADR 0132). What stands below was written when it was one of the lightest aspects there are.
+
+**Held on 30 December 2026 (the lead, after order 147, PR #512): 3.** The words of the two scenes are Lars's. Of seventeen blind readers two felt something comic after the hand (at the brother who lies there, and at NEI), and all six who were shown it found the talk afterwards funny (`apps/viking/tools/review/o147/after.md`). They are machines, and Lars has not read it, so the score stands.
 
 Red team: uphold (3 to 3). Short, dry, parallel in two languages. Nobody is on record as having laughed: confidence should be low.
 

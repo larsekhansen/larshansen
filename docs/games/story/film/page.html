@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Fuglen som lette etter broren sin</title>
+<meta name="claude:search" content="En kort animert film i pikselkunst om fortellingen i et plattformspill: hva historien gjør, hvilke litterære grep den bruker, hva kritikken endret og hva som fortsatt er svakt. Man spiller av, stopper, hopper mellom tolv kapitler og må selv trykke Rop ett sted. Mørk nattehimmel, rosa parykk og to ravner. En filmanalyse, videoessay.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0d0a18;color:#f4f1e6;color-scheme:dark;font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto}
+#stage{position:relative;aspect-ratio:16/9;container-type:inline-size;background:#000;overflow:hidden;cursor:pointer;max-height:74vh;margin:auto;max-width:calc(74vh*16/9)}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.say,.line,#title{position:absolute;font-family:VT323,ui-monospace,monospace;line-height:1.05}
+.say{background:#fff;color:#15131f;border:2px solid #15131f;padding:.12em .42em .18em;font-size:max(18px,4.4cqw);white-space:nowrap}
+.say.l{background:#ff2d95;color:#fff}.say.u{background:#15131f;color:#c6ff2e;border-color:#c6ff2e}.say.v{background:#dfe9ff}
+.line{font-size:max(19px,4.2cqw);color:#f4f1e6}.line.k{color:#15131f}.line.s{color:#5c5548;text-decoration:line-through .08em #d8443c}.line.t{font-size:max(14px,3.2cqw);white-space:nowrap}
+#title{inset:9% 4% auto;text-align:center;font-size:max(22px,6.8cqw);color:#fff}#title small{display:block;font-size:max(17px,.5em);color:#ff8ac4;padding-top:.35em}
+#rop{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font:max(24px,5.4cqw)/1 VT323,monospace;min-width:4.6em;min-height:48px;background:#ff2d95;color:#fff;border:0;box-shadow:0 5px 0 #7a0f45;cursor:pointer}
+#rop:active{transform:translate(-50%,4px);box-shadow:0 1px 0 #7a0f45}
+#start{position:absolute;inset:auto 0 8%;margin:auto;width:max-content;font:max(22px,4cqw)/1 VT323,monospace;padding:.55em 1em;min-height:48px;background:#c6ff2e;color:#15131f;border:0;box-shadow:0 5px 0 #6c8f10;cursor:pointer}
+[hidden]{display:none!important}
+#note{font-size:clamp(20px,2.5vw,29px);line-height:1.35;min-height:5.4em;padding:18px 18px 6px;max-width:32em;margin:auto;text-align:center;text-wrap:balance}
+.bar{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:4px 18px 10px;max-width:820px;margin:auto}
+.bar button{min-width:48px;height:44px;font:700 16px/1 inherit;font-family:inherit;background:#2b2147;color:#f4f1e6;border:0;padding:0 14px;cursor:pointer}
+.bar output{font-variant-numeric:tabular-nums;color:#b9b1d6;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:#ff2d95;margin:0}
+:focus-visible{outline:3px solid #38e1ff;outline-offset:2px}
+h2{font:400 clamp(32px,5vw,50px)/1.05 VT323,monospace;margin:0 0 .5em}
+section{padding:44px 18px}
+#kap{background:#1b1433}
+#kap>div{max-width:1180px;margin:auto}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:34px 24px}
+article button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
+article canvas{aspect-ratio:16/9;height:auto}
+article strong{display:flex;justify-content:space-between;gap:8px;font:400 27px/1.1 VT323,monospace;padding:10px 0 4px}
+article strong span{color:#ff8ac4}
+article p{margin:0 0 .45em;color:#d8d2ea;font-size:16px;line-height:1.5}
+#svar{background:#ff2d95;color:#15131f}
+#svar>div{max-width:1180px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px 36px}
+#svar h2{grid-column:1/-1;margin:0}
+#svar h3{margin:0 0 .3em;font:400 28px/1.1 VT323,monospace}#svar p{margin:0;font-size:17px}
+footer{padding:28px 18px 60px;max-width:1180px;margin:auto;color:#b9b1d6;font-size:16px}a{color:#c6ff2e}
+</style></head><body>
+<main>
+<div id="stage"><canvas id="c" width="320" height="180" role="img" aria-label="Filmens bilde"></canvas><div id="over"></div>
+<button id="rop" hidden>Rop</button><button id="start">Spill av, 3 og et halvt minutt</button></div>
+<p id="note" aria-live="off"></p>
+<div class="bar"><button id="play" aria-label="Spill av eller stopp">Spill</button><input id="pos" type="range" min="0" step="0.1" value="0" aria-label="Sted i filmen"><output id="tid"></output><button id="lyd" aria-pressed="true">Lyd på</button></div>
+</main>
+<section id="kap"><div><h2>Kapitlene, også til å lese</h2><div id="list"></div></div></section>
+<section id="svar"><div><h2>Tre ting bare Lars kan svare på</h2>
+<div><h3>Høres det norsk ut?</h3><p>Les replikkene høyt. Én linje som skurrer er nok til at den ryker. Dommerne våre hører det ikke.</p></div>
+<div><h3>Kan presidenten flytte?</h3><p>Fra åpningskortet til en plakat på Rådhuset, der prisen deles ut. Fire av seksten lesere kalte teksten det svakeste i historien da den åpnet den.</p></div>
+<div><h3>Hvor lang er stillheten?</h3><p>Før «Igjen.» Snart ligger scenen i spillet som stillbilder, med tre lengder å kjenne på.</p></div>
+</div></section>
+<footer>Tegnet i kode, med figurene fra spillet. Hele historien, kritikken og alle tallene: <a href="REPO/docs/games/STORY.md">historien</a>, <a href="REPO/docs/games/story/critique.md">kritikken</a>, <a href="REPO/docs/games/story/WORK.md">arbeidet</a>.</footer>
+<script>
+{
+const SPRITES = /*SPRITES*/;
+/*FILM*/
+const $ = (i) => document.getElementById(i), ctx = $("c").getContext("2d"), over = $("over"), box = $("stage");
+const mm = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+let T = 0, on = false, last = 0, waited = 0, called = false, shown = "", sound = true;
+
+// --- Sound, made here: wind, a call, an answer, a cap on the board --------------------------------------------------
+let A = null, wind = null;
+function audio() {
+  if (A || !sound) return;
+  try {
+    A = new (window.AudioContext || window.webkitAudioContext)();
+    const b = A.createBuffer(1, A.sampleRate * 3, A.sampleRate), d = b.getChannelData(0); let v = 0;
+    for (let i = 0; i < d.length; i++) { v = v * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = v * 6; }
+    const s = A.createBufferSource(); s.buffer = b; s.loop = true; const f = A.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 480; f.Q.value = 0.6;
+    wind = A.createGain(); wind.gain.value = 0; s.connect(f); f.connect(wind); wind.connect(A.destination); s.start();
+  } catch { A = null; }
+}
+function tone(f0, f1, at, len, vol, type = "triangle") { const t = A.currentTime + at, o = A.createOscillator(), n = A.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6); n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(vol, t + 0.02); n.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(n); n.connect(A.destination); o.start(t); o.stop(t + len + 0.05); }
+const PLAY = {
+  cap: () => { tone(1500, 900, 0, 0.06, 0.16, "square"); tone(300, 180, 0.01, 0.1, 0.2); }, thud: () => tone(110, 38, 0, 0.5, 0.5), poof: () => { tone(500, 1900, 0, 0.22, 0.12); tone(900, 2400, 0.08, 0.2, 0.08); },
+  call: () => { tone(392, 392, 0, 0.3, 0.2); tone(523, 523, 0.26, 0.7, 0.2); }, low: () => { tone(98, 98, 0, 0.7, 0.4); tone(131, 131, 0.5, 1.6, 0.4); }, nei: () => { tone(220, 150, 0, 3, 0.16, "sawtooth"); tone(233, 140, 0, 3, 0.12, "sawtooth"); }, wind: () => {}
+};
+const CHORD = [[147, 220], [131, 196], [117, 175], [131, 208]];
+
+// --- The picture and the words ----------------------------------------------------------------------------------------
+function words(k, u) {
+  const s = SCENES[k], says = (s.says || []).filter((x) => x[0] <= u && u < x[1]), lines = (s.lines || []).filter((x) => x[0] <= u && u < (x[4] ?? 999)), note = (s.notes.filter((n) => n[0] <= u).pop() || [0, ""])[1];
+  const key = k + "|" + says.map((x) => x[3]) + "|" + lines.map((x) => x[1]) + "|" + note;
+  if (key === shown) return; shown = key;
+  over.textContent = ""; $("note").textContent = note;
+  if (s.title) { const d = document.createElement("div"); d.id = "title"; d.textContent = s.title[2]; const e = document.createElement("small"); e.textContent = s.title[3]; d.append(e); over.append(d); }
+  for (const [, , who, text, x, y] of says) {
+    const d = document.createElement("div"); d.className = "say " + who; d.textContent = text; d.style.top = y + "%"; over.append(d);
+    const w = box.clientWidth, b = d.offsetWidth; d.style.left = Math.max(6, Math.min(w - b - 6, (w * x) / 100 - b / 2)) + "px";
+  }
+  for (const [, text, x, y, , cls] of lines) { const d = document.createElement("div"); d.className = "line " + (cls || ""); d.textContent = text; d.style.cssText = `left:${x}%;top:${y}%;right:${cls === "t" ? "auto" : "4%"}`; over.append(d); }
+}
+function show() {
+  const k = sceneAt(T); drawAt(ctx, T); words(k, T - SCENES[k].at);
+  $("pos").value = T; $("tid").textContent = mm(T) + " / " + mm(LENGTH);
+}
+function step(now) {
+  if (!on) return;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const k = sceneAt(T), s = SCENES[k], u = T - s.at;
+  if (s.hold && !called && u >= s.hold) { // The film waits here for whoever is watching: seven seconds, then it calls by itself.
+    waited += dt; $("rop").hidden = false; if (waited > 7) call();
+  } else {
+    const next = Math.min(LENGTH, T + dt);
+    if (A && sound) {
+      for (const [at, what] of s.ev || []) if (s.at + at > T && s.at + at <= next) PLAY[what]();
+      const beat = Math.floor(next / 4.4); if (beat !== Math.floor(T / 4.4) && !(s.id === "Klisjeen snudd" && u > 6) && !(s.id === "Den som må rope" && u < 14)) CHORD[beat % 4].forEach((f, i) => tone(f, f, i * 0.35, 3.6, 0.07));
+      const dead = (s.id === "Historien" && u > 17.4 && u < 20.4) || (s.id === "Klisjeen snudd" && u > 6.4) || (s.id === "Den som må rope" && u < 15);
+      wind.gain.setTargetAtTime(dead ? 0 : (s.id === "Den som må rope" ? 0.7 : s.wind) * 0.28, A.currentTime, 0.12);
+    }
+    T = next;
+  }
+  show();
+  if (T >= LENGTH) { stop(); T = 0; called = false; waited = 0; $("start").textContent = "Igjen?"; $("start").hidden = false; return; }
+  requestAnimationFrame(step);
+}
+function start() { audio(); A?.resume?.(); on = true; last = performance.now(); $("start").hidden = true; $("play").textContent = "Stopp"; requestAnimationFrame(step); }
+function stop() { on = false; $("play").textContent = "Spill"; $("rop").hidden = true; if (A) { wind.gain.setTargetAtTime(0, A.currentTime, 0.05); setTimeout(() => !on && A.suspend(), 250); } }
+const toggle = () => (on ? stop() : start());
+function call() { called = true; waited = 0; $("rop").hidden = true; }
+function go(t) { T = Math.max(0, Math.min(LENGTH - 0.05, t)); called = false; waited = 0; $("rop").hidden = true; $("start").hidden = true; show(); }
+$("start").onclick = (e) => { e.stopPropagation(); start(); };
+$("rop").onclick = (e) => { e.stopPropagation(); call(); };
+box.onclick = toggle; $("play").onclick = toggle;
+$("pos").max = LENGTH; $("pos").oninput = (e) => go(+e.target.value);
+$("lyd").onclick = (e) => { sound = !sound; e.target.textContent = sound ? "Lyd på" : "Lyd av"; e.target.setAttribute("aria-pressed", sound); if (sound) { audio(); if (on) A?.resume?.(); } else if (A) A.suspend(); };
+addEventListener("keydown", (e) => { if (e.target.matches("button,input,a")) return; if (e.key === " ") { e.preventDefault(); toggle(); } if (e.key === "ArrowRight") go(T + 5); if (e.key === "ArrowLeft") go(T - 5); });
+addEventListener("resize", () => { shown = ""; show(); });
+
+// --- The chapters: a still each, and the words ---------------------------------------------------------------------------
+const STILL = [0.5, 0.5, 0.42, 0.7, 0.8, 0.3, 0.9, 0.9, 0.95, 0.7, 0.6, 0.6];
+SCENES.forEach((s, k) => {
+  const a = document.createElement("article"), b = document.createElement("button"), c = document.createElement("canvas"), h = document.createElement("strong"), m = document.createElement("span");
+  c.width = W; c.height = H; drawAt(c.getContext("2d"), s.at + s.d * STILL[k]); h.append(s.id, m); m.textContent = mm(s.at); b.append(c, h); a.append(b);
+  b.onclick = () => { go(s.at); box.scrollIntoView({ block: "start" }); if (!on) start(); };
+  for (const n of s.notes) { const p = document.createElement("p"); p.textContent = n[1]; a.append(p); }
+  $("list").append(a);
+});
+const at = /^#s(\d+)$/.exec(location.hash); if (at) go(+at[1]); else show();
+const again = () => { shown = ""; show(); };
+document.fonts?.load("20px VT323", "Følg med.").then(again); document.fonts?.addEventListener?.("loadingdone", again);
+}
+</script></body></html>

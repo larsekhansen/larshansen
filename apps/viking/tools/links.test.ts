@@ -42,6 +42,12 @@ describe("Lars's page and its addresses", () => {
     expect(judge(run, { ...ride, hx: 3674 })).toEqual([]);
     expect(judge(run, { ...ride, hx: 72 })).toEqual(["he is at x 72, not by 3400"]);
     expect(judge(expectOf(`${V}level=korketrekkeren&x=72&card`).want, { ...ride, hx: 700 })).toEqual(["he is at x 700, not by 72"]);
+    // A page of the story (order 147): only the two there are, and it lies over the game when it has come up.
+    expect(expectOf(`${V}page=again&quiet=b`).faults).toEqual([]);
+    expect(expectOf(`${V}page=never&quiet=d&lang=no`).faults).toEqual(['no page "never"', 'no silence "d" for quiet=', 'no language "no" for lang=']);
+    const story = expectOf(`${V}page=ekeberg`).want;
+    expect(judge(story, { ...got, story: "ekeberg" })).toEqual([]);
+    expect(judge(story, { ...got, story: null })).toEqual(['no page "ekeberg" over the game']);
     // The body (order 71): a name the page knows, and the body he plays when it has come up.
     expect(expectOf(`${V}level=slottet&feel=fast`).faults).toEqual(['no body "fast" for feel=']);
     const classic = expectOf(`${V}level=slottet&x=3460&feel=classic`).want;

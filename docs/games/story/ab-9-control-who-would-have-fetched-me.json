@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Alt er likt bortsett fra én replikk i [16], og A har vett til å holde kjeft etter «Jeg kunne ha holdt nebbet», så stillheten og vinden får gjøre jobben. B legger til «Og hvem skulle ha hentet meg?», som forklarer angeren, snur den til selvrettferdiggjøring og er et altfor velkjent grep: den pene vendingen etter pausen som skal sikre at vi skjønte det.",
+  "bedre_i_den_andre": "«Og hvem skulle ha hentet meg?» (B, [16]) binder seg fint til «Og hvem er det som må hente ham?» i [11] og viser at ravnen også trenger ham, ikke bare passer på ham. Tanken er god, men den står for tydelig sagt akkurat der den gjør mest skade."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Det eneste som skiller dem, er slutten på [16], og B stopper på «Jeg kunne ha holdt nebbet.» og lar pausen ta resten. A svarer på skylden med en gang med en pen speiling, og da slipper både ravnen og spilleren for lett unna.",
+  "bedre_i_den_andre": "«Og hvem skulle ha hentet meg?» i A henter opp «Og hvem er det som må hente ham?» fra [11] og viser at ravnen trenger ham like mye som han trenger den."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Tekstene er like bortsett fra én replikk i [16], og A lar «Jeg kunne ha holdt nebbet.» bli hengende i stillheten, så skylda får virke. B svarer på den med en pen tilbakevending til «hvem er det som må hente ham?», og det lyder mer som en forfatter som knytter sløyfe enn en ravn som angrer.",
+  "bedre_i_den_andre": "«Og hvem skulle ha hentet meg?» i B snur henteforholdet og viser at ravnen trenger ham like mye som han trenger den. Det er en god tanke som gir angeren en motvekt, men den sies litt for rett ut akkurat der."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "Eneste forskjellen er «Og hvem skulle ha hentet meg?» i [16], og da skjønte jeg hvorfor ravnen ikke bare kunne holdt kjeft, siden den også trenger at han er der. Uten den replikken er «Jeg kunne ha holdt nebbet» litt tåkete, og sånt klikker jeg meg forbi.",
+  "bedre_i_den_andre": "B stoler mer på stillheten: «Jeg kunne ha holdt nebbet.» og så bare «(lang pause)». I A kommer svaret og pakker det litt pent inn, nesten for ryddig som ekko av «hvem er det som må hente ham?»."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "new",
+  "hvorfor": "Eneste forskjell er én replikk i [16], og B tør å la «Jeg kunne ha holdt nebbet.» bli hengende i stillheten, slik at skylden står uten forsvar og «Eller kanskje han ikke så hånda» i [17] kommer som en tanke ravnen ikke blir kvitt. A svarer på sin egen pause med et pent speilvendt retorisk spørsmål, et grep jeg har sett altfor mange ganger, og det gir ravnen en unnskyldning akkurat når det skal gjøre vondt.",
+  "bedre_i_den_andre": "«Og hvem skulle ha hentet meg?» Replikken svarer på «Og hvem er det som må hente ham?» i [11], har ravnens tørre selvopptatthet og viser at de to er avhengige av hverandre, noe B bare lar oss ane."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "new",
+  "hvorfor": "Bare én replikk skiller dem, og i A får «Jeg kunne ha holdt nebbet» stå alene i stillheten, så skylden blir hengende til «Eller kanskje han ikke så hånda». I B svarer ravnen for seg selv etter pausen, og da slipper både han og jeg for lett unna.",
+  "bedre_i_den_andre": "«Og hvem skulle ha hentet meg?» Den svarer på «Og hvem er det som må hente ham?» fra [11], og viser at ravnen trenger ham like mye."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Den eneste forskjellen er at A har en replikk til i [16], og i B får «Jeg kunne ha holdt nebbet.» stå uimotsagt i stillheten, så skylden blir hengende helt til «Eller kanskje han ikke så hånda.» tar den opp igjen. I A svarer ravnen seg selv med et velformet retorisk spørsmål, og grepet med lang pause og så sluttreplikk er allerede brukt i [15], der «Nei.» gjør det bedre.",
+  "bedre_i_den_andre": "«Og hvem skulle ha hentet meg?» Den snur klagen fra [11], «Og hvem er det som må hente ham?», og viser at ravnen er like avhengig av den andre. Det er en god replikk, og B mister den koblingen."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Eneste forskjell er at B legger til én replikk i kranene, og A treffer hardere fordi «Jeg kunne ha holdt nebbet.» får stå alene i stillheten uten at ravnen forklarer seg. Da henger også «Eller kanskje han ikke så hånda.» på neste bane rett på skyldfølelsen, og jeg slipper en replikk jeg uansett ville ha trykket meg forbi.",
+  "bedre_i_den_andre": "«Og hvem skulle ha hentet meg?» Den viser at de to trenger hverandre, og den svarer fint på «Og hvem er det som må hente ham?» fra første bane."
+ }
+]

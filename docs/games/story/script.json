@@ -1,0 +1,615 @@
+[
+ {
+  "id": "opening",
+  "see": {
+   "nb": "Natt over Oslo, høyt oppe. To svarte fugler sitter på hver sin side av et brettspill med flaskekorker og småstein. Under dem slås det på neonlys, gate for gate. Den ene flytter kongen helt ut på kanten av brettet, legger hodet på skakke mot lysene og stuper. Så er det morgen. Den andre sitter alene ved brettet.",
+   "en": "Night over Oslo, from high up. Two black birds sit on either side of a board game with bottle caps and small stones. Below them neon lights come on, street by street. One of them moves the king right out to the edge of the board, tips its head at the lights, and dives. Then it is morning. The other one sits alone by the board."
+  },
+  "say": [
+   [
+    "brother",
+    "Følg med.",
+    "Keep up."
+   ]
+  ]
+ },
+ {
+  "id": "langkaia",
+  "see": {
+   "nb": "Du er en viking med strikkelue på kaia ved Operaen. Bak et tårn over vannet dukker Loke opp i høy parykk, kaster glitter over hele kaia og forsvinner. Parykken blir hengende i lufta. En arm kommer opp bak tårnet, famler litt og henter den. Du skal til å sette deg på en pullert. En ravn lander der du ville satt deg. Etterpå flyr ravnen til neste flagg og venter på deg der. På hver bane roper den «Vindr!» fra det første flagget og lytter. Ingen svarer.",
+   "en": "You are a viking in a woolly hat on the quay by the Opera. Behind a tower across the water Loki comes up in a tall wig, throws glitter over the whole quay and vanishes. The wig is left hanging in the air. An arm comes up behind the tower, feels about a little and fetches it. You are about to sit down on a bollard. A raven lands where you would have sat. Afterwards it flies to the next flag and waits for you there. On every level it calls \"Vindr!\" from the first flag and listens. Nobody answers."
+  },
+  "say": [
+   [
+    "raven",
+    "Broren min kom ikke hjem i går.",
+    "My brother didn't come home last night."
+   ],
+   [
+    "viking",
+    "Hm?",
+    "Hm?"
+   ],
+   [
+    "raven",
+    "Det hender.",
+    "It happens."
+   ],
+   [
+    "raven",
+    "Men nå er Loke i byen.",
+    "But Loki's in town."
+   ],
+   [
+    "raven",
+    "Broren min elsker sånt.",
+    "My brother can't resist."
+   ],
+   [
+    "raven",
+    "Vi må hente ham.",
+    "We have to fetch him."
+   ]
+  ]
+ },
+ {
+  "id": "akershus",
+  "see": {
+   "nb": "Akershus festning. Et skilt: «Aldri tatt ved beleiring.» I muren er det en bulk med form som en fugl. Lenger inne har Loke rigget til en liten forestilling. Foran den står én stol. På stolen ligger en flaskekork.",
+   "en": "Akershus fortress. A sign: \"Never taken by siege.\" In the wall there is a dent in the shape of a bird. Further in Loki has set up a small show. In front of it stands one chair. On the chair lies a bottle cap."
+  },
+  "say": []
+ },
+ {
+  "id": "radhuset",
+  "see": {
+   "nb": "Rådhuset, der fredsprisen deles ut. Lokes plakat henger blant klokkene. Nederst med små bokstaver: «Betalt av en president som ikke fikk prisen.» Ravnen roper, og bare klokkene svarer.",
+   "en": "The City Hall, where the Peace Prize is given. Loki's poster hangs among the bells. At the bottom, in small letters: \"Paid for by a president who did not get the prize.\" The raven calls, and only the bells answer."
+  },
+  "say": []
+ },
+ {
+  "id": "slottet",
+  "see": {
+   "nb": "Slottet, 17. mai. Ravnen sitter på det første flagget. Senere står Loke på slottsbalkongen og vinker, i parykk og solbriller. Ravnen flyr rett mot ham. Loke er borte. Der oppe står én stol med en flaskekork på.",
+   "en": "The Palace, 17 May. The raven sits on the first flag. Later Loki stands waving on the palace balcony, in a wig and shades. The raven flies straight at him. Loki is gone. Up there stands one chair with a bottle cap on it."
+  },
+  "say": [
+   [
+    "raven",
+    "Vindr!",
+    "Vindr!"
+   ],
+   [
+    "raven",
+    "Da skal han svare «Váfuðr».",
+    "And he answers \"Váfuðr\"."
+   ],
+   [
+    "raven",
+    "Samme vind. Finere ord.",
+    "Same wind. Posher word."
+   ],
+   [
+    null,
+    "på balkongen; ravnen setter seg i stolen et øyeblikk",
+    "on the balcony; the raven sits down in the chair for a moment"
+   ]
+  ]
+ },
+ {
+  "id": "holmenkollen",
+  "see": {
+   "nb": "Holmenkollen. Fuglespor går nedover ovarennet, helt til hoppkanten. Etter kanten er det ingen spor.",
+   "en": "Holmenkollen ski jump. A bird's footprints walk down the inrun to the lip. After the lip there are none."
+  },
+  "say": []
+ },
+ {
+  "id": "nordmarka",
+  "see": {
+   "nb": "Nordmarka om natta. Dere står stille ved et bål.",
+   "en": "The forest at night. You stand still by a fire."
+  },
+  "say": [
+   [
+    "raven",
+    "Broren min ser ti trekk framover.",
+    "My brother sees ten moves ahead."
+   ],
+   [
+    "raven",
+    "Det ellevte er som regel en vegg.",
+    "The eleventh is usually a wall."
+   ],
+   [
+    "viking",
+    "Hm?",
+    "Hm?"
+   ],
+   [
+    "raven",
+    "«Følg med», sa han. Og fløy rett i Akershus festning.",
+    "\"Keep up,\" he said. And flew straight into Akershus Fortress."
+   ],
+   [
+    "raven",
+    "Han lo hele veien hjem.",
+    "He laughed all the way home."
+   ],
+   [
+    "raven",
+    "Jeg bar ham.",
+    "I was carrying him."
+   ]
+  ]
+ },
+ {
+  "id": "stortinget",
+  "see": {
+   "nb": "T-banestasjonen på Stortinget. Ravnen roper, og for første gang svarer noe. Den er i lufta før ordet er ferdig. Så stopper den.",
+   "en": "The metro station at Stortinget. The raven calls, and for the first time something answers. It is in the air before the word is finished. Then it stops."
+  },
+  "say": [
+   [
+    "raven",
+    "Vindr.",
+    "Vindr."
+   ],
+   [
+    "speaker",
+    "Æpir!",
+    "Æpir!"
+   ],
+   [
+    "raven",
+    "Nei. Det sier bare jotner.",
+    "No. Only giants say that."
+   ]
+  ]
+ },
+ {
+  "id": "ekeberg-flag",
+  "see": {
+   "nb": "Ekeberg, kveld, rød og bølgende himmel. Det blåser. Ved det siste flagget står Loke på et tak med hendene mot kinnene og skriker for moro skyld. Så dukker han ned. Det blir stille.",
+   "en": "Ekeberg, evening, a red and waving sky. The wind blows. At the last flag Loki stands on a roof with his hands to his cheeks and screams for fun. Then he ducks out of sight. It goes quiet."
+  },
+  "say": [
+   [
+    "raven",
+    "Vindr.",
+    "Vindr."
+   ],
+   [
+    "far",
+    "Váfuðr.",
+    "Váfuðr."
+   ],
+   [
+    null,
+    "ravnen er borte før ordet er ferdig; du løper etter, mot vinden",
+    "the raven is gone before the word is over; you run after it, into the wind"
+   ]
+  ]
+ },
+ {
+  "id": "ekeberg",
+  "see": {
+   "nb": "Ytterst på utsikten står en stol. Der sitter en svart fugl. De to fuglene legger nebbene inntil hverandre. Loke, blid og høflig, setter fram en stol til. Bak ham blafrer en turnéplakat i vinden: Oslo er strøket over, så står det Bergen, så alle andre steder.",
+   "en": "At the very end of the viewpoint stands a chair with a black bird in it. The two birds lay their beaks together. Loki, delighted and polite, sets out a second chair. Behind him a tour poster flaps in the wind: Oslo is crossed out, then Bergen, then everywhere else."
+  },
+  "say": [
+   [
+    "loki",
+    "Jeg holdt av en plass.",
+    "I saved you a seat."
+   ],
+   [
+    "raven",
+    "Han kom bare for parykken.",
+    "He only came for the wig."
+   ],
+   [
+    null,
+    "smilet til Loke forsvinner; den andre fuglen legger hodet på skakke, som den natta over byen",
+    "Loki's smile goes out; the other bird tips its head, as on that night over the town"
+   ],
+   [
+    null,
+    "Loke står der med sitt eget tynne hår og solbrillene på, under den røde himmelen; fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke",
+    "Loki stands there with his own thin hair and his shades on, under the red sky; the bird sits on the railing with the wig in its beak and looks at the raven, not at Loki"
+   ],
+   [
+    "brother",
+    "Følll mmed.",
+    "Keeph uph."
+   ],
+   [
+    null,
+    "Lokes hånd i hvit hanske; den fyller hele ruta",
+    "Loki's hand in its white glove; it fills the whole frame"
+   ],
+   [
+    null,
+    "fuglen ligger på plankene og rører seg ikke; plakaten henger rett ned, vinden har stoppet; ravnen legger nebbet inntil nebbet hans; det kommer ikke noe svar",
+    "the bird lies on the planks and does not move; the poster hangs straight down, the wind has stopped; the raven lays its beak to his; there is no answer"
+   ],
+   [
+    null,
+    "ravnen holder vingene for ørene, med nebbet lukket; over hele himmelen står det NEI",
+    "the raven holds its wings over its ears, with its beak shut; across the whole sky stands NEI"
+   ],
+   [
+    "raven",
+    "Bróðir minn.",
+    "Bróðir minn."
+   ],
+   [
+    null,
+    "Loke har parykken på igjen, litt skjevt; han bukker, med den døde fuglen i armen som en bukett; ingen klapper; han blir stående i bukket; to tomme stoler",
+    "Loki has his wig on again, a little crooked; he bows, with the dead bird in his arm like a bouquet; nobody claps; he stays down in the bow; two empty chairs"
+   ],
+   [
+    null,
+    "du styrer igjen; ved stolen ligger en svart fjær; løv kommer drivende som alltid før vinden, men det faller rett ned; du tar runen, og lysene i byen tennes ett for ett; fjæra ligger der",
+    "you are in control again; by the chair lies a black feather; leaves come as they always do before the wind, but they fall straight down; you take the rune, and the lights of the town come on one by one; the feather lies there"
+   ]
+  ]
+ },
+ {
+  "id": "gamleoslo",
+  "see": {
+   "nb": "Gamle Oslo, vinternatt og snø. Flaggene er tomme. Ingen roper. Vikingen har en svart fjær i beltet. Du løper over takene i et minutts tid og ned i en mørk gate bak kirka. En stemme stopper deg midt i et steg. Ravnen sitter på en gravstein.",
+   "en": "Gamle Oslo, a winter night, snow. The flags are empty. Nobody calls. The viking has a black feather in his belt. You run over the roofs for a minute or so and down into a dark lane behind the church. A voice stops you in the middle of a step. The raven sits on a gravestone."
+  },
+  "say": [
+   [
+    "raven",
+    "Igjen.",
+    "Again."
+   ],
+   [
+    "viking",
+    "Hm?",
+    "Hm?"
+   ],
+   [
+    "raven",
+    "Nå er han død igjen.",
+    "He's gone and died again."
+   ],
+   [
+    "raven",
+    "Og det er han som skal være den smarte.",
+    "And he's the clever one."
+   ],
+   [
+    "raven",
+    "Alltid «følg med». Og hvem er det som må hente ham?",
+    "\"Keep up,\" he says. And who has to go and fetch him?"
+   ],
+   [
+    "raven",
+    "Husker han aldri noe?",
+    "Can't he remember anything?"
+   ],
+   [
+    "raven",
+    "... Nei. Det er jeg som husker.",
+    "... No. That's me."
+   ],
+   [
+    "raven",
+    "Som regel ligger han der han falt.",
+    "He's usually where he fell."
+   ],
+   [
+    "raven",
+    "Nå har Loke ham.",
+    "Now Loki's got him."
+   ],
+   [
+    null,
+    "ravnen ser på fjæra; så hopper den ned og dytter den bedre fast i beltet hans",
+    "the raven looks at the feather; then it hops down and pushes it in tighter under his belt"
+   ],
+   [
+    "raven",
+    "Kommer du? Han hater å vente.",
+    "Coming? He hates waiting."
+   ]
+  ]
+ },
+ {
+  "id": "bygdoy",
+  "see": {
+   "nb": "Bygdøy, ved vikingskipet som ble gravd opp av en grav. Vikingen holder fjæra. På benken har ravnen satt opp det samme brettspillet, så det ikke er plass til å sitte. Kongen står alene helt ute på kanten.",
+   "en": "Bygdøy, by the viking ship that was dug out of a grave. The viking holds the feather. On the bench the raven has set up the same board game, so there is no room to sit. The king stands alone right out at the edge."
+  },
+  "say": [
+   [
+    "raven",
+    "Vindr.",
+    "Vindr."
+   ],
+   [
+    null,
+    "ingenting",
+    "nothing"
+   ],
+   [
+    "raven",
+    "Det pleier å virke.",
+    "It usually works."
+   ],
+   [
+    "raven",
+    "Han hører dårlig når han er død.",
+    "His hearing goes when he's dead."
+   ],
+   [
+    null,
+    "etter dette roper ravnen ikke lenger fra det første flagget på hver bane; fjæra ligger stille i beltet ditt",
+    "after this the raven no longer calls from the first flag of each level; the feather lies still under your belt"
+   ],
+   [
+    null,
+    "ved benken",
+    "at the bench"
+   ],
+   [
+    "raven",
+    "Vi var midt i et parti.",
+    "We were in the middle of a game."
+   ],
+   [
+    "raven",
+    "Kongen skal ut i hjørnet. Han mener kanten er nok.",
+    "The king has to reach a corner. He says the edge will do."
+   ],
+   [
+    "raven",
+    "Idiot.",
+    "Idiot."
+   ]
+  ]
+ },
+ {
+  "id": "vigeland",
+  "see": {
+   "nb": "Vigelandsparken. Ravnen roper ikke.",
+   "en": "The Vigeland Park. The raven does not call."
+  },
+  "say": [
+   [
+    "raven",
+    "En gang husket jeg ham feil.",
+    "I remembered him wrong once."
+   ],
+   [
+    "raven",
+    "Han ble forsiktig. Veldig hyggelig.",
+    "He came back careful. Very pleasant."
+   ],
+   [
+    "raven",
+    "Jeg måtte begynne på nytt.",
+    "I had to start again."
+   ]
+  ]
+ },
+ {
+  "id": "korketrekkeren",
+  "see": {
+   "nb": "På toppen av Korketrekkeren, foran en kjelke som ikke kan stoppes.",
+   "en": "At the top of the sledge run, in front of a sledge that cannot be stopped."
+  },
+  "say": [
+   [
+    "raven",
+    "Jeg spurte ham en gang hvorfor.",
+    "I asked him why once."
+   ],
+   [
+    "raven",
+    "Han sa at det var onsdag.",
+    "He said it was Wednesday."
+   ]
+  ]
+ },
+ {
+  "id": "ostensjovannet",
+  "see": {
+   "nb": "Østensjøvannet, stille vann, tidlig morgen. Ravnen sitter på det første flagget og sier ingenting.",
+   "en": "Østensjøvannet, still water, early morning. The raven sits on the first flag and says nothing."
+  },
+  "say": [
+   [
+    null,
+    "vikingen holder hendene for ørene, som ravnen gjorde, og ser på den",
+    "the viking holds his hands over his ears, as the raven did, and looks at it"
+   ],
+   [
+    "raven",
+    "Skriket? Man blir vant til det.",
+    "The scream? You get used to it."
+   ],
+   [
+    null,
+    "lang pause, vann",
+    "a long pause, water"
+   ],
+   [
+    "raven",
+    "Nei.",
+    "Nei."
+   ]
+  ]
+ },
+ {
+  "id": "bjorvika",
+  "see": {
+   "nb": "Høyt oppe i kranene i Bjørvika, der det alltid blåser. Det er helt stille.",
+   "en": "High up in the cranes of Bjørvika, where it always blows. It is quite still."
+  },
+  "say": [
+   [
+    "raven",
+    "Jeg kunne ha holdt nebbet.",
+    "I could have kept quiet."
+   ],
+   [
+    null,
+    "lang pause",
+    "a long pause"
+   ],
+   [
+    "raven",
+    "Og hvem skulle ha hentet meg?",
+    "And who would have fetched me?"
+   ]
+  ]
+ },
+ {
+  "id": "gamlebyen",
+  "see": {
+   "nb": "Ruinene i Gamlebyen, natt. Steinene reiser seg der du går.",
+   "en": "The ruins of the old town, night. The stones rise where you walk."
+  },
+  "say": [
+   [
+    "raven",
+    "Eller kanskje han ikke så hånda.",
+    "Or maybe he never saw the hand."
+   ],
+   [
+    null,
+    "ved en benk med det samme brettet",
+    "at a bench with the same board"
+   ],
+   [
+    "raven",
+    "Han har prøvd det trekket elleve ganger.",
+    "He's tried that move eleven times."
+   ],
+   [
+    "viking",
+    "Hm?",
+    "Hm?"
+   ],
+   [
+    "raven",
+    "Det virket én gang.",
+    "It worked once."
+   ]
+  ]
+ },
+ {
+  "id": "show",
+  "see": {
+   "nb": "En scene i Middelalderparken. Foran den står de to stolene fra Ekeberg. I den ene er den døde fuglen satt opp. Ravnen ser lenge på den andre. Så setter den seg der. Du slåss mot Loke mens han opptrer. Hver gang han mister noe, parykken først, så brillene, så jakka, ser han mot første rad. Til slutt står han der i en grå genser.",
+   "en": "A stage in the medieval park. In front of it stand the two chairs from Ekeberg. In one of them the dead bird has been propped up. The raven looks at the other for a long time. Then it sits down there. You fight Loki while he performs. Each time he loses something, the wig, the shades, the jacket, he looks towards the front row. At last he stands there in a grey sweater."
+  },
+  "say": [
+   [
+    "loki",
+    "Han kom hver gang.",
+    "He came every time."
+   ],
+   [
+    "loki",
+    "Så han på meg?",
+    "Was he watching me?"
+   ],
+   [
+    "raven",
+    "Hele tiden.",
+    "The whole time."
+   ],
+   [
+    null,
+    "Loke går; han bukker ikke",
+    "Loki goes; he does not bow"
+   ]
+  ]
+ },
+ {
+  "id": "return",
+  "see": {
+   "nb": "Ravnen og den døde fuglen.",
+   "en": "The raven and the dead bird."
+  },
+  "say": [
+   [
+    null,
+    "ravnen åpner nebbet; det kommer ingenting; du kan trykke på én ting: Rop.",
+    "the raven opens its beak; nothing comes; there is one thing you can press: Call."
+   ],
+   [
+    "viking",
+    "Vindr?",
+    "Vindr?"
+   ],
+   [
+    null,
+    "ingenting, lenge",
+    "nothing, for a long time"
+   ],
+   [
+    "below",
+    "Hviðuðr!",
+    "Hviðuðr!"
+   ],
+   [
+    "raven",
+    "Han har lært et nytt ord. Typisk.",
+    "He's learned a new word. Of course he has."
+   ],
+   [
+    null,
+    "vinden kommer tilbake; fjæra rører på seg i beltet ditt; den andre fuglen våkner",
+    "the wind comes back; the feather stirs under your belt; the other bird wakes"
+   ],
+   [
+    "brother",
+    "Funket det?",
+    "Did it work?"
+   ],
+   [
+    "raven",
+    "Hva da?",
+    "Did what work?"
+   ],
+   [
+    "brother",
+    "Glem det.",
+    "Forget it."
+   ],
+   [
+    null,
+    "begge snur seg mot brettspillet og bøyer seg ned for å se på kongen ved kanten; du kan trykke på én ting: Sitt. Vikingen setter seg. På brettet.",
+    "both turn to the board and bend down to look at the king by the edge; there is one thing to press: Sit. The viking sits down. On the board."
+   ],
+   [
+    "viking",
+    "Var det viktig?",
+    "Was that important?"
+   ],
+   [
+    "raven",
+    "Nei.",
+    "Nei."
+   ],
+   [
+    "brother",
+    "Igjen?",
+    "Again?"
+   ],
+   [
+    null,
+    "ravnen tar en flaskekork og setter den på den første ruta",
+    "the raven picks up a bottle cap and puts it on its first square"
+   ]
+  ]
+ }
+]

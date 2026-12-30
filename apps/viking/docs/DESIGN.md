@@ -26,7 +26,7 @@ A side-view game built the way the front page is built. The reasons (one cloth f
 | `src/render/pad.ts` | The touch pad (order 21, ADR 0043): where each control goes on a screen (`padLayout`), each finger followed on its own (`createThumbs`, `wireThumbs`), what each control says and whether it has anything to do now, the bar's folding during a level, and the help line's notes in the pad's words. A chunk of its own, fetched on a touch screen only. |
 | `src/game/frame.ts` | Where the camera goes with room left under him for the pad's buttons (`roomy`, `roomFor`, `aheadOf`): pure, so the tests frame every route at every phone size as the page does. |
 | `src/game/card.ts` | The card at a level's end as pure rules: one action after a rune, which keys answer it, six seconds and it goes, where he arrives (ADR 0037). |
-| `src/render/letters.ts`, `src/render/lettering.ts` | The game's own letters (order 91, ADR 0073): the face (115 glyphs as bits, measured, painted at whole device pixels or given as an SVG path) and the hand that sets it (sizes per screen, the plates in the bar's hand, the kit's `hand`, the page's own words as inline SVG, drawn once and copied); in `feel`'s file. See "The game's own letters". |
+| `src/render/letters.ts`, `src/render/lettering.ts` | The game's own letters (order 91, ADR 0073): the face (117 glyphs as bits, measured, painted at whole device pixels or given as an SVG path) and the hand that sets it (sizes per screen, the plates in the bar's hand, the kit's `hand`, the page's own words as inline SVG, drawn once and copied); in `feel`'s file. See "The game's own letters". |
 | `src/render/finish.ts` | The card after a rune filled in (order 42): the time, the best, the bracteate, the skilling, a clean run, the last line, and its words; in `feel`'s file. The page (`showCard` in `main.ts`) puts the card up with its title and its button, so without that file the card says where he was and takes him on (ADR 0053, amended). Game over and a load that failed are the page's. |
 | `src/game/runes.ts`, `runecells.ts` | The runes as strokes in a 1 x 1 box (`runes.ts`: the header draws them as lines) and as pixels (`runecells.ts`, order 42: in `feel`'s file, for the rune on its stone, its flight and the map's stones). |
 | `src/alive/` | Order 23 (ADR 0045 to 0047), fetched with `render/feel.ts` in its file: frames as data (`frames.ts`: rows of letters, a colour a letter, kept as runs); his frames and how one is picked (`him.ts`; both the kit's since order 36, `packages/pixelkit/src/frames.ts` and `him.ts`, re-exported here, so the maze draws the same man; since order 73 the page's own poses in motion beside them, `MOTION`, and how one is picked, `motionFrame`, and the raven's feather too, `pixelkit/feather.ts`; the build keeps them in `feel`'s file); the enemies drawn as frames and how a look's frame is picked (`foes.ts`); `parts` and `stride`, how every other look is drawn with a cycle, a breath and a bob, and since order 76 an enemy narrowed as it turns (`parts.ts`); a beaten enemy's death in three frames, since order 76 squashed, feathered or dented the kind's own way (`death.ts`); the skilling and the cheese, and since order 24 the bench, the bracteate, the rune on its stone, the sheep, the flag the game flies (three frames in its level's wind), the ski pole, the feather, a flame and an oil lamp, and since order 25 the people in a crowd and the flags they wave (`things.ts`); a shadow under everything that moves (`shadows.ts`); the receding plane, pieces of a far layer at a speed of their own and the water lapping at a quay's wall (`depth.ts`); things in front of him (`fore.ts`). For the tests and tools only: every look in every state (`census.ts`), where a thing in front may pass (`forecheck.ts`). |
@@ -474,6 +474,32 @@ anyway."
   sharp, pleased; a Nordic bird, calm, no neon) stands beside its words in both pages that host the maze (`packages/maze/src/talk.ts`),
   alone (the hero's portraits are this app's, which the maze's package cannot import). By the maze's rule for words it stands at the top
   left under the header, or at the foot where he is under it; failing both, the bubble. In its own file, fetched as the scene loads.
+
+## A page of the story
+
+Order 147 (ADR 0133). Two scenes as still pictures over the game, only by their address: `?debug&page=ekeberg` (twelve turns) and `?debug&page=again` (the
+lane, then eleven). `&turn=N` opens at the Nth, `&lang=nb|en` chooses the words, `&quiet=a|b|c` a silence in the lane. Nothing in the game leads to them yet.
+
+| File in `src/page/` | What it has |
+|---|---|
+| `ink.ts` | The painter: a `Plate` (pixels in memory), a `Shape` (which pixels), a `Pen` (where, how large, how turned): `fill`, `edge` (the light on one side), `stroke` |
+| `colours.ts` | The evening's bands, the night, the ravens' black, Loki's neon. The hill's are held to `swatches/hill.ts` by the test |
+| `ravens.ts` | The two ravens and every face of each |
+| `viking.ts`, `loki.ts`, `hand.ts`, `poster.ts`, `place.ts` | Him seen near, Loki, the glove, the tour poster, the sky, the town, the railing, the planks, the chairs |
+| `ekeberg.ts`, `again.ts` | What is in each frame |
+| `page.ts`, `frame.ts` | How the frames stand on the screen, upright and on its side, and their uneven borders |
+| `said.ts`, `heard.ts` | The words, held to `docs/games/story/script.json`; what a screen reader is given |
+| `words.ts`, `mumble.ts`, `nei.ts` | The balloons (set in the game's letters), the line said through a wig, the word in the sky |
+| `show.ts` | The page over the game: turning, Back, keys, the silence, the snow |
+
+- **The ravens.** Each is a side view with its eye at (0, 0), `bird` whole and `head` alone; `front` looks at us, `covered` has its wings over its ears, `lying` and `carried` are the dead one. **A face is a row of numbers**
+  (`Face`): `open`, `low` (the lower lid), `brow` and `tilt` (the feathers over the eye), `pupil`, `look`, `white` (the lid that goes over), `gape`, `throat`, `crown`. To give him a new feeling, add a row to `OURS` or
+  `BROTHERS` and look at it on the sheet beside the others, at the size it will be seen: what cannot be told from its neighbour there is not a face yet.
+- **Light.** Every figure takes a `Plumage` or a `Lit`: the colour it lies under, how much, and where the light comes from. Ekeberg's comes from the west and low; after the scream it is nearly gone, and what is left lies on the boards round him.
+- **How a new page is made.** Its words in `said.ts` (from the script, with the test), a function a frame in a file of its own, in units of a phone's upright 360 x 780 and placed with `fit`, a `Turn` for each in `page.ts`, a
+  sentence for each in `heard.ts`, and a name in `show.ts`. Draw it with `bun tools/page.ts <outDir>`, both ways up and in both languages. Then show it, one picture at a time, to readers who know nothing, first without words
+  (`--wordless --each=2`): what they misread is wrong in the drawing. Paint only what is inside the frame (`plate.within`), and look at the times the tool prints: a tenth of a second a picture on the Pi.
+- **Every pixel is somebody's.** A picture lies on nothing, so a row that no painter takes is a hole. `page.test.ts` looks for one on four screens.
 
 ## Who has the words
 
@@ -1865,7 +1891,7 @@ own (ADR 0007) and order 36 changed none of them. For anyone drawing in it:
 ## The game's own letters
 
 Order 91, ADR 0073. Every word the game draws in its world, and the bar's numbers and the cards' titles and buttons, is in one pixel
-typeface drawn for it (`src/render/letters.ts`: 115 glyphs as bits; `tools/letters.ts` draws the specimen, prints the glyphs as rows,
+typeface drawn for it (`src/render/letters.ts`: 117 glyphs as bits, the last two Ð and ð for the ravens' Old Norse, order 147; `tools/letters.ts` draws the specimen, prints the glyphs as rows,
 packs rows back). The hand that sets it is `src/render/lettering.ts`; both come in feel's file.
 
 - **The face.** A capital seven pixels, the x-height five, descenders two, accents two rows over a capital (an eleven-row box); a

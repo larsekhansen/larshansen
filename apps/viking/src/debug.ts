@@ -31,6 +31,13 @@ export function readHarness(params: URLSearchParams): Harness | null {
   if (q && /^[0-4]$/.test(q)) quality.rung = Number(q);
   // `&thrown` (order 117) is a held moment: a stepped page, from no steps on if none are given.
   if (params.has("debug") && params.has("thrown") && !params.has("steps")) params.set("steps", "0");
+  // `?debug&page=ekeberg|again` (order 147, ADR 0133): a page of the story over the game, which stands still behind it. Its pictures are files of
+  // their own, fetched here and nowhere else; `&lang=nb|en`, `&turn=N` (its Nth picture), `&quiet=a|b|c` (how long the lane is quiet).
+  const page = params.get("page");
+  if (params.has("debug") && page) {
+    if (!params.has("steps")) params.set("steps", "0");
+    told = import("./page/show").then((m) => m.show(page, params) ?? undefined);
+  }
   // Order 99 (ADR 0081): `&hurt=0`, his whole body hurts again, as before his hurt area.
   if (params.get("hurt") === "0") HURT.side = HURT.top = 0;
   // Order 92's rules on the page, off one by one (`&arrive=0`, `&flight=0`, `&door=0`, `&lead=0`).
@@ -41,6 +48,8 @@ export function readHarness(params: URLSearchParams): Harness | null {
   h.run = (input, step) => (landNear(params), run(input, () => (stepped++, step())));
   return h;
 }
+/** A page of the story, on its way to the screen (`?page=`). */
+let told: Promise<void> | undefined;
 /** The steps a stepped page has taken: its clock goes on by them (`askedDay`). */
 let stepped = 0;
 /**
@@ -359,7 +368,7 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
       : undefined;
   // `?debug&glamour` (order 128) on a stepped page: Langkaia's show as it stands after its steps, once its file is here.
   const shown = params.has("glamour") && params.has("steps") ? import("./render/feel").then((m) => m.quayReady()).then(() => (staged.push("glamour"), frame())) : undefined;
-  void Promise.all([natural, undressed, lit, late, setting, shown])
+  void Promise.all([natural, undressed, lit, late, setting, shown, told])
     .then(() => begin(params, frame, help))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));

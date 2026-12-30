@@ -542,6 +542,39 @@ model and challenged, so they would not be kind).
 
 **Open.** Thirty minutes with sound on his phone, and someone else handed the phone: the README's "What only Lars can judge".
 
+## Lars's words, 29 and 30 December 2026: a story
+
+> It feels a little empty as it is. Like a simulacra. I don't want it to be crowded either, or messy or støyete, but i do feel something reminiscent of open-world
+> fatigue. A lot of game, but missing... intent i think.
+
+> I like the idea of a really emotionally serious issue from the bird - not finding your sibling - and then setting the games story up for that to be the real task at
+> hand. The whole game is just helping the bird. ... I am kind of seeing this in frames not unlike the frames in a manga/comic.
+
+> i was maybe then thinking that the humour strikes after a few heavy moments. ... the bird is more annoyed than heartbroken that it now has to ressurrect his brother
+> AGAIN ... He' suppossed to be the smart one. ... Does he never *remember*?
+
+> If the player is left wondering if Huginn is actually reckless here or not, that's good. ... it's mostly down to well placed dialogue and character development and
+> stuff. If a trope isn't played as a trope, you can get away with using the exact same literary function
+
+> Yeah it looks good to me. Those four. I suggest just go for it. But yeah i guess i do want this to be at the level of a great literary work, so just go with what you
+> have and commit that, and then i guess iterate or rewrite after an analysis.
+
+**Chosen.** The story in [`../STORY.md`](../STORY.md), its first version as he approved it; the decisions, what they reverse and what was not chosen are in
+[ADR 0132](../../adr/0132-the-raven-looks-for-his-brother.md). His "those four" says yes to: the story and the raven's voice, a minute of grief before "Again", the encore's last
+lines changing, and the viking's one sentence as proposed ("Was that important?").
+
+The analysis was done the same day by three readers who had not followed the conversation: as literature, as dialogue with the Old Norse, and as something played. What it
+changed and why stands in `STORY.md`; the first version is in that file's history.
+
+> gått og dødd igjen -- virker ikke idiomatisk
+
+> Gåd gjennom språk og replikker og slikt for naturlig språk. Make in non-trite if possible. Take head from great movies and written works if that makes sense. ... Critique the work
+> like you would a great work. Then use that critique to make it better. And just find similar smart ways to make sure bias isnt an issue.
+
+Done the same day: [`../story/WORK.md`](../story/WORK.md) (the plan, the tests, the numbers) and [`../story/critique.md`](../story/critique.md).
+
+**Open.** The third version is his to read, above all by ear, in Norwegian. Whether the president moves from the opening card to a poster at Rådhuset is his to say. Then still pictures of Ekeberg and of "Again" for him to look at before anything is in the game.
+
 ## Questions waiting for Lars
 
 1. ~~Edge forgiveness: 10, 6, or the rule (above).~~ Answered 22 November: "planner's call"; 10 until he has played.

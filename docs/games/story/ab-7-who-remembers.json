@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "old",
+  "hvorfor": "Det eneste som skiller dem, er «... Nei. Det er jeg som husker.» i [11], det gamle grepet der figuren stopper opp, svarer seg selv og leverer temaet med skje. A lar «Husker han aldri noe?» gli rett over i «Som regel ligger han der han falt», så sorgen blir liggende under irritasjonen og [13] får slå til uten å være varslet.",
+  "bedre_i_den_andre": "B sier tydeligere hvem som bærer minnet: «Ravnen: ... Nei. Det er jeg som husker.» Det gjør «En gang husket jeg ham feil» i [13] lettere å forstå for en spiller som ellers kunne gått glipp av koblingen, men prisen er at oppdagelsen ikke lenger er spillerens egen."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Utkastene er like bortsett fra én replikk i [11], og A sier der rett ut «Det er jeg som husker». B stoler på spilleren, så «En gang husket jeg ham feil» i [13] treffer hardere.",
+  "bedre_i_den_andre": "«... Nei. Det er jeg som husker.» Den gir ravnen en stopp der sinnet glipper og sorgen og ansvaret synes, og i B er hoppet fra «Husker han aldri noe?» til «Som regel ligger han der han falt.» litt brått."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "old",
+  "hvorfor": "Tekstene er like bortsett fra én replikk i [11], der B lar ravnen svare på sitt eget spørsmål og dermed sier høyt det spilleren kunne oppdaget selv i [13] («En gang husket jeg ham feil»). A går rett fra den irriterte klagen til det praktiske, så sorgen ligger under uten å bli pekt på, og «Husker han aldri noe?» får stå som en tørr, sur vits.",
+  "bedre_i_den_andre": "«... Nei. Det er jeg som husker.» i [11] viser tydeligere at det er ravnen som bærer byrden, og gir et lite, stille brudd i tiraden. Det forbereder også [13], særlig for en spiller som ellers kunne misset sammenhengen."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "Alt er likt bortsett fra «... Nei. Det er jeg som husker.», og der merket jeg at ravnen ikke bare er sur, men sitter alene med det. Uten den hopper det rart fra «Husker han aldri noe?» til hvor han ligger, og «En gang husket jeg ham feil» senere får mindre å hekte seg på.",
+  "bedre_i_den_andre": "B går rett fra «Husker han aldri noe?» til «Som regel ligger han der han falt.» Det er tørrere og forklarer mindre, så ravnen får bare klage uten å bli tankefull midt i det."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Utkastene er identiske bortsett fra én replikk på gravsteinen i scene 11, der ravnen i A stopper opp, tar en kunstpause og forklarer sin egen mytologiske funksjon. B lar «Husker han aldri noe?» stå som ren irritasjon over en død bror, så sorgen ligger under og «En gang husket jeg ham feil» i Vigelandsparken får være den første virkelige avsløringen.",
+  "bedre_i_den_andre": "«... Nei. Det er jeg som husker.» Replikken gir ravnen et kort øyeblikk av ensomhet midt i kjeftingen, og den planter tydeligere at broren kommer tilbake gjennom minnet, så spillere som ikke kan sin Hugin og Munin, henger lettere med i scene 13."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "old",
+  "hvorfor": "Bare én replikk skiller dem: i B svarer ravnen på sitt eget spørsmål, med tenkepause og det hele. I A får «Husker han aldri noe?» stå som en sur vits, og «En gang husket jeg ham feil» i Vigelandsparken blir stedet der jeg skjønner hvem ravnen er.",
+  "bedre_i_den_andre": "«Det er jeg som husker.» Den sier klart hva ravnen er til for, gir et stikk av ensomhet og hjelper spillere som ikke kan Hugin og Munin."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "old",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "old",
+  "hvorfor": "Den eneste forskjellen er replikken «... Nei. Det er jeg som husker» på gravsteinen: i A stopper ravnen opp og forklarer hvem den er, med tenkepause og det hele, mens B lar «Husker han aldri noe?» stå som ren søskenirritasjon. Da får jeg oppdage selv at det er Munin som snakker, og «En gang husket jeg ham feil» i Vigelandsparken treffer hardere fordi ingen har røpet det på forhånd.",
+  "bedre_i_den_andre": "«... Nei. Det er jeg som husker.» Den gir ravnen et øyeblikk av ensomhet midt i kjeftingen, og den gjør det lettere å forstå Vigelandsparken for spillere som ikke kan sin Hugin og Munin."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "old",
+  "hvorfor": "Eneste forskjell er at B har én replikk til på gravsteinen, og der stopper ravnen opp med tre prikker og forklarer seg selv midt i en god sur tirade. I A er den bare irritert på en død bror, det er morsommere og tristere, og jeg skjønner det med huskingen uansett når den sier «En gang husket jeg ham feil» i Vigelandsparken.",
+  "bedre_i_den_andre": "«... Nei. Det er jeg som husker.» Den gjør det klarere hvem ravnen er og hvorfor det er den som må hente broren, så «En gang husket jeg ham feil» er lettere å ta for en som meg som hopper over halve teksten."
+ }
+]

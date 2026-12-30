@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "B lar ravnen slutte å rope etter Bygdøy, så tapet merkes i selve spillet, og når den ikke får fram en lyd på slutten, må spilleren rope for den. A lener seg på en fjær som rører seg og ikke rører seg, det gamle «han er ikke helt borte»-signalet, og lar ravnen rope videre nesten som før.",
+  "bedre_i_den_andre": "«Vi var midt i et parti.» slår «Det er hans tur.», og «Stolen er varm ennå.» er et bedre og strammere spor enn at ravnen bare setter seg. «Han kom ikke for din skyld.» er renere enn parykkreplikken, som gjør øyeblikket til en vits rett før dødsfallet, og «han ser på sin egen hånd» gir Loke et glimt av skyld som B mister. «Han har lært et nytt ord. Typisk.» har også mer snert med det siste ordet, og åpningsteksten «Han betalte Loke for å gjøre Oslo lei seg.» setter oppdraget morsommere og tydeligere enn plakaten med liten skrift."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A viser i stedet for å forklare: presidenten blir en liten plakatvits, og når ravnen mister stemmen, må spilleren rope for den. B forklarer premisset i avistekst i første scene og gjentar fjæra som rører seg til det blir en måler.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd; så bukker han» gir Loke et øyeblikk der han skjønner hva han har gjort. «Vi var midt i et parti.» er varmere enn «Det er hans tur.», og «Stolen er varm ennå.» gjør savnet konkret."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "old",
+  "hvorfor": "A har den tørre, muntlige humoren og en slutt der ravnen faktisk snakker som seg selv («Han har lært et nytt ord. Typisk.»), og fjæra og ropet henger godt sammen med spillet underveis. B rammer hardere fordi ravnen slutter å rope, men A vinner på varme og vidd, selv om den forklarer litt mye (avisteksten, «Stolen er varm ennå», «Vær så god og sitt»).",
+  "bedre_i_den_andre": "B lar tapet synes i handling: «etter dette roper ravnen ikke lenger fra det første flagget på hver bane; fjæra ligger stille i beltet ditt» og «(ravnen åpner nebbet; det kommer ingenting; du kan trykke på én ting: Rop.)», der spilleren må rope «Vindr?» for den. Bedre er også «Han kom bare for parykken.», den stille bukken «han blir stående i bukket», «Det er hans tur.», og at avisteksten er flyttet til en liten plakat: «Betalt av en president som ikke fikk prisen.»"
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A lar meg trykke «Rop» selv når ravnen ikke får frem en lyd, og det merker til og med jeg som hopper over alt. B åpner med en avistekst jeg hadde klikket bort med en gang, og har slitne greier som «Stolen er varm ennå» og «Vi var midt i et parti».",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» svir mer mot Loke enn «Han kom bare for parykken.». «Han har lært et nytt ord. Typisk.» er også bedre, for det ene «Typisk» får ravnen til å høres ut som et ekte søsken."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A lar ravnen slutte å rope etter Bygdøy, så når nebbet åpner seg uten lyd til slutt og det er den mutte vikingen som må si «Vindr?», har spillet spart opp til øyeblikket og gir det til spilleren. B forklarer premisset i en tekstplakat før noe har skjedd og lar fjæra rykke litt mer for hver rune, en framdriftsmåler for oppstandelse som røper slutten og tar tyngden ut av dødsfallet.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» er konkret, kort og gir jakten puls, og «Vi var midt i et parti.» er sårere og morsommere enn «Det er hans tur.» Også at Loke «ser på sin egen hånd» før han bukker er bedre enn at han bare blir stående i bukket, for der ser vi at han skjønner hva han har gjort."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "I B slutter ravnen å rope, fjæra ligger stille, og til slutt må vikingen rope for den, så stillheten bygger mot noe og spilleren får gjøre det som teller. I A rører fjæra på seg bane for bane og røper at han kommer tilbake, og åpningsteksten forklarer en vits som B lar meg finne selv på en plakat.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» Og Lokes «Vær så god og sitt.» med svaret «Han kom ikke for din skyld.», som sårer mer enn parykkreplikken og gjør «Så han på meg?» sterkere. Også at Loke «ser på sin egen hånd» etter slaget."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A stoler på spilleren: ravnen slutter å rope, åpner nebbet uten lyd, og så er det den mutte vikingen som må si «Vindr?», mens B lar ravnen rope selv og røper oppstandelsen på forhånd med en fjær som rører mer og mer på seg. «Jeg har holdt av en plass» / «Han kom bare for parykken» er dessuten både morsommere og grusommere enn Bs «Vær så god og sitt» / «Han kom ikke for din skyld», og det gir Loke en ordentlig grunn til å slå.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» er en fin, muntlig replikk som gir jakten nerve, og at Loke etter slaget «ser på sin egen hånd» før han bukker, gjør ham til mer enn en skurk. «Vi var midt i et parti.» er også bedre sorg enn As «Det er hans tur.», fordi den er sur og hverdagslig på samme tid."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "I B slutter ravnen å rope, og til slutt er det jeg som må trykke Rop, så vikingen som bare har sagt «Hm?» hele spillet plutselig betyr noe. A åpner med en tekstplakat jeg ville hoppet over, og fjæra som rører mer og mer på seg for hver rune er en slitt framdriftsmåler som røper at han våkner igjen.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» svir mer enn parykkreplikken i B, og gjør at «Så han på meg?» treffer hardere senere. «Stolen er varm ennå.» og «han ser på sin egen hånd» savner jeg også, og «Typisk.» etter «Han har lært et nytt ord.» er morsommere enn uten."
+ }
+]

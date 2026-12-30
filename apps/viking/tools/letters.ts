@@ -122,11 +122,13 @@ const lines = [
   "The quick brown fox jumps over the lazy dog.",
   "Vår sære Zulu fra badeøya spilte jo whist og quickstep i min taxi.",
   "Østensjøvannet · Bjørvika · Rådhuset · Kværnertoppen",
+  // The raven's Old Norse (order 147).
+  "Vindr. Váfuðr. Bróðir minn. Hviðuðr! Æpir! Ð",
   "1:23.4  0:07.9  12:00.0  ×3  ↑ Gå inn  ↓ Skjold  «Hei!» (50%)"
 ];
 for (const s of [1, 2, 4]) {
   for (const [n, t] of lines.entries()) {
-    if (s === 4 && n > 2) continue;
+    if (s === 4 && n > 3) continue;
     const night = n % 2 === 1;
     const w = (width(t) + 8) * s;
     if (w > W - 24) continue;

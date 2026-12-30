@@ -56,6 +56,8 @@ describe("the face keeps its lines", () => {
     want("ø", X_TOP - 1, BASELINE + 1);
     want("å", 0, BASELINE);
     expect(bad).toEqual([]);
+    // The raven's own tongue has every letter it needs (order 147).
+    for (const w of ["Vindr.", "Váfuðr.", "Bróðir minn.", "Hviðuðr!", "Æpir!", "Ð"]) expect([...w].filter((c) => !writes(c))).toEqual([]);
   });
 
   test("every glyph is inside its box, at least a pixel wide, and no two are the same", () => {
@@ -75,7 +77,7 @@ describe("the face keeps its lines", () => {
 
 describe("letters a reader could take for one another are told apart", () => {
   test("I l 1, O 0, o ø, a å, A Å, O Ø each differ by three pixels or more, each by a mark of its own", () => {
-    const pairs = ["Il", "I1", "l1", "O0", "oø", "aå", "AÅ", "OØ", "o0", "Oo", "il", "rn", "cl", ",.", ":;", "ÆA", "æa", "0D", "8B", "5S", "2Z"];
+    const pairs = ["Il", "I1", "l1", "O0", "oø", "aå", "AÅ", "OØ", "o0", "Oo", "il", "rn", "cl", ",.", ":;", "ÆA", "æa", "0D", "8B", "5S", "2Z", "ðd", "ðo", "ðó", "ÐD"];
     const close = pairs.filter((p) => apart(p[0], p[1]) < 3).map((p) => `${p}: ${apart(p[0], p[1])}`);
     expect(close).toEqual([]);
     // The ones the order names. I has a bar over and under its stem; l a foot to the right and nothing over; 1 a flag and a foot.

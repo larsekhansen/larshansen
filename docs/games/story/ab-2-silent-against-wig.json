@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "«Hø'g mhe'» er «Følg med» sagt med parykken i nebbet: fuglen er på sitt dummeste og mest triumferende sekundet før hånda kommer, og den samme replikken som åpnet spillet, blir de siste ordene hans uten at noen trekker fiolinen. Det gir latter og tap i ett slag, og det gjør «Alltid «følg med»» ved gravsteinen mye tyngre enn i A.",
+  "bedre_i_den_andre": "A har et renere stup inn i døden: «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke) (Lokes hånd i hvit hanske; den fyller hele ruta)». Blikket uten ord er uhyggeligere, og ingen risikerer å lese «Hø'g mhe'» som tastefeil eller tullespråk og falle ut akkurat når det gjelder."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Bare «Hø'g mhe'» skiller dem: «Følg med» med parykken i nebbet er dumt og fint på én gang, rett før hånda kommer. Da dør han midt i sin egen vits, og «Alltid «følg med»» på gravsteinen treffer hardere.",
+  "bedre_i_den_andre": "B lar blikket stå alene: «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke», og så rett til «Lokes hånd i hvit hanske; den fyller hele ruta». Stillheten er strammere, og ingen trenger å tyde grøtete tale."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Det eneste som skiller dem, er «Hø'g mhe'», et «Følg med» sagt med parykken i nebbet, og det gjør hans siste øyeblikk dumt, stolt og helt hans, rett før hånden kommer. Replikken henter opp både natta over byen og veggen i Akershus, så ravnen mister en vi kjenner stemmen til, og ikke bare en svart fugl.",
+  "bedre_i_den_andre": "A lar blikket gjøre jobben alene: «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke», og så rett til «Lokes hånd i hvit hanske; den fyller hele ruta». Det er strammere og mer uhyggelig, og ingen blir sittende og stave seg gjennom «Hø'g mhe'» midt i det farligste øyeblikket."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Eneste forskjellen er «Hø'g mhe'», som er «Følg med» sagt med parykken i nebbet. Da skjønner jeg at han tror han har en smart plan rett før han går i veggen, så det blir både morsommere og verre når han ligger der.",
+  "bedre_i_den_andre": "B slipper en linje som kan se ut som tullelyd eller en skrivefeil hvis man bare skumleser. Der går det rett fra «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke» til «Lokes hånd i hvit hanske; den fyller hele ruta», og det stille kuttet er strammere."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Den eneste forskjellen er replikken «Hø'g mhe'.», altså «Følg med» med parykken i nebbet, og den gjør at fuglen dør midt i sin egen spøk, så latteren sitter fortsatt i halsen når hansken fyller ruta. Replikken binder også åpningen til ravnens «Alltid «følg med»» på gravsteinen, og selv om slagordet som siste ord er et kjent grep, redder det fulle nebbet det fra å bli høytidelig.",
+  "bedre_i_den_andre": "B er stillere og brattere: den går rett fra «ser på ravnen, ikke på Loke» til «Lokes hånd i hvit hanske; den fyller hele ruta», uten en vits som varsler slaget. Blikket mellom brødrene får stå alene, og B slipper også risikoen for at spilleren ikke skjønner hva den grøtete replikken betyr."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Alt er likt bortsett fra én replikk: «Hø'g mhe'.», altså «Følg med» med parykken i nebbet. Den er morsom, og så kommer hånden, så vitsen blir det siste han sier, og «Alltid 'følg med'» på gravsteinen gjør mer vondt.",
+  "bedre_i_den_andre": "Stillheten. I A går det rett fra «ser på ravnen, ikke på Loke» til «Lokes hånd i hvit hanske; den fyller hele ruta», og blikket får stå alene uten en replikk som må tydes."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Utkastene er like bortsett fra én replikk: i A sier broren «Hø'g mhe'.» med parykken i nebbet, altså «Følg med», rett før hånda kommer. Det er en god spøk som også blir hans siste ord, så latteren sitter ennå i halsen når han dør, og ravnens «Alltid «følg med»» på gravsteinen får noe ferskt å svare på.",
+  "bedre_i_den_andre": "B er strammere og stoler på blikket: «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke» går rett over i «Lokes hånd i hvit hanske; den fyller hele ruta». Slaget kommer brått og uten forvarsel, og spilleren slipper å stoppe opp for å tyde «Hø'g mhe'», som er litt kronglete å lese."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Eneste forskjell er at fuglen i B sier «Hø'g mhe'.» med parykken i nebbet, altså «Følg med» med munnen full, og det er både morsomt og det siste han sier før hånda kommer. Da treffer det hardere når han ligger på plankene, og «Alltid «følg med»» på gravsteinen svir mer fordi jeg nettopp hørte ham si det.",
+  "bedre_i_den_andre": "A er helt stille fra «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke» og rett til «Lokes hånd i hvit hanske; den fyller hele ruta». Det er renere og bråere, og jeg slipper å tyde «Hø'g mhe'.», som jeg fort kunne ha klikket forbi uten å skjønne."
+ }
+]

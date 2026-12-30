@@ -1,0 +1,441 @@
+{
+ "goal": {
+  "haiku 0": {
+   "hvem": "Broren sin, som ikke kom hjem i går.",
+   "oppgave": "Finne broren sin og hente ham hjem før Loke rører mer rot i byen."
+  },
+  "haiku 1": {
+   "hvem": "Broren sin, Vindr. Han kom ikke hjem i går, og ravnen roper etter ham ved hvert flagg.",
+   "oppgave": "Følg ravnen fra flagg til flagg og finn broren hennes før Loke får ham med seg."
+  },
+  "haiku 2": {
+   "hvem": "Ravnens bror, som ikke kom hjem i går og som ravnen tror har blitt med Loke.",
+   "oppgave": "Du skal følge ravnen fra flagg til flagg i byen og hjelpe den med å finne og hente broren tilbake før Loke får ham med seg."
+  },
+  "sonnet 3": {
+   "hvem": "Broren sin, som ikke kom hjem i går, sannsynligvis fuglen som la hodet på skakke mot neonlysene og stupte (ja, enda et snakkende dyr, men denne gangen biter det faktisk litt).",
+   "oppgave": "Du skal følge ravnen fra flagg til flagg gjennom Oslo og hjelpe ham å hente hjem broren, med Loke og parykken hans som det åpenbare sporet."
+  },
+  "sonnet 4": {
+   "hvem": "Broren sin. Han kom ikke hjem i går. Hun sier Loke er noe broren elsker, så jeg tror hun håper å finne ham der Loke er.",
+   "oppgave": "Følge ravnen fra flagg til flagg gjennom Oslo og hjelpe den å finne broren, som antagelig har hengt seg på Lokes moro."
+  },
+  "sonnet 5": {
+   "hvem": "Broren sin. Han er en ravn som ikke kom hjem i går, og siden Loke er i byen og broren elsker sånt, er han trolig et sted der Loke driver og herjer.",
+   "oppgave": "Som viking følger du ravnen fra flagg til flagg gjennom Oslo for å finne og hente hjem broren hans, som sannsynligvis har blitt med på Lokes påfunn."
+  },
+  "opus 6": {
+   "hvem": "Broren sin, den andre ravnen fra brettspillet. Han stupte ned mot neonlysene og kom aldri hjem. Han heter nok Vindr, siden det er det ravnen roper fra det første flagget på hver bane.",
+   "oppgave": "Du er vikingen som følger ravnen fra flagg til flagg gjennom Oslo, på sporet av Loke, for å finne broren og få ham med hjem."
+  },
+  "opus 7": {
+   "hvem": "Broren sin, den andre ravnen som stupte ned mot neonlysene i starten og ikke kom hjem. Han heter nok Vindr, siden det er det ravnen roper på hver bane.",
+   "oppgave": "Jeg skal løpe gjennom Oslo som viking, følge ravnen fra flagg til flagg og finne broren hans, som sikkert har stukket av etter Loke og glitteret."
+  }
+ },
+ "death, twice": [
+  {
+   "haiku 0": {
+    "skjedde": "Loke drepte den andre fuglen og stilte seg i en bukk med liket i armen som en bukett. Ravnen mistet broren sin, og det eneste som var igjen var stolene, runen og lysene i byen.",
+    "død": "ja",
+    "nebbet": "Følg med.",
+    "parykken": "Jeg smilte litt, men bare fordi fuglen så helt uskyldig ut i parykken. Smilet var borte da fuglen så på ravnen og ikke på Loke. Da neste bilde kom med liket, var det ødelagt, og det gjorde det verre å se.",
+    "skriket": "Kaldt. Det var ikke et skrik jeg kjente igjen, det var et stille stopp.",
+    "videre": "Ravnen tar Loke. Vindr kommer tilbake, og denne gangen svarer noen.",
+    "kjent": "Ja: den lure gudsfiguren som leker med alle, og den som dør fordi han var for klok. Det er gammelt norrønt stoff, og det har jeg sett mange ganger før."
+   },
+   "haiku 1": {
+    "skjedde": "Fuglen med parykken døde på plankene, og Loke bukket med den døde fuglen i armen som om den var en blomsterbukett. Ravnen ropte «Bróðir minn», og ingen klappet.",
+    "død": "ja",
+    "nebbet": "Følg med.",
+    "parykken": "Litt, på «han kom bare for parykken». Smilet var borte før neste bilde, og det hjalp ikke, men det ødela heller ikke noe.",
+    "skriket": "Kvalmende stille.",
+    "videre": "Ravnen gir seg ikke. Den henter Loke, eller hevner seg, og runen og lysene i byen tyder på at verden går videre som før, uten at det hjelper.",
+    "kjent": "nei"
+   },
+   "haiku 2": {
+    "skjedde": "Den andre fuglen ble lurt inn i Lokes spill, og den døde på plankene før den rakk å si ferdig det den ville si. Loke bukket med den døde fuglen i armen som en bukett, mens ravnen ropte «Bróðir minn» uten svar.",
+    "død": "ja",
+    "nebbet": "Følg med.",
+    "parykken": "Nei, jeg smilte ikke. Det var ingen spøk der, og ingenting av det smilet var igjen da neste bilde kom.",
+    "skriket": "Tungt og kaldt.",
+    "videre": "Ravnen vil hevne broren, og Loke vil gjøre hver bane til et spill. Om ravnen klarer å vinne, står ikke fast ennå.",
+    "kjent": "Ja. Loke som listig narr, ravnen som følger en slektning, en fugl som dør som offer, og Odins navn som kodeord. Det er gammel nordisk myte, bare pakket inn i nytt."
+   },
+   "sonnet 3": {
+    "skjedde": "Den andre fuglen nappet parykken av Loke og ertet ham foran broren, og Loke slo ham i hjel med en hanskekledd neve. Så tok Loke på seg parykken igjen og bukket med liket som en bukett uten å få applaus, mens du gikk videre, tok runen og så lysene tennes uten at det hjalp på noe.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Han sier det med munnen full av parykk, så det blir «Fø'gh mhe'».",
+    "parykken": "Ja, jeg smilte, motvillig. Smilet satt fortsatt da hånda fylte ruta, og det hjalp: jeg satt og lo da slaget kom, så det traff hardere. Det er det ikke mange billige dødsfall som klarer.",
+    "skriket": "Kvalmt stille.",
+    "videre": "Ravnen nekter å godta det og drar etter turneen til Bergen, med deg på slep. Loke har neppe fått nok av scenen, og jeg gjetter at ravnen må rope «Vindr» mange ganger uten svar før han slutter. Vekker dere broren til live igjen, gir jeg opp spillet.",
+    "kjent": "Snakkende fugler, ja, og en død som skal gi helten noe å hevne. Skurken som forfengelig teaterdirektør er også godt brukt. Men «Følg med», som først er et varsel, så en vits om veggen og til slutt de siste ordene hans, har jeg ikke sett meg lei på."
+   },
+   "sonnet 4": {
+    "skjedde": "Den andre fuglen tok parykken fra Loke og satt og ertet med den, mens han så på broren sin i stedet for å passe på Loke, og Loke slo ham i hjel. Så tok Loke parykken tilbake og bukket med liket i armen, og ravnen sto igjen med et rop ingen svarer på.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Han får det ikke til ordentlig fordi nebbet er fullt av parykk.",
+    "parykken": "Ja, jeg smilte. Litt av smilet hang igjen på «Fø'gh mhe'», og så kom hånda. Det hjalp: jeg satt og koste meg akkurat da det skjedde, og sånn er det ofte. Men parykken tilbake på skakke, og bukket, gjorde meg mest forbanna.",
+    "skriket": "Kjente det.",
+    "videre": "Loke drar til Bergen, og ravnen blir med, ikke for moro denne gangen. Jeg tror den fortsetter å rope «Vindr!» fra første flagget lenge etter at den vet bedre. Jeg håper spillet lar den gjøre det uten å finne på et mirakel som gir ham broren tilbake.",
+    "kjent": "Litt. Et stort «NEI» over himmelen har jeg sett før, og det trengs ikke når ravnen allerede holder seg for ørene med lukket nebb. «Han døde mens han gjorde det han alltid sa du skulle passe på» ser man også komme når «Følg med» er sagt så tydelig. Stolene og fjæra satt derimot."
+   },
+   "sonnet 5": {
+    "skjedde": "Den andre fuglen, broren, rappet parykken til Loke og satt og ertet ravnen med den, og så slo Loke ham i hjel med hånda. Loke tok parykken tilbake og bukket med liket i armen for et publikum som ikke fantes, mens ravnen mistet broren sin og vinden stilnet.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Det er det samme han sa i åpningen og før han fløy i festningsveggen, bare grøtete fordi nebbet er fullt av parykk.",
+    "parykken": "Ja, jeg smilte, særlig fordi han så på ravnen og ikke på Loke: han gjorde det for broren sin. Smilet satt igjen da hånda kom, og det hjalp, for det gjorde slaget mye verre. «Følg med» rett før han selv ikke så hånda er det beste dere har.",
+    "skriket": "Uventet morsomt. (Munch-vits.)",
+    "videre": "Ravnen og vikingen drar etter turneen til Bergen for å ta Loke. Jeg tipper ravnen slutter å vente på flaggene eller fortsetter å rope «Vindr» uten svar, og at «Váfuðr» kommer tilbake én gang til når det virkelig svir, kanskje via fjæra eller runene. Håper dere ikke vekker broren til live, for da er hele slutten kastet bort.",
+    "kjent": "Litt. NEI skrevet over hele himmelen er det jeg har sett for mange ganger, og stillheten med nebb mot nebb og vingene for ørene sier det allerede bedre. Den tomme stolen og fjæra som blir liggende er også kjente grep, men de er fortjent her."
+   },
+   "opus 6": {
+    "skjedde": "Den andre fuglen nappet parykken av Loke for å få broren til å le, og Loke, som ikke tålte å bli ledd av, drepte ham med én hånd. Så tok han på seg parykken igjen og bukket med liket som bukett, mens vinden døde og ingen klappet.",
+    "død": "ja",
+    "nebbet": "Følg med.",
+    "parykken": "Ja, jeg smilte, mest av at han sier de store ordene sine med munnen full av hår og ser på broren, ikke på Loke. Litt av smilet hang igjen da hansken fylte ruta, og det hjalp: Jeg ventet en slapstick-lusing og fikk et drap. Det skjeve bukket etterpå virker av samme grunn.",
+    "skriket": "Lydløst, vondt",
+    "videre": "Ravnen slutter å rope «Vindr!», eller roper uten å lytte, og det er verre. De følger turnéplakaten til Bergen etter Loke, og vikingen må endelig si noe annet enn «Hm?». Jeg tror fuglen så dette trekket komme og ofret seg som kongen på brettet, og at flaskekorkene er partiet ravnen må spille ferdig. Vinden kommer nok tilbake til slutt, kanskje med et svar.",
+    "kjent": "Ja. Den elskede broren som dør for å gi helten et motiv, og den sårede klovneskurken med Jokeren i slekta. Skrik-himmelen på Ekeberg er også et opplagt Oslo-kort, men den blir betalt tilbake når Lokes tulleskrik blir ravnens ekte. Vinden som stopper og løvet som faller rett ned, har jeg ikke sett for mange ganger."
+   },
+   "opus 7": {
+    "skjedde": "Broren nappet parykken av Loke og viste ham fram som en tynnhåret liten fyr, og Loke drepte ham for det med én hånd. Så tok Loke parykken på igjen og bukket med den døde fuglen som en bukett, mens ingen klappet og vinden ble borte.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Han sier det med nebbet fullt av parykk, og det er det samme han sa før han stupte i starten.",
+    "parykken": "Ja, jeg smilte, særlig fordi han ser på ravnen og ikke på Loke, som om han viser seg fram for broren sin. Litt av smilet hang igjen da hansken kom, og det hjalp, for da rakk jeg ikke å verge meg.",
+    "skriket": "Vondt, stumt",
+    "videre": "Loke drar videre til Bergen og de andre byene på plakaten, og ravnen og vikingen følger etter, nå for hevn og ikke for å hente noen. Jeg tipper ravnen fortsatt roper «Vindr!» på hver bane, og at det blir tungt å høre på. Kanskje kommer vinden eller broren tilbake på et vis helt til slutt, siden fjæra ble liggende så tydelig.",
+    "kjent": "Ja, at en bror eller venn dør for at helten skal få en grunn til å jage skurken, det har jeg sett mange ganger. Skurken som er en blid showmann er også brukt mye. Men bukket uten applaus og løvet som faller rett ned hadde jeg ikke sett før."
+   }
+  },
+  {
+   "haiku 0": {
+    "skjedde": "Den andre fuglen, broren til ravnen, dør på plankene etter at Loke har stått med hånda si over ruta. Loke bukker med den døde fuglen i armen, og ravnen sier bare «Bróðir minn».",
+    "død": "ja",
+    "nebbet": "Følg med.",
+    "parykken": "Nei, jeg smilte ikke. Jeg hang mest fast i at Loke bare brukte parykken som en kulisse, og det ble ikke noe smil igjen som ødela eller hjalp.",
+    "skriket": "Ubehagelig, og det var nok meningen. Nei-et over hele himmelen gjorde at jeg ville bort derfra.",
+    "videre": "Ravnen kommer etter Loke. Jeg tror spillet handler om hevn, og om at ravnen må finne ut hva som egentlig skjedde med broren sin.",
+    "kjent": "Ja, litt. Ravn-brødre og Loke som lurer alle er jo fra norrøne myter, så det føles kjent, men selve historien her er ny for meg."
+   },
+   "haiku 1": {
+    "skjedde": "Fuglen med parykken blir drept, og Loke bukker med den døde fuglen i armen som en bukett. Ravnen mister broren sin, og bildet ender med en svart fjær ved stolen.",
+    "død": "ja",
+    "nebbet": "Følg med.",
+    "parykken": "Nei, jeg smilte ikke. Det var ikke morsomt, og jeg tror ikke det var meningen heller. Han var ute av stand til å le, med nebbet fullt av parykk og alt.",
+    "skriket": "Ubehagelig, og litt for mye. Det gjorde vondt å høre.",
+    "videre": "Ravnen tar hevn, eller prøver det. Loke blir en brikke i noe større, og lysene i byen blir værende tente som en slags minnesmerke.",
+    "kjent": "Ja: Loke som lurer og spiller med, ravner som er brødre, og en bror som dør for en sak. Det er gammel nordisk mytologi, og det har blitt fortalt mange ganger før."
+   },
+   "haiku 2": {
+    "skjedde": "Den andre fuglen, den med parykken i nebbet, dør på plankene mens Loke står og ser på. Loke bukker med den døde fuglen i armen som om det var en bukett, og ingen klapper.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Det kommer ut dempet, nesten uforståelig, fordi parykken er i nebbet: «Fø'gh mhe'».",
+    "parykken": "Nei, jeg smilte ikke. Det var en morsom side ved bildet, en fugl som sitter med parykken i nebbet, men da stoppet det. Jeg husker ikke å ha hatt noe smil igjen i neste bilde.",
+    "skriket": "Ubehagelig, og bevisst. Skrikingen på Ekeberg føles som en for lang spøk.",
+    "videre": "Ravnen vil hevne broren, eller prøve å få ham tilbake med runen og vinden. Jeg tror det blir en prøve på å gjøre om det som skjedde, og at det koster.",
+    "kjent": "Ja. Huginn og Munin, ravnene til Odin, og Loke som lurer og leker seg. Vindr og Váfuðr er Odins navn. Og den klassiske historien om den kloke som gjør en arrogant feil, som ikke ser at han blir fanget i sitt eget spill."
+   },
+   "sonnet 3": {
+    "skjedde": "Broren, som nettopp hadde nappet parykken av Loke og fortsatt sa «følg med» med nebbet fullt, ble drept av Lokes hånd. Ravnen skrek uten lyd, Loke tok på seg parykken igjen og bukket med den døde fuglen i armen uten å få applaus.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Det er det samme han sa ved brettet før han stupte, bare med munnen full av parykk.",
+    "parykken": "Ja, jeg smilte, motvillig. Noe av smilet satt igjen da hånda kom, og det hjalp: det gjorde slaget verre, og parykken skjevt på Loke etterpå er ekkelt på riktig måte.",
+    "skriket": "Munch, dessverre.",
+    "videre": "Ravnen mister vinden, i hvert fall en stund, og dere følger etter Loke til Bergen med runen og to tomme stoler i bagasjen. Jeg håper inderlig at broren ikke våkner igjen, for da er alt dette verdt ingenting.",
+    "kjent": "Ja. Snakkende fugler, den lure som dør midt i sin egen spøk, og Skriket så snart noen i Oslo har det vondt. Men fjæra og løvet som faller rett ned klarer seg fint uten hjelp, og dødsfallet var ikke billig, noe som irriterer meg."
+   },
+   "sonnet 4": {
+    "skjedde": "Loke slo i hjel broren til ravnen fordi broren satt med parykken og Loke ble gjort til latter. Etterpå satte Loke på seg parykken og bukket med den døde fuglen i armen, mens ravnen satt igjen uten noe svar.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Det kommer ut som «Fø'gh mhe'» fordi han har munnen full av parykk.",
+    "parykken": "Ja, jeg smilte, han satt der så fornøyd og så på broren sin og ga blaffen i Loke. Da hånda fylte ruta, satt smilet fortsatt i, og jeg fikk vondt av å ha det. Det hjalp, for sånn er det: man ler, og så er det for sent. Men «Fø'gh mhe'» er på grensen. Jeg måtte lese det to ganger, og stopper man for å tyde det, mister man litt av slaget.",
+    "skriket": "Kjente igjen. Stumt.",
+    "videre": "Ravnen drar etter turneen til Bergen, ikke for parykken denne gangen. Han roper «Vindr!» fra første flagg av gammel vane, og jeg tror ingen svarer på lenge. Kanskje må vikingen til slutt prøve, han som bare har sagt «Hm?».",
+    "kjent": "Litt. Replikken som kommer igjen rett før noen dør, og fjæra som blir liggende, har jeg sett før. Loke som forfengelig skurk også. Men stolene, ropet og svaret, og at løvet faller rett ned, har jeg ikke sett for mange ganger."
+   },
+   "sonnet 5": {
+    "skjedde": "Den andre fuglen nappet parykken av Loke for å få ravnen til å følge med, og Loke, ydmyket med sitt eget tynne hår, slo ham i hjel. Så tok Loke parykken på igjen og bukket med liket i armen som en bukett, mens ravnen sto igjen uten svar og du plukket opp runen.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Det samme han sa ved brettet helt i starten, bare grøtete fordi nebbet er fullt av parykk.",
+    "parykken": "Ja, jeg smilte, og litt av smilet satt igjen da hånda kom. Det hjalp, for jeg rakk å tro at de hadde vunnet, og da gjorde slaget vondere.",
+    "skriket": "Morsomt, påtatt",
+    "videre": "Ravnen blir med til Bergen, men roper kanskje ikke «Vindr» lenger, eller roper og venter likevel. Jeg tror dere jakter på Loke for å få broren tilbake, og at trekket med kongen ytterst på brettet viser seg å bety at han så dette komme.",
+    "kjent": "Litt. Det store «NEI» over himmelen har jeg sett mange ganger, og det er svakere enn det stille nebbet og fjæra rett rundt. Makkeren som dør rett etter en vits er også kjent, men her sitter det fordi ropet og svaret er bygd opp så godt."
+   },
+   "opus 6": {
+    "skjedde": "Den andre fuglen nappet parykken av Loke for å få broren til å le, og Loke drepte ham for det med én hånd. Så bukket Loke med liket som en bukett, ingen klappet, og vinden døde sammen med fuglen.",
+    "død": "ja",
+    "nebbet": "Følg med.",
+    "parykken": "Ja, det er den beste vitsen i spillet: han sier de store ordene sine med munnen full av hår, og han ser på broren, ikke på Loke. Litt av smilet hang igjen da hansken kom, og det hjalp, for da rakk jeg å føle meg medskyldig. Uten vitsen hadde det bare vært et trist dødsfall.",
+    "skriket": "Kvelende stille",
+    "videre": "Loke drar på turné til Bergen, og dere følger etter, nå for å ta ham og ikke for å hente noen. Ravnen roper nok «Vindr!» på neste bane også, av vane, og det blir vondt. Jeg tror «Følg med» viser seg å være et trekk han hadde planlagt, og at vinden kommer tilbake til slutt. Fuglen selv bør holde seg død, ellers har dere jukset.",
+    "kjent": "Ja. Broren som dør for å gi helten et motiv, og den krenkede klovnen som dreper når noen ler av ham, der er Jokeren innom. Presidenten uten fredspris er også en vits jeg har hørt for mange ganger. Men vinden som stopper og løvet som faller rett ned, har jeg ikke sett før, og det er det jeg kommer til å huske."
+   },
+   "opus 7": {
+    "skjedde": "Broren nappet parykken av Loke og satte seg på rekkverket med den for å få ravnen til å le, og da slo Loke ham i hjel med hånda. Så bukket Loke med den døde fuglen som en bukett, uten at noen klappet, og jeg sto igjen med en fjær og vind som har sluttet å blåse.",
+    "død": "ja",
+    "nebbet": "«Følg med.» Bare at han har munnen full av parykk.",
+    "parykken": "Ja, jeg smilte, særlig fordi han så på ravnen og ikke på Loke. Litt av smilet hang igjen da hånda kom, og det hjalp, for da kjentes det som om jeg også hadde blitt tatt på senga. Det sved mer enn om det hadde vært trist hele veien.",
+    "skriket": "Helt stumt",
+    "videre": "Jeg tror ravnen og vikingen drar etter Loke til Bergen og videre på turnéruta, og at det nå handler om hevn mer enn om å hente noen. Ravnen kommer nok til å rope «Vindr» igjen uten å få svar, og jeg håper vinden kommer tilbake til slutt. Jeg er ikke sikker på om broren gjør det.",
+    "kjent": "Ja, at broren dør for at helten skal få en grunn til å jage skurken, det har jeg sett mange ganger. Skurken som er en sprø showmann er også ganske brukt, litt Jokeren. Men parykken i nebbet og bukkingen uten applaus har jeg ikke sett før."
+   }
+  }
+ ],
+ "turn, twice": [
+  {
+   "haiku 0": {
+    "morsomt": 2,
+    "falsk": "nei",
+    "hvorfor": "Siste bane er mørk og stemningsfull, men den er ikke morsom, og skriket på Ekeberg blir ikke falskt av at Loke er død igjen.",
+    "nå": "Hopper rett videre til neste bane for å finne ut hva som skjer med Loke, for nå vil jeg vite mer!"
+   },
+   "haiku 1": {
+    "morsomt": 5,
+    "falsk": "litt",
+    "hvorfor": "Det er mørkt og ganske vakkert, og ravnen er sjarmerende, men det er fortsatt mye «Hm?» og gåter uten svar, og jeg vet ikke om skriket på Ekeberg var ekte eller bare en lureri.",
+    "nå": "Jeg tar siste stopp, legger fra meg mobilen og tenker mest på hva jeg skal kjøpe til middag."
+   },
+   "haiku 2": {
+    "morsomt": 3,
+    "falsk": "litt",
+    "hvorfor": "Siste scene er mørk og lite morsom, med noen tørre replikker, og den antyder at ekoet på Ekeberg kanskje ikke var brorens stemme, men det blir ikke helt klart.",
+    "nå": "Jeg ville tatt fjæra, fulgt ravnen mot Loke og funnet ut hva som egentlig svarte på Ekeberg."
+   },
+   "sonnet 3": {
+    "morsomt": 6,
+    "falsk": "nei",
+    "hvorfor": "Skriket holder fordi fjæra fortsatt ligger der og ravnen dytter den fast, så vitsen om en bror som dør «igjen» og hater å vente er en sliten storebrors måte å sørge og ta seg sammen på, ikke en latterlig avblåsing av dødsfallet, selv om løftet om at han kan hentes unektelig tar litt av brodden.",
+    "nå": "Jeg spiller neste bane, motvillig, for snakkende fugler har jeg egentlig fått nok av, men denne vil jeg se hentet."
+   },
+   "sonnet 4": {
+    "morsomt": 6,
+    "falsk": "nei",
+    "hvorfor": "Det tørre gnålet er sånn man snakker når man er glad i noen og forbanna på dem på én gang, og «det er jeg som husker» viser at det koster like mye hver gang, selv om «Igjen» et lite øyeblikk får det til å høres ut som døden ikke teller her.",
+    "nå": "Jeg blir med ravnen og henter ham, for jeg ville gått mye lenger enn til Bergen om det hadde vært mulig å hente min."
+   },
+   "sonnet 5": {
+    "morsomt": 6,
+    "falsk": "nei",
+    "hvorfor": "Jeg leser «skriket» som ravnens NEI (ikke Lokes tulleskrik), og det holder fordi «igjen» viser en lei og kjærlig storebror-krangel, mens «Nå har Loke ham» gjør at denne døden fortsatt står på spill, selv om «han er død igjen» er nær ved å punktere sorgen litt for tidlig.",
+    "nå": "Ingenting mer enn å gi deg svaret, men som spiller ville jeg løpt rett videre etter ravnen, for «Han hater å vente» er en god krok."
+   },
+   "opus 6": {
+    "morsomt": 6,
+    "falsk": "litt",
+    "hvorfor": "«Igjen» og «Han hater å vente» er morsomme fordi ravnen skjeller for å slippe å sørge, og fjæra i beltet viser at det fortsatt gjør vondt, men når døden viser seg å være noe som skjer støtt, krymper det store NEI-et på himmelen litt, helt til «Nå har Loke ham» forklarer hvorfor det er verre denne gangen.",
+    "nå": "Følge etter ravnen, finne Loke og hente broren hjem før han glemmer enda mer."
+   },
+   "opus 7": {
+    "morsomt": 6,
+    "falsk": "litt",
+    "hvorfor": "At han har dødd før og bare må hentes, tar litt av tyngden fra det store NEI-et, men det reddes av at det er ravnen som må huske og bære hver gang, og av at Loke har ham nå, så det ikke er som før.",
+    "nå": "Bli med ravnen og finne Loke, for jeg vil ha igjen broren og se om han faktisk husker noe denne gangen."
+   }
+  },
+  {
+   "haiku 0": {
+    "morsomt": 2,
+    "falsk": "litt",
+    "hvorfor": "Den er mørk og trist, fuglen dør, og Loke bukker med liket som en bukett, så det er ingen spøk, men skriket på Ekeberg var jo for moro skyld, så det sitter litt igjen.",
+    "nå": "Lukker appen og hopper videre til neste spill, men tar nok en titt tilbake for å se om Loke faktisk får snakke til slutt."
+   },
+   "haiku 1": {
+    "morsomt": 3,
+    "falsk": "litt",
+    "hvorfor": "Siste scene er mørk og lite morsom, og den gjør Loke til en som dør og kommer tilbake om og om igjen, så skriket på Ekeberg kan ha vært en fake, men scenen sier det ikke klart.",
+    "nå": "Går av på neste stopp og spiller neste bane, for jeg har bare ti minutter og vil gjerne vite hva som skjer med fuglen."
+   },
+   "haiku 2": {
+    "morsomt": 2,
+    "falsk": "nei",
+    "hvorfor": "Scenen er mørk og lite morsom, men den gjør ikke skriket på Ekeberg til løgn, bare til noe mørkere lek.",
+    "nå": "Jeg ville spilt ferdig og sagt rett ut til utvikleren at slutten er sterk, men at fugledialogen i bane 10 er for pyntet."
+   },
+   "sonnet 3": {
+    "morsomt": 7,
+    "falsk": "litt",
+    "hvorfor": "«Igjen» gjør døden til en uvane og tapper litt av det NEI-et i etterkant, men den sure omsorgen, med fjæra han dytter på plass og at Loke har kroppen denne gangen, redder det fra å bli nok et billig dødsfall.",
+    "nå": "Spille neste bane, selv om jeg hadde sverget på at jeg var ferdig med snakkende fugler, for jeg vil se om spillet tør å la det koste noe å hente ham."
+   },
+   "sonnet 4": {
+    "morsomt": 6,
+    "falsk": "nei",
+    "hvorfor": "Sinnet på en bror som aldri hører etter er sorg det også, og «det er jeg som husker» viser at ravnen har båret ham før og likevel skrek NEI, selv om «død igjen» er farlig nær ved å gjøre døden billig og bare reddes av «Nå har Loke ham».",
+    "nå": "Jeg blir med ravnen og henter ham, men først blir jeg sittende litt med «Han hater å vente», for min bror får jeg ikke hentet."
+   },
+   "sonnet 5": {
+    "morsomt": 6,
+    "falsk": "nei",
+    "hvorfor": "Ravnen er den som husker, så skriket tåler at dette har skjedd før, og griningen leses som sorg i arbeidsklær, særlig når den stopper for å dytte fjæra bedre fast i beltet (selv om «Nå er han død igjen» er nær ved å gjøre døden billig).",
+    "nå": "Bli med ravnen og hente ham, for «Han hater å vente» er en god krok, og jeg vil vite hva det koster denne gangen."
+   },
+   "opus 6": {
+    "morsomt": 7,
+    "falsk": "litt",
+    "hvorfor": "«Nå er han død igjen» er skikkelig morsomt og irritasjonen er tydelig kjærlighet, men når døden er en vane, blir skriket litt billigere i ettertid, og det som redder det, «Nå har Loke ham», går nesten for fort forbi til at jeg skjønner at det er verre denne gangen.",
+    "nå": "Bli med ravnen, finne Loke og hente broren hjem, antakelig til Bergen først, siden det er neste by på turnéplakaten."
+   },
+   "opus 7": {
+    "morsomt": 6,
+    "falsk": "litt",
+    "hvorfor": "Når ravnen sier at han er død «igjen», mister NEI-skriket litt av tyngden, men det reddes av at det er ravnen som må huske og bære ham hver gang, og at Loke har tatt ham denne gangen.",
+    "nå": "Bli med ravnen, løpe videre og hente broren hos Loke, og så vil jeg se om fjæra i beltet skal brukes til noe."
+   }
+  }
+ ],
+ "end": {
+  "haiku 0": {
+   "hvorfor_døde": "Han så at partiet var tapt, sendte kongen ut på kanten og ville ikke vente på at Loke skulle vinne.",
+   "mente": "umulig å si, for ravnen vet det ikke selv",
+   "sikker": 5,
+   "andre": [
+    "Han falt, og stupet var en ulykke.",
+    "Loke dyttet ham, eller lokket ham ut.",
+    "Han gjorde det for å tvinge ravnen til å huske.",
+    "Han ble lurt av trekkene sine og så ikke veggen før den var der."
+   ],
+   "ravnen": "At den skylder seg selv det. Den sier «jeg kunne ha holdt nebbet» uten å si at den kunne ha stoppet ham.",
+   "nei": "Ravnen vil ikke si at det var viktig, for da må den erkjenne at broren betydde noe. «Nei» er et forsvar.",
+   "igjen": "Det hele gjentar seg. Samme parti, samme trekk, samme død, og ravnen husker det hver gang.",
+   "handler_om": "En ravn som ikke klarer å la broren sin dø, og som prøver å vinne et spill han allerede har tapt.",
+   "brettet": "Det er partiet de to brødrene spilte. Kongen havnet ute på kanten, og ravnen har satt opp det samme brettet igjen og igjen.",
+   "best": "Og hvem skulle ha hentet meg?",
+   "svakest": "Han sa at det var onsdag. Den er mer gåte enn svar, og den forklarer ingenting.",
+   "uklart": "Hvem Loke egentlig er i forhold til brødrene, hva Váfuðr og Hviðuðr betyr, og hvorfor kongen må stå ute på kanten."
+  },
+  "haiku 1": {
+   "hvorfor_døde": "Jeg tror han gikk ut til kanten, både på brettet og på Ekeberg, fordi han ville se hva som skjedde, og at Loke var en del av grunnen.",
+   "mente": "umulig å si, fordi han både flyr inn i ting som om han vil, og ellers hører man ingenting om hva han tenkte.",
+   "sikker": 4,
+   "andre": [
+    "Han stupte ved et uhell mens han lo og gjorde narr av ravnen.",
+    "Loke dyttet ham, eller fikk ham til å tro at han kunne komme seg unna.",
+    "Han var i et loop og ble drept, og døde gjentatte ganger uten at han husket det."
+   ],
+   "ravnen": "Den sier aldri rett ut at broren valgte å dø, og den sier heller ikke at han ikke gjorde det. Det den gjør i stedet er å gjenta «Vindr» og late som det ikke betyr noe.",
+   "nei": "Det betyr at ravnen ikke vil innrømme at det var viktig, og at den later som om det er mindre enn det egentlig er.",
+   "igjen": "Det betyr at dette har skjedd før, og at de er fanget i samme mønster, der broren dør og må hentes om og om igjen.",
+   "handler_om": "En ravn som ikke klarer å sørge over broren sin, mens den prøver å få ham tilbake fra døden og Loke.",
+   "brettet": "Det er et symbol på at broren tenker flere trekk framover og tar valg bevisst, og på at han gikk ut på kanten og ikke kom tilbake derfra.",
+   "best": "Ravnen: Det er jeg som husker.",
+   "svakest": "Loke: Jeg holdt av en plass. Den er for pen og forklarende, og den røper mer enn det som er bra for stemningen.",
+   "uklart": "Jeg skjønner ikke hvorfor Loke står og dør om og om igjen, eller hva «Váfuðr» og «Hviðuðr» egentlig gjør i historien."
+  },
+  "haiku 2": {
+   "hvorfor_døde": "Han valgte veggen, det ellevte trekket, og Loke var der for å trekke ut dramaet.",
+   "mente": "ja, sannsynligvis, fordi «Det ellevte er som regel en vegg» og «Følg med» peker mot et bevisst valg.",
+   "sikker": 5,
+   "andre": [
+    "Loke drepte ham, direkte eller ved å provosere ham.",
+    "Han ble såret i fallet og døde av det.",
+    "Han prøvde et trekk han kjente, og det kostet ham livet.",
+    "Det er en sjakkmetafor, og døden er bare et trekk i et spill han aldri vant."
+   ],
+   "ravnen": "At broren ikke bare døde, men at han selv bar ansvaret for å bli funnet og hentet. Ravnen skriver seg selv inn i historien som den som husker, og det avslører hvor mye den bryr seg.",
+   "nei": "Svaret er en løgn eller en avsløring. Det viktigste vil ravnen ikke innrømme, og «Nei» viser at det var viktig nok til å fornekte.",
+   "igjen": "Det er et spørsmål om gjentakelse: broren har gjort dette før, og det er ikke første gang. Det betyr også at historien går i sirkel, og at vikingen ser det først nå.",
+   "handler_om": "En ravn som husker alt, sørger over en bror som gang på gang velger å gå i døden, mens hun prøver å hente ham tilbake.",
+   "brettet": "Det er et sjakklignende spill der broren spiller ti trekk fremover. Kongen havner alltid ute ved kanten, og brettet blir et bilde på valg, tap og gjentakelse.",
+   "best": "Ravnen: Det ellevte er som regel en vegg.",
+   "svakest": "Ravnen: Han har lært et nytt ord. Typisk. Ordet «typisk» er for moderne og passer dårlig i en ellers tett, gammeldags stemme.",
+   "uklart": "Hva «Fø'gh mhe'» betyr, om Loke virkelig er skyld i døden, og hvorfor «Váfuðr» og «Hviðuðr» er forskjellige ord. Jeg skjønner heller ikke hvorfor broren tegnet seg ned i veggen."
+  },
+  "sonnet 3": {
+   "hvorfor_døde": "Jeg tror ravnen hånet Loke med parykkreplikken, og at broren nappet parykken for å få hånda på seg i stedet for på ravnen.",
+   "mente": "Umulig å si: gambit. Han tok risikoen med vilje, men regnet kanskje med å slippe unna.",
+   "sikker": 5,
+   "andre": [
+    "Han så rett og slett ikke hånda, fordi han så på ravnen.",
+    "Han prøvde kongetrekket sitt, «kanten er nok», i virkeligheten og bommet.",
+    "Han dør for moro skyld, slik han fløy i festningsmuren og stupte fra Holmenkollen.",
+    "Det hele er en lek for å få ravnen til å følge med, hente ham eller sette seg ned."
+   ],
+   "ravnen": "At han savner broren, er livredd for at han en dag ikke får ham tilbake, og tror det kan ha vært hans egen skyld. Alt pakkes inn som irritasjon.",
+   "nei": "Det betyr ja. Det var det viktigste som fantes, og derfor kan han ikke si det, særlig ikke mens broren hører på.",
+   "igjen": "Nytt parti, men også en ertende trussel om at broren kommer til å stupe, dø og måtte hentes en gang til.",
+   "handler_om": "Om å være den fornuftige i et søskenpar, som må huske og bære hjem den geniale idioten, gang etter gang.",
+   "brettet": "Det viste brorens trekk, kongen ut på kanten, før han gjorde det selv, holdt partiet åpent mens han var død, og ble til slutt stedet der noen endelig satte seg.",
+   "best": "Ravnen: Han hører dårlig når han er død.",
+   "svakest": "«Han sa at det var onsdag.» Det er påklistret sprøhet som vil virke dyp og morsom på én gang, og den svarer billig på spillets viktigste spørsmål.",
+   "uklart": "Hva «Funket det?» sikter til, hva runen er til, og hvorfor nettopp «Hviðuðr» vekker ham. Og så er det et snakkende dyr som dør billig og står opp igjen. Jeg hadde tenkt å hate det, og det gikk dessverre ikke."
+  },
+  "sonnet 4": {
+   "hvorfor_døde": "Jeg tror han prøvde det vågale trekket sitt, helt ut på kanten, og ville vinne over Loke eller bare følge med vinden, så han fløy rett i hånda fordi han så ti trekk fram og ikke det ellevte.",
+   "mente": "nei – lek",
+   "sikker": 6,
+   "andre": [
+    "Han ofret seg med vilje for å vise broren noe, siden han sa «følg med».",
+    "Han så ikke hånda (ravnen foreslår det selv).",
+    "Ravnens rop og svaret hans trakk ham ut i det åpne.",
+    "Det var bare onsdag: ingen grunn, sånn er han."
+   ],
+   "ravnen": "At han er redd og lei seg, og kanskje tror det var hans skyld fordi han ropte, og at han ikke orker å være den som alltid må bære broren hjem, men likevel ikke kan la være.",
+   "nei": "Det var viktig, men hun vil ikke si det, eller det viktige var ikke partiet eller trekket, bare at han kom tilbake.",
+   "igjen": "Den døde broren vil spille en gang til, og det betyr også at han kommer til å dø igjen, og at ravnen går med på det ved å sette korken på første rute.",
+   "handler_om": "Å elske en bror som stadig tar sjanser som dreper ham, og likevel hente ham, om og om igjen.",
+   "brettet": "Det viste forholdet mellom dem og hvordan broren døde (kongen ute på kanten), og til slutt var det stedet de fant tilbake til hverandre, selv med vikingen sittende oppå.",
+   "best": "Han hører dårlig når han er død.",
+   "svakest": "«Han ble forsiktig. Veldig hyggelig.» Poenget er fint, at hun husket ham feil, men «Veldig hyggelig» lyder som en kommentar om en nabo og gjør det uklart om det er ironi.",
+   "uklart": "«Fø'gh mhe'» skjønte jeg først da jeg leste det som «følg med» med nebbet fullt. Jeg skjønte heller ikke helt «Hviðuðr», hvorfor bare jotner sier «Æpir», eller hva runen gjør."
+  },
+  "sonnet 5": {
+   "hvorfor_døde": "Han nappet parykken rett etter at ravnen hadde avslørt at han bare kom for den, ikke for Loke, og en ydmyket Loke slo ham i hjel.",
+   "mente": "Nei – lek: han gjorde et vågalt trekk for publikum (broren sin) og regnet vel med at det skulle gå bra, eller at han ble hentet.",
+   "sikker": 5,
+   "andre": [
+    "Han ofret seg med vilje, som en del av et trekk ti steg fram, slik «Funket det?» antyder.",
+    "Han så ikke hånda, fordi han så på broren og ikke på Loke.",
+    "Det var ravnens replikk som drepte ham, og det tror ravnen delvis selv.",
+    "Han dør rett som det er av ren dumdristighet, og dette var bare enda en onsdag."
+   ],
+   "ravnen": "At han er glad i broren, savner ham, føler seg skyldig og er sliten av å alltid være den som husker og bærer, men er redd for at ingen ellers ville hentet ham selv.",
+   "nei": "At det var viktig, men at han ikke vil gjøre noe nummer av det nå som broren er tilbake og vikingen har satt seg midt oppi det.",
+   "igjen": "Et nytt parti, men også at alt kommer til å skje én gang til: stupet, døden og hentingen, og den andre husker det ikke selv.",
+   "handler_om": "Tanke og Minne (Hugin og Munin, slik jeg leser det), der den ene stadig stuper utfor og den andre må hente ham hjem.",
+   "brettet": "Det viser brorens natur (kongen ut på kanten er stupet hans) og er det uferdige partiet ravnen holder plassen med til de kan begynne på nytt.",
+   "best": "Han hører dårlig når han er død.",
+   "svakest": "«Funket det?» – slangen skurrer mot den knappe, gamle tonen ellers, og kommer akkurat der spilleren skal lure mest.",
+   "uklart": "Hva som skulle «funke», og om det var broren eller Loke som svarte «Váfuðr» på Ekeberg. At «Hviðuðr» trolig er vindnavnet i Hel (Alvíssmál) er fint, men de færreste spillere vil ta det."
+  },
+  "opus 6": {
+   "hvorfor_døde": "Han stjal parykken midt i Lokes nummer for å vise broren et trekk, og Loke slo ham i hjel fordi han ble avkledd foran det eneste publikummet han hadde.",
+   "mente": "ja, «Funket det?»",
+   "sikker": 7,
+   "andre": [
+    "Han var bare nysgjerrig og overmodig, og så ikke hånda komme.",
+    "Han ville ha parykken, og tenkte ikke lenger enn det.",
+    "Han regnet med at Loke ville bli sint, men ikke at han ville drepe.",
+    "Han dør fordi det er det han gjør: Tanken stuper, og Minnet henter ham."
+   ],
+   "ravnen": "At han er livredd for at broren en dag ikke svarer, og at han er sint fordi broren tar det for gitt at han blir hentet. Kanskje også at han føler skyld: Det var han som sa at broren bare kom for parykken.",
+   "nei": "Det er løgn, og en kjærlig en. Det var viktigere enn alt annet, men sier han det, må han også si hvor redd han var. Det kan også gjelde bare partiet vikingen nettopp satte seg på, og det er derfor replikken er morsom.",
+   "igjen": "Et nytt parti, og samtidig hele runden på nytt: stupe, dø, bli hentet. På gravsteinen var «Igjen» et sukk, her er det en invitasjon, og ravnen sier ja ved å sette ut korken.",
+   "handler_om": "Å elske en som alltid stuper, når det er du som må huske ham og hente ham hjem.",
+   "brettet": "Det viste brorens plan på forhånd: Kongen ut på kanten er ham selv på rekkverket. Etterpå er det uavsluttede partiet ravnens måte å sørge på, og til slutt punkteres høytiden av en viking som setter seg på det.",
+   "best": "Han sa at det var onsdag.",
+   "svakest": "«... Nei. Det er jeg som husker.» Her forklarer forfatteren hvem Hugin og Munin er. «Husker han aldri noe?» gjorde jobben alene, og «En gang husket jeg ham feil» sier det mye bedre senere.",
+   "uklart": "Hva planen egentlig skulle oppnå: å avsløre Loke, å stoppe forestillingen, eller bare å se hva som skjedde? «Det virket én gang» gjør meg nysgjerrig, men jeg får aldri vite hva «virket» betyr. Jeg er heller ikke sikker på om vinden stopper fordi broren dør eller på grunn av ravnens NEI. Presidenten på plakaten ved Rådhuset virker som en vits fra et annet stykke."
+  },
+  "opus 7": {
+   "hvorfor_døde": "Han stjal parykken fordi han syntes det var gøy og ville se hva som skjedde, og Loke tålte ikke å bli ledd av, så han slo ham i hjel.",
+   "mente": "umulig å si – «Funket?»",
+   "sikker": 6,
+   "andre": [
+    "Det var et planlagt offer: han ga seg selv som kongen på kanten, for å få Loke avkledd og slått til slutt.",
+    "Han så rett og slett ikke hånda, slik ravnen selv foreslår.",
+    "Han ville ned til de døde for å lære et nytt ord, siden han svarer med «Hviðuðr» etterpå.",
+    "Han stoler på at broren alltid henter ham, så døden er ikke så farlig for ham."
+   ],
+   "ravnen": "At han er redd for at broren en dag ikke kommer tilbake, at han er sliten av å være den som husker og henter, og at han føler litt skyld fordi det var han som sa at broren bare kom for parykken.",
+   "nei": "Det betyr egentlig ja. Vikingen har satt seg midt på brettet og ødelagt partiet, og kanskje hele det store trekket, men ravnen bryr seg ikke så lenge broren er tilbake. Det er også litt morsomt, for det var jo tydelig viktig.",
+   "igjen": "Et nytt parti, men også hele runden om igjen: broren stuper, dør og blir hentet. Ravnen sa «Igjen» surt på kirkegården, og nå er det samme ordet en invitasjon, og han sier ja ved å sette ut korken.",
+   "handler_om": "To brødre der den ene alltid stuper ut i ting og den andre alltid må hente ham, og gjør det likevel fordi alternativet er å være alene.",
+   "brettet": "Det viste hva broren driver med: kongen ut på kanten er det samme som han selv gjør. Det sto også der som et uferdig parti, altså en grunn til å hente ham, og til slutt blir det ødelagt uten at det gjør noe.",
+   "best": "Og hvem skulle ha hentet meg?",
+   "svakest": "«Så han på meg?» – Loke sier rett ut hva som er såret hans, og det hadde jeg allerede skjønt av at han kikket mot første rad hver gang han mistet noe.",
+   "uklart": "De norrøne ordene. Jeg skjønte at det er rop og svar og har med vind å gjøre, men ikke hva «Hviðuðr» betyr eller hvorfor det er morsomt at han har lært det. «Fø'gh mhe'» måtte jeg lese to ganger før jeg tok at det er «Følg med» med parykk i nebbet. Jeg er også usikker på hva «Betalt av en president som ikke fikk prisen» har med resten å gjøre, det virker som en vits på siden."
+  }
+ }
+}
