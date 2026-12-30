@@ -31,7 +31,7 @@ round, one more if the round goes by and it backs off again. Only where he can s
 - `?debug&unanswered` turns both off. `game/trollTree.test.ts` and `game/ploughBank.test.ts` hold the above.
 - The careless player waits for the tram on the terrace and never meets the bank. Whether it is fair to somebody down in the street is held by the tests and a rig that wanders there by lot (as many hearts lost with it as without), not by the sloppy runs.
 
-To undo one: revert its commit.
+To undo one: `tools/review/o149/after.md`, section 11. The bank can go by itself; the tree only after the bank.
 
 ## Considered and not chosen
 

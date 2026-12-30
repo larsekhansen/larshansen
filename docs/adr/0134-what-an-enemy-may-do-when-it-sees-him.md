@@ -42,7 +42,7 @@ noticed. A creature that answers is drawn by its reaction's frames for as long a
 - `game/answer.test.ts` holds rules 1 to 4 and 6 along both levels, on both bodies.
 - `?debug&unanswered` shows the game without any of it.
 
-To undo one creature: take its word out of the level. To undo all: revert the order's first commit.
+To undo one creature: take its word out of the level. To undo all four: the reverts in `tools/review/o149/after.md`, section 11, the two last rounds first.
 
 ## Considered and not chosen
 

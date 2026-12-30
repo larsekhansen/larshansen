@@ -162,11 +162,13 @@ Not the crow, and not the throwers: they have their own thing.
 
 ## 11. Undo
 
+Each `git revert` here was tried: it goes in without a conflict and `tsc` is clean. The tests were not run after any of them.
+
 | What | How |
 |---|---|
 | One creature | its word (`answers: …`) out of `levels/langkaia.ts` or `levels/akershus.ts` |
-| The four | `git revert e332ec2b`, after the troll's and the plough's |
-| The troll's tree | `git revert b578e02b` |
+| The four | `git revert f2e696e7 ab453014 b578e02b e332ec2b` (the plough's and the troll's go with them), and Akershus's old md5 back in `game/runfiles.test.ts` (b2ee1d71 has it) |
+| The troll's tree | after the plough's: `git revert f2e696e7 ab453014 b578e02b`. By itself it conflicts in `render/feel.ts` and `render/reduced.walk.ts`, where the plough's lines stand next to its own |
 | The plough's bank | `git revert f2e696e7 ab453014` |
 | The iPhone's sound | the line `mixes: …` out of `SFX_OPTS` in `render/feel.ts`, or `git revert 6c185575` |
 | The riveters' baskets | `git revert b2ee1d71 170333fc` (the first also holds Akershus's new run file: keep that line in `game/runfiles.test.ts`) |
