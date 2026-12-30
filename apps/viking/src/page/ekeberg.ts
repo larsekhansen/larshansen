@@ -202,9 +202,10 @@ export function noAnswer(plate: Plate, r: Box, at: Place, lang: Lang) {
   if (lies(r)) poster(plate, cx + 132 * u, Y(268), 0.62 * u, 0, lang, { over: NIGHT, much: 0.42 });
   else poster(plate, cx + 98 * u, Y(208), 0.72 * u, 0, lang, { over: NIGHT, much: 0.42 });
   const under = mix(hex("#3c2a3c"), NIGHT, 0.45);
-  plate.fill(new Pen(plate, cx + 122 * u, Y(426), u).oval(0, 0, 74, 25), under);
+  plate.fill(new Pen(plate, cx + 100 * u, Y(420), u).oval(0, 0, 74, 25), under);
   plate.fill(new Pen(plate, cx - 60 * u, Y(474), u).oval(0, 0, 86, 11), under);
-  lying(new Pen(plate, cx + 45 * u, Y(417), 0.68 * u, 0, true), BROTHERS.still, { ...AFTER, light: [0.2, -1] });
+  // His brother's bill rests on his, from above. (Tip to tip they were two who pull at something, to one reader of twelve.)
+  lying(new Pen(plate, cx + 24 * u, Y(420), 0.68 * u, -0.14, true), BROTHERS.still, { ...AFTER, light: [0.2, -1] });
   beside(plate, at, { ...OURS.worried, look: [0.35, 0.35] }, AFTER);
   // He took one step.
   boot(new Pen(plate, lies(r) ? cx - 200 * u : cx - 152 * u, Y(lies(r) ? 566 : 586), 0.86 * u), { over: NIGHT, much: 0.6, rim: mix(FIRE, NIGHT, 0.45), light: [0.4, -1] });
