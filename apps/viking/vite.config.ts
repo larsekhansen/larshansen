@@ -106,6 +106,9 @@ export default defineConfig({
           if (/\/packages\/pixelkit\/src\/swatches\/(feather|tram|creature)\.ts$/.test(id)) return "feel";
           // How a cannon and a drum look (the kit's `launcherart.ts`): the first script steps them, and Akershus and Slottet draw them.
           if (/\/packages\/pixelkit\/src\/launcherart\.ts$/.test(id)) return "feel";
+          // A jump that keeps the speed of what it left (order 148, ADR 0129): both of his bodies have it, so it is in the first script, where
+          // a play is made. (Not the page's own `keep.ts`, below.)
+          if (/\/packages\/pixelkit\/src\/keep\.ts$/.test(id)) return "index";
           // The kit's synth (order 33): the page's sounds come with feel's file, which the first scene waits for.
           if (/\/packages\/pixelkit\/src\/sfx\.ts$/.test(id)) return "feel";
           // The snappy body (order 71): the page plays it from the first scene, which waits for feel's file. With it the code of its

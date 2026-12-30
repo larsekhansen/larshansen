@@ -56,7 +56,7 @@ import { strings } from "./game/i18n";
 import { answers, arriveAfterClear, cardGoes, cardKey, cardTap, type CardKind } from "./game/card";
 import { ARRIVE_STEPS, DOOR_FADE_IN, DOOR_WALK, FLIGHT_BEAT, FLIGHT_STEPS, ON, PRESSES } from "./game/locks";
 import { createHalt, wirePause } from "./game/pause";
-import { HELP_HEARTS, LIVES, againAtBoss, benchAt, fullHearts, goesOnFrom, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
+import { HELP_HEARTS, LIVES, againAtBoss, benchAt, fullHearts, goesOnFrom, elapsedMs, formatTime, his, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
 import type { Light, PressKind } from "./render/light";
@@ -835,7 +835,7 @@ function flipFeel() {
   const f = body();
   store.set(FEEL_KEY, f.name);
   // At once: the control is pressed between two steps, and on the map nothing throws him.
-  scene.play.body.feel = f;
+  scene.play.body.feel = his(f);
   scene.boards = layoutBoards(scene);
   return classic;
 }

@@ -15,6 +15,15 @@ import { onOne, riding } from "./common";
 /** A bunch of balloons that is there now (or in `from` steps) and will be for `for` steps more. */
 const steady = (q: Play, i: number, length: number, from = 0) => timedPhase(q.t + from, BALLOONS[i]) === "on" && timedPhase(q.t + from + length, BALLOONS[i]) === "on";
 
+/**
+ * Out to the middle of the school's banner, unless it has him already: it comes up from under him, and he who walks on goes off its front.
+ * (Order 148: he did, and was thrown up onto it again by a drum; at its speed he came down past it and waited five seconds for the next.)
+ */
+const ontoTheSchools: Move = (() => {
+  const out = walk(tile(109) + 8, { careless: true });
+  return { name: out.name, keys: (q, s) => (riding(q) && q.body.y + PLAYER.h < 22 * TILE ? "done" : out.keys(q, s)) };
+})();
+
 export const SLOTTET_ROUTE: Move[] = [
   walk(tile(50)),
   wait("a banner over the pond", (q) => onOne(q, BANNERS.B, 25 * TILE - 40) || riding(q)),
@@ -31,11 +40,13 @@ export const SLOTTET_ROUTE: Move[] = [
   jumpTo(tile(103)),
   walk(tile(107) + 8),
   wait("the school's banner coming", (q) => BANNERS.D.some((d) => carrierShown(d, q.t) && carrierAt(d, q.t).y === 23 * TILE - 86 && carrierAt(d, q.t).x > tile(106) - 4 && carrierAt(d, q.t).x < tile(107))),
-  walk(tile(109) + 8, { careless: true }),
+  ontoTheSchools,
   wait("on the school's banner", (q) => riding(q) && q.body.y + PLAYER.h < 22 * TILE),
   wait("across the second dig", (q) => cx(q) >= tile(122) || !riding(q)),
   walk(tile(131)),
   leap(tile(133), 1),
+  // He is here half a second earlier than before order 148, and would meet the two on the hill so that he is thrown from the one to the other.
+  { name: "half a second on the far side of the dig", keys: (_q, s) => (s.i >= 30 ? "done" : { left: false, right: false, jumpHeld: false, jumpPressed: false }) },
   walk(tile(198)),
   wait("the Guard at this end", (q) => carrier(q, GUARD).x <= GUARD.from.x + 2),
   walk(tile(200) + 4),

@@ -327,6 +327,13 @@ const seq = (list: any[]) => ({
  * step leads back up to the floor before the bay.
  */
 const RECOVER: Record<string, { at: (p: any) => boolean; moves: (p: any) => any[]; resume: string }> = {
+  // Short of the curtain, down into the pocket under the bank (the cheese is there): up its two ledges and on. Before order 148 the
+  // tool gave these runs up, 3 of 120 on the game as it was.
+  akerselva: {
+    at: (p) => Math.abs(feet(p) - 23 * 16) < 1 && cx(p) > 136 * 16 && cx(p) < 144 * 16,
+    moves: () => [BOT.walk(138 * 16), BOT.jump(0), BOT.jump(0)],
+    resume: "walk to 2260"
+  },
   bjorvika: {
     at: (p) => (Math.abs(feet(p) - 21 * 16) < 1 || Math.abs(feet(p) - 19 * 16) < 1) && cx(p) > 75 * 16 && cx(p) < 84 * 16,
     moves: (p) => (feet(p) > 20 * 16 ? [BOT.walk(77 * 16 + 4), BOT.jumpTo(76 * 16), BOT.jumpTo(73 * 16 + 8)] : [BOT.jumpTo(73 * 16 + 8)]),

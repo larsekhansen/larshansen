@@ -23,8 +23,7 @@ describe("the view stands where it will stand", () => {
     let lifted = 0;
     for (const { id } of [...BUILT, ENCORE_STOP]) {
       const def = await loadLevel(id);
-      const p = newPlay(def, { feather: false, pole: false });
-      p.body.feel = SNAPPY;
+      const p = newPlay(def, { feather: false, pole: false, feel: SNAPPY });
       for (const phone of PHONES) {
         const { still, live, bare } = stands(p, phone, 30);
         const off = Math.hypot(live.x - still.x, live.y - still.y);

@@ -1,7 +1,8 @@
 import { carriersNear, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { fellOut, respawnAt, touchFlags, type Checkpoints, type Flag } from "@larshansen/pixelkit/checkpoint";
-import { PLAYER, STEP_MS, TILE, type Feel } from "@larshansen/pixelkit/config";
+import { CLASSIC, PLAYER, STEP_MS, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { hazardTouched } from "@larshansen/pixelkit/hazard";
+import { keep } from "@larshansen/pixelkit/keep";
 import { HURT, hurtOver } from "./hurt";
 import { LOAD_STEPS, cannon, drum, fire, launcherHit, type Launcher } from "@larshansen/pixelkit/launcher";
 import { bounce, createBody, dashStep, feelOf, launch, placeBody, stepBody, type Body, type Carrier, type Intent, type StepResult, type World } from "@larshansen/pixelkit/physics";
@@ -329,6 +330,16 @@ export interface PlayOptions {
   help?: boolean;
 }
 
+const bodies = new Map<Feel, Feel>();
+/**
+ * His body as this game plays it, both of them (order 148, ADR 0129): a jump keeps the speed of what it left. The kit's own bodies, the
+ * front page's and the maze's, have no such rule. The one place it is given: the page, the tests and the tools all make him here.
+ */
+export const his = (feel: Feel = CLASSIC): Feel => {
+  if (!feel.keep && !bodies.has(feel)) bodies.set(feel, { ...feel, keep });
+  return bodies.get(feel) ?? feel;
+};
+
 export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
   const grounds = def.grounds ? { rules: def.grounds, state: def.grounds.create() } : null;
   const map = grounds?.rules.map?.(grounds.state, levelMap(def)) ?? levelMap(def);
@@ -340,7 +351,7 @@ export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
   return {
     def,
     map,
-    body: createBody(start.x, start.bottom, opts.feel),
+    body: createBody(start.x, start.bottom, his(opts.feel)),
     t: 0,
     run: { steps: 0, state: "idle" },
     feather: !!opts.feather,

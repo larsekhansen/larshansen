@@ -35,6 +35,10 @@ const HELD: Record<string, { side: number; upright: number; mostSide: number; mo
   encore: { side: 10, upright: 24, mostSide: 10, mostUpright: 21 },
 };
 
+// Order 148: one fewer than in the table. Nothing in Slottet is changed: the route goes on from the second dig sooner, so the places fall
+// elsewhere and none of them is by the one thing in front that goes at 1.75 (with 36 places instead of `AT` it is 23, before and after).
+HELD.slottet.upright = 22;
+
 async function measured(ids: string[]): Promise<Map<string, { side: Seen; upright: Seen }>> {
   const out = new Map<string, { side: Seen; upright: Seen }>();
   const queue = [...ids];

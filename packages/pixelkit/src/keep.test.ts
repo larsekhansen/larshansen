@@ -4,7 +4,7 @@ import { keep } from "./keep";
 import { createBody, stepBody, type Body, type Carrier, type World } from "./physics";
 import { SNAPPY } from "./snappy";
 
-// Order 144 (ADR 0123): a jump keeps the speed of what it left, for a body that asks for it, and for no other.
+// Orders 144 and 148 (ADR 0129): a jump keeps the speed of what it left, for a body that asks for it, and for no other.
 
 const KEEPS = { ...SNAPPY, keep };
 /** Open air over a floor at row 40, and a wall from column `wall` on. */
@@ -88,11 +88,41 @@ describe("a jump keeps the speed of what it left", () => {
     expect([b.x, b.kept]).toEqual([x, null]);
   });
 
+  test("two alike that meet in one place (the chairs of a lift): he goes on with the one he left", () => {
+    // The other goes the other way, at the same height, and is where his is in one step of the jump; it is asked about first.
+    const his = goes(1);
+    const other: Ride = (t) => ({ x: 2 * his(42).x - his(t).x, y: his(t).y });
+    const b: Body = createBody(his(0).x + 11, his(0).y, KEEPS);
+    const go = (t: number, jumps = false) => stepBody(b, { ...NONE, jumpHeld: jumps, jumpPressed: jumps }, world(), undefined, { carriers: t < 31 ? [at(his, 32, t)] : [at(other, 32, t), at(his, 32, t)] });
+    const on = b.x - his(0).x;
+    for (let t = 1; t <= 30; t++) go(t);
+    go(31, true);
+    let t = 31;
+    while (!b.onGround && t < 90) go(++t);
+    expect(t).toBeGreaterThan(42);
+    expect([b.y + PLAYER.h, b.x - his(t).x]).toEqual([300, on]);
+  });
+
   test("on still ground, and on what stands still, nothing is different to the last pixel", () => {
     const a = jump(still, { dir: 1 });
     const c = jump(still, { dir: 1, feel: SNAPPY });
     expect(a.seen).toEqual(c.seen);
     expect(FLOOR).toBe(a.b.y + PLAYER.h);
+  });
+
+  test("a copy of a body in the air is a body of its own: what looks ahead with one changes nothing for him", () => {
+    const b: Body = createBody(2056, 300, KEEPS);
+    const go = (q: Body, t: number, jumps = false) => stepBody(q, { ...NONE, right: true, jumpHeld: true, jumpPressed: jumps }, world(), undefined, { carriers: [at(goes(2), 64, t)] });
+    for (let t = 1; t < 20; t++) stepBody(b, NONE, world(), undefined, { carriers: [at(goes(2), 64, t)] });
+    go(b, 20, true);
+    const alone = { ...b };
+    for (let t = 21; t < 30; t++) {
+      const ahead = { ...b };
+      for (let k = 0; k < 5; k++) go(ahead, t + k);
+      go(b, t);
+      go(alone, t);
+      expect([t, b.x, b.kept]).toEqual([t, alone.x, alone.kept]);
+    }
   });
 
   test("a body that has not asked for it never has it", () => {

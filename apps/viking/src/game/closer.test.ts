@@ -41,6 +41,11 @@ const SHORT_NAMED: Record<string, number> = { akerselva: 14.5 };
 const FASTER = 0.5;
 const FASTER_NAMED: Record<string, number> = { ekeberg: 1.5, vigelandsparken: 3.2, radhuset: 2.6, akerselva: 1.4 };
 const FASTEST = 18.5;
+/**
+ * Off a ride that goes his way he flies up to a tile further (order 148, ADR 0129), and what he comes down on is in view that much later: off
+ * the school's banner (column 131) and off the local (column 93), 23 steps before he leaves it on the 390 x 844 phone, 27 at the least before.
+ */
+const SOON_NAMED: Record<string, number> = { slottet: 23, stortinget: 23 };
 
 describe("a level drawn closer (order 130)", () => {
   test("which are: none with a boss, none whose furthest thrower reaches past the narrowest view", () => {
@@ -85,9 +90,9 @@ describe("a level drawn closer (order 130)", () => {
         if (s.pace.x[1] > Math.min(FASTEST, s.pace.x[0] + (FASTER_NAMED[id] ?? FASTER))) bad.push(`${id} ${s.phone}: the view goes ${s.pace.x[1].toFixed(1)} px in a step, ${s.pace.x[0].toFixed(1)} in the page's own (${s.pace.where})`);
         // Down, as it stops looking up at Stortinget (column 28) and Ekeberg (column 211): 12 at the most, 9.9 before.
         if (s.pace.y[1] > Math.max(12.1, s.pace.y[0])) bad.push(`${id} ${s.phone}: the view goes ${s.pace.y[1].toFixed(1)} px up or down in a step`);
-        // A ledge behind him he turns round to: a second in view and more, out of it half a second (Langkaia at column 212: 31 steps, 28
-        // until the view came to a threat and left it by degrees, order 138).
-        for (const l of s.land.later) if (l.before < 25 && !(l.had >= 60 && l.out < 32)) bad.push(`${id} ${s.phone}: ${l.said}`);
+        // A ledge behind him he turns round to: most of a second in view and more, out of it half a second (Langkaia at column 212: 31 steps,
+        // 28 until the view came to a threat and left it by degrees, order 138; at column 156 it was in view for two seconds until order 148).
+        for (const l of s.land.later) if (l.before < (SOON_NAMED[id] ?? 25) && !(l.had >= 54 && l.out < 32)) bad.push(`${id} ${s.phone}: ${l.said}`);
       }
     console.log(`Ahead of him, the page's own view to the closer one:\n  ${said.join("\n  ")}`);
     expect(bad).toEqual([]);

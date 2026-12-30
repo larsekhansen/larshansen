@@ -73,7 +73,7 @@ export interface Feel {
   /** A jump kept through a dash is made from moving ground under his feet as from still ground, in the step after the dash ends. */
   deck?: boolean;
   /**
-   * A jump keeps the speed of what it left (order 144, #471, ADR 0123: a trial, which no body has unless a page gives it one): called once a
+   * A jump keeps the speed of what it left (order 144, #471, ADR 0129: the viking game gives it to both of its bodies): called once a
    * step before he moves across, with what carries near him, the way he steers and whether he stood as the step began (`keep.ts`).
    */
   keep?(b: Body, world: World, carriers: readonly Carrier[] | undefined, dir: number, stood: boolean): void;

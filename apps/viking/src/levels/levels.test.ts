@@ -75,6 +75,17 @@ const ROUTE: Record<string, Move[]> = {
   gamlebyen: GAMLEBYEN_ROUTE
 };
 
+/** Two jumps up off a ride that goes (order 148: he keeps its speed), leaning back as a thumb does to stay under what hangs at `x`. */
+const under = (x: number, second: number): Move => ({
+  name: `two jumps up to what hangs at ${x}`,
+  keys(q, s) {
+    if (s.air && q.body.onGround) return "done";
+    if (!q.body.onGround) s.air = true;
+    const aim = x - cx(q) - (q.body.vx + (q.body.kept?.v ?? 0)) * 6;
+    return { left: aim < -3, right: aim > 3, jumpHeld: s.i < second + 30, jumpPressed: s.i === 0 || s.i === second };
+  }
+});
+
 /**
  * The way to each level's bracteate with the feather, from the start, along a table of routes (`ROUTE`; since order 72 also the snappy
  * body's, `SNAPPY_ROUTE`, where a level's way begins with its route).
@@ -97,10 +108,10 @@ const goldWays = (R: Record<string, Move[]>): Record<string, Move[]> => ({
     walk(mid(103)),
     jump(0, { second: 18 })
   ],
-  // On the moose's back, two jumps up where it crosses under the bracteate.
-  nordmarka: [...R.nordmarka.slice(0, R.nordmarka.findIndex((m) => m.name === "across on the moose")), wait("on the moose under the bracteate", (q) => riding(q) && cx(q) >= tile(95) + 2), jump(0, { second: 18 })],
+  // On the moose's back, two jumps up as it comes under the bracteate.
+  nordmarka: [...R.nordmarka.slice(0, R.nordmarka.findIndex((m) => m.name === "across on the moose")), wait("on the moose, near under the bracteate", (q) => riding(q) && cx(q) >= tile(93) - 8), under(mid(95), 18)],
   // On the express, a jump and a second one up into the cavern's vault.
-  stortinget: [...R.stortinget.slice(0, R.stortinget.findIndex((m) => m.name === "the express comes over him") + 2), jump(1, { second: 14 })],
+  stortinget: [...R.stortinget.slice(0, R.stortinget.findIndex((m) => m.name === "the express comes over him") + 2), under(mid(200), 14)],
   // Up the head to the ring, and two jumps up from the ring.
   ekeberg: [...R.ekeberg.slice(0, R.ekeberg.findIndex((m) => m.name === `walk to ${tile(88) + 4}`)), walk(mid(86)), jump(0, { second: 18 })],
   // Up in the chimney's warm air, and the second jump at the top of it.
@@ -128,8 +139,8 @@ const goldWays = (R: Record<string, Move[]>): Record<string, Move[]> => ({
   // On the second hook of the traverse, under the top crane's jib: two jumps up as it passes under the bracteate.
   bjorvika: [
     ...R.bjorvika.slice(0, R.bjorvika.findIndex((m) => m.name === "hop onto the second hook of the traverse") + 1),
-    wait("on the hook under the bracteate", (q) => Math.abs(cx(q) - (tile(BJ_BRACTEATE) + 8)) < 6),
-    jump(0, { second: 18 })
+    wait("on the hook, near under the bracteate", (q) => Math.abs(cx(q) - (tile(BJ_BRACTEATE) - 8)) < 6),
+    under(mid(BJ_BRACTEATE), 18)
   ],
   korketrekkeren: [
     ...R.korketrekkeren.slice(0, R.korketrekkeren.findIndex((m) => m.name === "jump the gap")),
