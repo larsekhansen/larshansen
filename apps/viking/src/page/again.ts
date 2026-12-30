@@ -55,8 +55,15 @@ function gravestone(plate: Plate, x: number, y: number, w: number, h: number, le
 
 const FROM_CHURCH = [0.75, -0.8] as const;
 
-/** The lane: the church and its windows, the wall, the stones in the snow; him in the middle of a step, and who has stopped him. */
-export function lane(plate: Plate, r: Box, sits = true) {
+/** Where the raven sits: the snow on top of the near stone, and the scale there. */
+export interface Stone {
+  x: number;
+  y: number;
+  u: number;
+}
+
+/** The lane: the church and its windows, the wall, the stones in the snow; him in the middle of a step. Gives where the one who has stopped him sits. */
+export function lane(plate: Plate, r: Box): Stone {
   const side = lies(r);
   const u = side ? r.h / 400 : Math.min(r.w / 360, r.h / 700);
   const X = side ? (x: number) => r.x + r.w / 2 + (x - 190) * u : (x: number) => r.x + r.w / 2 + (x - 180) * u;
@@ -139,9 +146,20 @@ export function lane(plate: Plate, r: Box, sits = true) {
   const dim: Lit = { over: NIGHT_BLUE, much: 0.24, rim: mix(LAMP, GLASS.gold, 0.5), light: [0.3, -1] };
   plate.fill(new Pen(plate, X(238), Y(426), u).oval(0, 0, 40, 6), mix(SNOW_DARK, NIGHT_BLUE, 0.7));
   stride(new Pen(plate, X(236), Y(424), 1.62 * u), dim);
-  // The near stone, and on it the one who spoke.
+  // The near stone, for the one who spoke.
   const [sx, sy] = gravestone(plate, X(74), Y(500), 104 * u, 132 * u, -0.035, FROM_CHURCH);
-  if (sits) bird(new Pen(plate, sx + 2 * u, sy - 112 * u, 0.74 * u), "ours", { face: OURS.empty, turn: 0.1, lean: 0.04 }, plumage(mix(LAMP, GLASS.gold, 0.4), FROM_CHURCH));
+  return { x: sx, y: sy, u };
+}
+/** The raven on it. */
+export const sits = (plate: Plate, { x, y, u }: Stone) =>
+  void bird(new Pen(plate, x + 2 * u, y - 112 * u, 0.74 * u), "ours", { face: OURS.empty, turn: 0.1, lean: 0.04 }, plumage(mix(LAMP, GLASS.gold, 0.4), FROM_CHURCH));
+/** Whether he is on the stone in picture `n` (-1 the lane alone). In the one without words he is down, and there is only one of him. */
+export const onStone = (n: number) => n < 0 || !!TALK[n].who;
+/** A whole picture of the talk, from nothing (the page keeps the lane and lays the rest over it, `show.ts`). */
+export function talk(plate: Plate, n: number, lang: Lang) {
+  const stone = lane(plate, { x: 0, y: 0, w: plate.w, h: plate.h });
+  if (onStone(n)) sits(plate, stone);
+  if (n >= 0) line(plate, n, lang);
 }
 const tone3 = (x: number, y: number, t: number): Ink => {
   const ramp = [mix(NIGHT_BLUE, LINE, 0.3), mix(NIGHT_BLUE, SNOW_DARK, 0.28), mix(SNOW_DARK, NIGHT_BLUE, 0.42), SNOW_DARK, mix(SNOW_DARK, SNOW, 0.35)];
@@ -255,8 +273,6 @@ export function line(plate: Plate, n: number, lang: Lang) {
   const at = panel(plate);
   const { raven, viking } = PLAY[n];
   if (!who || !said) {
-    // He is down from the stone now, and there is only one of him.
-    lane(plate, { x: 0, y: 0, w: plate.w, h: plate.h }, false);
     frame(plate, at.both, 30, (b) => tighter(plate, b));
     return;
   }

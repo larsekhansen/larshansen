@@ -1,6 +1,6 @@
 import { langNow } from "../game/settings";
 import { view } from "@larshansen/pixelkit/paint";
-import { lane, line, open as snowed } from "./again";
+import { lane, line, onStone, sits, open as snowed, type Stone } from "./again";
 import { EKEBERG_HEARD, LANE_HEARD, TALK_HEARD, TITLES, TURN } from "./heard";
 import { Plate, rnd } from "./ink";
 import { EKEBERG } from "./page";
@@ -38,14 +38,16 @@ function scene(which: string): Scene | null {
   if (which !== "again") return null;
   // The lane is one picture, painted once, and each line lies over a copy of it.
   let there: Plate | null = null;
-  const ground = (p: Plate) => {
-    if (!there || there.w !== p.w || there.h !== p.h) lane((there = new Plate(p.w, p.h)), { x: 0, y: 0, w: p.w, h: p.h });
+  let stone: Stone;
+  const ground = (p: Plate, n: number) => {
+    if (!there || there.w !== p.w || there.h !== p.h) stone = lane((there = new Plate(p.w, p.h)), { x: 0, y: 0, w: p.w, h: p.h });
     p.px.set(there.px);
+    if (onStone(n)) sits(p, stone);
   };
   return {
     title: TITLES.again,
-    before: { paint: ground, heard: LANE_HEARD },
-    turns: TALK.map((_, n) => ({ paint: (p, lang) => (ground(p), line(p, n, lang)), heard: TALK_HEARD[n] })),
+    before: { paint: (p) => ground(p, -1), heard: LANE_HEARD },
+    turns: TALK.map((_, n) => ({ paint: (p, lang) => (ground(p, n), line(p, n, lang)), heard: TALK_HEARD[n] })),
     snow: (p, n) => snowed(p, n)
   };
 }
@@ -207,8 +209,9 @@ export function show(which: string, params: URLSearchParams): Promise<void> | nu
     window.addEventListener(
       type,
       (e) => {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        // Before anything else is asked of it: any key at all wakes the game's sound.
         e.stopImmediatePropagation();
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (!JUMPS.includes(e.code)) return;
         e.preventDefault();
         if (type === "keydown" && !e.repeat) on();

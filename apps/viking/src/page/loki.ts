@@ -210,9 +210,12 @@ export function leopard(pen: Pen, s: Shape, l: Lit, size = 9) {
   const { c } = tones(l);
   plate.fill(s, (x, y) => (dither(x, y, 0.35 + wander(x * 0.05 + y * 0.03, 12) * 0.5) ? c(mix(neon.amber, neon.orange, 0.5)) : c(neon.amber)));
   const d = size * pen.s;
+  const see = plate.within ?? { x0: 0, y0: 0, w: plate.w, h: plate.h };
   for (let j = 0; j * d < s.h + d; j++)
     for (let i = 0; i * d < s.w + d; i++) {
       const [x, y] = [s.x0 + (i + (j % 2) * 0.5 + (rnd(i, j) - 0.5) * 0.5) * d, s.y0 + (j + (rnd(j, i) - 0.5) * 0.5) * d];
+      // (What is outside the frame is not worth its strokes.)
+      if (x < see.x0 - d || y < see.y0 - d || x > see.x0 + see.w + d || y > see.y0 + see.h + d) continue;
       const p = new Pen(plate, x, y, pen.s, rnd(i, j + 50) * 3);
       const r = size * (0.26 + rnd(i + 9, j) * 0.1);
       plate.fill(p.oval(0, 0, r, r * 0.8), c(mix(neon.orange, LINE, 0.35)), s);

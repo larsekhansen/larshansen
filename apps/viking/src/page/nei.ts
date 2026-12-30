@@ -3,14 +3,15 @@ import { Plate, clamp, dither, hex, mix, rnd, type Ink, type Pt, type Shape } fr
 import { field } from "./place";
 
 // NEI (order 147): one word, the same in both languages, right across the sky, and it is the sky's own bands that say it. The letters are cut in the same
-// grooves as the rest; the grooves run in rings round them and the wind takes hold of every band of them a little differently. No line goes from it to
-// anybody. That is all there is to know about who screams.
+// grooves as the rest: outside they run in rings round the letters, inside they lie across them, as the sky's bands lie. (They ran in rings inside too
+// at first, which drew a V down every stem, and three readers in three read "VEI".) No line goes from it to anybody. That is all there is to know about
+// who screams.
 
 /** The three letters by hand, in a box 300 wide and 330 high: tall, uneven, none of them quite upright. */
 const LETTERS: readonly (readonly Pt[])[] = [
-  [[0, 22], [33, 6], [86, 168], [80, 0], [113, -10], [121, 322], [91, 336], [35, 158], [41, 324], [7, 334]],
-  [[142, 6], [228, -12], [231, 26], [177, 38], [179, 134], [217, 126], [219, 164], [180, 173], [183, 282], [238, 270], [241, 311], [147, 332]],
-  [[261, -8], [296, -18], [301, 318], [267, 332]]
+  [[1, 12], [35, 2], [92, 204], [89, 4], [121, -6], [125, 320], [95, 332], [36, 128], [39, 324], [6, 333]],
+  [[149, 6], [231, -10], [234, 27], [183, 38], [184, 134], [221, 127], [223, 164], [184, 173], [186, 283], [240, 271], [243, 311], [152, 331]],
+  [[264, -6], [298, -15], [301, 319], [268, 331]]
 ];
 
 /** How far (x, y) is outside a shape of straight edges (under 0 inside). */
@@ -32,7 +33,7 @@ function away(poly: readonly Pt[], x: number, y: number): number {
 export function nei(plate: Plate, s: Shape, x: number, y: number, w: number, h: number) {
   const [kx, ky] = [w / 300, h / 330];
   // The letters lean and swell with the wind, each row a little.
-  const wx = (px: number, py: number) => (px - x) / kx + Math.sin((py - y) * 0.016 + 0.9) * 6 + Math.sin((py - y) * 0.055) * 1.6;
+  const wx = (px: number, py: number) => (px - x) / kx + Math.sin((py - y) * 0.016 + 0.9) * 4.5 + Math.sin((py - y) * 0.055) * 1.4;
   const wy = (px: number, py: number) => (py - y) / ky + Math.sin((px - x) * 0.017 + 0.4) * 9;
   const dist = field(s.x0, s.y0, s.w, s.h, (px, py) => Math.min(...LETTERS.map((l) => away(l, wx(px, py), wy(px, py)))));
   const band = 17 * ky;
@@ -41,8 +42,9 @@ export function nei(plate: Plate, s: Shape, x: number, y: number, w: number, h: 
     const u = (px - x) / band;
     const v = (py - y) / band;
     const flow = v + Math.sin(u * 0.22 + v * 0.14) * 1.3 + Math.sin(u * 0.5 - v * 0.3 + 1.7) * 0.4;
-    // Rings near the letters, the sky's own run further out.
-    const near = Math.exp(-Math.max(0, d) / 26);
+    // Rings near the letters, the sky's own run further out; and in a letter bands across it, swung by the wind.
+    if (d < 0) return v * 0.62 + Math.sin(u * 0.3 + v * 0.1 + 0.6) * 0.5;
+    const near = Math.exp(-d / 26);
     return flow * (1 - near * 0.55) + (d / 13) * near;
   });
   const reds = [hex("#5e2734"), hex(HILL_BANDS[0]), hex("#7a3340"), mix(hex(HILL_BANDS[1]), NIGHT, 0.2), hex("#4a2234"), mix(hex(HILL_BANDS[0]), NIGHT, 0.35)];

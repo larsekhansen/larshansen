@@ -215,11 +215,11 @@ function alone(r: Box) {
   if (lies(r)) {
     const u = r.h / 360;
     const cx = r.x + r.w / 2;
-    return { cx, u, foot: r.y + 250 * u, deck: r.y + 312 * u, gaze: r.y + 200 * u, rail: r.y + 264 * u, eyes: r.y + 268 * u, big: 0.62 * u, word: [cx - r.w * 0.47, r.y + 14 * u, r.w * 0.94, 206 * u] as const };
+    return { cx, u, foot: r.y + 250 * u, deck: r.y + 312 * u, gaze: r.y + 200 * u, rail: r.y + 264 * u, eyes: r.y + 268 * u, big: 0.62 * u, word: [cx - r.w * 0.45, r.y + 14 * u, r.w * 0.9, 206 * u] as const };
   }
   const { cx, cy, u } = fit(r, 360, 780);
   const Y = (y: number) => cy + (y - 390) * u;
-  return { cx, u, foot: Y(560), deck: Y(640), gaze: Y(470), rail: Y(590), eyes: Y(556), big: 0.86 * u, word: [cx - 168 * u, Y(52), 336 * u, 384 * u] as const };
+  return { cx, u, foot: Y(560), deck: Y(640), gaze: Y(470), rail: Y(590), eyes: Y(556), big: 0.86 * u, word: [cx - 160 * u, Y(52), 312 * u, 384 * u] as const };
 }
 
 /** 7. NEI. Nothing leads from it to anybody. */

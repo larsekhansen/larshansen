@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
 import script from "../../../../docs/games/story/script.json";
-import { lane, line } from "./again";
+import { talk } from "./again";
 import { HILL_BANDS, HILL_FJORD, HILL_RAIL } from "./colours";
 import { EKEBERG_HEARD, LANE_HEARD, TALK_HEARD, TITLES, TURN } from "./heard";
 import { Pen, Plate } from "./ink";
@@ -76,15 +76,14 @@ test("a picture is the same each time it is painted, and fills its screen on any
       expect(p.px.every((c) => c >>> 24 === 255)).toBe(true);
       if (w === 360) expect(hash(turn(n, w, h, "nb"))).toBe(hash(p));
     });
-  const p = new Plate(360, 780);
-  lane(p, { x: 0, y: 0, w: 360, h: 780 });
-  const bare = hash(p);
-  for (let n = 0; n < TALK.length; n++) {
-    const q = new Plate(360, 780);
-    q.px.set(p.px);
-    line(q, n, "nb");
-    expect(hash(q)).not.toBe(bare);
+  const seen = new Set<string>();
+  for (let n = -1; n < TALK.length; n++) {
+    const p = new Plate(360, 780);
+    talk(p, n, "nb");
+    expect(p.px.every((c) => c >>> 24 === 255)).toBe(true);
+    seen.add(hash(p));
   }
+  expect(seen.size).toBe(TALK.length + 1);
 }, 60000);
 
 test("the scream has no words but NEI, and the hand and the stillness have none at all", () => {
