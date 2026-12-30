@@ -239,3 +239,17 @@ What a round under the loop has settled into, beside sections 1 to 6:
   - a line goes in `lead-state.md`, and a few plain words go to Lars.
 - **The memory guard.** `~/.local/bin/pi-guard` watches the Pi's memory. It starts at boot and logs to
   `~/.local/state/pi-guard/blackbox.log`. Check it with `pgrep -x pi-guard`.
+
+## 8. The rule for whoever draws a backdrop
+
+Since order 146 ([ADR 0128](../../adr/0128-easy-to-see.md)), because Lars said it twice: "platforms still arent easy enough to see." Sixteen levels had been dressed by then, each more
+beautiful than before, and the ground had been lost in them bit by bit. Nobody saw it, for each round looked at what it had drawn. So whoever draws behind the lane, before and after:
+
+1. **Run `bun test src/render/easy.test.ts`** in `apps/viking` (five seconds). It says for every level how far what he can stand on stands out, the least and the middle. The number should not go down.
+2. **If it fails, the backdrop gives way, not the edge.** Quieten the band from his feet to a body's height over them and a tile and a half under: no pale level line, no row of sills, windows,
+   fences, heads or flags at one height. Put it higher, break it, or lay it further into the haze (`haze` in the level). The level keeps its colours and its hour.
+3. **Nothing that looks like a floor and is none.** A level bar at his height, a pale line in the water, a pit with a lit bottom: two of two strangers would have stood on them.
+4. **Look at it at the phone's true size, for one second.** 360 x 780 at pixel ratio 3, not enlarged. What takes longer to find is not found in play.
+5. **Then ask a stranger.** A fresh helper that has read nothing, a picture with him in it, and only this question: "Where can the little man stand? Point." Do not say what you hope for.
+
+In an order that dresses a level, put point 1 among the limits, with the number it has today.

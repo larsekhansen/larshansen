@@ -586,14 +586,10 @@ model and challenged, so they would not be kind).
     `apps/viking/tools/review/o34/after.md` and [`resources.md`](resources.md); the shouted lines and their alternatives are
     in the encore's block of `game/story.ts` (`ENCORE`, `ENCORE_ALTERNATIVES`) and in the same `after.md`. 28 November: the outfit "close enough (as built)",
     with more detail asked for (order 47: his portraits when he talks, ADR 0057); the tune, the look and the shouts not answered yet.
-12. Gamle Oslo's first sign: he chose "change it" (28 November) without saying to what. Three ways to word it, both languages, are in
-   `apps/viking/tools/review/o47/after.md`; the sign is as live until he picks one.
+12. Gamle Oslo's first sign: **answered on 29 December, wording 2** (#130); in the game since order 146.
 13. The plans he asked for on 28 November (the city along real streets and stations, the front page as a home, the runes): the planner
    writes them; nothing is decided.
-14. Holmenkollen's second snowball kid (in the hollow under the jump) winds up and throws, and no snowball comes: the inrun's slope
-   over it stops every throw in its hand, since the level was built (order 10; found in order 59, `apps/viking/tools/review/o59/kids.md`).
-   Mend it (one line in `game/enemies.ts`, written beside `game/faults.test.ts`; it then throws and hurts as the other kids do, and
-   no run file changes: the sloppy player is never in its reach), or leave it as it plays now? Until he says, it stays as it is.
+14. Holmenkollen's second snowball kid, whose throws vanished in its hand: **answered on 29 December, "fix it"** (#129); it throws since order 146.
 15. The snappy body (order 71, ADR 0059): play Langkaia and Akerselva with both bodies (the map's control, or `?feel=classic` and
    `?feel=snappy`) and say more, less or back. Then: the front page snappy too, or classic; and whether the world should be retuned to
    it (its speeds, or only the bounces' flights). Until he says, the viking game plays the snappy body and nothing else changes.

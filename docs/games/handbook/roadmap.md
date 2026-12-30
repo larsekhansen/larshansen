@@ -10,14 +10,14 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 28 December 2026 |
 | Last live | Order 145, as light as before, PR #504 (built and merged on 29 December); before it orders 144 (PR #500), 143 (PR #497), 142 (PR #494), 141 (PR #491), 140 (PR #488), 139 (PR #485), 138 (PR #482), 137 (PR #479), 136 (PR #476), 135 (PR #473), 134 (PR #469), 133 (PR #467), 132 (PR #464), 131 (PR #462), 130 (PR #459), 129 (PR #456), 128 (PR #453), 127 (PR #449), 126 (PR #445), 125 (PR #442), 124 (PR #438), 123 (PR #435), 122 (PR #432), 121 (PR #429), 120 (PR #426), 119 (PR #423), 118 (PR #420), 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 146, easy to see (branch `easy-to-see`) |
 | Lars | Here. Back from his holiday in December; he answers in person or through another of his sessions (7 and 11 December, `conversations.md`). On 23 December, through another session, he moved the team lead from Opus 5.5 to Opus 5.6 once order 123 was live. Standing permission as before ([`conversations.md`](conversations.md)). From his phone he has reported lag; #180 waits for a phone's numbers |
 | Weekly allowance | Reset on Saturday 26 December at 11:00; 19 % used when order 145 was reviewed on Tuesday evening (a round costs 1 to 3 points); next reset Saturday 2 January 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No. The Opus 5.6 lead took over on 23 December and runs the loop ([`playbook.md`](playbook.md), section 7) |
 
 ## In flight
 
-Order 146, easy to see (`orders/146-easy-to-see.md`, branch `easy-to-see`): one glance at a new screen, and he knows where he can go. What he can stand on is measured in every level against what is behind it, and gets one way of saying so; he is easier to find in Slottet and at Ekeberg; and four small answers of Lars's (#129, #130, #133, #142).
+Order 146, easy to see (`orders/146-easy-to-see.md`, branch `easy-to-see`), is built and waits for the lead's review: everything he can stand on has one edge, drawn in one place, measured in every level and held by a test (ADR 0128); and four small answers of Lars's (#129, #130, #133, #142). What it found and did not mend is in `apps/viking/tools/review/o146/after.md`.
 
 Written and waiting their turn, after Lars's answers of 29 December:
 
@@ -281,8 +281,6 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Lars: the plough's box, the cab's height over its whole length (a stomp on its front lands 17 px over the bonnet), and its blade drawn up to 19 px past it (a charge into him before it hurts): a box each, `o77/after.md`
 - Lars: how loud the game is (its loudest moment 16.5 dB under full scale), the quiet steps and landings, the band over Loki's stings: `o70/sounds.md`, `for-lars.md`
 - Lars: every "for Lars to judge" of orders 21 to 69, a place at a time: `for-lars.md`
-- Lars: Holmenkollen's kid under the jump, mend or leave: `for-lars.md` 9, `game/faults.test.ts`
-- Lars: Gamle Oslo's first sign, one of three wordings: `o47/after.md`, `for-lars.md`
 - Lars: a line for the opening card (who speaks it): `conversations.md`, `o47/after.md`
 - Lars: deleting `landing-game-polish`, in the planner's own session: `conversations.md`
 - Lars: his play notes; then difficulty and enemies by place become an order: `o34/thematic.md`
@@ -358,9 +356,8 @@ None of these is decided. Each has a reason.
 
 **For Lars himself: [`for-lars.md`](for-lars.md)** (order 56; since order 63 it opens with ten things for ten minutes), the one page that gathers these and every "for Lars to judge" of orders 21
 to 56, in play order. Kept in [`conversations.md`](conversations.md), "Questions waiting for Lars". Since 28 November: the quote on the opening card (it changes the
-story's limits) and deleting `landing-game-polish`, both for his word in the planner's own session; Gamle Oslo's first sign (three wordings in
-`apps/viking/tools/review/o47/after.md`); the tune, the look and the shouts, his play notes, the upright view, and his face and a beard, not
-answered yet. Since order 59: Holmenkollen's kid under the jump (mend it or leave it; question 9 in `for-lars.md`). Do not let them
+story's limits) and deleting `landing-game-polish`, both for his word in the planner's own session; the tune, the look and the shouts, his play notes, the upright view, and his face and a beard, not
+answered yet. (Gamle Oslo's first sign and Holmenkollen's kid under the jump were answered on 29 December: order 146.) Do not let them
 block work: pick the reading that is cheapest to undo, say which you picked, carry on.
 
 ## Known debts in the tools

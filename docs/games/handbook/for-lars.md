@@ -1,5 +1,14 @@
 # For Lars, when you are back
 
+## Do you see at once where to stand? (146, #133)
+
+Look one second at each, on the phone: do you know where you
+can go? And in a level you know: does anything look like a
+floor and is none?
+https://larshansen.dev/viking/?debug&level=slottet&x=600&y=384
+https://larshansen.dev/viking/?debug&level=holmenkollen&x=560&y=120
+https://larshansen.dev/viking/?debug&level=gamlebyen&x=2310&y=136
+
 ## Rådhuset that does not make you wait (144)
 
 You said yes to both on 29 December. It comes to the
@@ -27,8 +36,8 @@ https://larshansen.dev/viking/
 
 ## If you have ten minutes
 
-Ten things, the ones that most need your eye and are cheapest
-to change now (order 63). Answer with a word in any session
+Eight things, the ones that most need your eye and are cheapest
+to change now (order 63; two of the ten are answered). Answer with a word in any session
 ("1 more", "4 too loud"), or a note under the question.
 
 1. Snappy, as you asked: play Langkaia and Akerselva with
@@ -40,23 +49,19 @@ https://larshansen.dev/viking/?debug&level=akerselva&feel=snappy
 https://larshansen.dev/viking/?debug&level=akerselva&feel=classic
    If he is quick and the world feels slow: apps/viking/tools/review/o72/retune.md (72)
    His poses: the lean, the skid, the low dash read quick, or flicker? (73)
-2. Holmenkollen: the kid under the jump throws nothing. Mend or leave? (59)
-https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
-3. Gamle Oslo: its first sign, which of three wordings? (47, below)
-https://larshansen.dev/viking/?debug&level=nabolaget&x=120
-4. Langkaia, the first level: LOKI's billboard and saunas, too loud? (49)
+2. Langkaia, the first level: LOKI's billboard and saunas, too loud? (49)
 https://larshansen.dev/viking/?debug&level=langkaia&sky=day
-5. The cards after a level: the game's own panels, or too heavy? (57)
+3. The cards after a level: the game's own panels, or too heavy? (57)
 https://larshansen.dev/viking/?debug&level=akershus&card
-6. Slottet: does the palace read as Slottet? (52)
+4. Slottet: does the palace read as Slottet? (52)
 https://larshansen.dev/viking/?debug&level=slottet&x=3460&y=256
-7. Holmenkollen: the mountain hare, a hare that says "hurts"? (47)
+5. Holmenkollen: the mountain hare, a hare that says "hurts"? (47)
 https://larshansen.dev/viking/?debug&level=holmenkollen&x=3500&y=380
-8. On its side: the map's runes on top, the links under them? (62)
+6. On its side: the map's runes on top, the links under them? (62)
 https://larshansen.dev/viking/?debug&told&cleared=all&seen#kart
-9. The encore: Loki's faces, over the top enough? (47)
+7. The encore: Loki's faces, over the top enough? (47)
 https://larshansen.dev/viking/?debug&level=encore&say=wake&steps=1
-10. Østensjøvannet: the mist lies on the water now. Better? (63)
+8. Østensjøvannet: the mist lies on the water now. Better? (63)
 https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1296&y=264
 
 The rest of the page: what only you can answer, then the
@@ -1866,12 +1871,8 @@ conversations.md, "Questions waiting for Lars" (so
    changes the story's limits (ADR 0050, 0052), so it
    waits for his word in the planner's own session
    -- the card is as live.
-2. (12) Gamle Oslo's first sign: he chose "change it"
-   (28 November) without saying to what. Three ways
-   to word it, both languages, are in
-   apps/viking/tools/review/o47/after.md (and under
-   Gamle Oslo below) -- the sign is as live until he
-   picks one.
+2. (12) Gamle Oslo's first sign: answered on 29
+   December, wording 2. It stands so since order 146.
 3. (5) `landing-game-polish`: he said "delete" (22
    November, relayed) and again on 28 November -- it
    waits for his word in the planner's own session
@@ -1891,12 +1892,9 @@ conversations.md, "Questions waiting for Lars" (so
 8. Not answered yet: his face, and a beard -- the
    hero's portrait has no beard, as his figure has
    none; it follows whatever he decides.
-9. (14) Holmenkollen's second snowball kid, under
-   the jump, winds up and throws, and no snowball
-   comes (since order 10; found in order 59). Mend
-   it (one line; it then throws like the others),
-   or leave it -- it stays as it plays now.
-   https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
+9. (14) Holmenkollen's second snowball kid: answered
+   on 29 December, "fix it". It throws like the
+   others since order 146.
 
 To see 1, the story (since order 108 its way in, in beats):
 https://larshansen.dev/viking/?debug&untold#kart
@@ -2034,20 +2032,10 @@ viewpoint (46).
 Look at: the plough parked under its snow, its number
 and rod (48, 51); the lane behind the church in your
 headlamp (33); Kampen kirke, the Barcode, Ekeberg (44).
-- The first sign (question 2 above). Three ways (47):
-  1. "The wooden houses are from the 1800s. The ice is
-     from last night." / "Warm air rises from every
-     chimney. Let it carry you."
-  2. "Evening on the old east side. Smoke rising, ice
-     on the roofs." / "Ride the warm air up. The
-     washing lines throw you higher."
-  3. "In winter people cross these roofs slowly. Do as
-     they do." / "The chimneys lift you. The washing
-     lines throw you higher."
-  (Norwegian for each: o47/after.md. What stands now:
-  "The roofs are slippery. The washing lines are not
-  for hanging on." / "The warm air from the chimneys
-  goes straight up.")
+- The first sign, in the words you chose (146):
+  "Evening on the old east side. Smoke rising, ice on
+  the roofs." / "Ride the warm air up. The washing
+  lines throw you higher."
   https://larshansen.dev/viking/?debug&level=nabolaget&x=120
 - The lane: a dark lane with two lanterns, and is
   your headlamp enough? (33)
