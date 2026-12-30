@@ -35,6 +35,28 @@ Parts 1, 3 and 7 had their first round today (three analyses). The weakest known
 | F | **The rewrite after the critique** | Preferred blind to the version before it, or the older one stays |
 | G | **The film.** Two to three minutes: what it is, how it is made, which devices, what is still weak | A film he can open on his phone |
 
+## The criteria (B), fixed at 15:35 on 30 December, before any line was changed
+
+Measured on readers who get only what a player sees and hears, eight of them, two or more models:
+
+1. **The goal.** After Langkaia alone, at least 7 of 8 can say whom he is looking for and what the player is to do.
+2. **The death is real.** After Ekeberg and before "Again", at least 7 of 8 believe that the brother is dead, and none calls the scream funny.
+3. **The turn works.** At "Again", at least 6 of 8 say that it is funny, and at least 6 of 8 say that it does not make the scream false.
+4. **The question is open.** Asked at the end why the brother died, at least three of the four answers are named, and none by more than half of the readers.
+5. **The one unspoken thing is found.** At least 4 of 8 say, unasked, that the raven has a part in his brother's death or blames himself.
+6. **The end.** At least 6 of 8 can say what «Nei.» and «Igjen?» mean at the end, in their own words, and do not all say the same.
+
+Measured on the lines:
+
+7. **Norwegian.** Blind judges who find the control lines say of every line that a living person could have said it.
+8. **Short.** No line over 60 signs; no more words in all than the second version has.
+9. **Nothing is said that the picture already shows,** and nobody says what the story is about.
+
+Judged:
+
+10. **No device stands as the study calls worn,** unless the reason is written down.
+11. **What Lars has decided stands:** the brothers, the killing by Loki, the scream in the old tongue, "Again" after the grief, the question that is never answered, the names that are never said.
+
 ## Against our own bias
 
 - **He who writes does not judge.** Judges get no history, no reasons, no names of versions.
