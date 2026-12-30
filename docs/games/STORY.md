@@ -84,7 +84,7 @@ At the first flag:
 | Viking | Hm? | Hm? |
 | Raven | Samme vind. Finere ord. | Same wind. Posher word. |
 
-Later Loki waves from the balcony. The raven flies straight at him, too late, and lands on a chair up there: «Setet er varmt.» / "The seat's still warm."
+Later Loki waves from the balcony. The raven flies straight at him, too late, and lands on a chair up there: «Stolen er varm ennå.» / "The chair's still warm."
 
 ### Holmenkollen
 
@@ -113,7 +113,7 @@ He calls, and for the first time something answers. He is in the air before he h
 |---|---|---|
 | Raven | Vindr. | Vindr. |
 | The loudspeaker | Æpir! | Æpir! |
-| Raven | Så sier bare jotner. | Only giants call it that. |
+| Raven | Det sier bare jotner. | Only giants call it that. |
 
 It is Loki, a giant's son, playing along in his own tongue. The word means the wailer. Nobody explains that it also says what is coming.
 
@@ -156,12 +156,12 @@ third line.
 |---|---|---|
 | Raven | Igjen. | Again. |
 | Viking | Hm? | Hm? |
-| Raven | Nå har han gått og dødd igjen. | He's gone and died again. |
+| Raven | Nå er han død igjen. | He's gone and died again. |
 | Raven | Herregud. Og det er han som skal være den smarte! | For gods' sake. And he's supposed to be the clever one! |
 | Raven | Alltid «følg med». Og hvem må hente ham? Hver gang? | Always "watch this". And who has to fetch him? Every time? |
 | Raven | Husker han det aldri? | Does he never remember? |
 | Raven | ... Nei. Det er jeg som husker. | ... No. That's me. |
-| Raven | Men nå er det Loke som har ham. | But this time Loki has him. |
+| Raven | Men denne gangen har Loke ham. | But this time Loki has him. |
 | Raven | Kommer du? Han hater å vente. | Coming? He hates to be kept waiting. |
 
 It is the only time in the game a talk interrupts him; everywhere else talk comes only where everyone stands still. Then the raven flies to the next flag. The street at the end is
@@ -185,7 +185,7 @@ At the bench stands a tafl board, bottle caps against small stones, and one king
 | | Norsk | English |
 |---|---|---|
 | Raven | Vi var midt i et parti. | We were in the middle of a game. |
-| Raven | Kongen skal til hjørnet. Broren min sier at kanten holder. | The king has to reach a corner. My brother says the edge will do. |
+| Raven | Kongen skal ut i hjørnet. Broren min sier at kanten holder. | The king has to reach a corner. My brother says the edge will do. |
 | Raven | Idiot. | Idiot. |
 
 ### Vigelandsparken
