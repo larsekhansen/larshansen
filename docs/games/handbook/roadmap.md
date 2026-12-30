@@ -17,13 +17,12 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Written and waiting their turn, after Lars's answers of 29 December:
+**Order 148, a jump keeps the speed of what it left, and Rådhuset waits for him** (`orders/148-keeps-its-speed.md`, branch `keeps-its-speed`), after Lars's yes to #471 and #448 on 29 December. The trial becomes the level and its address (`?debug&told&level=radhuset&try=moving`) goes away (ADR 0123); the old rule that every level stays as hard as it was is replaced by one that allows about half a heart a run.
 
-1. **Order 147, the raven comes along:** a companion with a face that shows what it feels, short talk only where he stands still, and signs that talk less; at Langkaia first. **It waits for his word on the story** (#503).
-2. **Order 148, keeps its speed:** the trial's jump in every level, and Rådhuset's rides that wait for him. If there is no word on the story when 146 is live, this one goes first.
-3. **Then** the enemies that notice him, and one new thing each for the troll and the plough.
+Written and waiting their turn:
 
-**The trial at Rådhuset** (`?debug&told&level=radhuset&try=moving`) was answered yes on 29 December. It goes away when order 148 has made it the level (ADR 0123).
+1. **Order 147, the raven comes along:** a companion with a face that shows what it feels, short talk only where he stands still, and signs that talk less; at Langkaia first. **It waits for Lars's word on the story** (#503).
+2. **Then** the enemies that notice him, and one new thing each for the troll and the plough.
 
 ## Next
 
