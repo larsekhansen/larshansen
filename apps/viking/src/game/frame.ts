@@ -131,7 +131,11 @@ export function roomy(at: { x: number; y: number }, cam: { x: number; y: number 
   const over = room.held !== undefined && room.him.y < room.held;
   if (!over) early.h += Math.max(0, room.vy ?? 0) * (EASE_MS / (1000 / 60));
   let lifted = boards(roomFor(early, at.x, at.y, room.unit, room.buttons));
-  if (over) lifted = Math.max(lifted, boards(roomFor(eitherWay({ x: room.him.x, y: room.held! }, EARLY), at.x, at.y, room.unit, room.buttons)));
+  if (over) {
+    // On his way up it goes no further than it has come: what he walks toward is asked for again as he comes down.
+    const kept = boards(roomFor(eitherWay({ x: room.him.x, y: room.held! }, EARLY), at.x, at.y, room.unit, room.buttons));
+    lifted = Math.max(lifted, (room.vy ?? 0) < 0 ? Math.min(cam.y, kept) : kept);
+  }
   if (lifted > at.y) {
     // The kit's camera rises no higher than `-top` and goes no lower than `bottom`: ask it for at least `lifted`.
     const top = Math.min(bounds.top ?? 0, -lifted);
