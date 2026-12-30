@@ -96,3 +96,8 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   An idea that came of it, for D: the brother does not step into the way of a hand. He takes Loki's wig. «Følg med.» Then the hand comes, as it always comes for the wig: in the game's very
   first five seconds the wig is left hanging in the air and a hand comes up for it (ADR 0106). A god made ridiculous by a bird, and a hand that only wanted its hair back: idiot, whim, plan, to draw the
   anger from his brother, or he never saw it. Nothing in it says which.
+- 15:45 `spoken-norwegian.md` in (study A, second half). Its writer made the checklist before opening the story, then read every line with it. The pattern: English puts the words straight ahead where
+  spoken Norwegian clefts («det er han som ...») or adds a small «da». To change: «Eller så han ikke hånda» (reads as "eller så ..."), «Det sier bare jotner», «En gang husket jeg ham som forsiktig»,
+  «Du tar bakken. Jeg tar lufta.» (an American heist film), «Funket hva?». Should change: «Men denne gangen har Loke ham», «Og hvem må hente ham? Hver gang?», «Husker han det aldri?», «Sett deg.»
+  (an order, not a politeness), «kanten holder», «Og hvem skulle ha hentet meg?». Quite right as they are: about thirty, «Nå er han død igjen.» among them, which it proposed by itself. Its own
+  warning: the same kind of reader may have the same ear.
