@@ -563,7 +563,10 @@ model and challenged, so they would not be kind).
 [ADR 0132](../../adr/0132-the-raven-looks-for-his-brother.md). His "those four" says yes to: the story and the raven's voice, a minute of grief before "Again", the encore's last
 lines changing, and the viking's one sentence as proposed ("Was that important?").
 
-**Open.** The analysis and the rewrite; then still pictures of Ekeberg and of "Again" for him to look at before anything is in the game.
+The analysis was done the same day by three readers who had not followed the conversation: as literature, as dialogue with the Old Norse, and as something played. What it
+changed and why stands in `STORY.md`; the first version is in that file's history.
+
+**Open.** The rewrite is his to read, above all by ear, in Norwegian. Then still pictures of Ekeberg and of "Again" for him to look at before anything is in the game.
 
 ## Questions waiting for Lars
 
