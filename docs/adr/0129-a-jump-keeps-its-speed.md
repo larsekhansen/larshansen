@@ -39,7 +39,7 @@ wall takes it, a landing takes it, and so does being put somewhere else.
 - Forward off a ferry that goes the same way he now flies past what he used to come down on, for the ferry used to follow under him. With the thumb held he ends in the water exactly as often as off a ferry that lies still. With
   the thumb turned back he always comes down on her, and with it let go at the top of the jump nearly always (0 to 5 of 38 in the water; 5 to 11 before). That is why the two numbers in point 2 were left as they were.
 - The proved ways of Akerselva, Stortinget, Vålerenga, Slottet and Nordmarka have a press or a wait timed anew, and the tests' ways to the gold in Nordmarka, at Stortinget and in Bjørvika lean back a little to stay under it.
-- One coin at Stortinget moved three tiles, for he flew past it (`tools/review/o148/after.md`).
+- One coin at Stortinget moved three tiles, for he flew past it. There is a step more there, behind the last ones: off the roof of an express he can fly over the rune now, and could not get back up (`tools/review/o148/after.md`).
 - On a phone on its side the view does not move in a jump, also not in one that goes along with a ride (`game/jump-still.test.ts`; 0128).
 
 ## Considered and not chosen

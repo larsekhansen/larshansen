@@ -110,6 +110,9 @@ b.put(254, U + 1, "#").put(263, U + 1, "#");
 b.fill(258, 260, P, P, ".");
 b.put(267, U - 1, "W");
 b.fill(269, 271, U - 3, U - 1, "Z");
+// And behind them: off the roof of an express that goes by he can fly over the rune (he keeps its speed, order 148), and the steps are two
+// px higher than he jumps.
+b.put(272, U - 1, "W");
 
 // Marks: the start, doors, signs, flags, benches, the rune, the bracteate, the cheese.
 b.put(2, H - 1, "t").put(4, H - 1, "S").put(7, H - 1, "i");

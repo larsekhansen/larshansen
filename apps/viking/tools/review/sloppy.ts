@@ -340,6 +340,13 @@ const RECOVER: Record<string, { at: (p: any) => boolean; moves: (p: any) => any[
     moves: (p) => (feet(p) > 20 * 16 ? [BOT.walk(77 * 16 + 4), BOT.jumpTo(76 * 16), BOT.jumpTo(73 * 16 + 8)] : [BOT.jumpTo(73 * 16 + 8)]),
     resume: "the first hook at this end"
   },
+  // Over the rune, off the roof of an express that goes by the last steps, and down behind them: back up. (Order 148: he keeps the train's
+  // speed now. On the game as it was no run came there.)
+  stortinget: {
+    at: (p) => (Math.abs(feet(p) - 16 * 16) < 1 || Math.abs(feet(p) - 15 * 16) < 1) && cx(p) > 272 * 16,
+    moves: (p) => (feet(p) > 15 * 16 + 1 ? [BOT.jumpTo(272 * 16 + 8), BOT.jumpTo(270 * 16 + 8)] : [BOT.jumpTo(270 * 16 + 8)]),
+    resume: `walk to ${270 * 16 + 8}`
+  },
   // Off St. Clement's rising stones onto the floor inside the ruin: back up the west wall's stub.
   gamlebyen: {
     at: (p) => Math.abs(feet(p) - 19 * 16) < 1 && cx(p) > 35 * 16 && cx(p) < 48 * 16,

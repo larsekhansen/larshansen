@@ -3783,7 +3783,7 @@ Before: `tools/review/o148/before.md`; after, with every number: `after.md`; sco
 - **Module data that a run moves.** Rådhuset's carriers and bells hold the last run's clocks. Who looks at them between two runs calls `restore(p)`, and a test that wants them at rest calls `RIDES.create()`.
 - **One proved way for Rådhuset,** both bodies. It is under 50 s, and a test holds that he stands still for no more than a fifth of it.
 - **How hard a level may get has a new rule:** at most about half a heart a run either way, and nobody shut out (ADR 0131). The old bounds (0.3 hearts, 15 %) are history.
-- **The careless player's tool** knows two more ways back (`RECOVER` in `tools/review/sloppy.ts`): Akerselva's pocket before the curtain, and Rådhuset's tower roof. Before, a run that fell there was given up as if he were stuck.
+- **The careless player's tool** knows three more ways back (`RECOVER` in `tools/review/sloppy.ts`): Akerselva's pocket before the curtain, Rådhuset's tower roof, and behind Stortinget's last steps. Without them a run that comes there is given up as if he were stuck.
 - **Issues**: #471 is done; #448 has two more of its three; #501 has what is left. Next for waiting rides: `after.md`, the last section.
 
 ## Known weak spots, as of order 16
