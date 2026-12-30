@@ -134,8 +134,6 @@ export default defineConfig({
           if (/\/src\/game\/gamepad\.ts$/.test(id)) return "gamepad";
           // What opens the mound over the page and takes it away (order 98): fetched with the maze's own files as he walks in.
           if (/\/src\/mound\.ts$/.test(id)) return "mound";
-          // Rådhuset as a trial (order 144, ADR 0123) and the kit's jump that keeps its speed: under `?debug&try=` alone.
-          if (/\/src\/levels\/radhusetTry\.ts$/.test(id) || /\/packages\/pixelkit\/src\/keep\.ts$/.test(id)) return "try";
           const level = LEVEL.exec(id);
           const owned = OWNED.exec(id);
           return level ? level[1] : owned ? OWN[owned[1]] : "index";

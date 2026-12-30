@@ -2002,8 +2002,7 @@ async function start() {
     (await debugging).pretendSafe(params.get("safe"));
     harness = (await debugging).readHarness(params);
     asked = (await debugging).askedDay(params);
-    pretend = (await debugging).debugProgress(params, progress);
-    await (await debugging).tryOut(params);
+    pretend = (await debugging).debugProgress(params);
     if (pretend) progress = pretend;
     readFeather();
   }

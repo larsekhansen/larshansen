@@ -9,13 +9,6 @@ https://larshansen.dev/viking/?debug&level=slottet&x=600&y=384
 https://larshansen.dev/viking/?debug&level=holmenkollen&x=640&y=120
 https://larshansen.dev/viking/?debug&level=gamlebyen&x=2360&y=136
 
-## Rådhuset that does not make you wait (144)
-
-You said yes to both on 29 December. It comes to the
-real level in a coming round (order 148); until then it
-can still be played here, and saves nothing:
-https://larshansen.dev/viking/?debug&told&level=radhuset&try=moving
-
 ## Is the music back on your S25? (145, #502)
 
 Pause and press the sound button. You now hear what you
