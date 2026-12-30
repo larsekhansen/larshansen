@@ -147,7 +147,7 @@ export const PLACES: Record<string, { c: number; r: number; kind: Piece; cable?:
   // `dressed`: where it stands once the city is dressed up (order 129): here the bollard in his hair has the heart's old place.
   langkaia: [{ c: 18, r: 16, kind: "poster" }, { c: 181, r: 16, kind: "sign", dressed: { c: 184, r: 16 } }],
   akershus: [{ c: 50, r: 35, kind: "poster" }, { c: 132, r: 35, kind: "sign" }],
-  radhuset: [{ c: 46, r: 48, kind: "poster" }, { c: 100, r: 48, kind: "sign" }],
+  radhuset: [{ c: 46, r: 48, kind: "poster" }, { c: 66, r: 48, kind: "sign" }],
   // Between two flags nobody sees them turn back (order 131). `flag`: the one whose ring finds the piece in view, though it stands further on.
   slottet: [{ c: 66, r: 25, kind: "sign", dressed: { c: 207, r: 19, flag: 4 } }, { c: 113, r: 23, kind: "poster", dressed: { c: 113, r: 23, flag: 2 } }, { c: 195, r: 20, kind: "flamingo" }],
   holmenkollen: [{ c: 63, r: 10, kind: "sign", dressed: { c: 63, r: 10, flag: 0 } }, { c: 155, r: 16, kind: "poster" }, { c: 218, r: 25, kind: "flamingo" }],

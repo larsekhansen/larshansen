@@ -211,12 +211,12 @@ export function expose(game: { now: () => [{ play: Play; def: unknown; doors: un
 
 /**
  * The scripted routes, each its own file, fetched only under `?debug&auto`; with the snappy body's own beside the classic one where a
- * level has one (order 72: Rådhuset, Holmenkollen, Akerselva, Gamlebyen; every other level plays one route with both bodies).
+ * level has one (order 72: Holmenkollen, Akerselva, Gamlebyen; every other level plays one route with both bodies).
  */
 const AUTO: Record<string, () => Promise<[Move[], Move[]?]>> = {
   langkaia: () => import("./levels/routes/langkaia").then((m) => [m.LANGKAIA_ROUTE]),
   akershus: () => import("./levels/routes/akershus").then((m) => [m.AKERSHUS_ROUTE]),
-  radhuset: () => import("./levels/routes/radhuset").then((m) => [m.RADHUSET_ROUTE, m.RADHUSET_SNAPPY_ROUTE]),
+  radhuset: () => import("./levels/routes/radhuset").then((m) => [m.RADHUSET_ROUTE]),
   slottet: () => import("./levels/routes/slottet").then((m) => [m.SLOTTET_ROUTE]),
   holmenkollen: () => import("./levels/routes/holmenkollen").then((m) => [m.HOLMENKOLLEN_ROUTE, m.HOLMENKOLLEN_SNAPPY_ROUTE]),
   akerselva: () => import("./levels/routes/akerselva").then((m) => [m.AKERSELVA_ROUTE, m.AKERSELVA_SNAPPY_ROUTE]),

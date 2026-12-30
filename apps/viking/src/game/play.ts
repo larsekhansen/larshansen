@@ -406,6 +406,12 @@ export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
 
 export const overlaps = (b: Body, r: Box) => b.x < r.x + r.w && b.x + PLAYER.w > r.x && b.y < r.y + r.h && b.y + PLAYER.h > r.y;
 
+/**
+ * The level's own rides put where this run has them (order 148: Rådhuset's wait for him, `levels/waits.ts`). As a step begins, and before
+ * anybody asks of this run where they are when another run of the level has been stepped since: a route's keys, a look ahead.
+ */
+export const restore = (p: Play) => p.grounds?.rules.put?.(p.grounds.state);
+
 /** Moving ground this step: the carriers near him and the ledges on a beat that are there. */
 export function extraGround(p: Play, t = p.t): Carrier[] {
   const out = [...carriersNear(p.def.carriers, t, p.body), ...timedCarriers(p.def.timed, t), ...(p.def.rules?.ground?.(p) ?? [])];
@@ -671,6 +677,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
     dud: false
   };
   if (p.run.state === "over") return ev;
+  restore(p);
   p.t++;
   if (p.run.state === "running") p.run.steps++;
   const b = p.body;

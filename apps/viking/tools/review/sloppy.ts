@@ -25,7 +25,7 @@
 
 import { HELP, LEVELS, POLE, bot as BOT, play as P } from "./common.ts";
 
-const { newPlay, stepPlay } = P;
+const { newPlay, restore, stepPlay } = P;
 const { enemyBox, shotBox } = await import("../../src/game/enemies.ts");
 const { trollHurts } = await import("../../src/game/troll.ts");
 
@@ -130,6 +130,7 @@ function personWalk(move: any, p: any, mem: any, k: any): any {
 }
 
 function botKeys(moves: any[], p: any, A: Auto, hes?: Hesitate): Intent {
+  restore(p);
   if (A.hold) {
     A.hold--;
     return NONE;
@@ -344,6 +345,12 @@ const RECOVER: Record<string, { at: (p: any) => boolean; moves: (p: any) => any[
     at: (p) => Math.abs(feet(p) - 19 * 16) < 1 && cx(p) > 35 * 16 && cx(p) < 48 * 16,
     moves: () => [BOT.walk(35 * 16 + 4), BOT.jumpTo(34 * 16 + 8)],
     resume: "the stone at 37,15 risen"
+  },
+  // Off the clock's hand or the balcony down on the tower's roof: up the step to the ledge by the flag, and the hand comes again.
+  radhuset: {
+    at: (p) => Math.abs(feet(p) - 16 * 16) < 1 && cx(p) > 197 * 16,
+    moves: () => [BOT.walk(198 * 16), BOT.jumpTo(195 * 16 + 8)],
+    resume: "a tip of the clock's hand waiting"
   }
 };
 
@@ -540,6 +547,7 @@ function run(id: string, def: any, moves: any[], ref: Ref, cfg: Cfg): RunResult 
         stepPlay(q, F[j - 1]);
         F.push(q.run.state === "done" || q.run.state === "over" ? NONE : botKeys(moves, q, B, hes));
       }
+      restore(p);
     }
     const src = (t: number): Intent => (t < 0 ? NONE : t <= n ? H[t] ?? NONE : F[t - n] ?? F[F.length - 1]);
     const dir = (t: number) => (src(t).left ? -1 : src(t).right ? 1 : 0);

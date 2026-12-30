@@ -43,6 +43,8 @@ import { GATE_COL, LINE_1_END, STATIONS, kartDef, lineTwoOpen } from "./kart";
 import { kartArt } from "./kartArt";
 import { LANGKAIA, RAFT } from "./langkaia";
 import { BELLS, CARILLON, CLOCK, HANDS, LOW_BELLS, POOL_BELLS, RADHUSET, SWING, SWING_ENDS } from "./radhuset";
+import { RIDE as HARBOUR_RIDE, RIDES } from "./radhusetRides";
+import type { Waits } from "./waits";
 import { MARKS, type LevelDef } from "./types";
 import { leastOf } from "../alive/closer";
 
@@ -162,7 +164,7 @@ const GOLD = goldWays(ROUTE);
 /**
  * The scripted players with the snappy body (orders 71 and 72, ADR 0059). Order 71 played the classic body's routes with it, and four went
  * another way; since order 72 the snappy body has a route of its own where the classic one's timing does not fit it (`SNAPPY_OWN` in
- * `./routes`: Rådhuset, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen, each the classic route with a move or a few changed,
+ * `./routes`: Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen, each the classic route with a move or a few changed,
  * beside it in the level's route file; Stortinget's and Ekeberg's for the sloppy player, whose timing they did not fit), and the classic
  * routes are as they were (its run files must not move). Every level is held to all the classic route's asks with the snappy body
  * but the time floor (`SNAPPY_FLOOR`, below). A level whose snappy route could not be would be named here with what it does, and held
@@ -904,6 +906,8 @@ describe("what the levels promise", () => {
   });
 
   test("Rådhuset: neighbouring bells are both there for over a second, so a patient player can always go on", () => {
+    // Their beats with nobody there: with him on one the next waits for him (order 148, `radhusetRides.test.ts`).
+    RIDES.create();
     const pairs = [...[1, 2].map((i) => [LOW_BELLS[i - 1], LOW_BELLS[i]]), ...[1, 2].map((i) => [POOL_BELLS[i - 1], POOL_BELLS[i]]), ...[1, 2, 3, 5, 6, 7, 8, 9].map((i) => [CARILLON[i - 1], CARILLON[i]])];
     for (const [a, b] of pairs) {
       let bothThere = 0;
@@ -913,6 +917,8 @@ describe("what the levels promise", () => {
   });
 
   test("Rådhuset: the swinging bell comes back to the fourth bell while it is there, and the clock's hand passes within a jump of the first ledge and under the balcony", () => {
+    // By their own clocks, as they go where he is not (order 148).
+    RIDES.create();
     // The swing stands at its right end while the fourth bell of the carillon is on, once a round.
     let together = 0;
     for (let t = 0; t < carrierPeriod(SWING); t++) if (carrierAt(SWING, t).x >= SWING_ENDS.right - 8 && timedPhase(t, CARILLON[3]) !== "off") together++;
@@ -1794,19 +1800,15 @@ describe("no way out but the restart button, fixed", () => {
     expect(Math.abs(cx(p) - flag.x)).toBeLessThan(2);
   });
 
-  test("Rådhuset: a missed clock hand drops him on the tower roof, where a hop catches a tip as it comes round the bottom", () => {
-    const p = newPlay(RADHUSET, { start: { x: tile(202), bottom: tile(16) } });
-    const low = (q: Play) => HANDS.some((d) => carrierAt(d, q.t).y >= CLOCK.cy + CLOCK.r - 6);
-    let rode = -1;
-    for (let i = 0; i < 60 * 10 && rode < 0; i++) {
-      stepPlay(p, { ...IDLE, jumpHeld: true, jumpPressed: p.body.onGround && low(p) });
-      if (p.body.onGround && !p.map.supports(p.body)) rode = i;
+  test("Rådhuset: a missed clock hand drops him on the tower roof, where the hand comes to him: a hop up under its tip, and it takes him up", () => {
+    for (const feel of [undefined, SNAPPY]) {
+      const p = newPlay(RADHUSET, { start: { x: tile(202), bottom: tile(16) }, feel });
+      // It comes round to stand low on his left, and stays (order 148).
+      const waits = (q: Play) => (q.grounds!.state as Waits).held[HARBOUR_RIDE.hand] > 0;
+      const r = playMoves(p, [wait("the hand waits", waits), walk(CLOCK.cx - 42), jump(0)], { until: (q) => feet(q) < tile(10) && riding(q), max: 60 * 10 });
+      expect([r.done, r.hurt.length]).toEqual([true, 0]);
+      expect(r.seconds).toBeLessThan(4);
     }
-    expect(rode).toBeGreaterThanOrEqual(0);
-    expect(rode / 60).toBeLessThan(8);
-    // And it carries him up the side of the clock.
-    for (let i = 0; i < 90; i++) stepPlay(p, IDLE);
-    expect(feet(p)).toBeLessThan(tile(14));
   });
 
   test("Slottet: the palace's terrace goes on to the edge of the map, so there is no slot beside it to fall into", () => {

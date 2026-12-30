@@ -284,7 +284,7 @@ export const NEAR = 6;
  * low, and on a phone on its side they stand in the sky.
  */
 export const LOW: Record<string, readonly number[]> = { langkaia: [3], akershus: [1], slottet: [0], holmenkollen: [3], stortinget: [0], ekeberg: [1, 3], vigelandsparken: [2] };
-export const HIGH: Record<string, readonly number[]> = { akerselva: [0, 1, 2], bygdoy: [1], slottet: [2], ekeberg: [0], radhuset: [2] };
+export const HIGH: Record<string, readonly number[]> = { akerselva: [0, 1, 2], bygdoy: [1], slottet: [2], ekeberg: [0], radhuset: [3] };
 export const isTurned = (id: string, i: number, home: Place) => !!(home === "sky" ? LOW : HIGH)[id]?.includes(i);
 /** Whether he is at a sign (his middle and his feet, world pixels): within 28 px of it, standing or in a jump over it. */
 export const isAt = (cx: number, feet: number, s: { x: number; bottom: number }) => Math.abs(cx - s.x) < 28 && feet - s.bottom < 8 && feet - s.bottom > -64;

@@ -1,4 +1,4 @@
-import { carrierAt, carrierShown, orbitAngle, type CarrierDef, type Orbit, type Path } from "@larshansen/pixelkit/carrier";
+import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { keptStrips, seen } from "@larshansen/pixelkit/kept";
 import { osloClock } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
@@ -18,9 +18,12 @@ import { mapBuilder } from "./build";
 import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
 import { SPARROW, answers, drawAnswers, flock } from "../alive/answers";
-import type { BellLedge, LevelDef, View } from "./types";
+import type { LevelDef, View } from "./types";
 // What he may play with on the way (order 134): registers itself.
 import { puffs } from "./radhusetChimes";
+import { BELLS, CARRIERS, CLOCK, FERRY, RIDE, RIDES, bollards, moored, ticking, tied, waiting } from "./radhusetRides";
+import { stepThen } from "./waits";
+export { BELLS, CARILLON, CLOCK, FERRY, FERRY_QUAYS, HANDS, LIFT, LOW_BELLS, POOL_BELLS, SWING, SWING_ENDS } from "./radhusetRides";
 
 // Level 3, rune R: Rådhuset, the City Hall's two brick towers. Its idea is the bell on a beat, and
 // it climbs: the camera follows him up.
@@ -33,7 +36,8 @@ import { puffs } from "./radhusetChimes";
 // tower onto the middle roof, then the carillon: bells rising between the towers, a bell that swings
 // back across on its rod, more bells, a gull among them. Set piece: the clock tower, ridden up on the
 // tip of the clock's own gilded hand, which goes round fast up here, to the balcony, the parapet and
-// rune R. The bracteate is on the lantern's roof.
+// rune R. The bracteate is on the lantern's roof. He comes up between the two: the rune hangs to the
+// left of him over the clock, the lantern is on his right, so that he who sees the gold can still choose it (order 148).
 //
 //   Q  quay   X  brick   #  the square   =  stone ledges, the parapet   _  wooden ledges   ~  water
 //   t T-banen   b  a bench   f  a flag   $  skilling   &  cheese
@@ -78,12 +82,12 @@ b.run(197, 208, 6, "=");
 b.fill(206, 208, 3, 5, "N");
 
 // Marks.
-b.put(2, G - 1, "t").put(4, G - 1, "S");
+b.put(2, G - 1, "t").put(4, G - 1, "S").put(14, G - 1, "i");
 b.put(60, G - 2, "b").put(70, G - 1, "i").put(73, G - 1, "f");
 b.put(114, G - 1, "i").put(116, G - 1, "f").put(133, G - 1, "f").put(155, G - 1, "i");
-b.put(175, ROOF_ROW - 1, "f").put(177, ROOF_ROW - 1, "i").put(180, ROOF_ROW - 1, "b");
+b.put(175, ROOF_ROW - 1, "f").put(180, ROOF_ROW - 1, "b");
 b.put(195, BLOCK - 2, "f");
-b.put(203, 4, "r").put(207, 1, "o").put(31, G - 8, "&");
+b.put(200, 4, "r").put(207, 1, "o").put(31, G - 8, "&");
 
 // Skilling: up the low bells and along the terminal's roof, over the pigeons and past the thrower, the
 // ferry's crossing, the fountain's bells, by the lift, up the carillon, round the clock, the parapet.
@@ -118,78 +122,7 @@ const P = PALETTE;
 const WATER = G * TILE;
 const SQUARE = WATER;
 
-// --- Things that move ----------------------------------------------------------------------------------
-
-/** The island ferry: its roof is the way over; it crosses and comes back, standing a second at each quay. */
-export const FERRY_QUAYS = { from: 76 * TILE, to: 92 * TILE };
-export const FERRY: Path = {
-  kind: "path",
-  points: [
-    { x: FERRY_QUAYS.from, y: WATER - 28 },
-    { x: FERRY_QUAYS.to, y: WATER - 28 },
-    { x: FERRY_QUAYS.from, y: WATER - 28 }
-  ],
-  w: 4 * TILE,
-  speed: 2,
-  wait: 0,
-  offset: 200,
-  stops: [
-    { at: 0, steps: 60 },
-    { at: 1, steps: 60 }
-  ]
-};
-/** The window-cleaner's lift up the west tower's face, from the square to the passage through the tower. */
-export const LIFT = { kind: "lift" as const, x: 158 * TILE, top: ROOF_ROW * TILE, bottom: WATER, w: 3 * TILE, speed: 2, wait: 45 };
-/** The bell that swings back across between the towers on its long rod: from the right, over the bells, to the left. */
-export const SWING_ENDS = { right: 194 * TILE, left: 179 * TILE };
-/**
- * It goes round in the bells' own five seconds, standing a second at each end: at the right
- * end while the fourth bell is there, at the left while the bell after the swing is. So a missed
- * swing comes again in a few seconds, not ten.
- */
-export const SWING: Path = {
-  kind: "path",
-  points: [
-    { x: SWING_ENDS.right, y: 24 * TILE },
-    { x: SWING_ENDS.left, y: 24 * TILE },
-    { x: SWING_ENDS.right, y: 24 * TILE }
-  ],
-  w: 2 * TILE,
-  speed: 3,
-  wait: 0,
-  offset: -20,
-  stops: [
-    { at: 0, steps: 70 },
-    { at: 1, steps: 70 }
-  ]
-};
-/** The clock's gilded hand, two tips going round fast: ridden up its left side and over the top. */
-export const CLOCK = { cx: 202 * TILE + 8, cy: 12 * TILE + 8, r: 46, period: 480 };
-export const HANDS: Orbit[] = [0, 0.5].map((turn) => ({ kind: "orbit", cx: CLOCK.cx, cy: CLOCK.cy, r: CLOCK.r, w: 2 * TILE, period: CLOCK.period, turn }));
-const CARRIERS: CarrierDef[] = [FERRY, LIFT, SWING, ...HANDS];
-const SWING_INDEX = 2;
-
-/** A bell's beat: on for two seconds, a second's warning, gone for two; `k` steps it after the one before (and a row may be `shift`ed as a whole). */
-const bellAt = (c: number, row: number, k: number, note: number, shift = 0): BellLedge => ({ x: c * TILE, y: Math.round(row * TILE), w: 2 * TILE, on: 120, warn: 60, off: 120, offset: -100 * k + shift, note: note % 5 });
-/** Three low bells over the promenade, up to the terminal's roof: nothing lost by a fall. */
-export const LOW_BELLS = [bellAt(16, G - 2, 0, 0), bellAt(20, G - 3.5, 1, 1), bellAt(24, G - 5, 2, 2)];
-/** Three over the fountain's pool, the first over its near edge and the last over its far edge. */
-export const POOL_BELLS = [bellAt(121, G - 2, 0, 1), bellAt(124, G - 2.5, 1, 2), bellAt(127, G - 2, 2, 3)];
-/** The carillon between the towers: four up from the middle roof, the swinging bell, five more up to the clock tower. */
-export const CARILLON = [
-  bellAt(182, ROOF_ROW - 2, 0, 0),
-  bellAt(185, ROOF_ROW - 3.5, 1, 1),
-  bellAt(188, ROOF_ROW - 5, 2, 2),
-  bellAt(191, ROOF_ROW - 6.5, 3, 3),
-  // The five after the swing, two and a half seconds behind the first four: there when the swing has crossed.
-  bellAt(176, 22.5, 0, 4, -150),
-  bellAt(179, 21, 1, 0, -150),
-  bellAt(182, 19.5, 2, 1, -150),
-  bellAt(185, 18, 3, 2, -150),
-  bellAt(188, 16.5, 4, 3, -150),
-  bellAt(191, 15, 5, 4, -150)
-];
-export const BELLS: BellLedge[] = [...LOW_BELLS, ...POOL_BELLS, ...CARILLON];
+// What moves, and how it waits for him: `radhusetRides.ts`.
 
 // --- Enemies: pigeons, a gull that throws chips, the e-scooter, a second thrower by the lift, gulls -------
 export const ENEMIES: EnemyDef[] = [
@@ -1401,6 +1334,7 @@ export const RADHUSET: LevelDef = {
   ramps: [],
   carriers: CARRIERS,
   timed: BELLS,
+  grounds: RIDES,
   cannons: [],
   // Every enemy here keeps the box it had before order 18: growing them cost the sloppy player more than 0.3 hearts a run.
   enemies: keepBoxes(ENEMIES),
@@ -1408,6 +1342,12 @@ export const RADHUSET: LevelDef = {
   flourishLook: 30,
   chime: [0, 2, 4, 1, 3, 0, 2, 4],
   signs: [
+    // Where the first bells are, up to the terminal's roof (order 148; it stood on the middle roof, after two rows of them).
+    {
+      label: { nb: "Taket", en: "The roof" },
+      warns: true,
+      lines: { nb: ["Klokkene kommer og går.", "Vent på den neste."], en: ["The bells come and go.", "Wait for the next one."] }
+    },
     {
       label: { nb: "Rådhusbrygga", en: "Rådhusbrygga" },
       lines: { nb: ["Øybåten går over og tilbake.", "Taket er gratis."], en: ["The island ferry goes across and back.", "The roof rides free."] }
@@ -1419,11 +1359,6 @@ export const RADHUSET: LevelDef = {
     {
       label: { nb: "Heisen", en: "The lift" },
       lines: { nb: ["Vinduspussernes heis.", "De er på lunsj."], en: ["The window cleaners' lift.", "They are at lunch."] }
-    },
-    {
-      label: { nb: "Taket", en: "The roof" },
-      warns: true,
-      lines: { nb: ["Klokkene kommer og går.", "Vent på den neste."], en: ["The bells come and go.", "Wait for the next one."] }
     }
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
@@ -1484,19 +1419,20 @@ export const RADHUSET: LevelDef = {
     shot: (s, v) => drawLookShot(s, v.enemies[s.by]?.def.look),
     ledges: { "=": BRICK_LEDGE, _: WOOD_LEDGE },
     carrier(i, at, v) {
-      if (i === 0) {
+      if (i === RIDE.ferry) {
+        bollards();
         ferry(at);
-        puffs(Math.round(at.x) + 55, Math.round(at.y) - 12, v.t, (t) => carrierAt(FERRY, t));
-      }
-      else if (i === 1) gondola(at);
-      else if (i === SWING_INDEX) swingingBell(at, v);
-      else handTip(i - SWING_INDEX - 1, at);
+        moored(at, v);
+        puffs(Math.round(at.x) + 55, Math.round(at.y) - 12, v.t, (t) => carrierAt(FERRY, stepThen(t, v.t, waiting(v, i))));
+      } else if (i === RIDE.lift) gondola(at);
+      else if (i === RIDE.swing) {
+        tied(at, v);
+        swingingBell(at, v);
+      } else handTip(i - RIDE.hand, ticking(at, v));
     },
     timed: (i, v) => bell(i, v),
     flourish: (age) => flourish(age)
   }
 };
 
-void carrierShown;
-void orbitAngle;
 void ROOF;

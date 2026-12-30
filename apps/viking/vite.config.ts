@@ -9,7 +9,7 @@ import { homeScreen } from "./src/home/plugin";
 // scripted routes (for `?debug&auto`) and the scripted player are files of their own, fetched
 // only under `?debug&auto`; what only `?debug` needs is one more. The maze splits as it likes.
 // (`<level>His`: what Loki has hung on it, since order 131, in a file of its own beside the level's and fetched with it. So is `<level>Chimes`, what he may play with there (order 134).)
-const LEVEL = /\/src\/levels\/(langkaia|akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)(?:His|Chimes)?\.ts$/;
+const LEVEL = /\/src\/levels\/(langkaia|akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)(?:His|Chimes|Rides)?\.ts$/;
 const ROUTE = /\/src\/levels\/routes\/(\w+)\.ts$/;
 // A level's own swatches and its boss come with it: they are imported by that level alone.
 // Line 2's kit pieces come with the level that uses them (the rocking deck and the oars with Bygdøy); the
@@ -18,9 +18,10 @@ const ROUTE = /\/src\/levels\/routes\/(\w+)\.ts$/;
 // and the kit's dark, which Nordmarka's night and the maze's dark level both draw with; the night of a level's own
 // (`render/night`) goes with the kit's dark, since Nordmarka and Vålerenga both draw theirs with it (order 33). The talk panel
 // and the portraits in it (order 47, `render/talk`, `render/faces`) come with the encore, the one level that speaks so. Langkaia's
-// longship and the kit's landmarks (the Barcode, the Munch) come with Langkaia, which alone draws them (order 119, ADR 0099).
-const OWN: Record<string, string> = { "swatches/metro": "stortinget", "swatches/river": "akerselva", "swatches/ice": "holmenkollen", kept: "kept", dark: "dark", "swatches/hill": "ekeberg", "swatches/winter": "nabolaget", "swatches/museum": "bygdoy", "swatches/park": "vigelandsparken", "swatches/sledge": "korketrekkeren", "swatches/lake": "ostensjovannet", "swatches/site": "bjorvika", "swatches/ruins": "gamlebyen", "game/serpent": "gamlebyen", "game/plough": "nabolaget", "game/troll": "nordmarka", "game/loki": "encore", "game/tune": "encore", "render/loki": "encore", "render/faces": "encore", "render/talk": "encore", "render/night": "dark", deck: "bygdoy", sink: "sink", oars: "bygdoy", "render/ship": "langkaia", landmarks: "langkaia" };
-const OWNED = /\/(swatches\/metro|swatches\/river|swatches\/ice|swatches\/hill|swatches\/winter|swatches\/museum|swatches\/park|swatches\/sledge|swatches\/lake|swatches\/site|swatches\/ruins|game\/serpent|game\/plough|game\/troll|game\/loki|game\/tune|render\/loki|render\/faces|render\/talk|render\/night|render\/ship|landmarks|deck|sink|oars|kept|dark)\.ts$/;
+// longship and the kit's landmarks (the Barcode, the Munch) come with Langkaia, which alone draws them (order 119, ADR 0099). The rides
+// that wait (order 148, `levels/waits`) come with Rådhuset, which alone has them: when a second level does, a file of their own, as `sink`.
+const OWN: Record<string, string> = { "swatches/metro": "stortinget", "swatches/river": "akerselva", "swatches/ice": "holmenkollen", "levels/waits": "radhuset", kept: "kept", dark: "dark", "swatches/hill": "ekeberg", "swatches/winter": "nabolaget", "swatches/museum": "bygdoy", "swatches/park": "vigelandsparken", "swatches/sledge": "korketrekkeren", "swatches/lake": "ostensjovannet", "swatches/site": "bjorvika", "swatches/ruins": "gamlebyen", "game/serpent": "gamlebyen", "game/plough": "nabolaget", "game/troll": "nordmarka", "game/loki": "encore", "game/tune": "encore", "render/loki": "encore", "render/faces": "encore", "render/talk": "encore", "render/night": "dark", deck: "bygdoy", sink: "sink", oars: "bygdoy", "render/ship": "langkaia", landmarks: "langkaia" };
+const OWNED = /\/(levels\/waits|swatches\/metro|swatches\/river|swatches\/ice|swatches\/hill|swatches\/winter|swatches\/museum|swatches\/park|swatches\/sledge|swatches\/lake|swatches\/site|swatches\/ruins|game\/serpent|game\/plough|game\/troll|game\/loki|game\/tune|render\/loki|render\/faces|render\/talk|render\/night|render\/ship|landmarks|deck|sink|oars|kept|dark)\.ts$/;
 
 /**
  * The first script's budget (ADR 0011): the script the page loads first (the kit, the rules, the line map; Langkaia
