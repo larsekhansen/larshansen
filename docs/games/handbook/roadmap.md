@@ -17,14 +17,13 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 149, they answer him** (`orders/149-they-answer-him.md`, branch `they-answer-him`): what is already in the town wakes up. The pigeon takes off when he runs at it, the gull dives where he stood, the guard comes to say that he has seen him, at Langkaia and Akershus first; and the troll and the plough each do one new thing in their last round. Lars said yes to it on 29 December (#448). It goes while the story waits for him.
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene goes into the level when he has answered; how is in `apps/viking/tools/review/o147/after.md`, section 8, and what the pictures left is in #513.
 
 Written and waiting their turn:
 
-1. **Order 149, they answer him:** enemies that notice him, tried at Langkaia and Akershus, and one new thing each for the troll and the plough (#448). It goes while the story waits for Lars.
-2. **Then the raven at Langkaia:** a companion who comes along from the first level, with signs that talk less.
+1. **The raven at Langkaia:** a companion who comes along from the first level, with signs that talk less.
 
 ## Next
 
