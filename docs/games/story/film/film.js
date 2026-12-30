@@ -108,11 +108,11 @@ const SCENES = [
   { id: "Vitsen som kommer tilbake", d: 18, wind: 0.7, ev: [[0.7, "poof"], [11.4, "thud"]], draw(u) {
       if (u < 7.2) { quay(u); if (u < 0.7) spr("s_pose1", 146, 12, 1); else if (u < 6.6) { const up = clamp((u - 3) / 0.7), pull = clamp((u - 5.6) / 0.8), y = 6 + 60 * pull * pull; spr("hair", 138, y, 2); if (up > 0) { const top = 58 - 22 * up + 60 * pull * pull, fx = u < 4.8 ? Math.round(Math.sin(u * 7) * 5) : 0; R(164 + fx, top, 10, 70, "#15131f"); R(165 + fx, top, 8, 70, "#ff9a1f"); R(165 + fx, top - 6, 8, 7, "#f6cfae"); } R(150, 58, 40, 46, "#7c4a38"); R(146, 54, 48, 5, "#5c3428"); for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) R(155 + k * 9, 66 + j * 9, 4, 5, "#e9d8a8"); R(0, 100, W, 38, "#4b7299"); } }
       else { redsky(u, 1); deck(); spr("loki_wound1", 14, 20, 2); art(SIT, 196, 57, 3); spr("hair", 224, 56, 1); if (u > 11) glove((u - 11) / 0.45); } },
-    says: [[7.6, 11.2, "b", "Fø’gh mhe’.", 78, 12]],
+    says: [[7.6, 11.2, "b", "Følll mmed.", 78, 12]],
     notes: [[0, "Spillets første vits: Loke forsvinner. Parykken blir hengende."], [3, "En arm famler etter den. Man ler og glemmer det."], [7.2, "På Ekeberg tar broren den samme parykken."], [11, "Så kommer den samme hånda."], [13.6, "Et grep så gammelt som teateret: Det du lærte å le av, dreper."]] },
   { id: "Siste ord med full munn", d: 12.5, wind: 0.8, draw(u) { redsky(u, 1); deck(); art(TILT, 116, 58, 6); if (u > 4.4) spr("hair", 176, 74, 2); },
-    says: [[0.6, 4.2, "b", "Følg med.", 24, 10], [4.6, 12.5, "b", "Fø’gh mhe’.", 24, 10]],
-    notes: [[0, "Når slagordet blir de siste ordene, er det en klisjé."], [4.4, "Så han får det ikke sagt. Han har parykken i nebbet."], [8.4, "I en blindtest valgte åtte av åtte dette framfor stillhet."]] },
+    says: [[0.6, 4.2, "b", "Følg med.", 24, 10], [4.6, 12.5, "b", "Følll mmed.", 24, 10]],
+    notes: [[0, "Når slagordet blir de siste ordene, er det en klisjé."], [4.4, "Så han får det ikke sagt. Han har parykken i nebbet."], [8.4, "I en blindtest valgte seks av åtte dette framfor stillhet."]] },
   { id: "Klisjeen snudd", d: 17, wind: 1, ev: [[7.4, "nei"]], draw(u) {
       if (u < 6.4) { redsky(u, 1); R(0, 120, W, 60, "#2b1a20"); spr("loki_shout0", 76, 6, 3); [[118, 0], [196, 1]].forEach(([x, f]) => { R(x, 98, 24, 56, "#15131f"); R(x + 3, 101, 18, 50, "#fff"); R(x + (f ? 3 : 16), 101, 5, 50, "#cfd6ea"); for (let i = 1; i < 3; i++) R(x + 2 + i * 6, 101, 1, 20, "#15131f"); R(x, 144, 24, 10, "#c6ff2e"); }); }
       else { redsky(u, 0); deck(); nei(u, (u - 7.4) / 0.9); art(CRY, 120, 104, 4); } },
