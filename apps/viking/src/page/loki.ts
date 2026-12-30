@@ -398,8 +398,24 @@ export function bowing(pen: Pen, l: Lit, p: Plumage): void {
   plate.edge(fist, 0, 1, pen.s * 6, c(mix(hex("#f4efe8"), DUSK, 0.5)));
   for (const y of [-119, -112.5, -106]) pen.stroke([[-114, y], [-105, y - 1.4], [-99, y - 1]], [1.6, 1.4, 0], c(mix(DUSK, VIOLET, 0.4)), fist);
   rim(fist, 1.6);
-  pad(pen.from(-62, -224, 0.72, 0.5, true), l);
-  // His head hangs, and the wig with it.
-  plate.fill(pen.shape([[-88, -216], [-70, -196], [-84, -176], [-108, -186]]), c(mix(neon.pink, VIOLET, 0.6)));
-  wigHanging(pen.from(-114, -186, 0.92, 0.26), l);
+  // His head hangs, and the wig with it. The neck, the ear and the jaw are seen, so that there is somebody under it (a reader took it for a wig he
+  // held in his hand); his eyes and his mouth are not.
+  const [skin, shade, deep] = [c(mix(neon.pink, VIOLET, 0.38)), c(mix(neon.pink, VIOLET, 0.55)), c(mix(neon.pink, NIGHT, 0.62))];
+  const neck = pen.shape([[-60, -212], [-60, -190], [-78, -178], [-106, -180], [-102, -200], [-82, -208]]);
+  plate.fill(neck, shade);
+  plate.edge(neck, 0, 1, pen.s * 6, deep);
+  // The collar round it, and the pad on his shoulder, where a shoulder is.
+  const round = pen.shape([[-56, -222], [-70, -217], [-76, -204], [-71, -188], [-60, -184], [-54, -200]]);
+  plate.fill(round, c(neon.magenta));
+  plate.edge(round, 1, 0.4, pen.s * 5, c(mix(neon.plum, NIGHT, 0.25)));
+  rim(round, 1.6);
+  pad(pen.from(-24, -224, 0.66, -0.42, true), l);
+  const jaw = pen.shape([[-118, -196], [-92, -200], [-77, -186], [-70, -164], [-68, -147], [-75, -139], [-86, -142], [-104, -150]]);
+  plate.fill(jaw, skin);
+  plate.edge(jaw, 1, 0.3, pen.s * 5, shade);
+  pen.stroke([[-79, -183], [-72, -163], [-70, -148]], [1, 1.8, 0.8], deep);
+  wigHanging(pen.from(-120, -188, 0.8, 0.3), l);
+  const ear = pen.shape([[-95, -186], [-86, -190], [-79, -184], [-82, -176], [-92, -173], [-97, -178]]);
+  plate.fill(ear, skin);
+  pen.stroke([[-93, -183], [-86, -186], [-83, -181], [-90, -177]], [1, 1.6, 0.6], deep);
 }
