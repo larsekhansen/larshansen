@@ -33,7 +33,7 @@ Did the brother mean to die? Four answers, each with one strong clue of its own.
 ## What the player does himself
 
 - **The raven sits on the next flag.** At each level's first flag he calls «Vindr.» and listens. Nobody answers. So the goal can be seen, and it is the player who sets off the call.
-- **You run to the brother with your own feet,** towards the only right answer in the game, and you take the rune that does not help.
+- **You run to the brother with your own feet,** towards the first right answer in the game, and you take the rune that does not help.
 - **When a crow is stomped** the raven leans in, looks, and shakes his head. On line 2 he no longer looks. No words.
 - **The board stands on every bench of line 2,** so the viking can rest there but never sit. The last press of the game is Sit.
 - **The feather** goes with him from Gamle Oslo on, in his belt, and stirs a little more after each of line 2's six runes. It must not be taken for the mound's.
