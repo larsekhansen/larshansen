@@ -77,7 +77,7 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
 ## Log
 
 - 15:25 Plan written. Next: A, two readers with web access; B, the criteria.
-- 15:35 Built `script.json` (what a player sees and hears, no reasons), `view.py`, `readers.py` (eight readers, three models, a part at a time). First run, on the version before the rewrite:
+- 15:28 Built `script.json` (what a player sees and hears, no reasons), `view.py`, `readers.py` (eight readers, three models, a part at a time). First run, on the version before the rewrite:
   `read-1-before.json`.
 
   | Criterion | Wanted | Got | |
@@ -96,17 +96,17 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   An idea that came of it, for D: the brother does not step into the way of a hand. He takes Loki's wig. «Følg med.» Then the hand comes, as it always comes for the wig: in the game's very
   first five seconds the wig is left hanging in the air and a hand comes up for it (ADR 0106). A god made ridiculous by a bird, and a hand that only wanted its hair back: idiot, whim, plan, to draw the
   anger from his brother, or he never saw it. Nothing in it says which.
-- 15:45 `spoken-norwegian.md` in (study A, second half). Its writer made the checklist before opening the story, then read every line with it. The pattern: English puts the words straight ahead where
+- 15:32 `spoken-norwegian.md` in (study A, second half). Its writer made the checklist before opening the story, then read every line with it. The pattern: English puts the words straight ahead where
   spoken Norwegian clefts («det er han som ...») or adds a small «da». To change: «Eller så han ikke hånda» (reads as "eller så ..."), «Det sier bare jotner», «En gang husket jeg ham som forsiktig»,
   «Du tar bakken. Jeg tar lufta.» (an American heist film), «Funket hva?». Should change: «Men denne gangen har Loke ham», «Og hvem må hente ham? Hver gang?», «Husker han det aldri?», «Sett deg.»
   (an order, not a politeness), «kanten holder», «Og hvem skulle ha hentet meg?». Quite right as they are: about thirty, «Nå er han død igjen.» among them, which it proposed by itself. Its own
   warning: the same kind of reader may have the same ear.
-- 15:50 `tropes.md` in (study A, first half): 21 devices, 11 saved, 4 unsure, 6 worn wholly or partly. Two of our lines had another life already: "Watch this" (an old joke about last words) and "it was
+- 15:35 `tropes.md` in (study A, first half): 21 devices, 11 saved, 4 unsure, 6 worn wholly or partly. Two of our lines had another life already: "Watch this" (an old joke about last words) and "it was
   Tuesday" (a film villain's famous line).
-- 15:55 **The blind judges of single lines failed their own test** (`lines.py`, `lines-1-judges-that-failed.json`): all five passed «Nå har han gått og dødd igjen», the very line Lars had thrown out. So nothing they said is
+- 15:39 **The blind judges of single lines failed their own test** (`lines.py`, `lines-1-judges-that-failed.json`): all five passed «Nå har han gått og dødd igjen», the very line Lars had thrown out. So nothing they said is
   used, and criterion 7 cannot be met this way. Instead `archive.py` counts phrases in the National Library's scanned books and newspapers, an ear not related to the writer: «vær så god og sitt» 8 128,
   «gått og dødd» 5; «holdt nebbet» over «holdt nebb» two to one in books. The last word on the Norwegian is Lars's.
-- 16:00-16:20 C and D as one, five versions, read by the eight after three of them. What the readers and the side-by-side test undid again: «Han sa trikken var forsinket» (seven of eight wanted the weekday back;
+- 15:37-15:47 C and D as one, five versions, read by the eight after three of them. What the readers and the side-by-side test undid again: «Han sa trikken var forsinket» (seven of eight wanted the weekday back;
   it is now Wednesday, Odin's own day, which nobody points out), «Også vind. Han må alltid ha et finere ord», «Det var ikke ham», «Hadde det vært meg, hvem skulle hentet meg da?», the silence at Østensjøvannet.
   What they kept: he takes the wig; the hand that has fetched it once before; the raven lays its beak to his, as when they met; Loki bows with him in his arm like a bouquet; "He doesn't hear well when he's dead."
 
@@ -123,12 +123,12 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   Side by side with the version before, half of the judges getting them the other way round (`ab.py`): 8 of 8 would keep the new one, 8 find it funnier, 7 are more struck by the death, 6 find the old one more worn and
   none the new one. The last words with the wig in his beak against the same scene silent: 8 of 8 for the wig. They are all models, and models may share a taste; that is what this cannot tell us.
   Not solved: three of eight call the text about the president the weakest thing in it. It is Lars's own premise and stands in the game today, so it is for him to say.
-- 16:30 **E, the critique.** Four critics, blind ([`critics/`](critics/)); what they said and what came of it is in [`critique.md`](critique.md). The prosecutor gave up the case: "that the whole is trite, I cannot prove."
-- 16:40 **F, two rounds.** First round: the player calls when the raven cannot; the feather lies dead; the president to Rådhuset; «Han kom bare for parykken». Against the version before: 7 of 8 keep it, 8 more struck, 8 find the old one more worn.
+- 15:49 **E, the critique.** Four critics, blind ([`critics/`](critics/)); what they said and what came of it is in [`critique.md`](critique.md). The prosecutor gave up the case: "that the whole is trite, I cannot prove."
+- 15:50-15:56 **F, two rounds.** First round: the player calls when the raven cannot; the feather lies dead; the president to Rådhuset; «Han kom bare for parykken». Against the version before: 7 of 8 keep it, 8 more struck, 8 find the old one more worn.
   Second round: small things one at a time, eight judges each. The seat line 8 to 0; staying in the bow over looking at his hand 7 to 1; without the warm chair 7 to 1.
-- 16:50 **Two faults in the method, found on the way.** (1) "What was better in the other one?" makes everybody name something, so a wish to have a line back is worth little until it is tested alone. (2) A control: with the best lines taken out one at a time,
+- 15:54 **Two faults in the method, found on the way.** (1) "What was better in the other one?" makes everybody name something, so a wish to have a line back is worth little until it is tested alone. (2) A control: with the best lines taken out one at a time,
   the judges kept «Jeg bar ham.» 8 to 0 but would have cut «Og hvem skulle ha hentet meg?» 7 to 1, the line readers most often call the best. They like silence too well. So a cut is never decided by them alone; the readers' understanding goes first.
-- 17:00 **The last measurement, the two hard ones done twice.**
+- 15:57 **The last measurement, the two hard ones done twice.**
 
   | Criterion | Wanted | Approved version | Final |
   |---|---|---|---|
@@ -138,7 +138,7 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   | 3 ... and does not make the scream false | 6 of 8 | 4 | 4 and 3: **not met**; the rest say "a little", nobody "yes" |
   | 4 did he mean to die | none over half | "stepped in the way" 6 | cannot say 4, yes 2, no 2 |
   | 5 the raven blames himself, said unasked | 4 of 8 | 6 | 6 |
-  | 6 the end understood | 6 of 8 | 7 | 8 on «Nei.», 7 on «Igjen?» |
+  | 6 the end understood | 6 of 8 | 7 | 8 on «Nei.»; on «Igjen?» 5, and 3 who hear only that it all repeats itself |
   | 7 every Norwegian line natural | blind judges | - | **cannot be tested so**; counted in the National Library, and left to Lars |
   | 8 no longer than before | 274 / 283 words | 274 / 283 | 269 / 265 |
   | 11 what Lars decided stands | yes | yes | yes, but the president's card, which is asked about |
