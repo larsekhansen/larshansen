@@ -11,7 +11,7 @@ export const snappyFor = (q: URLSearchParams) => (asked ??= ((off) => (off.lengt
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
 import { MOVE, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
-import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLES, SHIMMER, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
+import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, FOREST, INK, LAMP, METAL, PALETTE, ROLES, SHIMMER, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
@@ -572,6 +572,9 @@ export const SOUND_OF: Record<string, VoiceName | `kit:${string}`> = {
   "swan comes": "honk",
   "door opens": "kit:door",
   "troll's tell": "growl",
+  "troll pulls up its spruce": "crumble",
+  "troll throws it": "throw",
+  "the trunk comes down": "thud",
   "plough's tell": "rev",
   "serpent's tell": "rear",
   "boss hit": "bossHit",
@@ -1579,6 +1582,11 @@ export function createFeel(host: Host) {
         }
         if (ev.troll === "stone" && box) burst(box.x + box.w / 2, box.y + 8, 14, 1, 30, COIN.gold, ROLES.now);
         if (ev.troll === "slam") jolt(0, 1, "slam", 0, 3);
+        // Its spruce (order 149): the roots tear, it is thrown, it comes down and rolls (a small jolt and its needles), it goes to pieces.
+        const sound = { pull: "crumble", throw: "throw", down: "thud", split: "crumble" }[ev.troll as string] as VoiceName | undefined;
+        if (sound && box) voice(sound, box.x + box.w / 2);
+        if (ev.troll === "down" && tr) jolt(0, 1, "slam", 0, 2), burst(tr.x + tr.dir * 46, tr.def.floor - 4, 9, 1, 22, FOREST.needlesLight, FOREST.needles);
+        if (ev.troll === "split" && tr?.log) burst(tr.log.dir > 0 ? tr.def.x1 : tr.def.x0, tr.def.floor - 6, 12, 1.2, 26, FOREST.needlesLight, FOREST.trunk);
       }
       if (ev.boss && p.boss) {
         const top = p.boss.rules.top(p.boss.state);

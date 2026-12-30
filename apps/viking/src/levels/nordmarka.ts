@@ -9,7 +9,7 @@ import { CREATURE, DOORWAY, ENEMY, ROLES, FOREST, GLASS, INK, LAND, LAMP, PAINT,
 import { STOVE_SMOKE, smoke } from "@larshansen/pixelkit/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { EnemyDef } from "../game/enemies";
-import { TROLL, TROLL_RULES, TROLL_STEPS, clubBox, dawnNow, waveFronts, type Troll, type TrollDef } from "../game/troll";
+import { TROLL, TROLL_RULES, TROLL_STEPS, clubBox, dawnNow, logAt, waveFronts, type Troll, type TrollDef } from "../game/troll";
 import { drawLook, drawLookShot } from "../render/looks";
 import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
 import { frame, paint, type Piece } from "../alive/frames";
@@ -19,6 +19,8 @@ import { eyes, outlined, plain } from "../render/sprite";
 import { tbaneDoor } from "../render/furniture";
 import { drawNight } from "../render/night";
 import { mapBuilder } from "./build";
+import { drawLog, drawPulled, holes, pulling, standing } from "./nordmarkaFight";
+import { ANSWERED } from "../game/unanswered";
 import { hisNight, hisNordmarka, ownNight, ownSky } from "./nordmarkaHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -290,6 +292,10 @@ function lights(v: View): Light[] {
       out.push({ rect: { x: d[0] - 10, y: 0, w: d[1] - d[0] + 20, h: G * TILE + 4 }, dark: 0.4 });
       out.push({ rect: { x: d[0], y: 0, w: d[1] - d[0], h: G * TILE + 4 }, dark: 0 });
     }
+    // The spruce over its head takes the first of the sun (order 149), and the trunk rolls in what light there is.
+    if (t.phase === "pull") out.push({ x: t.x, y: TROLL_DEF.floor - 48, rings: [[48, 0.55], [40, 0.25], [32, 0]] });
+    const log = logAt(t, v.t);
+    if (log) out.push({ x: log.x, y: TROLL_DEF.floor - 7 - log.up, rings: [[20, 0.5], [13, 0.15]] });
     // The troll's eyes are what you see of it in the dark; once stone, the rune on it shines.
     if (t.phase === "stone") out.push({ x: t.x, y: TROLL_DEF.floor - TROLL.h - 12, rings: [[16, 0.3], [10, 0]] });
   }
@@ -573,6 +579,8 @@ function clearing(v: View) {
   if (d) R(d[0], G * TILE - 1, d[1] - d[0], 2, FOREST.dawnPale);
   // Old spruce round the clearing.
   for (const [c, h] of [[197, 150], [207.5, 170], [215.5, 160], [227, 180]] as const) spruce(c * TILE, G * TILE, h, Math.floor(c));
+  // A young one at each end, for the troll's last round (order 149).
+  if (t && ANSWERED.on) standing(t);
 }
 
 /**
@@ -782,6 +790,8 @@ const BAND = [ENEMY.line, mix(ENEMY.line, WHITE, 0.2), mix(ENEMY.line, WHITE, 0.
 function trollHead(t: Troll, step: number) {
   const bend = t.phase === "stuck" ? 4 + (Math.floor(step / 30) % 2) : 0;
   const walking = t.phase === "walk" || t.phase === "retreat";
+  // (Its chin up, under its spruce: order 149.)
+  if (t.phase === "pull" && pulling(t, step - t.since).over) return { bend, walking, lift: 2, hx: 7, hy: 33 };
   const lift = walking && [1, 0, -1, 0][((Math.floor((t.dir > 0 ? t.x : -t.x) / 4) % 4) + 4) % 4] === 0 ? 1 : 0;
   return { bend, walking, lift, hx: 7 + bend, hy: 31 - bend * 2 + lift };
 }
@@ -854,6 +864,8 @@ function trollBody(t: Troll, v: View) {
   /** The part being drawn (order 99: at the last of the dawn each turns to stone at its own step, `TROLL_STONE`). */
   let part = "";
   const age = step - t.since;
+  /** The spruce in its hands (order 149), and what its face does. */
+  const hands = t.phase === "pull" ? pulling(t, age) : null;
   /** The half being drawn: its facing times how far round it is (order 77: they differ for the two steps of a turn). */
   let f: number = t.dir;
   const turn = trollTurn(t, step);
@@ -987,6 +999,10 @@ function trollBody(t: Troll, v: View) {
   const sy = 31 - bend + lift;
   box(sx, sy, 1, 3, [FOREST.trunkDark, FOREST.trunk], 1);
   for (const [dx, dy, w] of [[-2, 2, 5], [-1, 4, 3], [-2, 5, 5], [-1, 7, 3], [0, 8, 1]] as const) box(sx + dx, sy + dy, w, 1, SPRUCE, 1);
+  // The spruce over its head (order 149): its arms straight up on both sides of its face, the hands together round the trunk.
+  if (hands?.over)
+    for (const [foot, hand] of [[-9, -3], [13, 5]])
+      for (let k = 0, n = 6 + Math.round(17 * hands.over); k < n; k++) box(Math.round(foot + (hand - foot) * Math.max(0, (k - 8) / 15) ** 1.5), 22 + k, 4, 1, HIDE, foot < 0 ? 1 : 2);
   // The head, forward and low; its ear, nose, mouth and hair; an eye under the brow.
   part = "head";
   blob(hx, hy, 7, 6, HIDE, 2);
@@ -1000,6 +1016,12 @@ function trollBody(t: Troll, v: View) {
     const eye = trollEyes(t, step);
     R(eye.a[0], eye.y, eye.a[1], 1, INK);
     R(eye.b[0], eye.y, eye.b[1], 1, INK);
+  }
+  // In the shade at last (order 149): a broad grin right up its cheek, its few teeth in it.
+  if (hands?.over) {
+    box(hx - 6, hy - 5, 12, 3, [INK], 0);
+    box(hx - 8, hy - 3, 2, 2, [INK], 0);
+    for (const cx of [hx - 5, hx - 2, hx + 1, hx + 3]) box(cx, hy - 4, 2, 1, [FOREST.dawnPale], 0);
   }
   // Its hair: under the glamour magenta, and long down its back in a mullet (order 27); stone at the end.
   const hair = t.phase === "stone" ? HAIR : GLAM_HAIR;
@@ -1047,6 +1069,9 @@ function trollBody(t: Troll, v: View) {
     // The club raised, its tell, in the bosses' "now" colour (order 18).
     for (let k = 0; k < 16; k++) run(6 + Math.round(k * (1 - raise)), fl - 34 - Math.round(raise * 10) - Math.round(k * raise), 4, 2, ROLES.now);
     run(5, fl - 54 - Math.round(raise * 2), 6, 6, ROLES.now);
+  } else if (hands) {
+    // Pulling up its spruce (order 149): both arms round the trunk (over its head, they are drawn behind its face).
+    if (!hands.over) for (const cy of [12, 18]) box(4, cy + hands.pull, 10, 4, HIDE, cy < 15 ? 1 : 2);
   } else if (t.phase === "stuck") {
     box(9, 10, 4, 12, HIDE, 2);
     wristband(9, 11);
@@ -1082,7 +1107,11 @@ function trollBody(t: Troll, v: View) {
  * backing off, all stone at the end). The change of outline as it sets off is the tell.
  */
 function troll(t: Troll, v: View) {
+  holes(t);
   outlined(() => trollBody(t, v), undefined, t.phase === "walk" || t.phase === "windup" ? ENEMY.warning : ROLES.calm);
+  // Its spruce (order 149): in its hands, or thrown.
+  if (t.phase === "pull") drawPulled(t, v);
+  drawLog(t, v);
 }
 
 /** Over the dark: the invaders' glow and red outline, eyes that shine, the troll's eyes, the fireflies, the wave of the troll's slam in the dust. */
@@ -1107,8 +1136,14 @@ function overDark(v: View) {
     // Where its head is as its body is drawn (order 24): its eyes go with its walking bob and its heave.
     // (Order 77: and with its head as it comes round in a turn.)
     const eye = trollEyes(t, v.t);
-    R(eye.a[0], eye.y, eye.a[1], 1, FOREST.trollEye);
-    R(eye.b[0], eye.y, eye.b[1], 1, FOREST.trollEye);
+    const face = t.phase === "pull" ? pulling(t, v.t - t.since).face : "look";
+    // (Order 149: behind the tree as it heaves; shut in bliss under it, two small arches; then wide open at him.)
+    if (face === "shade") for (const x of [Math.min(eye.a[0], eye.b[0]) - 2, Math.max(eye.a[0], eye.b[0])]) R(x, eye.y, 1, 1, FOREST.trollEye), R(x + 1, eye.y - 1, 1, 1, FOREST.trollEye), R(x + 2, eye.y, 1, 1, FOREST.trollEye);
+    else if (face === "look") {
+      R(eye.a[0], eye.y, eye.a[1], 1, FOREST.trollEye);
+      R(eye.b[0], eye.y, eye.b[1], 1, FOREST.trollEye);
+      if (t.phase === "pull") R(eye.a[0], eye.y - 1, eye.a[1], 1, FOREST.trollEye), R(eye.b[0], eye.y - 1, eye.b[1], 1, FOREST.trollEye);
+    }
     // The club's glint as it is raised: the telegraph shows even where the dark is.
     if (t.phase === "windup" && (view.reduced || Math.floor(v.t / 6) % 2 === 0)) {
       const [gx, gw] = runAt(Math.round(t.x), trollTurn(t, v.t).body, 6, 6);
