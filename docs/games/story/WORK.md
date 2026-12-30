@@ -101,3 +101,25 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   «Du tar bakken. Jeg tar lufta.» (an American heist film), «Funket hva?». Should change: «Men denne gangen har Loke ham», «Og hvem må hente ham? Hver gang?», «Husker han det aldri?», «Sett deg.»
   (an order, not a politeness), «kanten holder», «Og hvem skulle ha hentet meg?». Quite right as they are: about thirty, «Nå er han død igjen.» among them, which it proposed by itself. Its own
   warning: the same kind of reader may have the same ear.
+- 15:50 `tropes.md` in (study A, first half): 21 devices, 11 saved, 4 unsure, 6 worn wholly or partly. Two of our lines had another life already: "Watch this" (an old joke about last words) and "it was
+  Tuesday" (a film villain's famous line).
+- 15:55 **The blind judges of single lines failed their own test** (`lines.py`, `lines-1-judges-that-failed.json`): all five passed «Nå har han gått og dødd igjen», the very line Lars had thrown out. So nothing they said is
+  used, and criterion 7 cannot be met this way. Instead `archive.py` counts phrases in the National Library's scanned books and newspapers, an ear not related to the writer: «vær så god og sitt» 8 128,
+  «gått og dødd» 5; «holdt nebbet» over «holdt nebb» two to one in books. The last word on the Norwegian is Lars's.
+- 16:00-16:20 C and D as one, five versions, read by the eight after three of them. What the readers and the side-by-side test undid again: «Han sa trikken var forsinket» (seven of eight wanted the weekday back;
+  it is now Wednesday, Odin's own day, which nobody points out), «Også vind. Han må alltid ha et finere ord», «Det var ikke ham», «Hadde det vært meg, hvem skulle hentet meg da?», the silence at Østensjøvannet.
+  What they kept: he takes the wig; the hand that has fetched it once before; the raven lays its beak to his, as when they met; Loki bows with him in his arm like a bouquet; "He doesn't hear well when he's dead."
+
+  | Criterion | Wanted | Before | Now |
+  |---|---|---|---|
+  | 1 the goal | 7 of 8 | 5 | **8** |
+  | 2 the death | 7 of 8 | 8 | 8 (5 in the version between, when nobody saw him lie there) |
+  | 3 funny; not false | 6; 6 | 6; 4 | **7; 6** |
+  | 4 the open question | none over half | 6 of 8 on one | **4 of 8** "impossible to say", 3 yes, 1 no |
+  | 5 the unspoken | 4 of 8 | 6 | 6 |
+  | 6 the end | 6 of 8 | 7 | 5, but two answered about another «Nei.»; asked again below |
+  | 8 the length | 274 / 283 words | 274 / 283 | 274 / 280 |
+
+  Side by side with the version before, half of the judges getting them the other way round (`ab.py`): 8 of 8 would keep the new one, 8 find it funnier, 7 are more struck by the death, 6 find the old one more worn and
+  none the new one. The last words with the wig in his beak against the same scene silent: 8 of 8 for the wig. They are all models, and models may share a taste; that is what this cannot tell us.
+  Not solved: three of eight call the text about the president the weakest thing in it. It is Lars's own premise and stands in the game today, so it is for him to say.

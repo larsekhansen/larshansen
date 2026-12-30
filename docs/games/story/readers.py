@@ -29,14 +29,14 @@ PARTS = {
     "goal": (upto("langkaia"), {"hvem": "Hvem leter ravnen etter?", "oppgave": "Hva skal du gjøre i spillet, i én setning?"}),
     "death": (upto("ekeberg"), {
         "skjedde": "Hva skjedde på slutten her, i to setninger?", "død": "Er den andre fuglen død? ja/nei/usikker",
-        "skriket": "Hvordan virket skriket på deg? Ett ord eller to.", "videre": "Hva tror du skjer nå?", "kjent": "Var det noe her du har sett for mange ganger før? Hva? Eller 'nei'."}),
+        "nebbet": "Hva sier fuglen med parykken i nebbet? Skriv ordene slik du tror de skal være.", "parykken": "Smilte du da fuglen satt der med parykken? Var noe av det smilet igjen da neste bilde kom, og ødela eller hjalp det?", "skriket": "Hvordan virket skriket på deg? Ett ord eller to.", "videre": "Hva tror du skjer nå?", "kjent": "Var det noe her du har sett for mange ganger før? Hva? Eller 'nei'."}),
     "turn": (upto("gamleoslo"), {
         "morsomt": "Er den siste scenen morsom? 0 til 10, som tall", "falsk": "Gjør den siste scenen skriket på Ekeberg falskt? ja/nei/litt", "hvorfor": "Hvorfor eller hvorfor ikke, i én setning.",
         "nå": "Hva skal du gjøre nå?"}),
     "end": (len(IDS), {
         "hvorfor_døde": "Hvorfor døde broren på Ekeberg? Svar med det DU tror, i én setning.",
-        "sikker": "Hvor sikker er du på det? 0 til 10, som tall", "andre": "Hvilke andre forklaringer finnes, om noen? Liste med korte setninger.",
-        "ravnen": "Hva er det ravnen ikke sier rett ut, om det er noe?", "nei": "Hva betyr «Nei.» helt til slutt?", "igjen": "Hva betyr «Igjen?» helt til slutt?",
+        "mente": "Mente broren å dø? ja/nei/umulig å si, og ett ord om hvorfor.", "sikker": "Hvor sikker er du på det? 0 til 10, som tall", "andre": "Hvilke andre forklaringer finnes, om noen? Liste med korte setninger.",
+        "ravnen": "Hva er det ravnen ikke sier rett ut, om det er noe?", "nei": "Aller siste scene: vikingen spør «Var det viktig?» og ravnen svarer «Nei.» Hva betyr det svaret?", "igjen": "Hva betyr «Igjen?» helt til slutt?",
         "handler_om": "Hva handler dette om, i én setning?", "brettet": "Hva gjorde brettspillet i historien?",
         "best": "Den beste replikken, ordrett.", "svakest": "Den svakeste eller mest unaturlige replikken, ordrett, og hvorfor.", "uklart": "Noe du ikke skjønte?"}),
 }
@@ -50,7 +50,7 @@ def ask(job):
     prompt = (f"Her er det en spiller ser og hører i et lite mobilspill, bane for bane{'' if part == 'end' else ', så langt han er kommet'}. Du har aldri hørt om det før.\n\n{text}\n"
               f"Svar ærlig og kort, slik du ville svart en venn, bare med ett JSON-objekt med disse nøklene:\n" + "\n".join(f'"{k}": {q}' for k, q in questions.items()))
     for _ in range(2):
-        r = subprocess.run(["claude", "-p", "--model", model, "--effort", "low", "--system-prompt", f"Du er {who}. Du svarer på norsk og sier det du faktisk mener. Du smigrer ingen.", "--tools", "",
+        r = subprocess.run(["nice", "-n", "15", "claude", "-p", "--model", model, "--effort", "low", "--system-prompt", f"Du er {who}. Du svarer på norsk og sier det du faktisk mener. Du smigrer ingen.", "--tools", "",
                             "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence", "--disable-slash-commands"],
                            input=prompt, capture_output=True, text=True, cwd=tempfile.gettempdir(), timeout=240)
         out = r.stdout

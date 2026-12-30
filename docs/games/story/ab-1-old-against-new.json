@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "B planter brettet, stolen, parykken og hodet på skakke tidlig, så Ekeberg rammer gjennom det man ser, og Loke rekker å være latterlig før han blir farlig. A har skarpere enkeltreplikker, men forklarer mer og griper til action-makkerspråk som «Du tar bakken. Jeg tar lufta.», selv om B også må luke ut den doble «Skriket?»-linja og det søtladne «Hele tiden».",
+  "bedre_i_den_andre": "Lokes exit: «Spør ham om han mente det.» er langt bedre enn «Så han på meg?» / «Hele tiden.» Behold også «Det sier bare jotner.» (mot det flate «Det var ikke ham.»), «Herregud. Og det er han som skal være den smarte!», «Men denne gangen har Loke ham.» som faktisk hever innsatsen, «Jeg kunne ha holdt nebb.», og «En gang husket jeg ham som forsiktig.», som er presisere og uhyggeligere enn «husket jeg ham feil»."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "old",
+  "morsom": "new",
+  "hvorfor": "A planter parykken, stolen, korken og kongen på kanten og henter dem inn igjen, så vitsene og tapet henger sammen i bilder. «Så han på meg?» / «Hele tiden.» sier alt om Loke uten å forklare.",
+  "bedre_i_den_andre": "Dødsøyeblikket er renere i B: «Den andre fuglen: Følg med.» og «(en hånd; begge fuglene er i veien for den)» treffer hardere enn A sin lange rekke med regi. «Ravnen: Det sier bare jotner.» har mer verden og snert enn «Det var ikke ham.», og «Herregud. Og det er han som skal være den smarte!» har mer temperament enn «Han er den smarte av oss.»"
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "B lar ravnen snakke som en irritert storebror («Han hører dårlig når han er død», «Broren min elsker sånt») og lar parykken, brettet og buketten bære det som ellers måtte blitt sagt, så dødsfallet svir mer fordi det kommer midt i tullet. A tyr oftere til ferdigsydde replikker som «Finner vi Loke, finner vi ham» og «Du tar bakken. Jeg tar lufta.», og «holdt nebb» skurrer. (B må likevel fjerne den doble «Skriket?»-linjen i scene 15.)",
+  "bedre_i_den_andre": "«Det sier bare jotner.» er mye bedre enn «Det var ikke ham.», fordi den har verden og humor i seg. «Herregud. Og det er han som skal være den smarte!» har mer ekte muntlig irritasjon enn «Han er den smarte av oss.» «Men denne gangen har Loke ham.» gjør innsatsen tydelig, og uten den blir døden lett bare rutine. «Spør ham om han mente det.» er en skarpere og mer urovekkende utgang for Loke enn «Så han på meg?»."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A har ting jeg faktisk får med meg selv om jeg skipper, som parykken som henger igjen i lufta, ravnen som lander der jeg skulle sitte og «Han hører dårlig når han er død». Dødsfallet og slutten med Loke traff også bedre, fordi ravnen holder seg for ørene og svarer «Hele tiden» når Loke spør om broren så på ham.",
+  "bedre_i_den_andre": "B kommer raskere til poenget, og det merker en som meg: «Finner vi Loke, finner vi ham.» og «Du tar bakken. Jeg tar lufta.» er klarere enn det A sier der. «Herregud. Og det er han som skal være den smarte!» høres mer ut som noe en sur storebror faktisk sier. «Spør ham om han mente det.» er en bedre og mindre opplagt sluttreplikk for Loke enn «Så han på meg?». «Én rune var for lite. Vi prøver seks.» forteller meg også rett ut hva jeg skal gjøre."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A lar bildene gjøre jobben: hånda som fyller ruta, NEI over hele himmelen mens nebbet er lukket, og Loke som bukker med fuglen i armen som en bukett, mens B gjemmer drapet bak «en hånd» og én fjær og lar ravnen rope det jeg har hørt i tusen dødsscener. A planter også det den høster, med korken på stolen, parykken som må hentes og åpningstrekket mot kanten, og «Så han på meg?» / «Hele tiden» gir Loke et sår der B bare gir ham en replikk.",
+  "bedre_i_den_andre": "Bs «Den andre fuglen: Følg med.» rett før hånda kommer er et bedre siste ord enn As tause skakke hode, fordi det gjør vitsen om veggen på Akershus til alvor. «Spør ham om han mente det» er dessuten en modigere utgang for Loke, siden den lar tvilen stå, der As «Hele tiden» svarer litt for pent. Og «Det sier bare jotner» er morsommere og mer egenartet enn As flate «Det var ikke ham.»"
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "B forteller med bilder: parykken i nebbet, hansken som fyller ruta, NEI over hele himmelen, så jeg skjønner hvorfor Loke slår og hvorfor det gjør vondt. «Så han på meg?» / «Hele tiden.» gir Loke et sår og historien en slutt, mens A lar ham gå på en gåte.",
+  "bedre_i_den_andre": "«Du tar bakken. Jeg tar lufta.» er bedre enn «Du går. Jeg flyr.», og «Én rune var for lite. Vi prøver seks.» gir spilleren et klart mål som B mangler. «Han sa at det var tirsdag.» er også morsommere enn onsdag, og A slipper den doble replikken «Skriket? Man blir vant til det.», som ser ut som en feil i B."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A stoler på bildene: brettspillet er plantet fra første rute, hånda fyller skjermen, NEI står over himmelen mens ravnen holder nebbet lukket, og det betaler seg når vikingen holder seg for ørene ved Østensjøvannet og ravnen sier «Jeg kunne ha holdt nebbet». Lokes «Så han på meg?» – «Hele tiden» gir dessuten skurken et ekte sår og ravnen et raust svar, mens B oftere forklarer seg, med replikker som «Herregud. Og det er han som skal være den smarte!» og «Én rune var for lite. Vi prøver seks.»",
+  "bedre_i_den_andre": "«Du tar bakken. Jeg tar lufta.» har bedre rytme enn «Du går. Jeg flyr.», og «Hyggelig fugl.» er tørrere og morsommere enn «Veldig hyggelig.» Også «Det sier bare jotner.» har mer bitt enn «Det var ikke ham.», og «Funket hva?» er mer muntlig enn «Hva da?»"
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "B viser ting i stedet for å si dem: parykken som blir hengende i lufta, flaskekorken på stolen og NEI over hele himmelen skjønner jeg selv om jeg hopper over teksten. Loke får også en ordentlig grunn, og «Så han på meg?» / «Hele tiden.» traff meg mer enn noe i A, selv om B er litt overlesset på Ekeberg og har den samme Skriket-replikken to ganger på rad.",
+  "bedre_i_den_andre": "A er strammere, og ravnen er morsommere sur på gravsteinen: «Herregud. Og det er han som skal være den smarte!» Jeg savnet også «Det sier bare jotner.» og «Finner vi Loke, finner vi ham.», som sier rett ut hva jeg skal gjøre."
+ }
+]
