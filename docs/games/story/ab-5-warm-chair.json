@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Utkastene er identiske bortsett fra «Stolen er varm ennå.» i [5], en krimreplikk jeg har lest tusen ganger, som forklarer det ravnen allerede viser ved å sette seg i stolen. A stoler på spilleren og lar den lille gesten stå alene.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» gjør det tydelig at Loke nettopp har sittet der, noe spilleren kan gå glipp av i A. Gevinsten er liten, og jeg ville heller vist det i bildet enn sagt det."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Tekstene er like bortsett fra én replikk i [5], «Stolen er varm ennå.», som er et brukt sporhundgrep. Uten den får ravnen bare sette seg i stolen et øyeblikk, og det sier nok.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» gir i A spilleren en klar grunn til at ravnen setter seg, og viser at Loke nettopp har vært der. I B kan den lille pausen gå ubemerket forbi."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Eneste forskjellen er replikken «Stolen er varm ennå.» i [5], og den er et kjent krimgrep som bare forteller at Loke nettopp var der, noe vi allerede har sett. Når ravnen setter seg stille i stolen, får øyeblikket stå åpent, og det liker jeg bedre.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» gir ravnens pause på balkongen en tydelig, kroppslig grunn og viser at den er hakk i hæl på Loke. Replikken er kort og muntlig, og en spiller som ellers ville lurt på hvorfor ravnen setter seg, får svaret."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Utkastene er like bortsett fra én replikk i [5], «Stolen er varm ennå.», som forklarer hvorfor ravnen setter seg og viser at Loke nettopp har stukket. Forskjellen er bitte liten og endrer verken dødsfallet eller humoren.",
+  "bedre_i_den_andre": "B lar øyeblikket stå stumt: «(på balkongen; ravnen setter seg i stolen et øyeblikk)». Det er én tekstboks mindre å trykke forbi, og bildet klarer seg nesten uten ord."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Utkastene er like på alt unntatt én replikk: A lar ravnen si «Stolen er varm ennå» på slottsbalkongen, og det er et utslitt spor fra hver eneste krim der noen nettopp har stukket. I B setter ravnen seg bare i stolen et øyeblikk og tier, og da forteller korken og kroppen både at broren har vært der og at han er savnet, uten at noen forklarer det for meg.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» Klisjé eller ikke, replikken sier klart at broren nettopp var der og lever, og det gir jakten et håp og et hastverk som B overlater til spilleren å oppfatte selv."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Eneste forskjell er replikken «Stolen er varm ennå.» i scene 5. A lar den tomme stolen, korken og ravnen som setter seg si det selv, mens B forklarer bildet med en replikk vi kjenner fra krimmen.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» Den sier klart at broren nettopp var der, og gir jakten mer hast."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Den eneste forskjellen jeg finner, er at ravnen i A sier «Stolen er varm ennå» på slottsbalkongen, og det er en sliten replikk fra krimmen som forklarer det korken og stolen allerede har fortalt. I B setter ravnen seg bare et øyeblikk og tier, og da får jeg kjenne savnet selv.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» Replikken gjør det tydelig at broren nettopp har vært der, så jakten haster mer, og den er kort og lett å si høyt."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "likt",
+  "morsom": "likt",
+  "hvorfor": "Eneste forskjell er at ravnen i B sier «Stolen er varm ennå» på slottsbalkongen, og det er en brukt detektivreplikk som forklarer det stolen og flaskekorken allerede viser. I A setter ravnen seg bare i stolen et øyeblikk uten å si noe, og det skjønner jeg selv om jeg hopper over tekst.",
+  "bedre_i_den_andre": "«Stolen er varm ennå.» Den gjør det i det minste helt klart at broren nettopp satt der, og at vi er rett bak ham."
+ }
+]

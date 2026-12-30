@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "likt",
+  "morsom": "new",
+  "hvorfor": "Bare én replikk skiller dem, og «Han kom bare for parykken» er konkret, frekk og får betaling med en gang fuglen sitter der med parykken i nebbet. «Han kom ikke for din skyld» er den velbrukte avvisningen av skurken som tror alt handler om ham.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» Den sårer Loke dypere og gjør det tydeligere hvorfor smilet forsvinner og hånden kommer. Den lar også parykktyveriet komme som en overraskelse, og gir mer tyngde til at fuglen «ser på ravnen, ikke på Loke»: han kom kanskje for broren."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "likt",
+  "morsom": "new",
+  "hvorfor": "Bare én replikk skiller dem, og «Han kom bare for parykken» er konkret, frekk og peker rett på fuglen med parykken i nebbet. «Han kom ikke for din skyld» er en ferdigsydd dramareplikk som sier mindre.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» treffer Loke mer direkte, så det er lettere å forstå hvorfor smilet forsvinner og hånden kommer. Den røper heller ikke parykkpoenget før bildet har vist det."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Bare én replikk skiller dem, og «Han kom bare for parykken» er en frekk, konkret søskenreplikk som får betaling med en gang fuglen sitter med parykken i nebbet, rett før det går galt. «Han kom ikke for din skyld» er en filmfrase man har hørt før, og den forklarer mer enn den viser.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» peker varmere mot at broren kom for noe annet enn Loke, kanskje for ravnen, og det klinger med «ser på ravnen, ikke på Loke». Den avviser også Lokes «Jeg holdt av en plass» mer direkte."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Alt er likt bortsett fra én replikk, og «Han kom bare for parykken» er konkret og morsom, og jeg skjønner med en gang hvorfor fuglen sitter med parykken i nebbet etterpå. Den gjør også at døden kommer rett etter en vits, så den slår hardere, mens «ikke for din skyld» høres ut som noe jeg har hørt før.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» Den stikker mer direkte mot Loke, som nettopp har sagt «Jeg holdt av en plass», så det er lettere å skjønne hvorfor smilet hans forsvinner og han blir farlig."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Utkastene skiller seg bare på én replikk, og «Han kom bare for parykken» er konkret, frekk og treffer Loke i forfengeligheten, samtidig som den planter parykken fuglen straks har i nebbet. Da dør broren av en spøk som går for langt, mens «Han kom ikke for din skyld» er en avvisning jeg har lest i hundre manus, og den forklarer såret i stedet for å stikke.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» rammer Lokes ensomhet mer direkte: Han har holdt av en plass og får høre at han ikke betyr noe, så de to tomme stolene etterpå får et tydeligere ekko. Den åpner også for at fuglen kom for brorens skyld, og det gjør blikket mot ravnen varmere."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Bare én replikk skiller dem, og «Han kom bare for parykken» er konkret, frekk og morsom, mens «Han kom ikke for din skyld» er en replikk jeg har hørt før. Den gir også broren et motiv for å ta parykken, så ravnens egen spøk peker rett mot dødsfallet og gjør det vondere.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» Den svarer mer direkte på «Jeg holdt av en plass», sårer Loke renere og røper ikke at parykken blir tatt."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Bare én replikk skiller dem: «Han kom bare for parykken» er tørr, konkret og frekk, treffer Loke midt i forfengeligheten og legger opp til at fuglen straks sitter der med parykken i nebbet. Dermed dør han av en spøk som går for langt, helt i tråd med kongen på kanten, mens «Han kom ikke for din skyld» er en avvisning jeg har hørt i mange filmer før.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» Den sårer mer direkte og gjør det klarere hvorfor smilet til Loke forsvinner, og den lar det ligge usagt at fuglen egentlig hører til hos broren. Den røper heller ikke parykken før vi ser den i nebbet."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Alt er likt bortsett fra én replikk ved stolene, og «Han kom bare for parykken» er morsom, konkret og stikker Loke akkurat der han er forfengelig. Den gjør også at jeg skjønner parykktyveriet rett etterpå uten å lese nøye, så spøken blir det som dreper broren, og da svir det mer.",
+  "bedre_i_den_andre": "«Han kom ikke for din skyld.» er kaldere og sårer Loke mer direkte, så det er lettere å tro på at smilet forsvinner. Den antyder også at broren kan ha kommet av en annen grunn, men den høres ut som en replikk jeg har hørt i mange filmer før."
+ }
+]

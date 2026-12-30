@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Utkastene skiller seg bare i Lokes bukk, og «han ser på sin egen hånd» er det utslitte «hva har jeg gjort»-blikket, som forklarer angeren og ber meg synes litt synd på ham. I A blir han stående i bukket og vente på en applaus som ikke kommer, og det er grusommere, rarere og overlater følelsen til meg.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd; så bukker han» knytter bukket til ruta med «Lokes hånd i hvit hanske» og gjør det tydeligere at det var han som gjorde det, og at det kanskje ikke var meningen. Grepet er likevel slitt, og jeg ville ikke byttet det mot «han blir stående i bukket»."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Tekstene er like bortsett fra Lokes bukk i [10]. At han blir stående i bukket uten applaus, svir mer enn at han ser på hånda si, som er et brukt tegn på anger.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd» i A henter tilbake ruta med hånda i hvit hanske og viser tydeligere at Loke skjønner hva han har gjort."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Utkastene er like bortsett fra Lokes bukk i [10], og «han blir stående i bukket» lar ham vente på en applaus som aldri kommer, så stillheten får gjøre vondt. Når han i B ser på sin egen hånd, forklarer spillet at han har skjønt hva han har gjort, og det blikket på hånda er et grep jeg har sett mange ganger før.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd; så bukker han» (B [10]) gir Loke et øyeblikk av tvil og knytter tilbake til «Lokes hånd i hvit hanske». Det gjør ham til mer enn en klovn, og den som vil ha en sammensatt skurk, kan godt foretrekke det."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "Tekstene er like bortsett fra Lokes bukk, og i A ser han på sin egen hånd først, så jeg skjønner at det var den som gjorde det, og at det kanskje gikk lenger enn han mente. Det sitter uten at jeg må lese noe som helst.",
+  "bedre_i_den_andre": "«han blir stående i bukket» i B er bedre på stillheten etterpå: han venter på en applaus som aldri kommer, og det er både flaut og ekkelt."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Utkastene er identiske bortsett fra ett øyeblikk i scene 10: i A ser Loke på sin egen hånd før han bukker, i B bukker han og blir stående i bukket uten at noen klapper. Drapsmannen som stirrer på hånden sin har jeg sett i hundre manus, og det forklarer angeren for meg, mens bukket som ikke tar slutt er pinlig, kaldt og helt Lokes eget, så dødsfallet får stå i stillheten.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd» – grepet er slitt, men det knytter an til den hvite hansken som nettopp fylte hele ruta, og gir Loke et glimt av at han selv ble overrasket over det han gjorde."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Bare én rute skiller dem: i A blir Loke stående i bukket foran to tomme stoler, og stillheten gjør jobben. I B ser han på sin egen hånd, et slitt angergrep som forklarer det leseren alt har skjønt.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd» knytter bukket til den hvite hansken som fylte ruta, og gir Loke et glimt av tvil."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Replikkene er ord for ord like, så alt avgjøres av bukket til Loke etter drapet: i B blir han stående i det mens ingen klapper, og stillheten blir pinlig, kald og helt hans egen. I A ser han først på hånda si, et slitt filmgrep for anger som forklarer det bukket allerede viser.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd» – det knytter i det minste an til den hvite hansken som nettopp fylte hele ruta, og gir Loke et glimt av tvil."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "likt",
+  "hvorfor": "Tekstene er like bortsett fra ett øyeblikk: i A blir Loke stående i bukket mens ingen klapper, og det er både flaut og vondt uten at noen forklarer meg det. I B ser han på sin egen hånd først, og det er det vanlige «hva har jeg gjort»-blikket jeg har sett i hundre filmer og spill.",
+  "bedre_i_den_andre": "«han ser på sin egen hånd» – det viser i det minste at Loke skjønner hva han har gjort, og det henger fint sammen med hansken som nettopp fylte hele ruta."
+ }
+]

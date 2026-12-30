@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "new",
+  "slitt": "old",
+  "rammet": "old",
+  "morsom": "new",
+  "hvorfor": "B lar ting skje der A forklarer: parykken gir Loke, broren og dødsfallet en konkret gjenstand å dreie seg om, og at spilleren selv må rope «Vindr?» når ravnen ikke får frem en lyd, er det beste grepet i noen av utkastene. B overgjør riktignok stolene og flaskekorkene, og bør strammes inn der.",
+  "bedre_i_den_andre": "Dødsøyeblikket i A er renere og svir mer: «Han kom ikke for din skyld.» treffer Loke der det gjør vondt, og «(en hånd; begge fuglene er i veien for den) (én fjær faller; vinden har stoppet)» er sterkere enn hvit hanske og parykk. «Loke ser på sin egen hånd.» bør reddes over, det samme bør «Stolen er varm ennå.», «Finner vi Loke, finner vi ham. / Du tar bakken. Jeg tar lufta.», «Én rune var for lite. Vi prøver seks.» og «Loke: Spør ham om han mente det.», som er langt mindre sutrete enn «Så han på meg? / Hele tiden.»"
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A gir Loke noe å ville, et publikum, så «Han kom hver gang. / Så han på meg? / Hele tiden.» treffer, og bildene av ravnen med vingene for ørene og fuglen som bukett sitter. Parykken og «Han kom bare for parykken» gjør døden både dum og vond.",
+  "bedre_i_den_andre": "B er strammere, og døden er renere: «(en hånd; begge fuglene er i veien for den)» og «(Loke ser på sin egen hånd. Så bukker han.)». Jeg liker også «Ravnen: Stolen er varm ennå.», «Ravnen: Du tar bakken. Jeg tar lufta.», «Ravnen: Han kom ikke for din skyld.» og «Loke: Spør ham om han mente det.»"
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "old",
+  "morsom": "new",
+  "hvorfor": "B planter brettspillet, stolen og parykken tidlig og får betalt for dem, og slutten der ravnen ikke får fram et ord og spilleren må rope «Vindr» for den, er det sterkeste grepet i noen av utkastene. «Så han på meg?» / «Hele tiden.» gir dessuten Loke noe å miste, selv om A har den renere og hardere dødsscenen.",
+  "bedre_i_den_andre": "A har en skarpere replikk før dødsfallet, «Han kom ikke for din skyld.», og lar scenen stå naken: «(én fjær faller; vinden har stoppet)» og «Ravnen: NEI», uten parykk i nebbet og bukett-bukk som stjeler alvoret. «Finner vi Loke, finner vi ham.» gir et klarere mål enn Bs «Vi må hente ham.», «Men denne gangen har Loke ham.» hever innsatsen etter døden, og «Én rune var for lite. Vi prøver seks.» forteller spilleren tørt og morsomt hva som skal gjøres."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A viser ting jeg får med meg selv om jeg hopper over teksten (parykken, hånda som fyller ruta, fuglen i armen til Loke som en bukett, kongen på kanten fra første bilde). B er ryddigere og kortere, men i A husker jeg hva som skjedde, og jeg lo faktisk av parykken.",
+  "bedre_i_den_andre": "B forklarer kjappere hvorfor Loke er her: «Han betalte Loke for å gjøre Oslo lei seg.» Dødsøyeblikket er renere med «Følg med.» og «(en hånd; begge fuglene er i veien for den)», og «Han kom ikke for din skyld.» svir mer enn parykkvitsen. «Men denne gangen har Loke ham.» sier tydelig hva som står på spill, og «Spør ham om han mente det.» er en bedre sistereplikk for Loke enn «Så han på meg?»."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A lar tingene fortelle: parykken som blir hengende i lufta, forstås først når fuglen dør for den, og når ravnen åpner nebbet uten lyd og spilleren selv må trykke «Rop», har stumheten kostet noe og Hm-vikingen får endelig en funksjon. B forklarer seg i hjel, med en tekstplakat om presidenten i første bilde, «Finner vi Loke, finner vi ham» og en runekvote som gjør sorgen til en innsamlingsjobb, og fjæra som rører på seg underveis, røper oppstandelsen lenge før den kommer.",
+  "bedre_i_den_andre": "Selve drapet er renere i B: «en hånd; begge fuglene er i veien for den» og «Loke ser på sin egen hånd. Så bukker han.» gir skyld og tvil på to linjer, mens A stabler hanske, NEI over hele himmelen og fugl som bukett til det nesten blir opera. «Stolen er varm ennå.» og «Spør ham om han mente det.» er også bedre enn det A har på samme sted; «Så han på meg?» / «Hele tiden.» sier høyt det blikkene mot første rad allerede har vist."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "B lar bildene bære: parykken i nebbet, hånda som fyller ruta, NEI over hele himmelen og fuglen holdt som en bukett. Og når ravnen ikke får fram ordet, må spilleren rope selv, så sluttscenen blir fortjent og ikke bare noe man ser på.",
+  "bedre_i_den_andre": "«Han betalte Loke for å gjøre Oslo lei seg.» Det er hele plottet i én setning, og morsommere enn plakaten i B. Også «Han kom ikke for din skyld», som sårer Loke mer enn parykkreplikken, og «Stolen er varm ennå.»"
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "old",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "A lar tingene bære historien: parykken i nebbet, fjæra som dyttes bedre fast i beltet, vinden som stopper, og til slutt vikingen som må rope «Vindr?» når ravnen ikke får fram en lyd. B forklarer mer enn den trenger, med tekstplakat om presidenten i åpningen, «Finner vi Loke, finner vi ham» og seks runer som skal samles, og da blir døden mer et oppdrag enn et tap.",
+  "bedre_i_den_andre": "Replikkene i B ligger ofte bedre i munnen: «Herregud. Og det er han som skal være den smarte!» og «Hyggelig fugl.» «Stolen er varm ennå.» er også sterk, og «(Loke ser på sin egen hånd. Så bukker han. Ingen klapper. To tomme stoler.)» er strammere enn A, som pynter på drapsscenen med NEI over hele himmelen og fuglen som en bukett."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "old",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "B viser ting i stedet for å si dem: fuglen dør med parykken i nebbet, midt i en dum spøk, og til slutt er det jeg som må rope fordi ravnen ikke får det til. Jeg hopper over tekst, og B hadde fungert nesten uten, mens A forklarer mer og lener seg på kjente grep som én fjær som faller og et ropt «NEI».",
+  "bedre_i_den_andre": "Replikkene ved gravsteinen har mer temperament i A: «Herregud. Og det er han som skal være den smarte!» Jeg likte også «Stolen er varm ennå.» og «Én rune var for lite. Vi prøver seks.», for den siste sier meg faktisk hva jeg skal gjøre. B har dessuten litt mye rekvisitter i dødsscenen, der A er renere: «begge fuglene er i veien for den»."
+ }
+]

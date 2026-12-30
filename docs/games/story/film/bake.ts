@@ -1,0 +1,11 @@
+import { lokiPortrait, heroPortrait, HERO_FACES } from "../../../../apps/viking/src/render/faces.ts";
+import { lokiFrames } from "../../../../apps/viking/src/render/loki.ts";
+import { ravenPortrait, RAVEN_FACES } from "../../../../packages/maze/src/talk.ts";
+const out: Record<string, any> = {};
+const add = (k: string, f: any) => (out[k] = { x: f.x0, y: f.y0, w: f.x1 - f.x0, h: f.y1 - f.y0, ink: f.ink, runs: Array.from(f.runs) });
+for (const [k, face, st] of [["smug0", "smug", 0], ["delight0", "delighted", 0], ["shout0", "shout", 0], ["wound0", "wounded", 0], ["out1", "outraged", 1], ["wound1", "wounded", 1], ["wound3", "wounded", 3]] as const) add("loki_" + k, lokiPortrait(face, st));
+for (const f of HERO_FACES) add("hero_" + f, heroPortrait(f));
+for (const f of RAVEN_FACES) add("raven_" + f, ravenPortrait(f));
+const all = lokiFrames(); for (const [k, n] of [["stand", "Loki, standing, glammed"], ["bald", "Loki, standing, the hair gone"], ["pose", "Loki, posing, glammed"], ["plain", "Loki, standing, plain"], ["kneel", "Loki, struck, glammed"]]) add("loki_" + k, all.find((f: any) => f.name === n));
+await Bun.write(process.argv[2], JSON.stringify(out));
+console.log(Object.keys(out).join(" "), JSON.stringify(out).length);
