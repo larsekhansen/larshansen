@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 148: a jump keeps its speed, and Rådhuset waits for him
+
+Order 148 (`orders/148-keeps-its-speed.md`; branch `keeps-its-speed`; built and reviewed on 30 December, PR #510; ADR 0129, 0130, 0131). Order 144 had built both behind an address and asked Lars. He said yes to both on 29 December, and to a third thing that made them possible: a level may get a little harder or easier.
+
+He jumped straight up on a ferry and came down in the fjord. It was so on everything that goes sideways, in eleven levels, since the first day. Now he comes down on what he left. The numbers of his jump are what they were; what is new is only that he has the speed the ride had.
+
+Rådhuset stood still for almost half the way. Its ferry, its lift, its bells and its clock went by a timetable, and a quicker timetable does not help him who comes a little too late. So they wait for him instead. It is one small trick, a clock that stands still, and any level can have it (`levels/waits.ts`).
+
+What was learned: **a jump that carries further moves what was proved.** The trial had asked only whether each level's way still clears, and named three presses. Building it found more: a coin he flew past, a rune he could fly over with no way back up, a banner that threw him, two chairs that pass at one height. Each was found by counting every run and looking at the odd ones, none by reading the code.
+
+What it left is in #511.
+
 ## Order 146: easy to see
 
 Order 146 (`orders/146-easy-to-see.md`; branch `easy-to-see`; built on 29 and 30 December, reviewed on 30 December, PR #507; ADR 0128). Lars had said it twice: "platforms still arent easy enough to see." So nothing was drawn before it was measured, in every level, along the way through, on his phone's screen. The answer was not what he had said, and

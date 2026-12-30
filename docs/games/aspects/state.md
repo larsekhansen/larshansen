@@ -112,6 +112,8 @@ Red team: uphold (3 to 3). Fixed step, latched input and a jump buffer are verif
 
 ## P3 Movement & physics feel: 3 of 5 (target 4, weight 3, confidence low)
 
+**Held on 30 December 2026 (the lead, after order 148, PR #510): 3.** The fault this was held down by is gone: a jump keeps the speed of what it left, in every level, both bodies. Straight up off everything that goes sideways he used to come down beside it 250 times of 425, and now never (`apps/viking/tools/review/o148/after.md`). 3.5 as soon as a thumb says that it feels like his own. Lars said yes to it, but not whether he had played it, and forward off a ferry he now goes up to half as far again.
+
 **Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** A jump that keeps the speed of what it left exists now, but only behind an address (ADR 0123): straight up from the ferry he comes back to where he stood 564 times of 564, against 196 (`apps/viking/tools/review/o144/after.md`). The live game is as it was. The builder proposes 3.5 after a yes, if a thumb agrees, and the lead does too.
 
 **Held after order 98 (the lead, 15 December 2026): 3.** Since order 98: a dash that ends with his feet a pixel or two inside a bobbing raft settles him onto it, both bodies (before, a fifth to two fifths of the bob's phases let him fall through Langkaia's rafts); held by `rules.test.ts` at every phase. Held: a fall that was the game's fault is gone, but the gaps P3 is scored on (the jump's top, two gravities, tuning by a person) are untouched.
@@ -274,6 +276,8 @@ Red team: uphold (3 to 3). A rule per level that returns as a twist is real desi
 
 ## S2 Level design & spaces: 3 of 5 (target 4, weight 3, confidence low)
 
+**Held on 30 December 2026 (the lead, after order 148, PR #510): 3.** One level of the nine that stand still for 30 % or more does not any more: Rådhuset, 42 to 18 % for a careless player at two steps' slip. Its gold can be chosen after the rune has been seen. Eight still stand still, and Slottet's gold still hangs over its rune.
+
 **Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** In the trial Rådhuset stands still for 19 % of the way instead of 47. In the live game nothing has changed, and eight other levels stand still for 30 % or more.
 
 **Held on 26 December 2026 (the lead, after order 134, PR #469): 3.** Nothing of a level's shape or difficulty is changed. The longest waits still wait for Lars's word (#448).
@@ -326,6 +330,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 - **G32** (S3; impact 3, effort S): No difficulty number comes from a person.
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
+
+**Held on 30 December 2026 (the lead, after order 148, PR #510): 3.** Rådhuset has a course in the live game now: a run, a ride with a view, a run, and a tower of ten bells with one rest in it. It is one level; there is still no curve for the whole game.
 
 **Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The trial gives Rådhuset a course: a run, a ride with a view, a run. It is not in the live game, and the tower may have become too even.
 
@@ -855,6 +861,8 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 - **G78** (I2.2; impact 1, effort S): Map station targets unmeasured; the bar takes 27 % of a small phone on the map.
 
 ## T1 Performance, frame pacing & loading: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 30 December 2026 (the lead, after order 148, PR #510): 3.5.** Rådhuset costs about 2 ms more a frame on the mean, partly because the cheap frames where he stood are gone; the four other levels timed are as before. Not timed on a phone (G51).
 
 **Held on 30 December 2026 (the lead, after order 146, PR #507): 3.5.** A frame is 0.2 to 0.3 ms dearer than after order 145, about one per cent, and the edge is most of it. Still lighter than before the dressing upright, not timed on a phone (G51).
 

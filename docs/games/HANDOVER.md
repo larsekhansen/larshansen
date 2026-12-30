@@ -3784,7 +3784,7 @@ Before: `tools/review/o148/before.md`; after, with every number: `after.md`; sco
 - **One proved way for Rådhuset,** both bodies. It is under 50 s, and a test holds that he stands still for no more than a fifth of it.
 - **How hard a level may get has a new rule:** at most about half a heart a run either way, and nobody shut out (ADR 0131). The old bounds (0.3 hearts, 15 %) are history.
 - **The careless player's tool** knows three more ways back (`RECOVER` in `tools/review/sloppy.ts`): Akerselva's pocket before the curtain, Rådhuset's tower roof, and behind Stortinget's last steps. Without them a run that comes there is given up as if he were stuck.
-- **Issues**: #471 is done; #448 has two more of its three; #501 has what is left. Next for waiting rides: `after.md`, section 7.
+- **Issues**: #471 and #501 are done; #448 has two more of its three; #511 has what is left. Next for waiting rides: `after.md`, section 7.
 
 ## Known weak spots, as of order 16
 

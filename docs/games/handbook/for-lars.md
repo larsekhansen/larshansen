@@ -4,6 +4,8 @@
 
 Jump straight up on the ferry, and on the roof of the train: do you
 land on it? And Rådhuset: does it go along with you, or hurry you?
+The first sign there says "Vent på den neste", and the next bell
+comes to you now. May it say "Den neste kommer når du lander"?
 https://larshansen.dev/viking/?debug&told&level=radhuset
 https://larshansen.dev/viking/?debug&told&level=stortinget&x=1440&y=288
 
