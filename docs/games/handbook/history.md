@@ -12,7 +12,7 @@ what it did, then what it left. The roadmap keeps only the round in flight and t
 
 ## Order 146: easy to see
 
-Order 146 (`orders/146-easy-to-see.md`; branch `easy-to-see`; built on 29 and 30 December; ADR 0128). Lars had said it twice: "platforms still arent easy enough to see." So nothing was drawn before it was measured, in every level, along the way through, on his phone's screen. The answer was not what he had said, and
+Order 146 (`orders/146-easy-to-see.md`; branch `easy-to-see`; built on 29 and 30 December, reviewed on 30 December, PR #507; ADR 0128). Lars had said it twice: "platforms still arent easy enough to see." So nothing was drawn before it was measured, in every level, along the way through, on his phone's screen. The answer was not what he had said, and
 not what the order had thought. What hangs in the air is easy to see, for it has the yellow paint. What lies, the ground, the roofs, the walls and the quays, had no edge at all, and sixteen levels had been dressed behind it. Nearly nine in ten stretches of it stood out by less than a glance needs. The worst of all was the opposite: a
 lit pit in Slottet's street that looked like the street.
 
@@ -24,7 +24,9 @@ Four small things of Lars's answers and one old one went with it: Holmenkollen's
 What was learned: the falling light had taken half of the edge away again, because it was laid over it. The first test that was to guard it asked the drawing where the tops are, and so it passed with the edge gone. And two strangers who were asked only "where can the little man stand?" found what no number had: that a darker pit is still a
 floor if it begins in a straight line at the street's height.
 
-What it left is in `apps/viking/tools/review/o146/after.md`, "Found and not mended".
+The builder named six things that look like a floor and are none. One of them, the hotel's black sign at a ledge's height, hung in the very first address Lars was to open, so the lead made it a panel in the wall in the review.
+
+What it left is in #508.
 
 ## Order 145: as light as before
 

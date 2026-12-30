@@ -3769,6 +3769,7 @@ Before: `tools/review/o146/before.md`; after, with every number: `after.md`; sco
 - **What only looks like a floor** is the worse fault. Mended: Slottet's digs and its pond, the pale bands in the water, Korketrekkeren's low boughs, Rådhuset's dotted line. Left, in `after.md`: among others Bjørvika's riveters' beam.
 - **A jump does not move the view on its side either** (`held` in `game/frame.ts`; `game/jump-still.test.ts`): the room the thumbs need under him was let go as he rose and taken back as he fell. Upright it never moved.
 - **Holmenkollen's kid under the jump throws** (#129): a slope stops a shot only where the shot comes down on it from over it. `game/faults.test.ts` is gone, for it held nothing else.
+- **Issues**: #508 (what is left). #129, #130 and #142 are done; #133 stays open for its other half.
 
 ## Known weak spots, as of order 16
 

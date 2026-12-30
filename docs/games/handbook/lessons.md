@@ -29,6 +29,9 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A test that goes by the clock fails when the machine is busy** (order 146's review). The review ran the suite in one process beside three browsers for the first time, and two tests failed that had nothing to do with the round: one had a limit of 60 seconds and took 76, one gave the game a millisecond of real time a frame to paint in. Looking further, nine tests had no limit of their own, so
+  they had the five seconds the deploy gives, and one of them had taken 6.3. A test that takes over two seconds gets a limit of its own; a test of something that goes by `performance.now` gets a clock of its own.
+- **An address is a place where somebody stands still** (order 146's review). A link that says "look one second" stood him where something throws, and he lost two hearts of three while whoever opened it was looking. Before an address goes to Lars, let him stand there for twenty seconds in the rules alone (`newPlay`, `placeBody`, `stepPlay` with no key held) and count the hits.
 - **A test that asks the drawing where to look finds nothing when the drawing is gone** (order 146): the test that he can see what he stands on took its list of tops from the function that draws the edge. With the edge planted away the list was empty, and it passed. *Take the list from the map, count
   what was looked at and hold the count, and plant the fault before you trust the test.*
 - **What is laid late takes away what was drawn early** (order 146): the new edge was measured in the pieces it was painted in and stood out by 60. In the page the falling light and the night's tint lay over it, and half was gone. *Measure in the finished picture, by every hour.*
