@@ -1,5 +1,12 @@
 # For Lars, when you are back
 
+## He lands on what he jumped from, and Rådhuset moves (148)
+
+Jump straight up on the ferry, and on the roof of the train: do you
+land on it? And Rådhuset: does it go along with you, or hurry you?
+https://larshansen.dev/viking/?debug&told&level=radhuset
+https://larshansen.dev/viking/?debug&told&level=stortinget&x=1440&y=288
+
 ## Do you see at once where to stand? (146, #133)
 
 Look one second at each, on the phone: do you know where you
@@ -8,13 +15,6 @@ floor and is none?
 https://larshansen.dev/viking/?debug&level=slottet&x=600&y=384
 https://larshansen.dev/viking/?debug&level=holmenkollen&x=640&y=120
 https://larshansen.dev/viking/?debug&level=gamlebyen&x=2360&y=136
-
-## He lands on what he jumped from, and Rådhuset moves (148)
-
-Jump straight up on the ferry, and on the roof of the train: do you
-land on it? And Rådhuset: does it go along with you, or hurry you?
-https://larshansen.dev/viking/?debug&told&level=radhuset
-https://larshansen.dev/viking/?debug&told&level=stortinget&x=1440&y=288
 
 ## Is the music back on your S25? (145, #502)
 
