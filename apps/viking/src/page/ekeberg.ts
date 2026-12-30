@@ -261,17 +261,16 @@ export function theBow(plate: Plate, r: Box, lang: Lang) {
   railing(plate, s, Y(244), Y(306), 104 * u, X(30), 1.1 * u, 0.12);
   poster(plate, X(20), Y(56), 0.66 * u, 0, lang, { over: NIGHT, much: 0.62 });
   const [lx, ly] = lampPost(plate, X(306), Y(312), 1.0 * u, 0.9);
-  // Its light on the boards: a round of it, where he stands.
-  const [mx, my] = [X(186), Y(350)];
+  // Its light on the boards, at its own foot and thinning out before it is under him: it is a lamp by a path and no stage's.
+  const [mx, my] = [X(296), Y(330)];
   plate.fill(box(r.x, deck + 1, r.x + r.w, r.y + r.h), (x, y) => {
-    const d = Math.hypot((x - mx) / (140 * u), (y - my) / (42 * u));
-    if (d > 1.15) return 0;
-    const under = plate.at(x, y);
-    return dither(x, y, 1.9 - d * 1.75) ? mix(under, LAMP, d < 0.72 ? 0.4 : 0.26) : d < 0.72 ? mix(under, LAMP, 0.33) : 0;
+    const d = Math.hypot((x - mx) / (190 * u), (y - my) / (52 * u));
+    if (d > 1.2) return 0;
+    return dither(x, y, 1.1 - d) ? mix(plate.at(x, y), LAMP, 0.24 - d * 0.1) : 0;
   });
   // Under him his own shadow.
   plate.fill(new Pen(plate, X(176), Y(357), u).oval(0, 0, 78, 8), mix(NIGHT, LINE, 0.5));
-  const by: Lit = { over: NIGHT, much: 0.24, rim: LAMP, light: [(lx - X(170)) / (100 * u), (ly - Y(250)) / (100 * u)] };
+  const by: Lit = { over: NIGHT, much: 0.55, rim: mix(LAMP, NIGHT, 0.12), light: [(lx - X(170)) / (100 * u), (ly - Y(250)) / (100 * u)] };
   bowing(new Pen(plate, X(168), Y(356), 0.9 * u), by, { ...plumage(LAMP, [0.55, -1], NIGHT, 0.1) });
   // The chairs, near us, their backs to us, dark. One for each of them.
   const wood = { rim: mix(LAMP, NIGHT, 0.2), wood: mix(hex("#4a3038"), NIGHT, 0.55), dark: mix(NIGHT, LINE, 0.6), back: "near" as const };

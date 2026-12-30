@@ -339,8 +339,8 @@ export function wigHanging(pen: Pen, l: Lit): Shape {
 }
 
 /**
- * Loki in his bow, from the side, looking left, the dead bird on his arm like a bouquet. One foot is drawn back, one glove is flung out behind him, and his
- * face cannot be seen for the wig. He stays there. (0, 0) is under his front foot; a unit is about a two-hundredth of him.
+ * Loki in his bow, from the side, looking left, the dead bird on his arm like a bouquet. One foot is drawn back, one glove is flung out behind him, and of
+ * his face there is only the corner of a smile under the wig. He stays there. (0, 0) is under his front foot; a unit is about a two-hundredth of him.
  */
 export function bowing(pen: Pen, l: Lit, p: Plumage): void {
   const { plate } = pen;
@@ -360,10 +360,10 @@ export function bowing(pen: Pen, l: Lit, p: Plumage): void {
     plate.edge(s, -l.light[0] || 1, 0.6, pen.s * 10, b);
     rim(s);
   };
-  // The leg drawn back, hot pink; the one he stands on, lime.
-  leg([[66, -196], [102, -186], [118, -120], [136, -34], [108, -30], [90, -96], [62, -140]], c(neon.hot), c(mix(neon.plum, NIGHT, 0.2)));
+  // The leg drawn back, hot pink; the one he stands on, lime; both far into the dark, or the picture is a costume and nothing else.
+  leg([[66, -196], [102, -186], [118, -120], [136, -34], [108, -30], [90, -96], [62, -140]], c(mix(neon.hot, NIGHT, 0.5)), c(mix(neon.plum, NIGHT, 0.5)));
   boot(120, 2, 0.12);
-  leg([[48, -200], [88, -196], [70, -118], [22, -34], [-6, -36], [22, -118]], c(neon.lime), c(mix(neon.lime, NIGHT, 0.6)));
+  leg([[48, -200], [88, -196], [70, -118], [22, -34], [-6, -36], [22, -118]], c(mix(neon.lime, NIGHT, 0.55)), c(mix(neon.lime, NIGHT, 0.78)));
   boot(6, 0, 0);
   // The arm behind him, out and up, and its glove open to the sky.
   const back = pen.shape([[-30, -226], [6, -238], [46, -262], [88, -290], [100, -270], [60, -238], [20, -204], [-18, -196]]);
@@ -410,11 +410,15 @@ export function bowing(pen: Pen, l: Lit, p: Plumage): void {
   plate.edge(round, 1, 0.4, pen.s * 5, c(mix(neon.plum, NIGHT, 0.25)));
   rim(round, 1.6);
   pad(pen.from(-24, -224, 0.66, -0.42, true), l);
-  const jaw = pen.shape([[-118, -196], [-92, -200], [-77, -186], [-70, -164], [-68, -147], [-75, -139], [-86, -142], [-104, -150]]);
+  const jaw = pen.shape([[-122, -196], [-92, -200], [-76, -188], [-67, -166], [-63, -146], [-67, -133], [-80, -131], [-94, -140], [-112, -150]]);
   plate.fill(jaw, skin);
   plate.edge(jaw, 1, 0.3, pen.s * 5, shade);
-  pen.stroke([[-79, -183], [-72, -163], [-70, -148]], [1, 1.8, 0.8], deep);
-  wigHanging(pen.from(-120, -188, 0.8, 0.3), l);
+  wigHanging(pen.from(-126, -188, 0.78, 0.36), l);
+  // The corner of his smile, under the hair: the one he had when he held the seat. He waits for them to clap.
+  const smile = pen.shape([[-76, -166], [-73, -158], [-75, -148], [-82, -141], [-93, -140], [-98, -143], [-89, -146], [-81, -153]]);
+  plate.fill(smile, hex("#c9bdb6"), jaw);
+  for (const [x, y, ex, ey] of [[-73, -158, -81, -157], [-74, -151, -83, -152], [-78, -143, -86, -148], [-86, -139, -90, -146]] as const) pen.stroke([[x, y], [ex, ey]], [1, 0.9, 0.8], deep, smile);
+  pen.stroke([[-78, -169], [-71, -159], [-73, -147], [-81, -139], [-93, -138]], [0.8, 1.8, 0.6], deep, jaw);
   const ear = pen.shape([[-95, -186], [-86, -190], [-79, -184], [-82, -176], [-92, -173], [-97, -178]]);
   plate.fill(ear, skin);
   pen.stroke([[-93, -183], [-86, -186], [-83, -181], [-90, -177]], [1, 1.6, 0.6], deep);
