@@ -81,7 +81,7 @@ export function below(plate: Plate, s: Shape, y: number, foot: number, u: number
   const cold = (c: Ink) => mix(c, NIGHT, (1 - light) * 0.75);
   const x1 = s.x0 + s.w;
   const water = [cold(mix(hex(HILL_BANDS[3]), FIRE, 0.35)), cold(hex(HILL_BANDS[2])), cold(mix(hex(HILL_BANDS[1]), DUSK, 0.35)), cold(mix(DUSK, VIOLET, 0.3))];
-  const ridge = (x: number) => y - (9 + 7 * Math.sin(x * 0.011 + 0.6) + 3 * Math.sin(x * 0.037) + wander(x * 0.3, 7) * 1.2) * u;
+  const ridge = (x: number) => y - Math.max(1.5, 9 + 7 * Math.sin(x * 0.011 + 0.6) + 3 * Math.sin(x * 0.037) + wander(x * 0.3, 7) * 1.2) * u;
   const shore = (x: number) => y + (foot - y) * (0.52 - 0.3 * Math.sin((x - s.x0) / s.w * 3.4 + 0.35) + 0.05 * wander(x * 0.05, 11));
   // (What is the same down a whole column is worked out once for it.)
   const [ridges, shores] = [ridge, shore].map((f) => Float64Array.from({ length: s.w }, (_, i) => f(s.x0 + i)));
@@ -168,8 +168,9 @@ export function planks(plate: Plate, s: Shape, y: number, vx: number, vy: number
   const lit = mix(FIRE, far, 0.35 + (1 - light) * 0.5);
   const y1 = s.y0 + s.h;
   plate.fill(s, (x, yy) => {
-    if (yy < y) return 0;
-    const t = (yy - y) / Math.max(1, y1 - y);
+    // (The first row is the one its edge falls in: nobody else paints it.)
+    if (yy < y - 1) return 0;
+    const t = Math.max(0, yy - y) / Math.max(1, y1 - y);
     if (yy < y + 1.5) return lit;
     const k = ((x - vx) / (yy - vy)) * 100;
     const i = Math.floor(k / wide);

@@ -152,7 +152,7 @@ export function mouthful(plate: Plate, r: Box, lang: Lang) {
     for (const d of [-8, -1, 6]) low.stroke([[x + d * 0.6, 119], [x + d, 122], [x + d * 1.1, 128]], [3.6, 4, 2.4], mix(EVENING.bill, EVENING.deep, 0.2));
   }
   front(b, "brother", { ...BROTHERS.glad, open: 0.92, low: 0.42, brow: 0.7, look: [0.15, 0.02] }, { ...BROTHERS.glad, open: 0.74, low: 0.6, brow: 0.1, look: [0.15, 0.02] }, EVENING, { shoulders: 60 });
-  wigHeld(b.from(0, 17, 0.86, 0.1), { ...LOKI, much: 0.02 }, -26);
+  wigHeld(b.from(0, 21, 0.86, 0.06), { ...LOKI, much: 0.02 }, -34);
   // The bill over it: he has it by the middle, and he is not going to let go.
   const bill = b.shape([[-9, 2], [0, -7], [9, 2], [11, 13], [8, 24], [2, 31, 1], [-2, 31, 1], [-8, 24], [-11, 13]]);
   plate.fill(bill, mix(EVENING.bill, EVENING.deep, 0.2));

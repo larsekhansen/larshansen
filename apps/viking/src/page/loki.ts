@@ -266,11 +266,11 @@ export function wigHeld(pen: Pen, l: Lit, blow: number): Shape {
     const t = (k / (n - 1)) * 2 - 1;
     const far = (52 + rnd(k, 111) * 26) * t;
     const drop = 26 + (1 - t * t) * 54 + rnd(k, 112) * 20;
-    const up = -10 - (1 - Math.abs(t)) * 6 - rnd(k, 113) * 16;
-    return { k, a: [t * 9, rnd(k, 114) * 7 - 2] as const, b: [far * 0.8 + blow * 0.12, up + 8 + drop * 0.18] as const, m: [far * 1.12 + blow * 0.5, drop * 0.55] as const, e: [far * 0.98 + blow * (0.9 + rnd(k, 115) * 0.4), drop + Math.abs(t) * 6] as const };
+    const up = 2 + rnd(k, 113) * 10;
+    return { k, a: [t * 7, rnd(k, 114) * 5 - 3] as const, b: [far * 0.46 + blow * 0.1, up + drop * 0.16] as const, m: [far * 0.94 + blow * 0.5, drop * 0.68] as const, e: [far * 0.86 + blow * (0.95 + rnd(k, 115) * 0.4), drop * 1.16 + 6 - Math.abs(t) * 8] as const };
   });
   const line = (q: (typeof locks)[number], o: number): Pt[] => [[q.a[0], q.a[1]], [q.b[0] + o * 0.6, q.b[1] - Math.abs(o) * 0.3], [q.m[0] + o, q.m[1]], [q.e[0], q.e[1]]];
-  let mass = pen.shape([[-9, -3], [9, -3], [44 + blow * 0.1, 2], [58 + blow * 0.4, 28], [40 + blow * 0.7, 62], [blow * 0.8, 84], [-42 + blow * 0.8, 62], [-60 + blow * 0.4, 26], [-44 + blow * 0.1, 2]]);
+  let mass = pen.shape([[-8, -4], [8, -4], [24 + blow * 0.1, 12], [48 + blow * 0.4, 44], [40 + blow * 0.7, 76], [blow * 0.8, 96], [-42 + blow * 0.8, 76], [-52 + blow * 0.4, 42], [-26 + blow * 0.1, 10]]);
   plate.fill(mass, plum);
   for (const pass of [0, 1, 2])
     for (const q of locks) {
@@ -280,12 +280,12 @@ export function wigHeld(pen: Pen, l: Lit, blow: number): Shape {
       if (q.k % 4 === 0) pen.stroke(line(q, -2.5), [1, 1.8, 0], plum);
     }
   // The lime streak, and the headband, slipping out of it.
-  for (const o of [0, 4]) pen.stroke([[4, 0], [30 + blow * 0.1, -8 + o], [48 + blow * 0.45, 26 + o], [36 + blow, 70 + o * 2]], [3, 6, 0], c(neon.lime));
+  for (const o of [0, 4]) pen.stroke([[3, 0], [18 + blow * 0.1, 12 + o], [42 + blow * 0.45, 48 + o], [32 + blow, 86 + o * 2]], [3, 6, 0], c(neon.lime));
   mass = mass.or(pen.stroke([[-10, 20], [-34 + blow * 0.4, 52], [-22 + blow * 0.6, 92], [8 + blow * 0.7, 96], [16 + blow * 0.5, 66], [6, 34]], [4, 5, 4], c(mix(neon.lime, LINE, 0.12))));
   // Loose hairs, everywhere, as hair is.
   for (let k = 0; k < 16; k++) {
     const t = rnd(k, 121) * 2 - 1;
-    pen.stroke([[t * 40, 4 + rnd(k, 122) * 30], [t * 66 + blow * 0.4, -8 + rnd(k, 123) * 26], [t * 84 + blow * (0.9 + rnd(k, 124) * 0.6), 4 + rnd(k, 125) * 60]], [1, 0.9, 0], k % 3 ? hot : fair);
+    pen.stroke([[t * 26, 16 + rnd(k, 122) * 26], [t * 62 + blow * 0.4, 22 + rnd(k, 123) * 30], [t * 78 + blow * (0.9 + rnd(k, 124) * 0.6), 34 + rnd(k, 125) * 60]], [1, 0.9, 0], k % 3 ? hot : fair);
   }
   plate.edge(mass, l.light[0], l.light[1], (x, y) => Math.max(1, pen.s * (0.6 + rnd(x >> 1, y >> 1) * 1.4)), mix(hot, l.rim, 0.6));
   return mass;
@@ -387,7 +387,7 @@ export function bowing(pen: Pen, l: Lit, p: Plumage): void {
     rim(s);
   };
   arm([[-60, -204], [-28, -206], [-14, -176], [-22, -140], [-48, -132], [-62, -160]]);
-  carried(pen.from(-62, -126, 0.94), BROTHERS.still, p);
+  carried(pen.from(-60, -126, 0.8), BROTHERS.still, p);
   arm([[-18, -152], [-14, -126], [-44, -112], [-78, -106], [-84, -120], [-54, -136]]);
   plate.fill(pen.stroke([[-80, -122], [-86, -113], [-83, -103]], [5, 7, 5], 0), white);
   const fist = pen.shape([[-86, -124], [-102, -126], [-114, -118], [-114, -104], [-100, -98], [-86, -102]]);

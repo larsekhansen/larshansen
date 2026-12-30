@@ -421,8 +421,9 @@ export function front(pen: Pen, who: Who, left: Face, right: Face, p: Plumage, o
 }
 
 /**
- * A raven who lies where he fell, seen from above and a little from the side: on his back, his head fallen over with its bill toward the other's, both
- * wings slack and half open, the feet closed on nothing. (0, 0) is his eye. No blood, no wound, nothing torn: only a bird no live bird lies like.
+ * A raven who lies where he fell, seen from above and a little from the side: half on his side, his head fallen over with its bill toward the other's,
+ * one wing fallen open on the boards, the feet let go behind him. (0, 0) is his eye. No blood, no wound, nothing torn: only a bird no live bird lies like.
+ * (His feet in the air were tried: a reader found them a little funny, and here nothing may be.)
  */
 export function lying(pen: Pen, f: Face, p: Plumage): Shape {
   const { plate } = pen;
@@ -449,10 +450,10 @@ export function lying(pen: Pen, f: Face, p: Plumage): Shape {
   };
   const tail = fan((k) => [-128, -2 + k * 7], [[-204, -18], [-216, 0], [-216, 18], [-206, 36]], 7);
   // The far wing, fallen back over the boards.
-  let all = tail.or(fan((k) => [-58 - k * 9, -20 - k * 2], [[-60, -92], [-84, -106], [-110, -110], [-136, -104], [-156, -88], [-164, -68]], 9));
-  const upper = pen.shape([[-34, -8], [-44, -32], [-66, -50], [-98, -54], [-124, -42], [-118, -14], [-80, -4]]);
+  let all = tail.or(fan((k) => [-58 - k * 9, -20 - k * 2], [[-92, -58], [-114, -64], [-136, -62], [-156, -54], [-172, -42]], 8));
+  const upper = pen.shape([[-34, -8], [-46, -26], [-68, -38], [-98, -40], [-124, -32], [-118, -14], [-80, -4]]);
   plate.fill(upper, p.black);
-  scales(upper, -52, -44, 11, 3, 7);
+  scales(upper, -54, -34, 11, 2, 7);
   plate.edge(upper, p.light[0], p.light[1], (x, y) => Math.max(1, pen.s * (1 + rnd(x >> 2, y >> 1))), p.rim);
   // The near one, toward us.
   all = all.or(upper).or(fan((k) => [-50 - k * 9, 36 + k * 2], [[-62, 78], [-84, 92], [-110, 100], [-136, 100], [-158, 90], [-172, 74]], 8.5));
@@ -467,9 +468,9 @@ export function lying(pen: Pen, f: Face, p: Plumage): Shape {
     pen.stroke([[x + 6, y - 4], [x, y], [x + 6, y + 4]], [0, 1.9, 0], (j + k) % 3 ? p.dim : p.sheen, body);
   }
   plate.edge(body, p.light[0], p.light[1], (x, y) => Math.max(1, pen.s * (1.2 + rnd(x >> 2, y >> 2) * 1.4)), p.rim);
-  // The legs, let go, over his own breast: the toes closed.
+  // The legs, let go, lie on the boards along his tail: the toes closed.
   const leg = mix(p.billLit, p.bill, 0.35);
-  for (const [x, y, lean, l] of [[-112, -4, -0.78, 1], [-116, 16, -1.12, 0.96]] as const) {
+  for (const [x, y, lean, l] of [[-128, 6, -1.62, 1], [-122, 24, -1.86, 0.96]] as const) {
     const q = pen.from(x, y, l, lean);
     q.fill([[-8, 8], [-7, -5], [0, -13], [7, -5], [8, 8]], p.deep);
     for (const c of [p.deep, leg] as const) {

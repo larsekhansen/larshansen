@@ -5,7 +5,7 @@ import { frame } from "./frame";
 import { box, field, lampPost } from "./place";
 import { OURS, bird, feather, front, head, type Face } from "./ravens";
 import { TALK, type Lang } from "./said";
-import { MIENS, hisBelt, hisHead, hisShoulders, stride, type Lit, type Mien } from "./viking";
+import { HIS, MIENS, hisBelt, hisHead, hisShoulders, stride, type Lit, type Mien } from "./viking";
 import { balloon } from "./words";
 
 // "Again" (order 147, ADR 0133): the talk in the dark lane behind the church, a minute after Ekeberg. First the lane, with nobody speaking; then a face on
@@ -56,7 +56,7 @@ function gravestone(plate: Plate, x: number, y: number, w: number, h: number, le
 const FROM_CHURCH = [0.75, -0.8] as const;
 
 /** The lane: the church and its windows, the wall, the stones in the snow; him in the middle of a step, and who has stopped him. */
-export function lane(plate: Plate, r: Box) {
+export function lane(plate: Plate, r: Box, sits = true) {
   const side = lies(r);
   const u = side ? r.h / 400 : Math.min(r.w / 360, r.h / 700);
   const X = side ? (x: number) => r.x + r.w / 2 + (x - 190) * u : (x: number) => r.x + r.w / 2 + (x - 180) * u;
@@ -141,7 +141,7 @@ export function lane(plate: Plate, r: Box) {
   stride(new Pen(plate, X(236), Y(424), 1.62 * u), dim);
   // The near stone, and on it the one who spoke.
   const [sx, sy] = gravestone(plate, X(74), Y(500), 104 * u, 132 * u, -0.035, FROM_CHURCH);
-  bird(new Pen(plate, sx + 2 * u, sy - 112 * u, 0.74 * u), "ours", { face: OURS.empty, turn: 0.1, lean: 0.04 }, plumage(mix(LAMP, GLASS.gold, 0.4), FROM_CHURCH));
+  if (sits) bird(new Pen(plate, sx + 2 * u, sy - 112 * u, 0.74 * u), "ours", { face: OURS.empty, turn: 0.1, lean: 0.04 }, plumage(mix(LAMP, GLASS.gold, 0.4), FROM_CHURCH));
 }
 const tone3 = (x: number, y: number, t: number): Ink => {
   const ramp = [mix(NIGHT_BLUE, LINE, 0.3), mix(NIGHT_BLUE, SNOW_DARK, 0.28), mix(SNOW_DARK, NIGHT_BLUE, 0.42), SNOW_DARK, mix(SNOW_DARK, SNOW, 0.35)];
@@ -226,18 +226,27 @@ export function panel(plate: { w: number; h: number }): { raven: Box; viking: Bo
   return { raven: { x: M, y, w, h }, viking: { x: M + w + 8, y, w, h }, words: { x: M, y: y - 90, w: plate.w - 2 * M, h: 80 }, both: { x: M, y: Math.round(plate.h * 0.44), w: plate.w - 2 * M, h: Math.round(plate.h * 0.56) - M } };
 }
 
-/** The picture without words: he has hopped down, and pushes the feather in tighter under the belt, as if it were in the way. He does not look at it. */
+/**
+ * The picture without words: he has hopped down, and pushes the feather in tighter under the belt, as if it were in the way. He has the quill in the
+ * end of his bill and his whole neck behind it, and the feather gives. (Drawn with him only standing beside it, three readers saw him wait.)
+ */
 export function tighter(plate: Plate, r: Box) {
-  const u = Math.max(Math.min(r.w / 340, r.h / 420), Math.min(r.w / 480, r.h / 330));
+  const u = 1.3 * Math.max(Math.min(r.w / 340, r.h / 420), Math.min(r.w / 480, r.h / 330));
   const X = (x: number) => r.x + r.w / 2 + (x - 170) * u;
   const Y = (y: number) => r.y + r.h / 2 + (y - 205) * u;
   behind(plate, r, 1);
   const l: Lit = { over: NIGHT_BLUE, much: 0.14, rim: mix(LAMP, GLASS.gold, 0.4), light: [0.8, -0.7] };
-  hisBelt(new Pen(plate, X(214), Y(196), u), l, (pen) => {
-    const p = plumage(mix(LAMP, GLASS.gold, 0.35), [0.5, -1]);
-    feather(pen.from(-54, 44, 1.42, -1.72), p, LINE);
+  const [bx, by] = [230, 226];
+  hisBelt(new Pen(plate, X(bx), Y(by), u), l, (pen) => {
+    // It has slipped up and out to the side. Where he presses, the wool gives, and the feather bends.
+    for (const [x, y, d] of [[-30, -20, 24], [-24, -26, 34], [-40, -18, 15]] as const) pen.stroke([[x - d * 0.5, y - d * 0.5], [x, y - 3], [x + d, y - d * 0.16]], [0, 2.4, 0], mix(HIS.tunicShade, NIGHT_BLUE, 0.2));
+    feather(pen.from(-46, 26, 1.24, -1.32), plumage(mix(LAMP, GLASS.gold, 0.35), [0.5, -1]), LINE);
   });
-  bird(new Pen(plate, X(72), Y(212), 1.24 * u, 0.06), "ours", { face: { ...OURS.dry, look: [-0.55, -0.3], open: 0.7 }, turn: 0.02, lean: 0.1 }, plumage(mix(LAMP, GLASS.gold, 0.4), [0.5, -1]));
+  const his = plumage(mix(LAMP, GLASS.gold, 0.4), [0.5, -1]);
+  bird(new Pen(plate, X(128), Y(131), 1.2 * u, 0.1), "ours", { face: { ...OURS.dry, look: [0.7, 0.5], open: 0.62, gape: 0.06 }, turn: 0.62, lean: -0.12, at: [2, 4] }, his);
+  // What of the quill is this side of his bill: he has hold of it.
+  const quill = new Pen(plate, X(bx - 46), Y(by + 26), 1.24 * u, -1.32);
+  quill.stroke([[30, 1.4], [44, 1.2], [58, 1.4]], [2, 2.2, 1.6], mix(his.billLit, his.bright, 0.3));
 }
 
 /** One picture of the talk: `n` of `TALK`. The lane is there already; this lays the panel over it. */
@@ -246,6 +255,8 @@ export function line(plate: Plate, n: number, lang: Lang) {
   const at = panel(plate);
   const { raven, viking } = PLAY[n];
   if (!who || !said) {
+    // He is down from the stone now, and there is only one of him.
+    lane(plate, { x: 0, y: 0, w: plate.w, h: plate.h }, false);
     frame(plate, at.both, 30, (b) => tighter(plate, b));
     return;
   }
