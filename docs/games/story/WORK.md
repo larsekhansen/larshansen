@@ -35,7 +35,7 @@ Parts 1, 3 and 7 had their first round today (three analyses). The weakest known
 | F | **The rewrite after the critique** | Preferred blind to the version before it, or the older one stays |
 | G | **The film.** Two to three minutes: what it is, how it is made, which devices, what is still weak | A film he can open on his phone |
 
-## The criteria (B), fixed at 15:35 on 30 December, before any line was changed
+## The criteria (B), fixed at 15:26 on 30 December, before any line was changed
 
 Measured on readers who get only what a player sees and hears, eight of them, two or more models:
 
@@ -77,3 +77,22 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
 ## Log
 
 - 15:25 Plan written. Next: A, two readers with web access; B, the criteria.
+- 15:35 Built `script.json` (what a player sees and hears, no reasons), `view.py`, `readers.py` (eight readers, three models, a part at a time). First run, on the version before the rewrite:
+  `read-1-before.json`.
+
+  | Criterion | Wanted | Got | |
+  |---|---|---|---|
+  | 1 the goal | 7 of 8 | 5 | fails: the three smallest models think the raven is looking for Loki. Two more think the brother's name is Vindr |
+  | 2 the death | 7 of 8, nobody laughs | 8, nobody | holds; but the scream is "a Munch gimmick", "disturbingly put on", "predictable" to three |
+  | 3 the turn | 6 funny, 6 "not false" | 6, 4 | fails: four say it makes the scream a little false. Nobody says yes outright |
+  | 4 the open question | three answers, none over half | four, but one has 6 of 8 | **fails**: nearly everybody believes he stepped in to save his brother |
+  | 5 the unspoken | 4 of 8 | 6 | holds, and it is the best thing in it: "he calls him an idiot instead" |
+  | 6 the end | 6 of 8 | 7 | holds: "a generous lie", "do you want to die on me once more?" |
+
+  Called weakest: «Herregud. Og det er han som skal være den smarte!» (two), «Samme vind. Finere ord.» ("a writer explaining his password"), «Én rune var for lite. Vi prøver seks.» ("the
+  game giving me my task"), «... Nei. Det er jeg som husker.» (one; three others call it the best), the text about the president (two, and three ask where he went). Not understood: the Old
+  Norse words, and «Spør ham om han mente det.» (three). Called best: «... Det er jeg som husker.» (3), «Stolen er varm ennå.» (2), «Han sa at det var tirsdag.» (2), «Og hvem skulle ha hentet meg?»
+
+  An idea that came of it, for D: the brother does not step into the way of a hand. He takes Loki's wig. «Følg med.» Then the hand comes, as it always comes for the wig: in the game's very
+  first five seconds the wig is left hanging in the air and a hand comes up for it (ADR 0106). A god made ridiculous by a bird, and a hand that only wanted its hair back: idiot, whim, plan, to draw the
+  anger from his brother, or he never saw it. Nothing in it says which.
