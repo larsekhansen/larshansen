@@ -10,6 +10,16 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 147: the page on Ekeberg, and "Again"
+
+Order 147 (`orders/147-the-page-on-ekeberg.md`; branch `the-page-on-ekeberg`; built on 30 December, not reviewed yet; ADR 0133). The first round of the story. Two scenes of it as still pictures behind two addresses, so that Lars can say whether they hit before anything in the game moves.
+
+The raven got a brother and both of them got faces, made of an eye, a brow of feathers, a bill and a throat. The page is twelve pictures he turns himself. The talk in the lane is twelve more, and opens on a silence of three lengths to choose from.
+
+What was learned: **ask what a picture says, not whether it is good.** Readers who had not seen the text were shown the pictures one at a time. They were moved, or said so, and that proves nothing. What helped was what they got wrong: a dead bird that seemed to be playing, a bow that was a dance, and the largest word in the story, which three of three read as another word.
+
+What it left: it is not in the game. The round that puts it into Ekeberg starts at section 8 of its `after.md`.
+
 ## Order 148: a jump keeps its speed, and Rådhuset waits for him
 
 Order 148 (`orders/148-keeps-its-speed.md`; branch `keeps-its-speed`; built and reviewed on 30 December, PR #510; ADR 0129, 0130, 0131). Order 144 had built both behind an address and asked Lars. He said yes to both on 29 December, and to a third thing that made them possible: a level may get a little harder or easier.

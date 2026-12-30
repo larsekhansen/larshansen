@@ -1,5 +1,19 @@
 # For Lars, when you are back
 
+## The page on Ekeberg, and what comes after (147)
+
+Still pictures, on the phone, upright, not on your way to something.
+A tap turns the page, Back turns it back. No sound.
+*Does it hit?*
+https://larshansen.dev/viking/?debug&page=ekeberg
+
+Then the talk in the lane, a minute later in the game. It opens
+quiet, before anybody speaks. Which quiet is the right one?
+A, B and C:
+https://larshansen.dev/viking/?debug&page=again&quiet=a
+https://larshansen.dev/viking/?debug&page=again&quiet=b
+https://larshansen.dev/viking/?debug&page=again&quiet=c
+
 ## He lands on what he jumped from, and Rådhuset moves (148)
 
 Jump straight up on the ferry, and on the roof of the train: do you

@@ -22,7 +22,7 @@ change it in the same commit.
 | The levels as built, with a screenshot of each | [`LEVELS.html`](LEVELS.html) (see the note below) |
 | What the planner knew: what Lars said and chose, what is next, how to run a round, lessons, resources | [`handbook/`](handbook/README.md) |
 | Where the game lags, aspect by aspect, against Silksong; what to work on next | [`aspects/`](aspects/README.md) (ADR 0060) |
-| The story he is to follow (approved 30 December 2026, not built yet; third version, to be read by Lars) | [`STORY.md`](STORY.md) and [ADR 0132](../adr/0132-the-raven-looks-for-his-brother.md); how it was tested, and its critique, in [`story/`](story/WORK.md) |
+| The story he is to follow (approved 30 December 2026; third version, to be read by Lars; two scenes of it drawn as still pictures behind an address by order 147, nothing in the game yet) | [`STORY.md`](STORY.md) and [ADR 0132](../adr/0132-the-raven-looks-for-his-brother.md); how it was tested, and its critique, in [`story/`](story/WORK.md) |
 | Hosting and deploy | [`../../infra/README.md`](../../infra/README.md), [`../../CLAUDE.md`](../../CLAUDE.md) |
 
 **About `LEVELS.html`.** It began as the plan (13 November) and was rewritten on 14 November to
@@ -3786,6 +3786,19 @@ Before: `tools/review/o148/before.md`; after, with every number: `after.md`; sco
 - **How hard a level may get has a new rule:** at most about half a heart a run either way, and nobody shut out (ADR 0131). The old bounds (0.3 hearts, 15 %) are history.
 - **The careless player's tool** knows three more ways back (`RECOVER` in `tools/review/sloppy.ts`): Akerselva's pocket before the curtain, Rådhuset's tower roof, and behind Stortinget's last steps. Without them a run that comes there is given up as if he were stuck.
 - **Issues**: #471 and #501 are done; #448 has two more of its three; #511 has what is left. Next for waiting rides: `after.md`, section 7.
+
+## Order 147: the page on Ekeberg, and "Again"
+
+Order 147 (`orders/147-the-page-on-ekeberg.md`; [ADR 0133](../adr/0133-how-a-page-is-told.md); W1, W3, V2; #503). The first round of the story ([`STORY.md`](STORY.md), ADR 0132): two scenes as still pictures,
+**only by their address**. Nothing in the game leads to them, and no level, rule or sound is changed. Before: `tools/review/o147/before.md`; after, with every reader's answers whole: `after.md`; scores: `aspects.md`.
+
+- **The addresses:** `?debug&page=ekeberg` (twelve turns) and `?debug&page=again` (twelve). `&turn=N`, `&lang=nb|en`, and `&quiet=a|b|c` for the silence before "Again". **Lars is not told how long each silence is:** the key is in `after.md` and in `QUIETS` in `src/page/show.ts`, and nowhere he is sent.
+- **Everything is in `apps/viking/src/page/`,** a file of its own that only the address fetches (chunk `page`). DESIGN, "A page of the story", has each file, the ravens' sheet and how a new page is made. `bun tools/page.ts <outDir>` draws it all as sheets without a browser.
+- **The words are Lars's.** `said.ts` is held to `docs/games/story/script.json` by `src/page/page.test.ts`. Change the script and the test fails until the page follows. Never the other way.
+- **Between the hand and «Igjen.» nothing may be funny,** and no picture and no screen reader's sentence may say whom the hand is for (ADR 0133, point 4).
+- **The page takes every key before the game sees it.** Any key wakes the game's sound otherwise.
+- **The letters have ð and Ð** (117 glyphs now).
+- **Next:** the round that puts the page into Ekeberg, when Lars has said whether it hits. What it must know is in `after.md`, section 8.
 
 ## Known weak spots, as of order 16
 
