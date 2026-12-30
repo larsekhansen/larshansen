@@ -22,7 +22,7 @@ hangs, floats or moves has it in the paint's yellow, as before, now with the dar
 level's own light** (`Art.edge`: a light and a dark; left out, a warm light and the game's dark). So yellow still says "up here". The first row is the row he stands on, as it was.
 
 **2. It is drawn in one place** (`alive/ground.ts`, "The edge he can stand on"), from the map, not by the levels. It is part of the piece it lies on, painted once. A top that a level draws
-its own way gets the same rows as a kept strip. **After the light has fallen the strips are laid once more,** by a share for the hour (`EDGE_AGAIN`), because the falling light and shade ([0102](0102-light-that-falls.md))
+its own way gets the same rows as a kept strip. **After the light has fallen the edge is laid once more,** by a share for the hour (`EDGE_AGAIN`), a run of tiles as one copy from a long edge kept for the level, because the falling light and shade ([0102](0102-light-that-falls.md))
 and the night's tint lay over the ground and evened the two lines out: without it half of the gain was lost. Over a level's own dark a third of it is laid (`EDGE_IN_THE_DARK`).
 
 **3. What he cannot stand on does not have it.** Ground under a slope he walks on, ground that always hurts (a live rail), the sea bed under the foot of the map. A dressing that looks like a floor
@@ -53,7 +53,7 @@ buttons and took it back as he fell: the whole picture went 5 to 10 pixels with 
   with what to do is in the handbook (`docs/games/handbook/playbook.md`, "The rule for whoever draws a backdrop").
 - **For whoever makes a level:** give it `edge`, a light from its own sky and a dark from its own shade. `render/palette.test.ts` holds both off every role's colours. Do not draw a top line of your own.
 - Tufts, snow lips, platform lines and waterlines begin under the four rows.
-- The edge is drawn twice a frame, as copies of kept strips. What it costs is in `apps/viking/tools/review/o146/after.md`.
+- The edge is drawn twice a frame, as copies of kept strips, the second time a run of tiles in one copy. It costs about 0.2 ms a frame; how that was found is in `apps/viking/tools/review/o146/after.md`.
 - A test that asks the drawing where the tops are is no test: with the edge planted away it looked at nothing and passed. It asks the map.
 
 ## Considered and not chosen

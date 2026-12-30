@@ -3766,7 +3766,7 @@ Before: `tools/review/o146/before.md`; after, with every number: `after.md`; sco
 - **Draw no top line of your own in a level.** What lies over the first four rows is laid under the edge. A top that is no tile asks for it by `edgeAlong`.
 - **The edge is laid once more after the falling light** (`edgesAgain`), and a little over a level's own dark. Something new that is laid over the ground late in the frame must come before that, or it takes the edge away.
 - **What is about to vanish crumbles** (`standTop`, "gives"); no white frame, nowhere.
-- **What only looks like a floor** is the worse fault. Mended: Slottet's digs, the pale bands in the water, Korketrekkeren's low boughs, Rådhuset's dotted line. Left, in `after.md`: among others Bjørvika's riveters' beam.
+- **What only looks like a floor** is the worse fault. Mended: Slottet's digs and its pond, the pale bands in the water, Korketrekkeren's low boughs, Rådhuset's dotted line. Left, in `after.md`: among others Bjørvika's riveters' beam.
 - **A jump does not move the view on its side either** (`held` in `game/frame.ts`; `game/jump-still.test.ts`): the room the thumbs need under him was let go as he rose and taken back as he fell. Upright it never moved.
 - **Holmenkollen's kid under the jump throws** (#129): a slope stops a shot only where the shot comes down on it from over it. `game/faults.test.ts` is gone, for it held nothing else.
 
