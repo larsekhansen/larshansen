@@ -19,7 +19,7 @@ import { tbaneDoor } from "../render/furniture";
 import { DRESS, custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { turnsAs } from "../alive/parts";
-import { frame, paint } from "../alive/frames";
+import { frame, stamp as copied } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
 import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "../alive/answers";
 import { across, cast, cover, fields, foot, lay, onlyWater, over, rgba, ripples, road, sheet, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
@@ -1561,7 +1561,8 @@ export function paradeKid(x: number, ground: number, i: number, t: number) {
   // Their feet by the distance they have walked (with reduced motion they stand: the parade does not move).
   const step = ((Math.floor(x / 3) + i) % 4 + 4) % 4;
   const wave = view.reduced ? 0 : Math.floor((t + i * 7) / 9) % 3;
-  paint(kidFrame(i, [0, 1, 3, 2][step], wave), x - 1, ground - 16 - HELD_UP, 1, 0);
+  // Copied, not painted run by run: without an outline nothing else keeps their picture, and it cost two milliseconds a frame.
+  copied(kidFrame(i, [0, 1, 3, 2][step], wave), x - 1, ground - 16 - HELD_UP);
 }
 
 /**
@@ -1724,7 +1725,7 @@ const GUARD_FRAMES = GUARD_LEGS.map((legs, k) => frame(`King's Guard, marching $
 /** The King's Guard: three in step under their hats, rifles on the shoulder; the paint on their hats says what they are for (no outline since order 146). */
 function guards(at: { x: number; y: number }, t: number) {
   const step = ((Math.floor(at.x / 3) % 4) + 4) % 4;
-  for (let k = 0; k < 3; k++) paint(GUARD_FRAMES[[0, 1, 3, 2][step]], at.x + 3 + k * TILE, at.y, 1, 0);
+  for (let k = 0; k < 3; k++) copied(GUARD_FRAMES[[0, 1, 3, 2][step]], at.x + 3 + k * TILE, at.y);
   void t;
 }
 
