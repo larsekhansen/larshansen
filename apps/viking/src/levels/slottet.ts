@@ -16,7 +16,7 @@ import { climbed, drawGulls } from "../render/backdrop";
 /** Birds far off over the city: small, dark, as quiet as the far layer they fly in (scenery, ADR 0039). */
 const FAR_BIRD = "#4c5462";
 import { tbaneDoor } from "../render/furniture";
-import { hash, tile as textured, type Grain } from "../alive/ground";
+import { custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { turnsAs } from "../alive/parts";
 import { frame, paint } from "../alive/frames";
@@ -1831,6 +1831,18 @@ function chamber() {
   R(x, y + h - 14, w, 1, PALETTE.ironDark);
 }
 
+/** How deep the digs' broken far side is drawn, and the black it ends in. */
+const DIG_DEEP = 40;
+const HOLE = mix(INK, "#000000", 0.55);
+/** The far side of a dig `w` wide, a pixel of it from the street's height down: shaded pavement to a ragged edge, its crust, earth, nothing. */
+function digAt(x: number, y: number, w: number): string | null {
+  const lump = Math.floor(x / 5) * 5 + 2;
+  const low = 7 + Math.round(13 * Math.sin((Math.PI * (lump + 0.5)) / w) ** 0.7) + Math.floor(hash(lump, 3, 146) * 6) - (hash(x, 5, 146) < 0.3 ? 1 : 0);
+  if (y < low) return mix(mix(GROUND.paving, INK, 0.62), HOLE, (y / low) * 0.6);
+  if (y < low + 2) return mix(GROUND.pavingDot, INK, 0.5);
+  const earth = low + 5 + Math.floor(hash(x >> 1, 7, 146) * 5);
+  return y < earth ? mix(P.earth, INK, 0.62 + (y - low) * 0.03) : HOLE;
+}
 /**
  * Behind the pond and the digs the street goes on: a strip of its far side, where the parade walks.
  * Behind a dig only a thin far edge of it shows, dim, with the hole's shadow under it: the dig is a
@@ -1847,21 +1859,19 @@ function farKerbs() {
       R(x, y, w, 4, GROUND.pavingDot);
       continue;
     }
-    // The hole: its back wall of earth in bands, black under the far edge, darker the deeper it goes.
-    // (Order 146: near black from the top. Its earth began in a straight line at the street's height, brown and lit, and read as the street.)
-    for (let k = 0; k < 9; k++) R(x, y - 2 + k * 9, w, 9, mix(P.earth, INK, 0.86 + k * 0.012));
-    // It has no bottom: black on down, however tall the screen.
-    R(x, y + 76, w, 1200, mix(P.earth, INK, 0.97));
-    for (let k = 0; k < w; k += 5) R(x + k, y + 8 + ((k * 7) % 11), 2, 1, mix(P.earth, INK, 0.72));
-    // The water main it was dug for, and the props holding the far side up.
-    R(x, y + 26, w, 4, mix(P.ironDark, INK, 0.3));
-    R(x, y + 26, w, 1, P.ironDark);
-    for (let px = x + 10; px < x + w - 6; px += 30) R(px, y + 2, 2, 24, mix(P.woodDark, INK, 0.6));
-    // The far edge of the street, beyond the hole: thin, dim, broken where the digger took bites from it.
-    for (let k = 0; k < w; k++) {
-      const bite = (k * 7) % 23 < 3;
-      R(x + k, y - 4 + (bite ? 1 : 0), 1, bite ? 1 : 2, mix(GROUND.paving, INK, 0.72));
+    // The hole (order 146: its earth began in a straight line at the street's height, brown and lit, and both who were asked where one can
+    // stand took it for the street, before and after it was darkened). It has no level line now: the pavement beyond it lies in shade and
+    // breaks off low and ragged, lowest in the middle, a crust of asphalt and a hand of earth under it, and then it is black, however tall
+    // the screen.
+    for (let k = 0; k < 4; k++) R(x, y - 12 + k * 3, w, 3, `rgba(16, 14, 18, ${0.14 + k * 0.13})`);
+    drawProp(custom(`slottet dig ${w}`, w, DIG_DEEP, (px, py) => digAt(px, py, w)), x, y, w);
+    R(x, y + DIG_DEEP, w, 1236, HOLE);
+    // The water main it was dug for, cut through: an end of it at either side, and the drip.
+    for (const [px, n] of [[x, 13], [x + w - 19, 19]] as const) {
+      R(px, y + 33, n, 4, mix(P.ironDark, INK, 0.45));
+      R(px, y + 33, n, 1, mix(P.ironDark, INK, 0.15));
     }
+    R(x + 13, y + 34, 1, 5, mix(P.ironDark, INK, 0.6));
     // Broken asphalt where the street stops, at either side, cut ragged.
     for (const [ex, dir] of [[x, 1], [x + w - 1, -1]] as const)
       for (let k = 0; k < 6; k++) R(ex + dir * k, y + Math.floor(k * 1.5), 1, Math.max(1, 5 - k), mix(GROUND.pavingDot, INK, 0.3));
