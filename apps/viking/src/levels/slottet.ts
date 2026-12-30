@@ -16,7 +16,7 @@ import { climbed, drawGulls } from "../render/backdrop";
 /** Birds far off over the city: small, dark, as quiet as the far layer they fly in (scenery, ADR 0039). */
 const FAR_BIRD = "#4c5462";
 import { tbaneDoor } from "../render/furniture";
-import { custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
+import { DRESS, custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { turnsAs } from "../alive/parts";
 import { frame, paint } from "../alive/frames";
@@ -1864,7 +1864,11 @@ function farKerbs() {
     // breaks off low and ragged, lowest in the middle, a crust of asphalt and a hand of earth under it, and then it is black, however tall
     // the screen.
     for (let k = 0; k < 4; k++) R(x, y - 12 + k * 3, w, 3, `rgba(16, 14, 18, ${0.14 + k * 0.13})`);
+    // No light on it: the light's finish puts a lit row along the top of whatever is a piece, and that was a street's edge again.
+    const lit = DRESS.now;
+    DRESS.now = null;
     drawProp(custom(`slottet dig ${w}`, w, DIG_DEEP, (px, py) => digAt(px, py, w)), x, y, w);
+    DRESS.now = lit;
     R(x, y + DIG_DEEP, w, 1236, HOLE);
     // The water main it was dug for, cut through: an end of it at either side, and the drip.
     for (const [px, n] of [[x, 13], [x + w - 19, 19]] as const) {
