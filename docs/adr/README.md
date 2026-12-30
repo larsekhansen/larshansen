@@ -138,6 +138,7 @@ Lars before reversing one of his.
 | [0126](0126-a-canvas-knows-where-it-is-drawn-on.md) | A canvas knows where it is drawn on: haze, tint and copy go there and nowhere else, and what falls wholly beside it is not drawn; why no pixel changes, and what later drawing must hold to (amends 0101) |
 | [0127](0127-what-is-chosen-is-heard.md) | What is chosen for the sound is heard, also under the pause card: three seconds of it from each change, then held again; the bar's switch turned on brings the music back with it (amends 0075 and 0097) |
 | [0128](0128-easy-to-see.md) | What he can stand on has an edge: two light rows over two dark, in the paint's yellow on what hangs, in the level's own light on the ground, drawn in one place from the map, measured in every level and held by a test; what is about to vanish crumbles; the view stands still in a jump on its side too (amends 0039, 0044 and 0117) | implementer (order 146, Lars's words) | holds |
+| [0132](0132-the-raven-looks-for-his-brother.md) | A story to follow: the whole game is helping the raven find his brother, whom Loki kills on Ekeberg, and then bringing him back, again; the humour comes after the heavy moment and never inside it; whether the brother meant to die is never settled; amends 0050, 0052, 0106 and 0110 as it is built |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".
