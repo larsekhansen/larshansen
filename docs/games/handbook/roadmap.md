@@ -17,13 +17,12 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 147, the page on Ekeberg, and "Again"** (`orders/147-the-page-on-ekeberg.md`, branch `the-page-on-ekeberg`): the first round of the story Lars said yes to on 30 December (#503; [`../STORY.md`](../STORY.md), ADR 0132). Still pictures only, behind two addresses: the raven finds his brother on Ekeberg and Loki kills him, and the first talk afterwards. Lars looks at them before anything moves, and he has not read the third version of the text yet.
 
 Written and waiting their turn:
 
-1. **Order 147, the page on Ekeberg:** the first round of the story Lars said yes to on 30 December (#503; the text is in PR #509). Still pictures only, behind an address: the scene on Ekeberg where the raven finds his brother, and their first talk afterwards. Lars looks at them before anything moves.
-2. **Then the raven at Langkaia:** a companion who comes along from the first level, with signs that talk less.
-3. **Order 149, they answer him:** enemies that notice him, tried at Langkaia and Akershus, and one new thing each for the troll and the plough. It goes in between when a story round has to wait for Lars.
+1. **Then the raven at Langkaia:** a companion who comes along from the first level, with signs that talk less.
+2. **Order 149, they answer him:** enemies that notice him, tried at Langkaia and Akershus, and one new thing each for the troll and the plough. It goes in between when a story round has to wait for Lars.
 
 ## Next
 
