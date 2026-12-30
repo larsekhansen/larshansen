@@ -2,6 +2,7 @@ import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Body } from "@larshansen/pixelkit/physics";
 import type { Boss } from "../levels/types";
 import { hurtOver } from "./hurt";
+import { ANSWERED } from "./unanswered";
 
 // The snow plough in Nabolaget: the last boss, the last thing in his way, as a small pure
 // rule over the step count, in the troll's shape. It comes with its level (play.ts runs it through
@@ -23,6 +24,12 @@ import { hurtOver } from "./hurt";
 // "miss2", "miss3" by round: the page shows that round's hint): stuck or turned with no hit, run into
 // him, or ten seconds of nothing. After running into him or the ten seconds, it backs off to the far
 // end of its stretch, rests five seconds, and comes again from there, but not while he leans on it.
+//
+// In its last round (order 149, ADR 0135) a charge that ends with him in the street in front of it leaves him a brøytekant, what every plough
+// leaves in front of every gate in Oslo: it backs off, its blade coming up with the snow on it, tips it, and throws it in an arc, to come
+// down in front of him. Where is settled as the blade tips, and its shadow lies there from then; it hurts only as it comes down. Then it is
+// a bank, a tile high, right across the street, to stand on; the next charge goes through it. One at a time, and seldom; never at one who
+// waits up on the terrace or the tram. `?debug&unanswered`: the round as it was.
 
 export interface PloughDef {
   /** The street (world y), and where it waits parked (its centre x). */
@@ -38,7 +45,7 @@ export interface PloughDef {
   line: { x0: number; x1: number; y: number; speed: number };
 }
 
-export type PloughPhase = "parked" | "waking" | "drive" | "windup" | "charge" | "stuck" | "turn" | "hit" | "retreat" | "rest" | "beaten";
+export type PloughPhase = "parked" | "waking" | "drive" | "windup" | "charge" | "stuck" | "turn" | "tip" | "hit" | "retreat" | "rest" | "beaten";
 
 export interface Plough {
   def: PloughDef;
@@ -58,6 +65,10 @@ export interface Plough {
   struck: boolean;
   /** Backing off to rest at the far end (after running into him, or ten seconds of nothing), not just to come again. */
   toRest: boolean;
+  /** The snow it has thrown him: where it comes down (its middle), from where it is thrown, and the step the blade tipped. Replaced, never changed. */
+  snow?: { x: number; from: number; at: number } | null;
+  /** The step it last tipped its blade. */
+  tipped?: number;
   /** It moved under its own power this step (driving or charging): only then does it hurt. */
   moved: boolean;
 }
@@ -81,11 +92,32 @@ export function catching(p: Plough, step: number): number {
   const into = step - p.since - (of - CATCHING) + 1;
   return of && into > 0 ? into : 0;
 }
+/**
+ * The bank it leaves him. It backs off `back` steps at `speed` with its blade coming up; tips it; `hold` steps on it throws; the snow is `air` steps in
+ * the air (so its shadow lies there `hold + air` steps, a second), and `after` steps on it revs. How far off he may stand for it to bother
+ * (from the blade), how far before him it lands, how near its blade's end it may; how big the bank is; how long before it throws again.
+ */
+export const BANK = { back: 40, speed: 1.6, hold: 30, air: 30, after: 10, reach: 6 * TILE, before: 22, clear: 30, w: 30, h: TILE, rest: 600 };
+/** Its blade's edge ahead of its middle, as drawn. */
+const BLADE = PLOUGH.w / 2 + 14;
+
+/** The snow it threw at a step: its middle, its underside over the street, and whether it lies; null when there is none, or it is on the blade still. */
+export function bankAt(p: Plough, step: number): { x: number; up: number; lies: boolean } | null {
+  if (!p.snow) return null;
+  const k = (step - p.snow.at - BANK.hold) / BANK.air;
+  if (k < 0) return null;
+  if (k >= 1) return { x: p.snow.x, up: 0, lies: true };
+  // Up out of the blade, over, and down.
+  return { x: p.snow.from + (p.snow.x - p.snow.from) * k, up: (1 - k) * (40 + 120 * k), lies: false };
+}
+/** The bank as something to stand on. */
+export const bankTop = (p: Plough, step: number) => (bankAt(p, step)?.lies ? { x: p.snow!.x - BANK.w / 2, y: p.def.floor - BANK.h, w: BANK.w, dx: 0, dy: 0 } : null);
+
 /** It telegraphs a charge when he is this close in front of it. */
 export const PLOUGH_REACH = PLOUGH.w / 2 + 28;
 
 export function createPlough(def: PloughDef): Plough {
-  return { def, x: def.x, dir: -1, phase: "parked", since: 0, hits: 0, lineAt: -999, stale: 0, backTo: def.x, struck: false, toRest: false, moved: false };
+  return { def, x: def.x, dir: -1, phase: "parked", since: 0, hits: 0, lineAt: -999, stale: 0, backTo: def.x, struck: false, toRest: false, moved: false, snow: null, tipped: -9999 };
 }
 
 const to = (p: Plough, phase: PloughPhase, step: number) => {
@@ -100,9 +132,19 @@ export const ploughBox = (p: Plough) => ({ x: p.x - PLOUGH.w / 2, y: p.def.floor
 /** True while it is a danger: awake and not beaten. */
 const awake = (p: Plough) => p.phase !== "parked" && p.phase !== "beaten";
 
+/** He is in the street before its blade, near enough to see it: worth leaving a bank for. */
+function worth(p: Plough, step: number, him: Body): boolean {
+  const ahead = (him.x + PLAYER.w / 2 - p.x) * p.dir - BLADE;
+  return ANSWERED.on && p.hits === p.def.rounds.length - 1 && p.dir < 0 && !p.snow && step - (p.tipped ?? -9999) > BANK.rest && ahead > 0 && ahead < BANK.reach && him.y + PLAYER.h > p.def.floor - 3 * TILE;
+}
+
 /** One step. `him` is where he is. What it did, for the sound and the words. */
 export function stepPlough(p: Plough, step: number, him: Body): string | null {
-  const ev = stepPloughOnly(p, step, him);
+  const own = stepPloughOnly(p, step, him);
+  // Its blade is into the bank: it goes through it.
+  const lies = p.moved && bankAt(p, step)?.lies && Math.abs(p.snow!.x - p.x) < BLADE + BANK.w / 2;
+  if (lies) p.snow = null;
+  const ev = own ?? (lies ? "through" : p.snow && step - p.snow.at === BANK.hold + BANK.air ? "bank" : null);
   // Having run into him (he took the hurt last step), it brakes and backs off to the far end to rest:
   // a round with no hit, and the round's hint shows over it.
   if (p.struck) {
@@ -172,7 +214,7 @@ function stepPloughPhase(p: Plough, step: number, him: Body): string | null {
       const end = p.dir < 0 ? r.x0 : r.x1;
       p.x = p.dir < 0 ? Math.max(end, p.x - PLOUGH_SPEED.charge) : Math.min(end, p.x + PLOUGH_SPEED.charge);
       if (p.x === end) {
-        to(p, r.sticks ? "stuck" : "turn", step);
+        to(p, r.sticks ? "stuck" : worth(p, step, him) ? "tip" : "turn", step);
         return "slam";
       }
       return null;
@@ -192,6 +234,28 @@ function stepPloughPhase(p: Plough, step: number, him: Body): string | null {
         return `miss${p.hits + 1}`;
       }
       return null;
+    case "tip": {
+      p.stale++;
+      if (age <= BANK.back) p.x = Math.max(r.x0, Math.min(r.x1, p.x - p.dir * BANK.speed));
+      if (age === BANK.back) {
+        // Before him, but in its own stretch, where it comes through again, and clear of its blade.
+        const lo = r.x0 - BLADE - 2;
+        const hi = p.x - BLADE - BANK.clear;
+        p.snow = { x: Math.round(Math.max(lo, Math.min(hi, hx - p.dir * BANK.before))), from: p.x + p.dir * BLADE, at: step };
+        p.tipped = step;
+        return "tip";
+      }
+      if (age === BANK.back + BANK.hold) return "throw";
+      // A round with no hit, and it says so.
+      if (age === BANK.back + BANK.hold + BANK.air + BANK.after) return `miss${p.hits + 1}`;
+      if (age > BANK.back + BANK.hold + BANK.air + BANK.after) {
+        // He is still before it: it comes, through it. Behind it, or up out of the street: it drives, as ever.
+        const before = (hx - p.x) * p.dir > 0;
+        to(p, before ? "windup" : "drive", step);
+        return before ? "windup" : null;
+      }
+      return null;
+    }
     case "hit":
       if (age >= PLOUGH_STEPS.hit) {
         if (p.hits >= p.def.rounds.length) {
@@ -266,7 +330,10 @@ export function ploughStomped(p: Plough, step: number, him: Body, prevBottom: nu
  * Revving in place (the telegraph), standing at the end of its stretch, stuck in the bank, turning,
  * reeling from a hit or backing off, it is a stopped machine, and harmless to bump into.
  */
-export function ploughHurts(p: Plough, him: Body): { fromX: number } | null {
+export function ploughHurts(p: Plough, him: Body, step?: number): { fromX: number; from?: "above" } | null {
+  // The snow it threw, as it comes down.
+  const snow = step === undefined ? null : bankAt(p, step);
+  if (snow && !snow.lies && snow.up < 24 && step! > p.snow!.at + BANK.hold + BANK.air / 2 && hurtOver(him, { x: snow.x - BANK.w / 2 + 3, y: p.def.floor - snow.up - BANK.h, w: BANK.w - 6, h: BANK.h })) return { fromX: snow.x, from: "above" };
   if ((p.phase !== "drive" && p.phase !== "charge") || !p.moved) return null;
   const b = ploughBox(p);
   // (Order 99: it must reach his hurt area, `game/hurt.ts`.)
@@ -276,7 +343,7 @@ export function ploughHurts(p: Plough, him: Body): { fromX: number } | null {
 /** He lost a life: back to where it was parked, asleep, the hits it has taken kept. */
 export function resetPlough(p: Plough, step: number) {
   if (p.phase === "beaten") return;
-  Object.assign(p, { x: p.def.x, dir: -1, phase: "parked", since: step, stale: 0, struck: false, toRest: false, moved: false });
+  Object.assign(p, { x: p.def.x, dir: -1, phase: "parked", since: step, stale: 0, struck: false, toRest: false, moved: false, snow: null });
 }
 
 /** The plough's rules for the level's boss slot. */
@@ -285,7 +352,7 @@ export function ploughBoss(def: PloughDef): Boss<Plough> {
     create: () => createPlough(def),
     step: stepPlough,
     stomped: ploughStomped,
-    hurts: (p, _t, him) => ploughHurts(p, him),
+    hurts: (p, t, him) => ploughHurts(p, him, t),
     // Run into his raised shield: back a tile, and (as it does after running into him) it brakes,
     // backs off to the far end and rests, and the round's hint shows (ADR 0024).
     shoved(p, _t, dir) {

@@ -11,7 +11,7 @@ export const snappyFor = (q: URLSearchParams) => (asked ??= ((off) => (off.lengt
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
 import { MOVE, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
-import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, FOREST, INK, LAMP, METAL, PALETTE, ROLES, SHIMMER, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
+import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, FOREST, INK, LAMP, METAL, PALETTE, ROLES, SHIMMER, SNOW, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
@@ -576,6 +576,10 @@ export const SOUND_OF: Record<string, VoiceName | `kit:${string}`> = {
   "troll throws it": "throw",
   "the trunk comes down": "thud",
   "plough's tell": "rev",
+  "plough tips its blade": "rev",
+  "plough throws the snow": "throw",
+  "the snow comes down": "thud",
+  "plough through the bank": "crumble",
   "serpent's tell": "rear",
   "boss hit": "bossHit",
   "boss beaten": "kit:fanfare",
@@ -1607,6 +1611,13 @@ export function createFeel(host: Host) {
           burst(end.x, end.y, 14, 1, 30, COIN.gold, ROLES.now);
         }
         if (ev.boss === "slam") jolt(0, 1, "slam", 0, 3);
+        // The bank the plough leaves him (order 149): the blade tips (its rev), it throws, the snow comes down, and later it goes through it.
+        const snow = p.def.id === "nabolaget" && (p.boss.state as { snow?: { x: number } | null; x: number; dir: number });
+        if (snow) {
+          const sound = { tip: "rev", throw: "throw", bank: "thud", through: "crumble" }[ev.boss] as VoiceName | undefined;
+          if (sound) voice(sound, snow.snow?.x ?? top.x);
+          if (ev.boss === "bank" || ev.boss === "through") jolt(0, 1, "slam", 0, 2), burst(snow.snow?.x ?? snow.x + snow.dir * 50, top.y + 44, 12, 1.2, 24, SNOW.lying, WHITE);
+        }
         // The encore (order 29): Loki's borrowed tells sound as the boss they are borrowed from, in the "now" violet; his
         // pose strikes a chord; the jaws snap; a piece of his glamour flies off in glitter; the stage goes plain.
         const tell = ENCORE_TELLS[ev.boss];

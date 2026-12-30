@@ -659,7 +659,11 @@ async function boss(id: string, reduced: boolean): Promise<string[]> {
         const v = viewOf(def, p, t);
         // (The troll with the spruce it threw where it is: order 149.)
         if (p.troll) def.art.troll?.({ ...p.troll, since: p.troll.since + t - t0, log: p.troll.log && { ...p.troll.log, at: p.troll.log.at + t - t0 } }, v);
-        else def.art.boss?.({ ...(p.boss!.state as { since: number }), since: (p.boss!.state as { since: number }).since + t - t0 }, v);
+        else {
+          // (And the snow the plough threw.)
+          const was = p.boss!.state as { since: number; snow?: { at: number } | null };
+          def.art.boss?.({ ...was, since: was.since + t - t0, ...(was.snow && { snow: { ...was.snow, at: was.snow.at + t - t0 } }) }, v);
+        }
       };
       // Twenty-four steps: anything that blinks two and a half times a second or faster comes and goes in it; an idle of a
       // second or slower (a breath) turns at most once.
