@@ -2139,7 +2139,8 @@ const FALLS: LevelDef["falls"] = {
       thrown(g);
       const pond = waters(l.map);
       sunken(l, g, "#eafbe8", 0.38, 0.3, 44, pond);
-      onlyWater(g, pond, 10, (y) => road(g, l.t, view.w * 0.62, y + 1, y + 14, [50, 90], [rgba(HOLIDAY, 0.45), rgba("#ffffff", 0.8), "#ffffff"], 6, 1));
+      // (Order 146: it lay white across the whole pond right under the surface, at the street's height, and with the rail over it that was a bridge. It is a road down into the water now.)
+      onlyWater(g, pond, 28, (y) => road(g, l.t, view.w * 0.62, y + 5, y + 28, [12, 34], [rgba(HOLIDAY, 0.4), rgba("#ffffff", 0.7), "#ffffff"], 6, 1));
     }
   }
 };
