@@ -70,10 +70,16 @@ describe("the northern lights are his head (order 136)", () => {
     target(g as unknown as CanvasRenderingContext2D);
     const seen = (t: number, ages: number[]) => ((his = 0), northern.draw(ages, t, false, 0), his);
     const old = [9999, 9999, 9999, 9999];
+    // The sky is made in what is left of a frame, by the clock. A clock of its own, a fifth of a millisecond a piece, or the test fails when
+    // the machine has other work to do (order 146's review).
+    const real = performance.now;
+    let clock = 0;
+    performance.now = () => (clock += 0.2);
     seen(5000, [...old, 40, -1]);
     for (let i = 0; i < 6000; i++) northern.ahead();
     const all: number[] = [];
     for (let k = 0; k < 330; k += 3) all.push(seen(5003 + k, [...old, 43 + k, k])), northern.ahead(), northern.ahead();
+    performance.now = real;
     const steps = all.slice(1).map((v, i) => Math.abs(v - all[i]));
     expect(all[0]).toBeGreaterThan(1000);
     expect(Math.max(...steps)).toBeLessThan(all[0] * 0.2);

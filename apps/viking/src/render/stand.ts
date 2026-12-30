@@ -30,24 +30,33 @@ export interface Standing {
 /** What is about to give way trembles: a pixel to and fro every other step; with reduced motion it keeps still. */
 export const shiver = (t: number) => (view.reduced ? 0 : (t >> 1) % 2 ? 1 : -1);
 
-/** The paint's two rows, w wide from (x, y), worn at an end that is one: its outer top pixel the worn shade. */
+/** The paint's two rows, w wide from (x, y), worn at an end that is one: its outer top pixel the worn shade; and the dark line under it (order 146: on something pale it is the dark that is seen). */
 function paint(x: number, y: number, w: number, first = true, last = true) {
   R(x, y, w, 2, STAND.top);
+  R(x, y + 2, w, 2, STAND.under);
   if (w < 4) return;
   if (first) R(x, y, 1, 1, STAND.worn);
   if (last) R(x + w - 1, y, 1, 1, STAND.worn);
 }
 
+/** How far a crumb falls from a ledge that is about to go. */
+const CRUMBS = 14;
 /**
- * The top edge of something he can stand on, w wide from (x, y), as it holds, moves or gives way. About to give
- * way (`soon`), the caller moves it by `shiver`; with reduced motion its dashes join instead, a still sign. About
- * to set off (`soon` on what moves, order 19), its marks march along it (with reduced motion they are doubled).
- * `t`: the step, for the marks' march.
+ * The top edge of something he can stand on, w wide from (x, y), as it holds, moves or gives way. What gives way has its paint in pieces
+ * with a crack between them; about to go (`soon`), the pieces sit loose, every other one a pixel down, and crumbs fall from the cracks (order
+ * 146: one sign for all that vanishes, where some had a white frame round them and some nothing). The caller moves it by `shiver`; with
+ * reduced motion the pieces and the crumbs are there and keep still. About to set off (`soon` on what moves, order 19), its marks march
+ * along it (with reduced motion they are doubled). `t`: the step, for what moves.
  */
 export function standTop(x: number, y: number, w: number, how: Footing, soon = false, t = 0) {
   if (x + w < view.camX - 2 || x > view.camX + view.w + 2) return;
   if (how === "gives") {
-    for (let k = 0; k < w; k += 6) R(x + k, y, Math.min(soon && view.reduced ? 6 : 4, w - k), 2, STAND.top);
+    const at = view.reduced ? 0 : t;
+    R(x, y, w, 4, STAND.under);
+    for (let k = 0; k < w; k += 6) {
+      R(x + k, y + (soon && (k / 6 + (at >> 3)) % 2 ? 1 : 0), Math.min(5, w - k), 2, STAND.top);
+      if (soon && k) R(x + k - 1, y + 5 + ((at + k * 5) >> 1) % CRUMBS, 2, 2, k % 12 ? STAND.top : STAND.body);
+    }
     return;
   }
   paint(x, y, w);

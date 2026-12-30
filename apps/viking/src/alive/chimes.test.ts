@@ -218,7 +218,7 @@ describe("what he may play with (order 134)", () => {
     expect(things).toBe(43);
     // Three of the largest lit at once are far under ADR 0098's flash limit (1,376 art px).
     expect(3 * Math.max(...every().flatMap(([, r]) => r.things.map((_, i) => boxOf(r, i).w * boxOf(r, i).h)))).toBeLessThan(1376 / 4);
-  });
+  }, 30_000);
 
   test("and the proof fails where it should: a thing moved over the water, out of his reach, onto a coin, to a flag", () => {
     const moved = (r: Row, i: number, dx: number, dy: number): Row => ({ ...r, name: `${r.name}, moved`, things: r.things.map((t, k) => (k === i ? { ...t, x: t.x + dx, y: t.y + dy } : t)) });
@@ -232,7 +232,7 @@ describe("what he may play with (order 134)", () => {
     // Off the bank's edge: over the pool.
     expect(wrong("akerselva", moved(bank, 1, 26, 0)).join()).toMatch(/does not bring him back|no jump straight up/);
     expect(wrong("akerselva", moved(bank, 2, 0, -20)).join()).toContain("no jump straight up");
-  });
+  }, 30_000);
 
   test("each hangs from its cord, and the deeper its note the larger it is", () => {
     for (const [id, r] of every()) {

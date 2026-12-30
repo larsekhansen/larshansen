@@ -47,7 +47,7 @@ One at a time, from the app's folder:
     cd apps/viking && bun test             # about 214 s; 4 cores, all busy
     cd packages/maze && bun test           # about 6 s
     cd packages/pixelkit && bun test       # under a second
-    cd apps/viking && bun test src/game/faults.test.ts   # one file
+    cd apps/viking && bun test src/game/shots.test.ts   # one file
     bun run build                          # at the root, under a minute
 
 Only the front page (serve its build on 5180 first; review.sh does):

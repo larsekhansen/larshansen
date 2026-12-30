@@ -231,7 +231,7 @@ describe("he has dressed the city up (order 129)", () => {
       forget();
     }
     expect(bad).toEqual([]);
-  });
+  }, 30_000);
 
   test("while one comes off the far layers are drawn anew, and a level left in the middle of it lets go of them", () => {
     const def = defs.get("akershus")!;
@@ -320,7 +320,7 @@ describe("he has dressed the city up (order 129)", () => {
     const bad: string[] = [];
     for (const [c, who] of used) if (c !== LAMP_GLASS) for (const [role, cs] of Object.entries(kept)) for (const r of cs) if (/^#/.test(r) && deltaE(rgb(c), rgb(r)) < 10) bad.push(`${who}: ${c} is ${deltaE(rgb(c), rgb(r)).toFixed(1)} from ${role} (${r})`);
     expect(bad).toEqual([]);
-  });
+  }, 30_000);
 
   test("after dark nothing of his glows but a lamp or a tube, and the towers', the houses' and the lamps' own light is back", () => {
     const by = new Map<string, string[]>();

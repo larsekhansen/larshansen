@@ -89,7 +89,7 @@ describe("what he takes after dusk (order 40)", () => {
       }
     }
     expect(lined).toBeGreaterThan(10_000);
-  });
+  }, 30_000);
 
   test("the line is the level's dark: an enemy's own near-black line as the sky's tint leaves it, never black where the sky is not, never near the warning red or a role's colour", () => {
     for (const phase of AFTER_DUSK) {

@@ -87,7 +87,7 @@ describe("what moves and cannot hurt him is natural (order 27)", () => {
     const T = await import("./things");
     const { heronArt } = await import("../levels/ostensjovannet");
     const { MOOSE_TOP } = await import("../levels/nordmarka");
-    const { paradeKidBody } = await import("../levels/slottet");
+    const { paradeKid } = await import("../levels/slottet");
     const seen = new Map<string, Set<string>>();
     const record = (name: string, draw: () => void) => {
       const set = seen.get(name) ?? new Set<string>();
@@ -100,7 +100,7 @@ describe("what moves and cannot hurt him is natural (order 27)", () => {
     for (const g of [0, 10, 30]) record("sheep", () => T.sheep({ home: 20, range: 60, x: 20, bottom: 40, dir: 1, grazing: g, squash: 0, rnd: Math.random } as never));
     for (const k of [0, 400]) record("heron", () => heronArt({ pads: [], landed: null, gone: null } as never, k));
     pixels(MOOSE_TOP, 1, 60, (_c, _r, colour) => (seen.get("moose") ?? seen.set("moose", new Set()).get("moose")!).add(colour));
-    for (let i = 0; i < 15; i++) record("parade", () => paradeKidBody(20, 40, i, i * 7));
+    for (let i = 0; i < 15; i++) record("parade", () => paradeKid(20, 40, i, i * 7));
     const neon: string[] = [];
     for (const [name, set] of seen)
       for (const c of set) {

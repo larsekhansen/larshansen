@@ -2045,6 +2045,7 @@ export const BYGDOY: LevelDef = {
       const s = v.grounds as Ground | null;
       if (s) PADS.forEach((p, i) => bundle(p, s.pads[i], v.t));
     },
+    edge: ["#f8f1dc", "#211f22"],
     ground: groundAt,
     sky: (v, top) => skyBand(v, { ...UPRIGHT_SKY, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, UNDER),
@@ -2072,7 +2073,7 @@ export const BYGDOY: LevelDef = {
       else if (i === 1) balsaRaft(at, bareRaft(at) ? "hull" : "all");
       else reedBoat(at);
     },
-    timed: (i, v) => drawOar(OARS[i], v.t, M.oakLight),
+    timed: (i, v) => drawOar(OARS[i], v.t, M.oakLight, false),
     dressed: (his) => hisBygdoy(his, { floor: FLOOR, raft: (t) => carrierAt(RAFT, t), rig: (at) => balsaRaft(at, "rig") }),
     enemy(e, v) {
       if (!e.alive) return false;

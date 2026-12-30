@@ -589,6 +589,8 @@ async function enterMaze() {
       el: stage,
       say,
       touch,
+      // The card after a level says the raven's line (order 146): the raven does not say the same beside it.
+      cardSpeaks: true,
       topInset: () => (header.getBoundingClientRect().height * view.dpr) / view.k,
       // Only a feather newly won (or newly gold) gets the moment; a level cleared again does not.
       onLeave: (r) => leaveMaze(r.feather ?? null)
@@ -1469,7 +1471,7 @@ function camera(elapsedMs: number, snap: boolean) {
   // On the map the boards under the stations keep clear of the pad's bottom row too (order 42): the foot of the lowest.
   const below = scene.map ? Math.max(...scene.boards.map((b) => b.y)) + 11 : undefined;
   const room = lookAt ? undefined : padKit?.room;
-  if (room) at = room(at, cam, focus, bounds, elapsedMs, snap, shown, p.body.facing, p.body.vy, below);
+  if (room) at = room(at, cam, focus, bounds, elapsedMs, snap, shown, p.body.facing, p.body.vy, below, y - PLAYER.h / 2);
   // The height he stands at (order 138), and how far the view stands above where it rests for him on the street here (order 81): each
   // layer's share of the vertical goes by it.
   [stands, rise] = feel?.placed(y, elapsedMs, snap, at, focus, bounds, scene.def, scene.play.map, shown, room, below) ?? [y, 0];

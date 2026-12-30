@@ -6,7 +6,7 @@ import { drawDrum } from "@larshansen/pixelkit/launcherart";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { CAST, box as pbox, dot, lamp, prop, railing, tone, type Grid, type Stuff } from "../alive/props";
 import { ashlar, balustrade, brickwork, capital, columnBase, cornice, gable, hood, pediment, pen, plaster as render, sash, shaft, statue, voussoirs, type Sash } from "../alive/building";
-import { BRICK, FACADE, FLAG, GLASS, GROUND, INK, LAND, MASONRY, METAL, PAINT, PALETTE, PARADE, PLANTS, ROLES, ROOF, SKIN, STONE, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
+import { BRICK, FACADE, FLAG, GLASS, GROUND, INK, LAND, MASONRY, METAL, PAINT, PALETTE, PARADE, PLANTS, ROOF, SKIN, STONE, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { ledge, type LedgeLook } from "@larshansen/pixelkit/props";
 import type { Sky } from "@larshansen/pixelkit/oslo";
 import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
@@ -16,13 +16,12 @@ import { climbed, drawGulls } from "../render/backdrop";
 /** Birds far off over the city: small, dark, as quiet as the far layer they fly in (scenery, ADR 0039). */
 const FAR_BIRD = "#4c5462";
 import { tbaneDoor } from "../render/furniture";
-import { hash, tile as textured, type Grain } from "../alive/ground";
+import { DRESS, custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { turnsAs } from "../alive/parts";
-import { frame, paint } from "../alive/frames";
+import { frame, stamp as copied } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
 import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "../alive/answers";
-import { outlined } from "../render/sprite";
 import { across, cast, cover, fields, foot, lay, onlyWater, over, rgba, ripples, road, sheet, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import { hisSlottet } from "./slottetHis";
@@ -320,11 +319,6 @@ function balloons(i: number, t: number) {
     R(bx + 1, top, 4, 7, c);
     R(bx + 1, top + 1, 1, 2, WHITE);
   });
-  // About to go: the warning blink every ledge on a beat has (lit and still, with reduced motion: order 30).
-  if (phase === "warn" && (view.reduced || Math.floor(t / 8) % 2 === 0)) {
-    R(l.x - 2, y - 2, l.w + 4, 1, WHITE);
-    R(l.x - 2, y + 7, l.w + 4, 1, WHITE);
-  }
 }
 
 // The hot-dog cart (order 27, redrawn: Lars, "Hot dog, hich i think must be a hot dog stand, can maybe be given a little
@@ -738,8 +732,9 @@ function grandFront(g: Grid) {
     for (let y = base - 14; y < base - 2; y++) at(x, y, x === X + 3 || x === X + w - 4 ? tone(SHOP_GREEN, 0) : (x - X) % 18 === 0 ? tone(SHOP_GLASS, 2) : y === base - 14 ? tone(SHOP_GLASS, 0) : tone(SHOP_GLASS, 1));
     at(x, base - 2, W(0));
   }
-  run(X + 60, 23 * TILE + 2, 90, 6, INK);
-  for (let i = 0; i < 9; i++) run(X + 66 + i * 9, 23 * TILE + 4, 5, 2, FACADE.palace);
+  // (A panel in the wall's own shade since order 146: it was a black bar at a ledge's height, and looked like one.)
+  run(X + 60, 23 * TILE + 2, 90, 6, W(1));
+  for (let i = 0; i < 9; i++) run(X + 66 + i * 9, 23 * TILE + 4, 5, 2, W(3));
   // The corner tower: its plaster lit down its left, a clock with its hands, a small window, a cornice; the dome in courses and
   // its finial.
   for (let y = top - 26; y < top; y++) for (let i = 0; i < 22; i++) at(tx + i, y, i < 2 ? W(3) : i > 18 ? W(1) : W(2));
@@ -1516,7 +1511,16 @@ function palace(v: View) {
 // the children's little flags flutter in three. They cannot hurt him: outlined in the calm pale (order 22), and kept
 // (`outlined` paints each shape once and copies it after).
 const KID_DRESS = [PARADE.bunadRed, PARADE.bunadBlue, PARADE.bunadGreen, SWEATER, PARADE.russ];
-/** A child, 11 x 17 from one pixel behind it: hair, a face lit at the front with an eye, the dress or sweater lit at the shoulder with the bunad's blouse, stockings and shoes, a hand on the flag's stick. */
+/**
+ * Order 146: they walk in his lane, in his blue, and he was lost among them. So nothing pale and no flag is within his own height over the
+ * street: they have no outline (they are the backdrop now, not things: ADR 0128 amends 0044), their colours lie in a warm shade, a
+ * step from one another where they had a ramp each, and their flags are held up over his head on longer sticks.
+ */
+const IN_SHADE = mix(mix(MASONRY.lintel, P.earth, 0.3), INK, 0.6);
+const shaded = (c: string, k = 0.5) => mix(c, IN_SHADE, k);
+/** How many pixels longer the stick is than the hand's flag was. */
+const HELD_UP = 9;
+/** A child, 11 x 17 from one pixel behind it (its flag over that): hair, a face lit at the front with an eye, the dress or sweater lit at the shoulder with the bunad's blouse, stockings and shoes, a hand on the flag's stick. */
 const KID_TOP = [".hHhh.", ".sSSe.", ".zsSS.", "..zs..", ".dbbDS", "ddDDDd", ".dDDd.", ".dDDd.", ".kddk."];
 const KID_LEGS = [[".k..k.", ".k..k.", "kk.kk."], ["..k.k.", "..k.k.", ".kkkk."], ["..kk..", "..kk..", "..kkk."], [".k...k", ".k...k", "kk..kk"]];
 /** The flag in a child's hand, 7 x 5, in three waves (order 26, section 3b: at 5 x 4 it read as stripes): Norway's, its cross nearer the stick. */
@@ -1529,16 +1533,16 @@ function kidFrame(i: number, step: number, wave: number) {
     const dress = KID_DRESS[i % 5];
     const hair = i % 3 ? P.woodDark : PARADE.fringe;
     const ink: Record<string, string> = {
-      h: i % 3 ? hair : mix(hair, INK, 0.3),
-      H: i % 3 ? mix(hair, WHITE, 0.25) : hair,
-      s: SKIN,
-      S: mix(SKIN, WHITE, 0.3),
-      z: mix(SKIN, INK, 0.2),
+      h: shaded(hair, 0.6),
+      H: shaded(hair),
+      s: shaded(SKIN),
+      S: shaded(SKIN, 0.42),
+      z: shaded(SKIN, 0.58),
       e: INK,
-      b: PARADE.blouse,
-      D: dress,
-      d: mix(dress, INK, 0.3),
-      k: INK,
+      b: shaded(PARADE.blouse, 0.62),
+      D: shaded(dress),
+      d: shaded(dress, 0.62),
+      k: mix(IN_SHADE, INK, 0.5),
       t: PARADE.pole,
       r: FLAG.red,
       y: mix(FLAG.red, WHITE, 0.2),
@@ -1547,21 +1551,19 @@ function kidFrame(i: number, step: number, wave: number) {
       v: FLAG.blue,
       B: FLAG.blue
     };
-    f = frame(`parade child ${key}`, ink, [KID_TOP, 0, 4], [KID_LEGS[step], 0, 13], [["t", "t", "t", "t", "t", "t", "t", "t", "t"], 5, 0], [KID_FLAG[wave], 6, 0]);
+    f = frame(`parade child ${key}`, ink, [KID_TOP, 0, 4 + HELD_UP], [KID_LEGS[step], 0, 13 + HELD_UP], [Array.from({ length: 9 + HELD_UP }, () => "t"), 5, 0], [KID_FLAG[wave], 6, 0]);
     kidFrames.set(key, f);
   }
   return f;
 }
 
-/** Children in the parade: a bunad or a sweater, a flag in hand; they walk up the street with the banners, and cannot hurt him: outlined in the calm pale (order 22). */
-function paradeKid(x: number, ground: number, i: number, t: number) {
-  outlined(() => paradeKidBody(x, ground, i, t), undefined, ROLES.calm);
-}
-export function paradeKidBody(x: number, ground: number, i: number, t: number) {
+/** Children in the parade: a bunad or a sweater, a flag held up; they walk up the street with the banners, and cannot hurt him. */
+export function paradeKid(x: number, ground: number, i: number, t: number) {
   // Their feet by the distance they have walked (with reduced motion they stand: the parade does not move).
   const step = ((Math.floor(x / 3) + i) % 4 + 4) % 4;
   const wave = view.reduced ? 0 : Math.floor((t + i * 7) / 9) % 3;
-  paint(kidFrame(i, [0, 1, 3, 2][step], wave), x - 1, ground - 16, 1, 0);
+  // Copied, not painted run by run: without an outline nothing else keeps their picture, and it cost two milliseconds a frame.
+  copied(kidFrame(i, [0, 1, 3, 2][step], wave), x - 1, ground - 16 - HELD_UP);
 }
 
 /**
@@ -1597,6 +1599,8 @@ function parade(t: number) {
   for (let x = 8 * TILE + shift; x < 196 * TILE; x += span) {
     // Where they walked before order 31, each pair as before; none over the first pigeon's stretch.
     if (x < FIRST_FOE[1] || !seen(x - 8, x + 40)) continue;
+    // Nor behind a dig (order 146): walking there they made its far edge a street, and both who were asked would have stood on it.
+    if (inDig(x + 7)) continue;
     const g = streetY(x) + Math.max(0, Math.round(16 - (x - FIRST_FOE[1]) / 2));
     paradeKid(Math.round(x), g - 1, Math.floor(x / span), t);
     paradeKid(Math.round(x) + 14, g - 1, Math.floor(x / span) + 2, t);
@@ -1719,13 +1723,10 @@ const GUARD_LEGS = [
 const GUARD_INK: Record<string, string> = { P: mix(PARADE.plume, WHITE, 0.22), p: PARADE.plume, s: SKIN, S: mix(SKIN, WHITE, 0.3), z: mix(SKIN, INK, 0.2), e: INK, U: mix(PARADE.guard, WHITE, 0.18), u: PARADE.guard, w: PARADE.guardBelt, g: METAL.lampPost, G: mix(METAL.lampPost, WHITE, 0.4), k: INK };
 const GUARD_FRAMES = GUARD_LEGS.map((legs, k) => frame(`King's Guard, marching ${k + 1}`, GUARD_INK, [GUARD_TOP], [legs, 0, 16]));
 
-/** The King's Guard: three in step under their hats, rifles on the shoulder; they move and cannot hurt him, outlined in the calm pale (order 22). */
+/** The King's Guard: three in step under their hats, rifles on the shoulder; the paint on their hats says what they are for (no outline since order 146). */
 function guards(at: { x: number; y: number }, t: number) {
-  outlined(() => guardsBody(at, t), undefined, ROLES.calm);
-}
-function guardsBody(at: { x: number; y: number }, t: number) {
   const step = ((Math.floor(at.x / 3) % 4) + 4) % 4;
-  for (let k = 0; k < 3; k++) paint(GUARD_FRAMES[[0, 1, 3, 2][step]], at.x + 3 + k * TILE, at.y, 1, 0);
+  for (let k = 0; k < 3; k++) copied(GUARD_FRAMES[[0, 1, 3, 2][step]], at.x + 3 + k * TILE, at.y);
   void t;
 }
 
@@ -1733,8 +1734,10 @@ function guardsBody(at: { x: number; y: number }, t: number) {
 const OPEN_STREET = [132.5 * TILE, 138.5 * TILE] as const;
 /** Where the crowd stands: one every seven pixels along the near kerb, but in the pond, in a dig, by an open manhole and past the palace square's middle. */
 const crowdAt = (x: number) => !(inPond(x) || inDig(x) || inPond(x + 6) || inDig(x + 6) || (x + 6 > OPEN_STREET[0] && x < OPEN_STREET[1]) || x > 211 * TILE);
-/** The top of a person's head in the crowd at x (one in every seven pixels). */
-const crowdHead = (x: number) => streetY(x) + 9 - 6 - (((Math.floor(x / 7) * 37) % 5) % 3);
+/** The top of a person's head in the crowd at x (one in every seven pixels): under the street's edge, all of them (order 146: they stood three pixels into it). */
+const crowdHead = (x: number) => streetY(x) + 9 - (((Math.floor(x / 7) * 37) % 5) % 3);
+/** The top of the flag one holds: beside the head, under the edge too, lifted (three pixels) or not. */
+const crowdFlagTop = (x: number) => streetY(x) + 9;
 /** Whether the one at x holds a flag up (every third, none over the first pigeon's stretch or where a cart walks). */
 const crowdFlagAt = (x: number) => Math.floor(x / 7) % 3 === 0 && FLAGLESS.every(([a, b]) => x + 12 < a || x + 5 > b);
 
@@ -1757,9 +1760,9 @@ const CHEER = cheer(
   (i) => {
     const x = i * 7;
     if (!crowdAt(x) || !crowdFlagAt(x)) return null;
-    const at = { x: x + 5, y: crowdHead(x) - 9, ground: streetY(x) };
-    // The lifted flag's box (its stick and cloth, three pixels up), a pixel wider all round.
-    return CHEER_CLEAR({ x: at.x - 1, y: at.y - 4, w: 10, h: 13 }) ? at : null;
+    const at = { x: x + 5, y: crowdFlagTop(x), ground: streetY(x) };
+    // The lifted flag's box (its stick and cloth, three pixels up), a pixel wider all round, and up over the street to where they were held before order 146: the same people lift them.
+    return CHEER_CLEAR({ x: at.x - 1, y: at.y - 19, w: 10, h: 28 }) ? at : null;
   },
   (x, y, k, up) => liftedFlag(x, y, k, up)
 );
@@ -1778,7 +1781,7 @@ function crowd(t: number) {
     const head = crowdHead(x);
     // Drawn as frames since order 25 (`person` in alive/things.ts), each copied: shaded, and fewer rectangles.
     person(x, head - 1, [PARADE.bunadBlue, PAINT.ochre, PARADE.bunadRed, P.ironDark, PARADE.silkGreen][k % 5], [P.woodDark, INK, PARADE.fringe, P.earth][k % 4], false, k % 5 === 1);
-    if (crowdFlagAt(x) && !cheerAt(CHEER, x + 5, t)) crowdFlag(x + 5, head - 9, view.reduced ? 0 : Math.floor((t + k * 11) / 9) % 2);
+    if (crowdFlagAt(x) && !cheerAt(CHEER, x + 5, t)) crowdFlag(x + 5, crowdFlagTop(x), view.reduced ? 0 : Math.floor((t + k * 11) / 9) % 2);
   }
 }
 
@@ -1830,6 +1833,18 @@ function chamber() {
   R(x, y + h - 14, w, 1, PALETTE.ironDark);
 }
 
+/** How deep the digs' broken far side is drawn, and the black it ends in. */
+const DIG_DEEP = 40;
+const HOLE = mix(INK, "#000000", 0.55);
+/** The far side of a dig `w` wide, a pixel of it from the street's height down: shaded pavement to a ragged edge, its crust, earth, nothing. */
+function digAt(x: number, y: number, w: number): string | null {
+  const lump = Math.floor(x / 5) * 5 + 2;
+  const low = 7 + Math.round(13 * Math.sin((Math.PI * (lump + 0.5)) / w) ** 0.7) + Math.floor(hash(lump, 3, 146) * 6) - (hash(x, 5, 146) < 0.3 ? 1 : 0);
+  if (y < low) return mix(mix(GROUND.paving, INK, 0.62), HOLE, (y / low) * 0.6);
+  if (y < low + 2) return mix(GROUND.pavingDot, INK, 0.5);
+  const earth = low + 5 + Math.floor(hash(x >> 1, 7, 146) * 5);
+  return y < earth ? mix(P.earth, INK, 0.62 + (y - low) * 0.03) : HOLE;
+}
 /**
  * Behind the pond and the digs the street goes on: a strip of its far side, where the parade walks.
  * Behind a dig only a thin far edge of it shows, dim, with the hole's shadow under it: the dig is a
@@ -1846,21 +1861,23 @@ function farKerbs() {
       R(x, y, w, 4, GROUND.pavingDot);
       continue;
     }
-    // The hole: its back wall of earth in bands, black under the far edge, darker the deeper it goes.
-    R(x, y - 2, w, 6, mix(P.earth, INK, 0.8));
-    for (let k = 0; k < 9; k++) R(x, y + 4 + k * 8, w, 8, mix(P.earth, INK, 0.45 + k * 0.06));
-    // It has no bottom: black on down, however tall the screen.
-    R(x, y + 76, w, 1200, mix(P.earth, INK, 0.97));
-    for (let k = 0; k < w; k += 5) R(x + k, y + 8 + ((k * 7) % 11), 2, 1, mix(P.earth, INK, 0.3));
-    // The water main it was dug for, and the props holding the far side up.
-    R(x, y + 26, w, 4, mix(P.ironDark, INK, 0.3));
-    R(x, y + 26, w, 1, P.ironDark);
-    for (let px = x + 10; px < x + w - 6; px += 30) R(px, y + 2, 2, 24, mix(P.woodDark, INK, 0.35));
-    // The far edge of the street, beyond the hole: thin, dim, broken where the digger took bites from it.
-    for (let k = 0; k < w; k++) {
-      const bite = (k * 7) % 23 < 3;
-      R(x + k, y - 4 + (bite ? 1 : 0), 1, bite ? 1 : 2, mix(GROUND.paving, INK, 0.38));
+    // The hole (order 146: its earth began in a straight line at the street's height, brown and lit, and both who were asked where one can
+    // stand took it for the street, before and after it was darkened). It has no level line now: the pavement beyond it lies in shade and
+    // breaks off low and ragged, lowest in the middle, a crust of asphalt and a hand of earth under it, and then it is black, however tall
+    // the screen.
+    for (let k = 0; k < 4; k++) R(x, y - 12 + k * 3, w, 3, `rgba(16, 14, 18, ${0.14 + k * 0.13})`);
+    // No light on it: the light's finish puts a lit row along the top of whatever is a piece, and that was a street's edge again.
+    const lit = DRESS.now;
+    DRESS.now = null;
+    drawProp(custom(`slottet dig ${w}`, w, DIG_DEEP, (px, py) => digAt(px, py, w)), x, y, w);
+    DRESS.now = lit;
+    R(x, y + DIG_DEEP, w, 1236, HOLE);
+    // The water main it was dug for, cut through: an end of it at either side, and the drip.
+    for (const [px, n] of [[x, 13], [x + w - 19, 19]] as const) {
+      R(px, y + 33, n, 4, mix(P.ironDark, INK, 0.45));
+      R(px, y + 33, n, 1, mix(P.ironDark, INK, 0.15));
     }
+    R(x + 13, y + 34, 1, 5, mix(P.ironDark, INK, 0.6));
     // Broken asphalt where the street stops, at either side, cut ragged.
     for (const [ex, dir] of [[x, 1], [x + w - 1, -1]] as const)
       for (let k = 0; k < 6; k++) R(ex + dir * k, y + Math.floor(k * 1.5), 1, Math.max(1, 5 - k), mix(GROUND.pavingDot, INK, 0.3));
@@ -2124,7 +2141,8 @@ const FALLS: LevelDef["falls"] = {
       thrown(g);
       const pond = waters(l.map);
       sunken(l, g, "#eafbe8", 0.38, 0.3, 44, pond);
-      onlyWater(g, pond, 10, (y) => road(g, l.t, view.w * 0.62, y + 1, y + 14, [50, 90], [rgba(HOLIDAY, 0.45), rgba("#ffffff", 0.8), "#ffffff"], 6, 1));
+      // (Order 146: it lay white across the whole pond right under the surface, at the street's height, and with the rail over it that was a bridge. It is a road down into the water now.)
+      onlyWater(g, pond, 28, (y) => road(g, l.t, view.w * 0.62, y + 5, y + 28, [12, 34], [rgba(HOLIDAY, 0.4), rgba("#ffffff", 0.7), "#ffffff"], 6, 1));
     }
   }
 };
@@ -2242,6 +2260,7 @@ export const SLOTTET: LevelDef = {
       drawAnswers(ANSWERS, v, "front");
     },
     // Karl Johan's paving, and from the top of the hill the palace square's gravel (order 52).
+    edge: ["#fdf3dc", "#262430"],
     ground: (c) => (c >= SQUARE ? GRAVEL : PAVING),
     // On an upright screen (order 45): 17 May's sky: high streaks, small clouds far off over the town, the air thick toward the
     // horizon, a few birds; under Karl Johan, stones and the old water main, darkening.

@@ -71,6 +71,12 @@ export interface Room {
    * view, nothing is under the pad's bottom row (the move pad, the dash, the jump): order 41's lower rows of boards came close to it.
    */
   below?: number;
+  /**
+   * His top at the height the camera holds while he is in the air (the kit's `steady`; order 146, ADR 0128). Over it he keeps the room he had
+   * where he stood: the camera let it go as he rose clear of the buttons and made it again as he came down, so on a phone on its side the
+   * whole picture went 5 to 10 pixels down and up with every jump, and 36 at a level's end, where he stands over the jump button.
+   */
+  held?: number;
 }
 
 /**
@@ -122,8 +128,14 @@ export function roomy(at: { x: number; y: number }, cam: { x: number; y: number 
   // looks that much further down, and is there when he is. It eases for the ground ahead either way (order 37), so that
   // turning round does not lift it all at once where a button stands behind him.
   const early = eitherWay(room.him, EARLY);
-  early.h += Math.max(0, room.vy ?? 0) * (EASE_MS / (1000 / 60));
-  const lifted = boards(roomFor(early, at.x, at.y, room.unit, room.buttons));
+  const over = room.held !== undefined && room.him.y < room.held;
+  if (!over) early.h += Math.max(0, room.vy ?? 0) * (EASE_MS / (1000 / 60));
+  let lifted = boards(roomFor(early, at.x, at.y, room.unit, room.buttons));
+  if (over) {
+    // On his way up it goes no further than it has come: what he walks toward is asked for again as he comes down.
+    const kept = boards(roomFor(eitherWay({ x: room.him.x, y: room.held! }, EARLY), at.x, at.y, room.unit, room.buttons));
+    lifted = Math.max(lifted, (room.vy ?? 0) < 0 ? Math.min(cam.y, kept) : kept);
+  }
   if (lifted > at.y) {
     // The kit's camera rises no higher than `-top` and goes no lower than `bottom`: ask it for at least `lifted`.
     const top = Math.min(bounds.top ?? 0, -lifted);

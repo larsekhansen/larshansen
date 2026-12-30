@@ -72,7 +72,7 @@ import { DEPTH } from "./backdrop";
 import { fjord, lap } from "../alive/depth";
 import { LAP } from "./tiles";
 import { waterTop } from "../alive/water";
-import "../alive/ground";
+import { EDGE_AGAIN, EDGE_IN_THE_DARK, edgesAgain, noEdges } from "../alive/ground";
 import "../alive/props";
 import { drawFore } from "../alive/fore";
 import { LANGKAIA_BAND, drawBand } from "../alive/band";
@@ -1927,8 +1927,10 @@ export function createFeel(host: Host) {
     fall(...a: Parameters<typeof fallen>) {
       fallen(...a);
       if (a[0] === 1) lateWorn(a[1], a[2], a[4]);
+      if (a[0] === 2) edgesAgain(a[1].depth(1), EDGE_AGAIN[a[4].sky.phase]);
       if (a[0] === 1 || a[0] === 2) drawRing(a[0], a[1].depth(1));
       if (a[0]) return;
+      noEdges();
       glide(a[1]);
       quay.far(a[1]);
       farWorn(a[1], a[2], a[4], a[5]);
@@ -2122,6 +2124,8 @@ export function createFeel(host: Host) {
 
     /** What is in the air and on the ground of a scene: particles, rings, things rising, marks of things done. Over the street, after the night's tint. */
     world(p: Play, t: number) {
+      // The ground's edge over a level's own dark, a little (order 146).
+      if (p.def.art.night) edgesAgain(ctx(), EDGE_IN_THE_DARK);
       drawGlitter();
       quay.over(p);
       for (let i = 0; i < PARTICLES; i++) if (plife[i] > 0) R(px[i], py[i], psize[i], psize[i], pcol[i]);

@@ -180,6 +180,11 @@ export interface Art {
   front?(v: View): void;
   /** The ground letter's look along the level. */
   ground(c: number): Surface;
+  /**
+   * The edge of everything he can stand on that is no ledge (order 146, ADR 0128): the light of its upper two rows and the dark of its lower
+   * two, in the level's own light. Left out, a warm light and the game's dark. The light is no yellow: that is the paint's.
+   */
+  edge?: readonly [light: string, dark: string];
   /** Draws a tile the level has its own look for, and says so (true); false leaves it to the shared drawing. */
   tile?(t: string, c: number, r: number, x: number, y: number, map: TileMap, sky: Sky): boolean;
   /** The look of each one-way letter. */

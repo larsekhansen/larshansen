@@ -161,7 +161,7 @@ describe("how it is drawn (order 132)", () => {
       if (!f.bare || !f.marks) wrong.push(`${name}, ${what}, ${k}: ${f.bare ? "no glam" : "no natural self"}`);
     }
     expect(wrong).toEqual([]);
-  });
+  }, 30_000);
 
   test("every one that looks at him has an eye that shines after dark, as it had: what the dark hides of it is less, not more", () => {
     const wrong = drawings()

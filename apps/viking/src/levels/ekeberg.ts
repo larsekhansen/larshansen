@@ -1156,10 +1156,8 @@ function grassLip(x: number, y: number, side: -1 | 1) {
   const at = (from: number, n: number) => (side > 0 ? x + TILE - from - n : x + from);
   R(at(0, 3), y + 5, 3, 7, LIP_SOIL);
   R(at(3, 3), y + 5, 3, 2, LIP_SOIL);
-  R(at(2, 11), y, 11, 1, SUN_GRASS);
-  R(at(0, 9), y + 1, 9, 2, SUN_GRASS);
-  // The blades that hang over it, of three lengths.
-  for (const [i, n] of [[0, 5], [2, 3], [4, 4], [6, 2]] as const) R(at(i, 1), y + 3, 1, n, SUN_GRASS);
+  // The blades that hang over it, of three lengths, from under the edge (its own three rows were what the edge now is everywhere, order 146).
+  for (const [i, n] of [[0, 4], [2, 2], [4, 3], [6, 1]] as const) R(at(i, 1), y + 4, 1, n, SUN_GRASS);
 }
 /** The quarry's cut faces (order 26): blocks split by the drill, lit on their tops, grass on the top. */
 const QUARRY: Grain = { name: "ek-quarry", kind: "blocks", ramp: [mix(HILL.quarryDark, INK, 0.3), HILL.quarryDark, HILL.quarry, HILL.quarryLight], h: 8, w: 16, off: 6, split: 0.4, kerb: [HILL.grass, HILL.grassDark], accent: { moss: STONE.moss } };
@@ -1301,7 +1299,8 @@ export const EKEBERG: LevelDef = {
   enemies: ENEMIES,
   zones: GUSTS,
   sheepRange: 0,
-  haze: [0.12, 0.2, 0.15],
+  // (Order 146: the wood behind the lane was the lane's own brown and mauve; it lies a step further into the dusk now.)
+  haze: [0.12, 0.26, 0.3],
   flourish: 130,
   floor: (x) => {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
@@ -1362,6 +1361,7 @@ export const EKEBERG: LevelDef = {
       // After dark the viewpoint's old lamp lights the deck under it (order 32, ADR 0054).
       pool(VIEW_LAMP + 1, T * TILE);
     },
+    edge: ["#fff0e4", "#261a26"],
     ground: () => ({ top: HILL.grass, dot: HILL.grassDark, fill: HILL.soil }),
     // On an upright screen (order 45): the evening's first stars high over the Scream's bands, a few crows; under the hillside,
     // its stones and the oaks' roots, darkening into the rock.

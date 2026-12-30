@@ -308,8 +308,8 @@ function snowTile(c: number, r: number, x: number, y: number, m: TileMap) {
 const LIP_SHADE = [mix(ICY.steelDark, "#4a5f86", 0.3), mix(ICY.groove, ICY.steelDark, 0.7)];
 function snowLip(x: number, y: number, side: -1 | 1) {
   // From the crust down, how far in the shade goes: deepest right under the lip, a line down the end of it.
-  for (let i = 2; i < TILE; i++) {
-    const [deep, soft] = i < 3 ? [0, 8] : i < 5 ? [6, 2] : i < 8 ? [4, 2] : i < 12 ? [3, 1] : [2, 1];
+  for (let i = 4; i < TILE; i++) {
+    const [deep, soft] = i < 5 ? [6, 2] : i < 8 ? [4, 2] : i < 12 ? [3, 1] : [2, 1];
     R(side > 0 ? x + TILE - deep : x, y + i, deep, 1, LIP_SHADE[0]);
     R(side > 0 ? x + TILE - deep - soft : x + deep, y + i, soft, 1, LIP_SHADE[1]);
   }
@@ -866,10 +866,8 @@ function slab(i: number, t: number) {
   R(l.x, l.y + 6 + sink, l.w, 1, ICY.iceDark);
   R(l.x + 4, l.y + 2 + sink, 7, 1, ICY.iceLight);
   if (phase === "warn" && (view.reduced || Math.floor(t / 8) % 2 === 0)) {
-    // Cracks, and the blink round it that every ledge on a beat has.
+    // Cracks; its paint crumbles as every ledge's does that is about to go (`standTop`).
     for (const [dx, dy, w] of [[5, 1, 6], [10, 3, 8], [20, 2, 5], [24, 4, 6]] as const) R(l.x + dx, l.y + dy + sink, w, 1, INK);
-    R(l.x - 2, l.y - 2, l.w + 4, 2, WHITE);
-    R(l.x - 2, l.y + 7, l.w + 4, 2, WHITE);
   }
 }
 
@@ -1159,6 +1157,7 @@ export const HOLMENKOLLEN: LevelDef = {
       drawAnswers(ANSWERS, v, "front");
       outrunCrowd(v.t, v.flourish !== null);
     },
+    edge: ["#ffffff", "#2b3448"],
     ground: () => ({ top: SNOW.lying, dot: SNOW.shade, fill: SNOW.shade, kind: "snow" }),
     // On an upright screen (order 45): a winter's grey cover over the snow falling, far clouds low over the city, the air thick
     // toward the horizon, crows; and under the snow the mountain's rock, darkening.

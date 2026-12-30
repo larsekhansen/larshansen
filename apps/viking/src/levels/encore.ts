@@ -1017,6 +1017,7 @@ export const ENCORE: LevelDef = {
       pool(6 * TILE + 3, ground);
       stageFront();
     },
+    edge: ["#f4e6f0", "#1a1020"],
     ground: () => ({ top: mix(PALETTE.grass, "#b8a888", 0.6), dot: PALETTE.grassDark, fill: PALETTE.earth, kind: "gravel" }),
     sky: (v, top) => skyBand(v, { ...UPRIGHT_SKY, looks: LOOKS }, top),
     under: (_v, m) => {

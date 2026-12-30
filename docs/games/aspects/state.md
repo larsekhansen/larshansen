@@ -12,17 +12,17 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 4 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
 | 5 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
 | 6 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 7 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 8 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 9 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 10 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 11 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 12 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
-| 13 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 14 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 15 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 16 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 17 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
+| 7 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 8 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 9 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 10 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 11 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
+| 12 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 13 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 14 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 15 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 16 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
+| 17 | V4 Readability & visual hierarchy | 3 | 4 | 3.5 | medium | 1.5 |
 | 18 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 19 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 20 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
@@ -214,6 +214,8 @@ Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, 
 - **G21** (P5.3; impact 2, effort M): The hero's body does not squash or stretch on take-off and landing.
 
 ## P6 Camera & framing: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Held on 30 December 2026 (the lead, after order 146, PR #507): 3.5.** A plain jump no longer moves the view on a phone on its side (9 pixels with every jump, 36 at one place in Akerselva; now none), as it has not upright since order 138; a test holds both. That was a fault, and it is gone (G22); nothing new.
 
 **Held on 27 December 2026 (the lead, after order 138, PR #482): 3.5.** The way it follows is as it was; what it is told to follow no longer jumps. The largest jerk went from 60 px a frame to 10, and what can reach him is seen as early as before but for one step in Korketrekkeren. The builder proposed a little up. Whether the softer way to a threat feels slow is for a hand to say, and it could pull this down.
 
@@ -582,6 +584,8 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 
 ## V3 Colour, light & atmosphere: 3.5 of 5 (target 4, weight 2, confidence medium)
 
+**Held on 30 December 2026 (the lead, after order 146, PR #507): 3.5.** Every level keeps its colours and its hour; the ground has a lit edge in the level's own light, and Ekeberg's wood lies a step further into the dusk than its lane.
+
 **Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** A night that is dark and not empty: stars, shining night clouds, glow-worms, fireflies, and a test that none of it shows him anything he did not see before. The builder proposed half a step at Nordmarka. It still waits for somebody who looks at the dark places on a phone, and the best of it comes when a runner is already leaving.
 
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.5.** The sky after Gamle Oslo's last flag is the largest and calmest the game has, and his light lies on snow, glass and copper until it goes. The builder proposed half a step. It still waits for what order 126 named: somebody who looks at the dark places on a phone.
@@ -610,7 +614,9 @@ Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to 
 - **G68** (V3.5; impact 2, effort M): Five day levels share one sky and cloud set; places differ mainly in props.
 - **G69** (V3.1; impact 2, effort S): The hero's separation from grounds is not tested, and day backdrops sit close to the lane in value.
 
-## V4 Readability & visual hierarchy: 3 of 5 (target 4, weight 3, confidence medium)
+## V4 Readability & visual hierarchy: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Moved on 30 December 2026 (the lead, after order 146, PR #507): 3 to 3.5.** Along the proved ways 1,161 of 1,849 places he can stand on stood out by less than a glance needs; now 10 of 1,767 do, by one sign drawn in one place and held by a test in every level (`apps/viking/tools/review/o146/after.md`). Strangers with twelve pictures and 51 tops, two before and two after: 6 and 7 missed, then 2 and 1; 4 and 4 pointed at that are none, then none. The lead looked at 34 places drawn by lot, live beside new. Not more, because the line was moved after the drawing was made (by the first way of counting it is 1,261 and 297), five things still look like a floor and are none, and nobody has looked for the ground at a run on a phone (G38).
 
 **Held on 27 December 2026 (the lead, after order 140, PR #488): 3.** Seventeen of the 47 worst edges are drawn so that they are seen from the air. By the count only Ekeberg's are much better, and the coins are not begun. The ball, the largest thing that moves in any level, takes nothing from what he must read, but for one look at a barrier on its way down.
 
@@ -849,6 +855,8 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 - **G78** (I2.2; impact 1, effort S): Map station targets unmeasured; the bar takes 27 % of a small phone on the map.
 
 ## T1 Performance, frame pacing & loading: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 30 December 2026 (the lead, after order 146, PR #507): 3.5.** A frame is 0.2 to 0.3 ms dearer than after order 145, about one per cent, and the edge is most of it. Still lighter than before the dressing upright, not timed on a phone (G51).
 
 **Held on 29 December 2026 (the lead, after order 145, PR #504): 3.5.** The whole dressing measured for the first time, and then a frame lighter than before it upright (26.3 ms on the mean; live 29.1, before the dressing 29.3) and as light on its side (26.7; 28.2, 26.9), with every picture the same. A page no longer grows: 20.4 megapixels of canvas after all levels, not 50.3 (ADR 0125, 0126) (`apps/viking/tools/review/o145/after.md`). Held, because as many frames as before hold when something is made in them, the slowest twentieth is over the aim in thirteen of thirty-four, and no phone has been timed (G51).
 

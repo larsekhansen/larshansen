@@ -155,6 +155,8 @@ export const MAP = b.rows_();
 // --- The escalators and the walkway: belts ---------------------------------------------------------------
 /** How fast a belt runs: an escalator, the walkway. + is to the right. */
 const BELT = { down: 0.6, up: -0.6, walkway: -0.5 };
+/** The platforms' edge (`Art.edge`): the lamps' light, the bed's dark. */
+const PLATFORM_EDGE = ["#f5f0e2", "#1a1c22"] as const;
 const WALKWAY = { x0: 141 * TILE, x1: 151 * TILE, y: P * TILE };
 const ESCALATORS = [
   { ramp: ESC1, belt: BELT.down },
@@ -790,15 +792,15 @@ function floorTile(c: number, r: number, x: number, y: number, m: TileMap) {
   // The edge to the track: a yellow line a little way in, and the lip.
   const track = (cc: number) => at(cc, r) === "." || at(cc, r) === "v" || at(cc, r) === "-";
   if (track(c + 1)) {
-    R(x + TILE - 5, y, 3, 1, METRO.edge);
+    R(x + TILE - 5, y + 4, 3, 1, METRO.edge);
     R(x + TILE - 1, y, 1, TILE, METRO.concreteDark);
   }
   if (track(c - 1)) {
-    R(x + 2, y, 3, 1, METRO.edge);
+    R(x + 2, y + 4, 3, 1, METRO.edge);
     R(x, y, 1, TILE, METRO.concreteDark);
   }
-  // Along the platforms the yellow line runs at the front, where the trains stand behind.
-  if (r === P || r === U) R(x, y + 1, TILE, 1, mix(METRO.edge, METRO.floor, 0.35));
+  // Along the platforms the yellow line runs at the front, where the trains stand behind (under the edge's two lines, order 146).
+  if (r === P || r === U) R(x, y + 4, TILE, 1, mix(METRO.edge, METRO.floor, 0.35));
 }
 
 /** The track bed: ballast, sleepers, two running rails and the third rail beside them under its red cover. */
@@ -963,15 +965,15 @@ function trainPiece(g: Grid, to: string) {
   dot(g, CAR - 3, 20, LAMP);
   dot(g, CAR - 2, 20, LAMP);
   dot(g, CAR - 3, 21, TRAIN_PANE);
-  // The destination board over the front car's first door.
+  // The destination board over the front car's first door, clear of the roof's paint and the dark line under it.
   const letters = [...to];
   const w = letters.reduce((n, ch) => n + BOARD_GLYPHS[ch][0].length + 1, 1);
   const bx = 64 + 30 - Math.floor(w / 2);
-  for (let r = 1; r < 8; r++) for (let i = 0; i < w; i++) dot(g, bx + i, r, r === 1 ? Gr(2) : Gr(0));
+  for (let r = 3; r < 10; r++) for (let i = 0; i < w; i++) dot(g, bx + i, r, r === 3 ? Gr(2) : Gr(0));
   let at = bx + 1;
   for (const ch of letters) {
     const gl = BOARD_GLYPHS[ch];
-    gl.forEach((row, ry) => [...row].forEach((on, rx) => on === "#" && dot(g, at + rx, 2 + ry, WHITE)));
+    gl.forEach((row, ry) => [...row].forEach((on, rx) => on === "#" && dot(g, at + rx, 4 + ry, WHITE)));
     at += gl[0].length + 1;
   }
 }
@@ -1641,13 +1643,13 @@ export const STORTINGET: LevelDef = {
       // The walkway's belt, moving against him.
       const tt = view.reduced ? 0 : v.t;
       const [a, b] = onCanvas(WALKWAY.x0, WALKWAY.x1);
-      for (let x = a; x < b; x++) {
-        R(x, WALKWAY.y, 1, 2, METRO.steps);
-        if ((((x - Math.floor(tt * BELT.walkway)) % 6) + 6) % 6 === 0) R(x, WALKWAY.y, 1, 1, METRO.steel);
-      }
+      // (Order 146: the platform's edge goes on over it, unbroken, its marks marching in its lower row. The belt was in the dark of the bed behind it.)
+      R(a, WALKWAY.y, b - a, 2, PLATFORM_EDGE[0]);
+      for (let x = a - (((a - Math.floor(tt * BELT.walkway)) % 6) + 6) % 6; x < b; x += 6) if (x >= a) R(x, WALKWAY.y + 1, 3, 1, METRO.steps);
       R(WALKWAY.x0, WALKWAY.y - 12, WALKWAY.x1 - WALKWAY.x0, 2, METRO.handrail);
       for (const x of [WALKWAY.x0, WALKWAY.x1 - 2]) R(x, WALKWAY.y - 12, 2, 12, METRO.steel);
     },
+    edge: PLATFORM_EDGE,
     ground: () => ({ top: METRO.floor, dot: METRO.floorDark, fill: METRO.concrete }),
     tile(t, c, r, x, y, m) {
       if (t === "#") {

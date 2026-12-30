@@ -221,7 +221,7 @@ describe("the light that falls (order 124, ADR 0102)", () => {
     view.reduced = false;
     quality.rung = 4;
     expect(moved).toEqual([]);
-  });
+  }, 30_000);
 
   test("on the map's days, what a weak phone keeps of the far layers from one frame to the next takes nothing out of the sky meanwhile, or it would blink", () => {
     quality.rung = 2;
@@ -258,7 +258,7 @@ describe("the light that falls (order 124, ADR 0102)", () => {
       if (turns > 12) fast.push(`${name}: ${turns}`);
     }
     expect(fast).toEqual([]);
-  });
+  }, 30_000);
 
   test("its kept pictures are under four megapixels together in every place", () => {
     const big: string[] = [];

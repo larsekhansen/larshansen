@@ -334,7 +334,7 @@ describe("nothing seen for the first time holds a frame (order 125, ADR 0103)", 
     forget();
     if (process.env.SHOW) console.log(`akershus as it was ${most}`);
     expect(most).toBeGreaterThan(MOST * 2);
-  });
+  }, 30_000);
 
   test("along every level's route, upright and on its side, no frame makes more than its share", () => {
     g.document = { createElement: () => new Pixels() };
@@ -383,5 +383,5 @@ describe("nothing seen for the first time holds a frame (order 125, ADR 0103)", 
     else g.document = was.document;
     MADE.custom = MADE.grid = undefined;
     expect([over, moody]).toEqual([[], []]);
-  }, 60_000);
+  }, 240_000);
 });

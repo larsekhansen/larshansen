@@ -22,7 +22,7 @@ import { HIM_INK } from "../alive/him";
 import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
+import { custom, drawProp, edgeAlong, hash as hash4, tile as textured, type Grain } from "../alive/ground";
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { along, byWindow, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, sheet, stand, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
@@ -641,6 +641,9 @@ const SKI: Stuff = skiWood(SKI_BIRCH);
 /** The red plastic sledge among the hire sledges (order 34; ADR 0044 amended): a deep wine red, 20.7 off the warning red where the kit's was 5.9. */
 const SLEDGE_WINE = "#8a2030";
 
+/** The edge of the run and of the snow either end of it (`Art.edge`): the low sun's light, the blue of the snow's shade. */
+const EDGE = ["#fff2f0", "#33305a"] as const;
+
 /** The run: packed snow along the stair of ledges, a groove from the runners, banks either side, the slope under it. */
 function theRun() {
   // The run is two kilometres of rectangles end to end: only what is on the screen is drawn.
@@ -649,14 +652,15 @@ function theRun() {
     const x = X0 + i * SEG;
     const y = TOPS[i];
     if (y === null) continue;
-    R(x, y, SEG, 3, K.run);
-    R(x, y + 3, SEG, 2, K.runGroove);
     // Order 105: the snow under the run, its layers and its marks, one copy a ledge (it was the slope's colour, a line of shade at 18
     // and two more drawn every two pixels: the same lines are in the piece).
     const k = i % BODY_PERIOD;
-    drawProp(custom(`kt-body ${k}`, SEG, BODY_H, (bx, by) => bodyAt(k * SEG + bx, by + 5)), x, y + 5, SEG);
+    // (Its first row is the runners' groove, under the edge he glides on: order 146.)
+    drawProp(custom(`kt-body ${k}`, SEG, BODY_H + 1, (bx, by) => (by ? bodyAt(k * SEG + bx, by + 4) : K.runGroove)), x, y + 4, SEG);
     if (i % 3 === 0) R(x, y - 2, 2, 2, K.bank);
   }
+  // The edge of the run, either side of the gap (order 146: three pixels of a paler snow and a groove, and he seemed to glide in the hillside).
+  for (const [from, to] of [[X0, GAP.from], [GAP.to, X0 + TOPS.length * SEG]]) edgeAlong((x) => TOPS[Math.floor((x - X0) / SEG)] ?? 0, from, to, from === X0 ? 4 : 2, EDGE);
   // The hillside under the run: young spruce, stones and a fence, so it is not one plain sheet.
   hillside();
   for (let x = X0 + 10, i = 0; x < RIDE.to; x += 37, i++) {
@@ -954,13 +958,27 @@ function crossing(t: number) {
   }
 }
 
-/** A low spruce branch over the run, its needles hanging to head height, snow on it. */
+/**
+ * A low spruce branch over the run, its needles hanging to head height, snow on it. It comes down out of the wood and bends under its snow
+ * (order 146: it was a level bar, and both who were asked where one can stand took it for a shelf).
+ */
 function branchArt(h: Hazard, dusk: boolean) {
-  if (!seen(h.x - 30, Math.max(h.x + 20, h.x + h.w + 3))) return;
+  const [W, H] = [56, 34];
+  if (!seen(h.x - 34, h.x - 34 + W)) return;
   const green = dusk ? mix(PLANTS.spruce, K.dusk, 0.3) : PLANTS.spruce;
-  R(h.x - 30, h.y - 4, 50, 3, PLANTS.spruceTrunk);
-  for (let k = 0; k < h.w + 6; k++) R(h.x - 3 + k, h.y - 2, 1, 4 + ((k * 3) % 5), green);
-  for (let k = 0; k < h.w; k += 3) R(h.x + k, h.y - 4, 2, 1, K.bank);
+  // The wood's middle line: down from the left, lowest over the needles that hurt (their top is row 24, columns 34 to 47), its tip up again.
+  const at = (x: number) => Math.round(x < 40 ? 21 - 17 * (1 - x / 40) ** 1.6 : 21 - ((x - 40) / 16) ** 2 * 5);
+  const branch = custom(`kt-branch ${dusk}`, W, H, (x, y) => {
+    const d = y - at(x);
+    const thick = x < 14 ? 3 : x < 44 ? 2 : 1;
+    if (d < 0) return d >= -(x % 11 < 6 ? 2 - (x % 11 === 0 || x % 11 === 5 ? 1 : 0) : 0) && x > 4 && x < 53 ? K.bank : null;
+    if (d < thick) return d ? mix(PLANTS.spruceTrunk, INK, 0.25) : PLANTS.spruceTrunk;
+    // The needles: in sprays, short up by the wood and to head height where they hurt.
+    const hurts = x >= 31 && x < 51;
+    const long = hurts ? 24 + 2 + ((x * 3) % 5) - at(x) : x > 3 && x % 8 < 5 ? 3 + ((x * 5) % 4) : 0;
+    return d < long ? ((x + y) % 3 ? green : mix(green, INK, 0.25)) : null;
+  });
+  drawProp(branch, h.x - 34, h.y - 24, W);
 }
 
 /** The lit trail's poles (order 31): tarred wood, as the restaurant's logs are, darkest first. */
@@ -1397,6 +1415,7 @@ export const KORKETREKKEREN: LevelDef = {
         if (!view.reduced && speedAt(hx) >= 1.5) for (let k = 0; k < 3; k++) R(Math.round(hx) - 16 - k * 7 - ((v.t * 3) % 7), feet - 4 - k * 4, 6, 1, mix(K.bank, WHITE, 0.5));
       }
     },
+    edge: EDGE,
     ground: () => ({ top: K.bank, dot: K.runGroove, fill: K.slope, kind: "snow" }),
     // On an upright screen (order 45): the evening's high streaks lit from below, a plane's trail, small clouds far off over
     // the town, the air thick toward the horizon, crows; under the run's snow, stones, darkening into the hill.

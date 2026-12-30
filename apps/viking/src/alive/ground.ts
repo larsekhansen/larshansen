@@ -1,12 +1,13 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Sky } from "@larshansen/pixelkit/oslo";
-import { MIXED, R, STONEWORK, ctx, light, mix, view } from "@larshansen/pixelkit/paint";
+import { MIXED, R, STONEWORK, ctx, light, mix, target, view } from "@larshansen/pixelkit/paint";
 import { BRICK, DOORWAY, ENEMY, FACADE, INK, MASONRY, PAINT, PALETTE, ROLES, SNOW, STAND, STONE, WHITE, type Stone } from "@larshansen/pixelkit/palette";
 import type { Door } from "@larshansen/pixelkit/doors";
 import type { Board } from "@larshansen/pixelkit/text";
 import { wdisc } from "@larshansen/pixelkit/paint";
 import { shakeX } from "@larshansen/pixelkit/doors";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import type { Hazard } from "@larshansen/pixelkit/hazard";
 import type { Art, Surface } from "../levels/types";
 import { inkOf, room } from "./pixels";
 import { Shelf, letGo } from "./shelf";
@@ -806,6 +807,179 @@ function edges(k: Work) {
   }
 }
 
+// --- The edge he can stand on (order 146, ADR 0128) ---------------------------------------------------------------
+//
+// One way of saying "you can stand here", on everything he can stand on: a light line two pixels high over a dark one as high, closed at
+// each open end. What hangs, floats or moves has it in the paint's yellow (`render/stand.ts`, the ledges below); the ground, the roofs, the
+// walls, the quays and the slopes in the level's own light (`Art.edge`). The light line is what is seen against something dark and the dark
+// one against something pale, so no backdrop has to be drawn for it. It is part of the piece it lies on, painted once with it (`rim`), and
+// where a level draws a top its own way (a ship, a roof, a slope) the same rows are laid over it, one kept piece a tile. `render/easy.test.ts`
+// measures it in every level.
+
+/** The rows of the edge: two light, two dark. */
+export const RIM = 4;
+/** The edge where a level says no other: a warm light and the game's dark. */
+const EDGE_LIGHT: readonly [string, string] = ["#f6ecd8", "#1d1b22"];
+/** The colours now, and as a key. Null: the tiles drawn are under the ground (the rows below the map), where nothing is a top. */
+let rimInk: readonly [string, string] | null = EDGE_LIGHT;
+/** Every colour a level's edge is painted in: its light and its dark, and a fleck of each. `render/palette.test.ts` holds them off every role's. */
+export const edgeTones = ([light, dark]: readonly [string, string] = EDGE_LIGHT) => [light, mix(light, dark, 0.18), dark, mix(dark, light, 0.14)] as const;
+let rimKey = "";
+/** The last tile drew its edge itself, with its piece. */
+let rimmed = false;
+/** Ground at height y that a slope covers at x: right under it, or behind one that comes down to it (the Opera's). In the hollow under a jump he walks. */
+export const underSlope = (map: TileMap, x: number, y: number) =>
+  map.ramps.some(({ points: p }) => {
+    const [a, b] = [p[0], p[p.length - 1]];
+    if (x < a[0] || x > b[0]) return false;
+    const over = y - (map.rampAt(x) ?? y);
+    return over > 2 && (over < 3 * TILE || Math.abs(a[1] - y) < 3 || Math.abs(b[1] - y) < 3);
+  });
+/**
+ * What of the edge tile (c, r) has: none (0), or 1, with 2 where its left end is open and 4 its right. Ground under a slope has none (he
+ * walks the slope), nor ground that hurts him all the time (a live rail, a floor of rebar): the edge says he can stand there.
+ */
+export function rimAt(map: TileMap, c: number, r: number): number {
+  const top = (cc: number) => map.isSolid(cc, r) && !map.isSolid(cc, r - 1) && !map.isWater(cc, r - 1) && !map.isWater(cc, r);
+  if (!rimInk || !top(c)) return 0;
+  const x = c * TILE;
+  const y = r * TILE;
+  if (underSlope(map, x + TILE / 2, y)) return 0;
+  for (const h of (map as { hazards?: readonly Hazard[] }).hazards ?? []) if (!h.beat && h.x < x + TILE && h.x + h.w > x && h.y < y && h.y + h.h > y - 6) return 0;
+  const open = (cc: number) => !map.isSolid(cc, r) && !map.isOneWay(cc, r);
+  return 1 | (open(c - 1) ? 2 : 0) | (open(c + 1) ? 4 : 0);
+}
+/** The colour of the edge's pixel (x, y) along a top whose open ends are at `x === 0` and `x === w - 1`: a fleck in the light's lower row and in the dark's, so it is a worn edge and not a ruled line. */
+function rimPixel(x: number, y: number, first: boolean, last: boolean, v: number): string {
+  const [light, worn, dark, lifted] = edgeTones(rimInk ?? EDGE_LIGHT);
+  if (first || last) return dark;
+  if (y === 0) return light;
+  if (y === 1) return hash(v, x, 1, 101) < 0.16 ? worn : light;
+  return y === 3 && hash(v, x >> 1, 3, 102) < 0.3 ? lifted : dark;
+}
+/** The edge laid on a piece as it is worked out: last of all, over whatever its kind has at its top. */
+function rim(k: Work, e: number) {
+  const [from, to] = k.g.cols ?? [0, W - 1];
+  for (let y = 0; y < RIM; y++)
+    for (let x = from; x <= to; x++) put(k, x, y, rimPixel(x, y, x === from && (e & 2) > 0, x === to && (e & 4) > 0, k.v));
+}
+const variant = (c: number, r: number) => Math.floor(hash(c, r, 7) * 4);
+/** The same rows alone, for a top a level draws its own way. */
+function strip(c: number, r: number, x: number, y: number, e: number) {
+  const v = variant(c, r);
+  const key = `rim|${v}|${e}${rimKey}`;
+  let p = pieces.get(key);
+  if (!p) {
+    const own = runsOf(W, RIM, (px, py) => rimPixel(px, py, px === 0 && (e & 2) > 0, px === W - 1 && (e & 4) > 0, v));
+    for (let i = 1; i < own.runs.length; i += 4) own.runs[i] += LIFT;
+    pieces.set(key, (p = { ...own, h: LIFT + RIM }));
+  }
+  draw(p, x, y);
+}
+/** What had an edge this frame, as its tiles were drawn: a tile (its column, row and ends) or a bit of a slope (its kept piece). */
+const edged: ({ c: number; r: number; e: number } | { p: Piece; x: number; y: number; n: number })[] = [];
+/** How long a bit of a slope's edge is: short, so a slope of one gradient is the same few kept pieces all along. */
+const BIT = 32;
+/**
+ * The edge along a line that is not level: `at(x)` the surface's height at world x, from `x0` to `x1`; where it ends in the open says `ends`.
+ */
+export function edgeAlong(at: (x: number) => number, x0: number, x1: number, ends = 0, own?: Art["edge"]) {
+  if (own) edgeInk(own);
+  if (!rimInk) return;
+  for (let a = x0 + Math.floor(Math.max(0, view.camX - x0) / BIT) * BIT; a < Math.min(x1, view.camX + view.w); a += BIT) {
+    const n = Math.min(BIT, x1 - a);
+    const ys = Array.from({ length: n }, (_, i) => Math.round(at(a + i + 0.5)));
+    const top = Math.min(...ys);
+    const e = (a === x0 ? ends & 2 : 0) | (a + n === x1 ? ends & 4 : 0);
+    const h = Math.max(...ys) - top + RIM;
+    const p = custom(`slope${rimKey} ${e} ${ys.map((y) => y - top).join(" ")}`, n, h, (px, py) => {
+      const k = py - ys[px] + top;
+      return k < 0 || k >= RIM ? null : rimPixel(px, k, px === 0 && (e & 2) > 0, px === n - 1 && (e & 4) > 0, 0);
+    });
+    drawProp(p, a, top, n);
+    edged.push({ p, x: a, y: top, n });
+  }
+}
+/** Every slope of the map in view, its edge along it. */
+function slopes(map: TileMap) {
+  for (const { points } of map.ramps) {
+    const x0 = points[0][0];
+    const x1 = points[points.length - 1][0];
+    if (x1 > view.camX && x0 < view.camX + view.w) edgeAlong((x) => map.rampAt(x) ?? 0, x0, x1);
+  }
+}
+const edgeInk = (own: typeof rimInk) => {
+  if (own !== rimInk) (rimInk = own), (rimKey = own ? `|${own}` : "");
+};
+/** How many tiles of the long edge there are before it comes round again; it is kept twice as long, so what is in view is one copy. */
+const ROUND = 16;
+/** The long edge, one a level's colours. */
+const bands = new Shelf<string, HTMLCanvasElement>(letGo);
+/** The edge along `n` tiles from (c, r), copied from the long one, its open ends (as `rimAt` says them) closed. */
+function along(g: CanvasRenderingContext2D, c: number, r: number, n: number, e: number) {
+  if (typeof document === "undefined") {
+    for (let i = 0; i < n; i++) strip(c + i, r, (c + i) * TILE, r * TILE, 1 | (i ? 0 : e & 2) | (i < n - 1 ? 0 : e & 4));
+    return;
+  }
+  const long = 2 * ROUND * W;
+  let b = bands.get(rimKey);
+  if (!b) {
+    bands.set(rimKey, (b = blank(long, RIM)));
+    runsOnto(b.getContext("2d")!, runsOf(long, RIM, (x, y) => rimPixel(x % W, y, false, false, variant(Math.floor(x / W) % ROUND, 0))), 0, 0, long);
+  }
+  const y = r * TILE - view.camY;
+  let x = c * W + (e & 2 ? 1 : 0);
+  const to = (c + n) * W - (e & 4 ? 1 : 0);
+  if (e & 2) R(c * W, r * TILE, 1, RIM, (rimInk ?? EDGE_LIGHT)[1]);
+  if (e & 4) R(to, r * TILE, 1, RIM, (rimInk ?? EDGE_LIGHT)[1]);
+  while (x < to) {
+    const from = x % (ROUND * W);
+    const w = Math.min(to - x, long - from);
+    g.drawImage(b, from, 0, w, RIM, x - view.camX, y, w, RIM);
+    x += w;
+  }
+}
+/**
+ * Every edge drawn this frame once more, for a part of its own light: the light that falls and the shade (order 124) lie over the ground
+ * and evened the edge's two lines out, and after dusk the night's tint did. Kept pieces copied, over the light, under what moves (feel's `fall`).
+ */
+export const EDGE_AGAIN: Record<Sky["phase"], number> = { day: 0.9, evening: 0.85, twilight: 0.8, night: 0.75 };
+/** The same over a level's own dark (Nordmarka's, the lane at Vålerenga): enough to find by, where his lamp does not reach. */
+export const EDGE_IN_THE_DARK = 0.3;
+export function edgesAgain(g: CanvasRenderingContext2D, share: number) {
+  target(g);
+  g.globalAlpha = share;
+  for (let i = 0; i < edged.length; ) {
+    const k = edged[i++];
+    if ("p" in k) {
+      drawProp(k.p, k.x, k.y, k.n);
+      continue;
+    }
+    // Tiles side by side are one run: a copy a tile was three quarters of what the whole edge cost.
+    let n = 1;
+    let last = k;
+    for (let q = edged[i]; q && "c" in q && q.r === k.r && q.c === k.c + n; q = edged[++i]) (last = q), n++;
+    along(g, k.c, k.r, n, (k.e & 2) | (last.e & 4));
+  }
+  g.globalAlpha = 1;
+}
+/** A new frame: no edge drawn yet. */
+export const noEdges = () => void (edged.length = 0);
+/** The page's three calls (`render/tiles.ts`): the level's colours before its tiles are drawn (none under the ground); a tile whose level drew its top its own way; the slopes. */
+TEXTURED.edge = (art) => {
+  // (The page empties the list each frame, `noEdges`; where nothing does, it is kept short here.)
+  if (edged.length > 999) edged.length = 0;
+  edgeInk(art && (art.edge ?? EDGE_LIGHT));
+};
+TEXTURED.rim = (map, c, r, x, y) => {
+  const e = rimAt(map, c, r);
+  if (!e) return void (rimmed = false);
+  edged.push({ c, r, e });
+  if (!rimmed) strip(c, r, x, y, e);
+  rimmed = false;
+};
+TEXTURED.slopes = slopes;
+
 // --- Pieces, kept on sheets -----------------------------------------------------------------------------------
 
 export interface Piece {
@@ -825,11 +999,12 @@ export interface Piece {
   rects?: Int16Array;
 }
 
-function work(g: Grain, v: number, m: number, depth: number, c: number, stone = 0): Piece {
+function work(g: Grain, v: number, m: number, depth: number, c: number, stone = 0, e = 0): Piece {
   const rows = g.rows ?? TILE;
   const k: Work = { g, v, m, depth, stone, rows, n: g.ramp.length, tone: new Int8Array(W * (rows + LIFT)).fill(-1), acc: Array<string | null>(W * (rows + LIFT)).fill(null) };
   KINDS[g.kind](k, c);
   edges(k);
+  if (e) rim(k, e);
   if (g.cols) for (let y = -LIFT; y < rows; y++) for (let x = 0; x < W; x++) if (x < g.cols[0] || x > g.cols[1]) put(k, x, y, null);
   const ink: string[] = [];
   const at = new Map<string, number>();
@@ -912,7 +1087,7 @@ export function drawFlat(p: Piece, x: number, y: number) {
 }
 
 /** The piece of `g` for a tile with edges `m` (bits), a variant from its place, at a depth (0 to 3) under its top. */
-export function piece(given: Grain, c: number, r: number, m: number, depth = 0): Piece {
+export function piece(given: Grain, c: number, r: number, m: number, depth = 0, e = 0): Piece {
   const g = toned(given);
   // Order 104 (#303 item 2, ADR 0086): a wall's blocks, and earth under its top, in eight variants, the even columns' four and the odd
   // columns' four, so no two side by side are ever the same face; the rest in four, as they were.
@@ -920,9 +1095,9 @@ export function piece(given: Grain, c: number, r: number, m: number, depth = 0):
   const phase = (g.w ?? 0) > W ? ((c * W) % g.w!) / W : g.kind === "girder" ? c % 2 : 0;
   // Earth's stone, in about one tile in six (order 88).
   const stone = g.kind === "earth" && g.accent?.stone && !g.under && hash(c, r, 31) < 0.16 ? 1 + Math.floor(hash(c, r, 32) * 3) : 0;
-  const key = `${g.name}|${v}|${m}|${depth}|${phase}|${stone}`;
+  const key = `${g.name}|${v}|${m}|${depth}|${phase}|${stone}${e ? `|${e}${rimKey}` : ""}`;
   let p = pieces.get(key);
-  if (!p) pieces.set(key, (p = work(g, v, m, depth, c, stone)));
+  if (!p) pieces.set(key, (p = work(g, v, m, depth, c, stone, e)));
   return p;
 }
 
@@ -950,10 +1125,14 @@ export const DRAWN: { tiles?: Set<number>; grains?: Set<Grain>; pieces?: Map<num
 
 /** A tile of `g` at (c, r), its top left at (x, y): its edges from the map, unless the level says them. */
 export function tile(g: Grain, c: number, r: number, x: number, y: number, map: TileMap, sky: Sky | null, m = edgesAt(map, c, r, sky), depth = 0) {
+  // Under the map's foot nothing is a top (order 146): the bed's sand, a quay's kerb, was painted again every sixteen pixels down a tall screen.
+  if (!rimInk) m &= ~(TOP | CL | CR | SNOWY);
   // Order 104: a level's own earth or concrete knows how deep under its top it lies, as the shared ground does (the level gave none).
   if (!depth && (g.kind === "earth" || g.kind === "concrete") && g !== BED && !(m & TOP)) while (depth < DEPTHS && map.isSolid(c, r - depth - 1)) depth++;
-  const p = piece(g, c, r, m, depth);
+  const e = m & TOP && g !== BED ? rimAt(map, c, r) : 0;
+  const p = piece(g, c, r, m, depth, e);
   draw(p, x, y);
+  rimmed ||= e > 0;
   DRAWN.pieces?.set(r * 4096 + c, { p, g });
   DRAWN.tiles?.add(r * 4096 + c);
   DRAWN.grains?.add(toned(g));
@@ -1030,6 +1209,8 @@ export const BED: Grain = {
   band: [mix(P.sandDark, DEEP_BED, 0.7), mix(P.sandDark, P.waterDeep, 0.45)],
   top: "sand"
 };
+/** Under the map's foot (order 146: the sand was painted again there every sixteen pixels, a floor under a floor): the same bed, deeper and greyer, its stones and no top. */
+const UNDER_BED: Grain = { ...BED, name: "under-bed", ramp: ["#263f3c", "#3a534b", "#405a50", "#527060"] };
 /** True when there is water somewhere above this ground tile in its column: it is the bed of a harbour or a moat. */
 function underWater(map: TileMap, c: number, r: number) {
   for (let k = r - 1; k >= 0 && k >= r - 6; k--) {
@@ -1044,7 +1225,7 @@ function underWater(map: TileMap, c: number, r: number) {
 function shared(t: string, c: number, r: number, x: number, y: number, map: TileMap, art: Art, sky: Sky): boolean {
   switch (t) {
     case "#": {
-      if (underWater(map, c, r)) return tile(BED, c, r, x, y, map, sky, map.tileAt(c, r - 1) === "~" ? TOP : 0);
+      if (underWater(map, c, r)) return tile(rimInk ? BED : UNDER_BED, c, r, x, y, map, sky, map.tileAt(c, r - 1) === "~" ? TOP : 0);
       const top = !map.isSolid(c, r - 1);
       const s = art.ground(c);
       // How deep under its top it lies (0 to 3, order 88): the earth darker the deeper, its stones not in rows.
@@ -1453,26 +1634,27 @@ export function plankDoor(d: Door, frame: string): boolean {
 
 // --- One-way ledges: the platform's teal body under its paint ---------------------------------------------------
 
-/** Under the paint (its two rows, as the kit draws them), the body's two rows and the line under: lit under the paint, a rivet each side of every joint, a scuff now and then. */
+/**
+ * A one-way ledge's tile, whole (order 146: the kit's rows and these were laid one over the other): the paint, the dark line under it, the
+ * teal body lit under that with a rivet each side of every joint and a scuff now and then, its underside dark; its ends closed.
+ */
+const LEDGE_ROWS = 7;
 function ledgeBody(x: number, y: number, c: number, first: boolean, last: boolean) {
-  const key = `ledge|${Math.floor(hash(c, 0, 13) * 4)}|${first ? 1 : 0}${last ? 1 : 0}`;
+  const v = Math.floor(hash(c, 0, 13) * 4);
+  const key = `ledge|${v}|${first ? 1 : 0}${last ? 1 : 0}`;
   let p = pieces.get(key);
   if (!p) {
-    const runs: number[] = [];
-    const ink = [STAND.body, STAND.bodyLight, STAND.bodyDark, STAND.under];
-    const v = Math.floor(hash(c, 0, 13) * 4);
-    for (let ry = 0; ry < 3; ry++)
-      for (let rx = 0; rx < W; rx++) {
-        let i = ry === 2 ? 3 : 0;
-        if (ry === 0 && rx % 6 !== 3) i = hash(v, rx, 0, 14) < 0.3 ? 1 : 0;
-        if (ry < 2 && rx % 6 === 3) i = 2;
-        if (ry === 0 && (rx % 6 === 1 || rx % 6 === 5)) i = 1;
-        if (ry === 1 && (rx % 6 === 1 || rx % 6 === 5)) i = 2;
-        if (ry === 1 && hash(v, rx, 1, 15) < 0.08) i = 2;
-        if ((first && rx === 0) || (last && rx === W - 1)) i = 3;
-        runs.push(rx, LIFT + 2 + ry, 1, i);
-      }
-    pieces.set(key, (p = { runs: Int16Array.from(runs), ink, h: LIFT + 5 }));
+    const own = runsOf(W, LEDGE_ROWS, (rx, ry) => {
+      const end = (first && rx === 0) || (last && rx === W - 1);
+      if (ry < 2) return end ? STAND.under : ry === 0 && ((first && rx === 1) || (last && rx === W - 2)) ? STAND.worn : STAND.top;
+      if (end || ry < 4 || ry === LEDGE_ROWS - 1) return STAND.under;
+      const j = rx % 6;
+      if (j === 3) return STAND.bodyDark;
+      if (ry === 4) return j === 1 || j === 5 || hash(v, rx, 0, 14) < 0.3 ? STAND.bodyLight : STAND.body;
+      return j === 1 || j === 5 || hash(v, rx, 1, 15) < 0.08 ? STAND.bodyDark : STAND.body;
+    });
+    for (let i = 1; i < own.runs.length; i += 4) own.runs[i] += LIFT;
+    pieces.set(key, (p = { ...own, h: LIFT + LEDGE_ROWS }));
   }
   draw(p, x, y);
 }

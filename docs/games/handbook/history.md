@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 146: easy to see
+
+Order 146 (`orders/146-easy-to-see.md`; branch `easy-to-see`; built on 29 and 30 December, reviewed on 30 December, PR #507; ADR 0128). Lars had said it twice: "platforms still arent easy enough to see." So nothing was drawn before it was measured, in every level, along the way through, on his phone's screen. The answer was not what he had said, and
+not what the order had thought. What hangs in the air is easy to see, for it has the yellow paint. What lies, the ground, the roofs, the walls and the quays, had no edge at all, and sixteen levels had been dressed behind it. Nearly nine in ten stretches of it stood out by less than a glance needs. The worst of all was the opposite: a
+lit pit in Slottet's street that looked like the street.
+
+Now everything he can stand on has the same edge: two light rows over two dark ones, in the level's own light. The paint keeps its yellow, so yellow still says "up here". It is drawn in one place, from the map. What is about to vanish crumbles, and no longer gets a white frame round it. The parade's children at Slottet stand in the
+shade, and Korketrekkeren's boughs hang as boughs.
+
+Four small things of Lars's answers and one old one went with it: Holmenkollen's kid under the jump throws (#129), Gamle Oslo's first sign has the words he chose (#130), the raven no longer says the same thing twice in the mound (#142), and a jump does not move the view, neither upright nor, since now, on its side (#133).
+
+What was learned: the falling light had taken half of the edge away again, because it was laid over it. The first test that was to guard it asked the drawing where the tops are, and so it passed with the edge gone. And two strangers who were asked only "where can the little man stand?" found what no number had: that a darker pit is still a
+floor if it begins in a straight line at the street's height.
+
+The builder named six things that look like a floor and are none. One of them, the hotel's black sign at a ledge's height, hung in the very first address Lars was to open, so the lead made it a panel in the wall in the review.
+
+What it left is in #508.
+
 ## Order 145: as light as before
 
 Order 145 (`orders/145-as-light-as-before.md`; branch `light-again`; built and reviewed on 29 December, PR #504; ADR 0125, 0126 and the lead's 0127). Ten rounds of dressing had each been measured against the one before, and nobody had asked what they cost together. The answer was: almost nothing upright, and 1.3 ms a frame on its side. The dear things were older. A haze was laid over
@@ -1440,8 +1458,7 @@ shows, so on a phone on its side he can jump into it (order 47's panel: not mend
 **Order 59, ready for Lars** (`orders/59-ready-for-lars.md`; ADR 0052 amended), reviewed and merged on 1 December (PR #107); nothing else is in flight.
 No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. The kids who never throw along
 Holmenkollen's and Gamle Oslo's routes: only the routes (each meets its kid between beats); for a player they throw, but Holmenkollen's kid
-under the jump throws nothing that leaves its hand (since order 10), a fault kept until Lars says (`game/faults.test.ts`, its one-line mend
-beside it; question 9 in `for-lars.md`). An address under every question in `for-lars.md`, each opened against a build as a phone opens it
+under the jump throws nothing that leaves its hand (since order 10), a fault kept until Lars says (mended by order 146). An address under every question in `for-lars.md`, each opened against a build as a phone opens it
 and checked (`apps/viking/tools/links.ts`; `?debug&untold`). The tools' debts: the review scripts read no session's scratch path, the front
 page's references from disk, `handbook/from-a-phone.md`. The encore by order 51's method (`o59/before.md`): a still crowd of Oslo under the
 stage, velvet, sequins and chrome on the stage, the park's trees, the ruin's wall and Bjørvika's towers redrawn. Each item, done or not,

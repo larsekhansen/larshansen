@@ -1311,6 +1311,7 @@ export const OSTENSJOVANNET: LevelDef = {
       mist(v);
       sunrise(v);
     },
+    edge: ["#eeeef0", "#14182a"],
     ground: () => ({ top: mix(L.reed, L.padLight, 0.5), dot: L.reedDark, fill: mix(mix(L.mud, L.reed, 0.25), INK, 0.3) }),
     // On an upright screen (order 46): the twilight before the sunrise over the lake: the last stars thinning toward the horizon, a
     // high streak, small clouds far off over Østmarka, the air thick toward the horizon, a skein of geese. Order 58: under the lake the

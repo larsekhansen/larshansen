@@ -7,6 +7,7 @@ import { skyFor } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import type { Laid, LevelDef, View } from "../levels/types";
+import { EDGE_AGAIN, edgeTones } from "../alive/ground";
 import type { Edges } from "../alive/falling";
 import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb, MAP_DAYS, levelPaint } from "./fields";
 import { airOf, hazeOf } from "./haze";
@@ -502,6 +503,8 @@ describe("light and shade that fall are never a role's colour", () => {
       const own = st.id === "kart" ? levelPaint(def, "day", st.day) : st.id === "encore" ? (await paintWalk(st.id)).painted : null;
       const p = own ? { far: new Map(own.far), mid: new Map(own.mid), near: new Map(own.near), midground: new Map(own.midground), lane: new Map(own.lane), ground: new Map(own.ground) } : await paintedOf(st.id);
       const on = { air: [p.far, p.mid, p.near, p.midground], wall: [p.lane], ground: [p.ground] };
+      // The edge he can stand on (order 146) is drawn once more over the light, for most of its own: only the rest of the light lies on it.
+      const edge: readonly string[] = edgeTones(def.art.edge);
       for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
         const fall = fallOf(def, phase);
         if (!fall) continue;
@@ -518,7 +521,8 @@ describe("light and shade that fall are never a role's colour", () => {
             if (groups.some(([cs]) => cs.some((c) => deltaE(rgb(field), rgb(c)) < 3))) continue;
             const plain = tinted(rgb(field), phase);
             for (const [colour, most, where] of lays)
-              for (const a of where?.not?.includes(field) || (where?.on && !where.on.includes(field)) ? [] : [most / 2, most]) {
+              for (const full of where?.not?.includes(field) || (where?.on && !where.on.includes(field)) ? [] : [most / 2, most]) {
+                const a = edge.includes(field) ? full * (1 - EDGE_AGAIN[phase]) : full;
                 const under = mixRgb(plain, rgb(colour), a);
                 for (const [cs, own] of groups) {
                   // A field that is near a role's colours already (a named one, or the role's own paint on the ground) is held by the tests above.
@@ -685,7 +689,9 @@ describe("the textured ground comes no nearer what he plays with than the ground
     for (const st of BUILT) {
       const before = BEFORE[st.id];
       const old = new Set(before.painted);
-      const ground = new Map([...(await paintedOf(st.id)).ground].filter(([c]) => !OWN.some((o) => deltaE(rgb(c), rgb(o)) < 1)));
+      // (The edge he can stand on is no field: it has a test of its own, below.)
+      const own = [...OWN, ...edgeTones((await loadLevel(st.id)).art.edge)];
+      const ground = new Map([...(await paintedOf(st.id)).ground].filter(([c]) => !own.some((o) => deltaE(rgb(c), rgb(o)) < 1)));
       const fields = [...shares([ground], FIELD_SHARE).keys()];
       const fresh = fields.filter((f) => !old.has(f));
       table.push(`${st.id}: ${fields.length} fields, ${fresh.length} new`);
@@ -701,6 +707,24 @@ describe("the textured ground comes no nearer what he plays with than the ground
     console.log(`The ground's fields (order 26):\n  ${table.join("\n  ")}`);
     expect(near).toEqual([]);
   }, 60_000);
+});
+
+// Order 146 (ADR 0128): the edge of what he can stand on is a light line over a dark one in the level's own light. Like the white of an eye or the
+// near-black of a line they are contrast, not a role: but neither may be taken for one.
+describe("the edge he can stand on is never a role's colour", () => {
+  test(`each level's two lines, and the flecks in them, stand ${MIN_DELTA} or more off him, what hurts, the paint, what he takes, a tell, the things to use and the calm (the whites and the coin's glint are contrast too)`, async () => {
+    const CONTRAST: string[] = [ENEMY.white, ENEMY.whiteShade, ROLES.take.glint];
+    const near: string[] = [];
+    for (const st of [...BUILT, { id: "encore" }]) {
+      const [light, worn, dark, lifted] = edgeTones((await loadLevel(st.id)).art.edge);
+      for (const [role, all] of Object.entries(ROLES.COLOURS))
+        for (const c of all.filter((k) => !CONTRAST.includes(k)))
+          for (const line of [light, worn, dark, lifted]) if (deltaE(rgb(line), rgb(c)) < MIN_DELTA) near.push(`${st.id}: ${line} near ${role}'s ${c}, ${deltaE(rgb(line), rgb(c)).toFixed(1)}`);
+      // And a step between them that is seen whatever is behind.
+      if (deltaE(rgb(light), rgb(dark)) < 60 || deltaE(rgb(worn), rgb(lifted)) < 45) near.push(`${st.id}: its light and its dark are ${deltaE(rgb(light), rgb(dark)).toFixed(1)} apart, the flecks ${deltaE(rgb(worn), rgb(lifted)).toFixed(1)}`);
+    }
+    expect(near).toEqual([]);
+  });
 });
 
 // Order 28 (ADR 0051): the lane's ground joins order 22's band with a band of its own. By day, over the area each colour
@@ -719,7 +743,8 @@ describe("the lane's ground keeps a band of its own (order 28)", () => {
     const loud: string[] = [];
     const table: string[] = [];
     for (const st of BUILT) {
-      const xs = [...(await paintedOf(st.id)).ground].filter(([c]) => parseColour(c) && !OWN.some((o) => deltaE(rgb(c), rgb(o)) < 1)).map(([c, a]) => ({ ...satVal(rgb(c)), w: a }));
+      const own = [...OWN, ...edgeTones((await loadLevel(st.id)).art.edge)];
+      const xs = [...(await paintedOf(st.id)).ground].filter(([c]) => parseColour(c) && !own.some((o) => deltaE(rgb(c), rgb(o)) < 1)).map(([c, a]) => ({ ...satVal(rgb(c)), w: a }));
       const q = (k: "s" | "v", f: number) => percentile(xs.map((x) => ({ x: x[k], w: x.w })), f);
       const [s50, s90, span] = [q("s", 0.5), q("s", 0.9), q("v", 0.9) - q("v", 0.1)];
       table.push(`${st.id}: saturation ${s50.toFixed(2)} / ${s90.toFixed(2)}, value ${q("v", 0.1).toFixed(2)} to ${q("v", 0.9).toFixed(2)}`);
