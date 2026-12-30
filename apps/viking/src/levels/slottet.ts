@@ -732,8 +732,9 @@ function grandFront(g: Grid) {
     for (let y = base - 14; y < base - 2; y++) at(x, y, x === X + 3 || x === X + w - 4 ? tone(SHOP_GREEN, 0) : (x - X) % 18 === 0 ? tone(SHOP_GLASS, 2) : y === base - 14 ? tone(SHOP_GLASS, 0) : tone(SHOP_GLASS, 1));
     at(x, base - 2, W(0));
   }
-  run(X + 60, 23 * TILE + 2, 90, 6, INK);
-  for (let i = 0; i < 9; i++) run(X + 66 + i * 9, 23 * TILE + 4, 5, 2, FACADE.palace);
+  // (A panel in the wall's own shade since order 146: it was a black bar at a ledge's height, and looked like one.)
+  run(X + 60, 23 * TILE + 2, 90, 6, W(1));
+  for (let i = 0; i < 9; i++) run(X + 66 + i * 9, 23 * TILE + 4, 5, 2, W(3));
   // The corner tower: its plaster lit down its left, a clock with its hands, a small window, a cornice; the dome in courses and
   // its finial.
   for (let y = top - 26; y < top; y++) for (let i = 0; i < 22; i++) at(tx + i, y, i < 2 ? W(3) : i > 18 ? W(1) : W(2));

@@ -7,7 +7,7 @@ Written on 30 December 2026. Before: `before.md`. Why it is as it is: [ADR 0128]
 ## Not met
 
 1. **Ten places of 1767 are under the line**, and the order said none. They are listed below; each was looked at, and none was hard to find.
-2. **False floors are left** in six places ("Found and not mended", 1).
+2. **False floors are left** in five places (six at the hand-back) ("Found and not mended", 1).
 3. **The line itself was moved after the drawing was made** (below, under the measure). By the old way of counting 297 places are still called faint.
 4. **A frame is 0.2 to 0.3 ms dearer than the live build's**, about one per cent, and the order said no dearer ("What it costs").
 
@@ -218,7 +218,7 @@ The phones are the ones order 145 used, so that the numbers can be laid beside i
 
 ## Found and not mended, worst first
 
-1. **Things that look like a floor and are none** are left in a few places, all without the edge that now says "stand": the riveters' beam at Bjørvika (about 3064, 180), on which enemies stand and through which he falls; the quay behind the crowd in the encore; the roof of the station at Holmenkollen; the dark wall under the walk at Akershus; the dark sign over the shop at Slottet (about 600, 356); the fence in Gamle Oslo.
+1. **Things that look like a floor and are none** are left in a few places, all without the edge that now says "stand": the riveters' beam at Bjørvika (about 3064, 180), on which enemies stand and through which he falls; the quay behind the crowd in the encore; the roof of the station at Holmenkollen; the dark wall under the walk at Akershus; the dark sign over the shop at Slottet (about 600, 356; the lead's mend in the review: a panel in the wall's own shade now); the fence in Gamle Oslo.
 2. **Stortinget's trains and tracks** draw four level lines right over and under the platform. Its edge is seen, but it is one line among five.
 3. **The brass elephant's cap** in Vigelandsparken: he can stand on it, and three of four helpers did not see it.
 4. `alive/chimes.test.ts` has a limit of five seconds and takes 4.5 on this Pi alone; it failed once while other work was running.
