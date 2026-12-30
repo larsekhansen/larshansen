@@ -1169,8 +1169,8 @@ export const BED: Grain = {
   band: [mix(P.sandDark, DEEP_BED, 0.7), mix(P.sandDark, P.waterDeep, 0.45)],
   top: "sand"
 };
-/** Under the map's foot (order 146: the sand was painted again there every sixteen pixels, a floor under a floor): the same bed, deeper and greyer, and nothing on it. */
-const UNDER_BED: Grain = { ...BED, name: "under-bed", ramp: ["#304e48", "#405a50", "#405a50", "#425a4e"] };
+/** Under the map's foot (order 146: the sand was painted again there every sixteen pixels, a floor under a floor): the same bed, deeper and greyer, its stones and no top. */
+const UNDER_BED: Grain = { ...BED, name: "under-bed", ramp: ["#263f3c", "#3a534b", "#405a50", "#527060"] };
 /** True when there is water somewhere above this ground tile in its column: it is the bed of a harbour or a moat. */
 function underWater(map: TileMap, c: number, r: number) {
   for (let k = r - 1; k >= 0 && k >= r - 6; k--) {
