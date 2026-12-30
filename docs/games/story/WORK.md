@@ -145,3 +145,8 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
 
   In between, two single readings gave 7 and 6 on criterion 3, and were written down here as met. Read twice it is not. One reading by eight is not enough to tell five from seven; believe the earlier numbers accordingly.
   Side by side, the approved version against the final: 8 of 8 keep the final, 8 find it funnier, 6 are more struck by the death, 5 find the old one more worn and 1 the new.
+- 16:00-16:10 **G, the film.** "Fuglen som lette etter broren sin", 3 minutes 26 seconds, longer than the two to three planned: every note stands at least long enough to be read, and the seven seconds more are the film waiting for whoever watches to press Call.
+  Twelve chapters: the story in half a minute, six devices, the critique, how bias was kept out, what is still weak, the end. A page drawn in code with the game's own figures, in [`film/`](film/): `film.js` is the film, `page.html` the page round it,
+  `build.py` puts them together, `index.html` is the result and opens as it is. Checked without a browser by `check.ts` (plays to the end, waits at Call, jumps) and `frames.ts`; then looked at twice in a browser, phone and desktop width.
+  What the checking found: the page did not start at all (one name used twice), and three claims said more than the numbers do. They were changed: "two judges had heard it in many films", not all of them; "new lines did not help", not "however we write it".
+  Every quotation in the film stands word for word in the raw answers.
