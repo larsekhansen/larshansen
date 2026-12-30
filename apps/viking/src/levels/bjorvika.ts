@@ -655,14 +655,15 @@ function hut() {
 const RIGGED = mix(S.hardhat, S.concreteDeep, 0.35);
 const RIG = [mix(RIGGED, INK, 0.45), mix(RIGGED, INK, 0.2), RIGGED, mix(RIGGED, WHITE, 0.25)];
 const CAGE = [mix(S.steelDark, INK, 0.35), S.steelDark, S.steel];
-const RIGS: Stuff = { name: "boom lift", ramp: [...RIG, ...CAGE] };
+const RIGS: Stuff = { name: "boom lift", ramp: RIG };
+const CAGES: Stuff = { name: "basket", ramp: CAGE };
 /**
  * What a riveter stands in (order 149, #508): a basket of his own, `x` its middle, `y` under his feet. They stood on a level beam until then,
  * which looked like a floor and was none: he fell through it. A basket is 28 wide, its sides
  * lean out and its tray comes to a point, so it has no edge to walk along.
  */
 function basket(x: number, y: number) {
-  prop("container", [RIGS], "basket", 28, 15, x - 14, y - 10, (g) => {
+  prop("container", [CAGES], "basket", 28, 15, x - 14, y - 10, (g) => {
     for (let j = 0; j < 15; j++) {
       // Its sides lean in to the tray, a bar round it half way up, and the tray under him.
       const lean = j < 10 ? j >> 2 : 2 + (j - 10);
