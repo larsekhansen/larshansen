@@ -1,0 +1,98 @@
+[
+ {
+  "model": "sonnet",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": false,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "new",
+  "hvorfor": "Alt er likt bortsett fra «Følll mmed.», og A lar hodet på skakke og blikket mot ravnen si det uten å stave det ut, så spilleren må koble det til natta over byen selv. B henter inn åpningsreplikken rett før dødsfallet, det gamle «nå skjønner du at dette blir siste gang»-grepet, og den rare stavemåten ser mer ut som en tekstfeil enn en fugl med nebbet fullt.",
+  "bedre_i_den_andre": "«Den andre fuglen: Følll mmed.» Den er morsom hvis man hører at han snakker rundt parykken, og den viser at broren fortsatt leker og vil ha ravnen med seg i det øyeblikket hånda kommer. Det gjør ham mer levende rett før han dør, så med god stemmeregi kunne den forsvart plassen sin."
+ },
+ {
+  "model": "sonnet",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "Det eneste som skiller dem, er «Følll mmed.», og da får broren si sitt eget ord en siste gang rett før hånda kommer. Det binder sammen starten, bålet og døden uten å forklare noe.",
+  "bedre_i_den_andre": "B går rett fra «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke» til «Lokes hånd i hvit hanske; den fyller hele ruta», og det stumme kuttet er brattere. «Følll mmed.» kan leses som en skrivefeil, og «Den andre fuglen» er uklart når vi nettopp har sett to fugler."
+ },
+ {
+  "model": "sonnet",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Det eneste som skiller dem, er «Følll mmed.», som henter tilbake brorens første ord, grøtete gjennom en parykk i nebbet, så jeg ler rett før hånden kommer. Da er det en bestemt fyr med en bestemt stemme som blir liggende på plankene, og ikke bare en svart fugl.",
+  "bedre_i_den_andre": "A lar øyeblikket være stumt: «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke», og så rett til «Lokes hånd i hvit hanske; den fyller hele ruta». Det kuttet er strammere og stoler mer på at spilleren husker hodet på skakke uten å få det inn med teskje, og «Følll mmed» risikerer å leses som en skrivefeil eller en tullelyd."
+ },
+ {
+  "model": "sonnet",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "new",
+  "morsom": "likt",
+  "hvorfor": "Det eneste som skiller dem, er «Følll mmed», og da skjønner jeg at han skal til å gjøre det dumme trikset sitt igjen, rett før hånda kommer. Uten den bare sitter fuglen der og blir klaska, og jeg hadde nesten klikket forbi.",
+  "bedre_i_den_andre": "B går rett fra «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke» til «Lokes hånd i hvit hanske; den fyller hele ruta». Det smeller bråere og slipper den dratte «Følll mmed», som ser ut som en skrivefeil og er litt typisk sakte-film-siste-ord."
+ },
+ {
+  "model": "opus",
+  "who": "dramaturg som har lest tusen manus og er lei av kjente grep",
+  "new_first": true,
+  "behold": "old",
+  "naturlig": "likt",
+  "slitt": "new",
+  "rammet": "old",
+  "morsom": "new",
+  "hvorfor": "Den eneste forskjellen er at fuglen i A sier «Følll mmed» med parykken i nebbet, og den gjentatte replikken som siste ord før døden er et grep jeg har sett i hundrevis av manus. I B er han stum og ser bare på ravnen, så jeg hører «Følg med» selv, og hansken som fyller ruta kommer brått, uten at noen har varslet den.",
+  "bedre_i_den_andre": "«Følll mmed.» Det er en ekte vits, helt i tråd med en fugl som lo hele veien hjem etter å ha flydd i en festningsmur, og den gir ham en siste frekkhet og knytter slutten tydelig til åpningen for spillere som har glemt den."
+ },
+ {
+  "model": "opus",
+  "who": "tegneserieforfatter som skriver få ord",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Den eneste forskjellen er at fuglen i B sier «Følg med» en siste gang, grøtete, med parykken i nebbet. Jeg ler, så kommer hansken, og ordene fra åpningen og festningsmuren blir de siste han sier.",
+  "bedre_i_den_andre": "Stillheten. I A må blikket klare seg alene: «fuglen sitter på rekkverket med parykken i nebbet og ser på ravnen, ikke på Loke». Så rett til «Lokes hånd i hvit hanske; den fyller hele ruta». Det er strammere, og ingen forklarer spøken."
+ },
+ {
+  "model": "opus",
+  "who": "norsk forfatter med øre for muntlig tale",
+  "new_first": true,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Det eneste som skiller dem, er replikken «Følll mmed.», og den innfrir både åpningen og bålscenen: Fuglen gjør sitt ellevte trekk med munnen full av parykk, og er mer opptatt av å more broren sin enn av å passe seg. Jeg rekker å le før hansken fyller ruta, og derfor gjør dødsfallet vondere i A, mens fuglen i B dør uten å ha fått sagt noe etter at brødrene fant hverandre.",
+  "bedre_i_den_andre": "Stillheten: I B går det rett fra «ser på ravnen, ikke på Loke» til «Lokes hånd i hvit hanske; den fyller hele ruta», og blikket får stå alene uten at noen peker på det. B slipper også den litt tegneserieaktige skrivemåten «Følll mmed», som ser mer ut som stamming enn som et nebb fullt av hår."
+ },
+ {
+  "model": "opus",
+  "who": "spiller som vanligvis hopper over all tekst",
+  "new_first": false,
+  "behold": "new",
+  "naturlig": "likt",
+  "slitt": "likt",
+  "rammet": "new",
+  "morsom": "new",
+  "hvorfor": "Eneste forskjell er at fuglen i B prøver å si «Følg med» med parykken i nebbet rett før Loke tar ham, og det er både teit og vondt fordi det er det samme han sa før han stupte i starten. Det er kort nok til at selv jeg, som hopper over all tekst, får det med meg, og da svir det mer når han ligger der og ikke svarer.",
+  "bedre_i_den_andre": "A er helt stille før smellet: den går rett fra «ser på ravnen, ikke på Loke» til «Lokes hånd i hvit hanske; den fyller hele ruta». Det er bråere og renere, og du slipper å lure på om den rare stavingen i B er en skrivefeil."
+ }
+]

@@ -51,3 +51,5 @@ improve him.* Everything else is built to keep from saying so: he says "idiot", 
 4. **Postcards.** At Akershus and Nordmarka the place does something to the story. At Akerselva, Holmenkollen and Korketrekkeren it is mostly a backdrop.
 5. **Beside the best it is told, not done.** In *Brothers: A Tale of Two Sons* the loss is in the player's hand; here it is, now, for one press.
 6. **No person has read it.** Every number here is from models, and models may all like the same thing. They passed a line that Lars heard at once was not Norwegian.
+7. **One kind of reader laughs at the scream.** One of eight, the game developer who has seen the Munch joke too often, called it funny in each of the last three readings. The first log said that nobody did; that was wrong.
+8. **The last words were heard as something rude** by readers who came to the page cold, and are spelled differently now («Følll mmed.», "Keeph uph."). It is clearer and a little less muffled, and six of eight want it rather than silence, where all eight wanted the old one.

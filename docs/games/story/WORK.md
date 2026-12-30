@@ -133,7 +133,8 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   | Criterion | Wanted | Approved version | Final |
   |---|---|---|---|
   | 1 the goal | 7 of 8 | 5 | **8** |
-  | 2 the death believed, the scream not laughed at | 7 of 8 | 8 | **16 of 16** |
+  | 2 the death believed | 7 of 8 | 8 | **16 of 16** |
+  | 2 ... and nobody calls the scream funny | nobody | nobody | 1 and 1: **not met**; the same kind of reader both times ("a Munch joke") |
   | 3 "Again" is funny | 6 of 8 | 6 | 5 and 5: **not met** |
   | 3 ... and does not make the scream false | 6 of 8 | 4 | 4 and 3: **not met**; the rest say "a little", nobody "yes" |
   | 4 did he mean to die | none over half | "stepped in the way" 6 | cannot say 4, yes 2, no 2 |
@@ -150,3 +151,18 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   `build.py` puts them together, `index.html` is the result and opens as it is. Checked without a browser by `check.ts` (plays to the end, waits at Call, jumps) and `frames.ts`; then looked at twice in a browser, phone and desktop width.
   What the checking found: the page did not start at all (one name used twice), and three claims said more than the numbers do. They were changed: "two judges had heard it in many films", not all of them; "new lines did not help", not "however we write it".
   Every quotation in the film stands word for word in the raw answers.
+- 18:26-18:40 **The last words, spelled again.** The game's lead had the page drawn and shown to readers who had seen nothing before it: of twelve asked, none heard «Følg med» in «Fø'gh mhe'.» and seven heard "Fuck me". Our own readers had come the whole way
+  and heard it right in 46 of 48. Both are true, and a line that needs the whole way there is too weak. [`mumble.py`](mumble.py) shows each reader one spelling, cold.
+
+  | Spelling | Heard as «Følg med» / "Keep up", cold | Something rude named | How full the mouth is, 0 to 10 |
+  |---|---|---|---|
+  | «Fø'gh mhe'.» (before) | 3 of 10 | 4 of 10 | 7.9 |
+  | **«Følll mmed.»** | **10 of 10** | **0** | 6.3 |
+  | «Følllmmed.» | 9 of 10 | 0 | 7.2 |
+  | «Fmøl mmed.» | 7 of 10 | 1 | 7.7 |
+  | "Hee' uh'." (before) | 4 of 8 | 0 | 8.1 |
+  | **"Keeph uph."** | **7 of 8** | 0 | 6.6 |
+
+  A round before it with eight spellings asked for "even if it was rude", which put the thought in their heads; it is kept (`cold-1-*.json`) but not counted. After the whole way there, 7 of 8 write «Følg med» and one copies the line. Against silence the new
+  spelling wins 6 to 2; the old one won 8 to 0. It was chosen all the same: what it loses is taste, and what the old one lost was the scene.
+  **Corrected at the same time:** the table above said that nobody laughed at the scream. One reader of eight did, in both of the last readings, and again today.

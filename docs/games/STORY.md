@@ -146,7 +146,7 @@ The viking stands in the first frame with his back to us, and says nothing the w
 1. The chair, the railing, the lights of the town. The two of them, their beaks laid together. No words.
 2. Loki, delighted and polite, sets out a second chair. Behind him his tour poster flaps in the wind: Oslo crossed out, then Bergen, then everywhere. **«Jeg holdt av en plass.» / "I saved you a seat."**
 3. Raven: **«Han kom bare for parykken.» / "He only came for the wig."** While the line stands, Loki's smile goes out. Behind it the brother tips his head, as on the opening page.
-4. Loki with his own thin hair and his shades on, under the red sky. The brother on the railing with the wig in his beak. He looks at ours, not at Loki. **«Fø'gh mhe'.» / "Hee' uh'."** (It is «Følg med.» / "Keep up.")
+4. Loki with his own thin hair and his shades on, under the red sky. The brother on the railing with the wig in his beak. He looks at ours, not at Loki. **«Følll mmed.» / "Keeph uph."** (It is «Følg med.» / "Keep up.")
 5. Loki's hand in its white glove. It fills the frame. *Must not be shown:* whom it is for, whether it strikes or only grabs for the hair, whether the brother sees it. No words.
 6. The brother on the planks. He does not move. The poster hangs straight down: the wind has stopped. Ours lays his beak to his, as in the first frame. No answer, no words. *Must not be shown:* blood, a falling feather.
 7. **NEI.** One word, in both languages, across the whole sky. The raven has his wings over his ears and his beak shut; no line leads from the word to him. It is Loki's pose from a minute ago turned inside out. Then,
@@ -299,8 +299,8 @@ Whoever plays again after the end gets the talks again, and at the first flag in
 - **Ekeberg, the first time:** Loki ducks at the last flag as today. From there the chair is about 45 tiles off and cannot be seen on a phone, so the answer is what he runs towards; it
   is written on the screen as well as heard. The chair stands near the end of the deck, so that the feather is in the picture when the rune is taken. No crow,
   magpie or coin on the way there, no cheer at the rune, the leaves without a gust afterwards.
-- **«Fø'gh mhe'.»** must look like somebody talking with his mouth full, not like a misprint: the letters loose and hairy in the balloon, or his beak working. 46 of 48 readings heard «Følg med» in it, but 7 of eight judges
-  warned that it is hard to read or looks like a mistake.
+- **«Følll mmed.»** must look like somebody talking with his mouth full, not like a misprint: the letters loose and hairy in the balloon, or his beak working. It was «Fø'gh mhe'.» until readers who met the scene cold heard
+  something rude in it; this spelling is heard as «Følg med» by 10 of 10 who have seen nothing else, and as nothing rude. It is a little less muffled, so the drawing must do that part.
 - **"Again":** his thumb is on Jump in that lane, so each press turns one line and walking on closes it. The first line stands for a
   second; a press before that is remembered and turns it when the second is over. The silence before it is the only thing left that can make the scream weigh more; words have been tried.
 - **Gamle Oslo's sky** is Loki's grinning head until the flags take it apart; the grin has to go first, or he gloats.
