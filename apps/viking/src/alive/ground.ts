@@ -863,9 +863,10 @@ function rim(k: Work, e: number) {
   for (let y = 0; y < RIM; y++)
     for (let x = from; x <= to; x++) put(k, x, y, rimPixel(x, y, x === from && (e & 2) > 0, x === to && (e & 4) > 0, k.v));
 }
-/** The same rows alone, for a top a level draws its own way; and after dusk over every top again, for the light of it. */
+const variant = (c: number, r: number) => Math.floor(hash(c, r, 7) * 4);
+/** The same rows alone, for a top a level draws its own way. */
 function strip(c: number, r: number, x: number, y: number, e: number) {
-  const v = Math.floor(hash(c, r, 7) * 4);
+  const v = variant(c, r);
   const key = `rim|${v}|${e}${rimKey}`;
   let p = pieces.get(key);
   if (!p) {
@@ -910,6 +911,34 @@ function slopes(map: TileMap) {
 const edgeInk = (own: typeof rimInk) => {
   if (own !== rimInk) (rimInk = own), (rimKey = own ? `|${own}` : "");
 };
+/** How many tiles of the long edge there are before it comes round again; it is kept twice as long, so what is in view is one copy. */
+const ROUND = 16;
+/** The long edge, one a level's colours. */
+const bands = new Shelf<string, HTMLCanvasElement>(letGo);
+/** The edge along `n` tiles from (c, r), copied from the long one, its open ends (as `rimAt` says them) closed. */
+function along(g: CanvasRenderingContext2D, c: number, r: number, n: number, e: number) {
+  if (typeof document === "undefined") {
+    for (let i = 0; i < n; i++) strip(c + i, r, (c + i) * TILE, r * TILE, 1 | (i ? 0 : e & 2) | (i < n - 1 ? 0 : e & 4));
+    return;
+  }
+  const long = 2 * ROUND * W;
+  let b = bands.get(rimKey);
+  if (!b) {
+    bands.set(rimKey, (b = blank(long, RIM)));
+    runsOnto(b.getContext("2d")!, runsOf(long, RIM, (x, y) => rimPixel(x % W, y, false, false, variant(Math.floor(x / W) % ROUND, 0))), 0, 0, long);
+  }
+  const y = r * TILE - view.camY;
+  let x = c * W + (e & 2 ? 1 : 0);
+  const to = (c + n) * W - (e & 4 ? 1 : 0);
+  if (e & 2) R(c * W, r * TILE, 1, RIM, (rimInk ?? EDGE_LIGHT)[1]);
+  if (e & 4) R(to, r * TILE, 1, RIM, (rimInk ?? EDGE_LIGHT)[1]);
+  while (x < to) {
+    const from = x % (ROUND * W);
+    const w = Math.min(to - x, long - from);
+    g.drawImage(b, from, 0, w, RIM, x - view.camX, y, w, RIM);
+    x += w;
+  }
+}
 /**
  * Every edge drawn this frame once more, for a part of its own light: the light that falls and the shade (order 124) lie over the ground
  * and evened the edge's two lines out, and after dusk the night's tint did. Kept pieces copied, over the light, under what moves (feel's `fall`).
@@ -920,7 +949,18 @@ export const EDGE_IN_THE_DARK = 0.3;
 export function edgesAgain(g: CanvasRenderingContext2D, share: number) {
   target(g);
   g.globalAlpha = share;
-  for (const k of edged) "p" in k ? drawProp(k.p, k.x, k.y, k.n) : strip(k.c, k.r, k.c * TILE, k.r * TILE, k.e);
+  for (let i = 0; i < edged.length; ) {
+    const k = edged[i++];
+    if ("p" in k) {
+      drawProp(k.p, k.x, k.y, k.n);
+      continue;
+    }
+    // Tiles side by side are one run: a copy a tile was three quarters of what the whole edge cost.
+    let n = 1;
+    let last = k;
+    for (let q = edged[i]; q && "c" in q && q.r === k.r && q.c === k.c + n; q = edged[++i]) (last = q), n++;
+    along(g, k.c, k.r, n, (k.e & 2) | (last.e & 4));
+  }
   g.globalAlpha = 1;
 }
 /** A new frame: no edge drawn yet. */
