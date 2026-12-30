@@ -21,7 +21,7 @@ belongs to the page, and there is more and more of it until the scream. **One fr
 **3. One picture is seen twice.** Beak to beak, the same two in the same place on the screen, and the second time only one of them does it. Both are placed by the same few lines (`meet` in `page.ts`), so they cannot drift apart.
 
 **4. What may never be shown.** No blood, no wound, no blow, no falling feather. Not whom the hand is for, whether it strikes or grabs, or whether he sees it. No line from NEI to anybody. The raven who is dead lies on
-the boards as no live bird lies, and that is all. **Nothing after the hand may be funny before «Igjen.»**, by a drawing's accident either: his feet in the air were tried, one reader in three smiled a little, and they lie on the boards now. The bow stands in the evening's dark and not on a lit stage, and he is pleased (the corner of a smile under the wig): what is cruel there must not be taken for a number, or for kindness.
+the boards as no live bird lies, and that is all. **Nothing after the hand may be funny before «Igjen.»**, by a drawing's accident either: his feet in the air were tried, one reader in three smiled a little, and they lie on the boards now. The bow stands in the evening's dark and not on a lit stage, one arm folded on his back and not flung out, and he is pleased (the corner of a smile under the wig): what is cruel there must not be taken for a number, or for kindness.
 What the picture keeps to itself the screen reader's text keeps too (`heard.ts`, held by a test).
 
 **5. Who they are, as shapes alone.** Ours is broad and low: a flat heavy head sunk in the shoulders, a deep bill, a beard of throat feathers, a pale eye. His brother is lean and up on his toes: a narrow head on a long neck,

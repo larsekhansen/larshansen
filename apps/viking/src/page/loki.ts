@@ -339,7 +339,7 @@ export function wigHanging(pen: Pen, l: Lit): Shape {
 }
 
 /**
- * Loki in his bow, from the side, looking left, the dead bird on his arm like a bouquet. One foot is drawn back, one glove is flung out behind him, and of
+ * Loki in his bow, from the side, looking left, the dead bird on his arm like a bouquet. One foot is drawn back, one arm is folded on his back, and of
  * his face there is only the corner of a smile under the wig. He stays there. (0, 0) is under his front foot; a unit is about a two-hundredth of him.
  */
 export function bowing(pen: Pen, l: Lit, p: Plumage): void {
@@ -365,16 +365,11 @@ export function bowing(pen: Pen, l: Lit, p: Plumage): void {
   boot(120, 2, 0.12);
   leg([[48, -200], [88, -196], [70, -118], [22, -34], [-6, -36], [22, -118]], c(mix(neon.lime, NIGHT, 0.55)), c(mix(neon.lime, NIGHT, 0.78)));
   boot(6, 0, 0);
-  // The arm behind him, out and up, and its glove open to the sky.
-  const back = pen.shape([[-30, -226], [6, -238], [46, -262], [88, -290], [100, -270], [60, -238], [20, -204], [-18, -196]]);
+  // The arm behind him is folded on his back, as one bows who has learned how; over his back there is the elbow. (Flung out it was a clown's.)
+  const back = pen.shape([[-38, -222], [-24, -244], [-6, -266, 1], [10, -258], [20, -236], [0, -210]]);
   leopard(pen, back, l, 14);
+  plate.edge(back, 1, 0.4, pen.s * 12, c(mix(neon.orange, NIGHT, 0.62)));
   rim(back);
-  const open = pen.from(98, -284, 1, -0.75);
-  const palm = open.shape([[-8, -13], [10, -13], [22, -8], [22, 9], [8, 13], [-9, 12]]);
-  plate.fill(palm, white);
-  for (const [x, y, ex, ey] of [[18, -8, 46, -20], [22, -2, 54, -7], [22, 4, 52, 6], [18, 9, 44, 18], [2, -11, 14, -30]] as const) plate.fill(open.stroke([[x, y], [(x + ex) / 2, (y + ey) / 2 - 1.5], [ex, ey]], [8, 8.4, 6], 0), white);
-  plate.edge(palm, 0, 1, pen.s * 5, c(mix(hex("#f4efe8"), DUSK, 0.5)));
-  open.stroke([[-9, -14], [-12, 0], [-9, 14]], [4, 6, 4], c(mix(hex("#f4efe8"), DUSK, 0.25)));
   // His back, as flat as a table.
   const body = pen.shape([[100, -188], [92, -214], [62, -234], [20, -244], [-24, -242], [-62, -226], [-78, -200], [-66, -176], [-36, -170], [0, -172], [40, -166], [76, -168]]);
   leopard(pen, body, l, 17);
@@ -382,6 +377,23 @@ export function bowing(pen: Pen, l: Lit, p: Plumage): void {
   rim(body, 2.8);
   pen.stroke([[92, -212], [84, -190], [78, -166]], [7, 8, 7], LINE, body);
   for (let k = 0; k < 4; k++) plate.fill(pen.oval(91 - k * 4, -206 + k * 11, 1.8), white, body);
+  // The forearm down along it, and the glove at the small of it, its back to us and its fingers hanging.
+  const fore = pen.shape([[-10, -266], [-2, -271], [12, -268], [38, -256], [62, -243], [56, -226], [30, -236], [6, -246], [-8, -256]]);
+  leopard(pen, fore, l, 14);
+  plate.edge(fore, -0.3, 1, pen.s * 7, c(mix(neon.orange, NIGHT, 0.62)));
+  rim(fore);
+  const glove = c(mix(hex("#f4efe8"), DUSK, 0.5));
+  for (let k = 0; k < 4; k++) {
+    const f = pen.stroke([[76 - k * 4, -233 + k * 5], [89 - k * 5, -222 + k * 5.5], [93 - k * 6, -207 + k * 4.5]], [8, 8, 5.6], 0);
+    plate.fill(f, white);
+    plate.edge(f, -1, 0.5, pen.s * 2.4, glove);
+    plate.edge(f, -1, 0.2, Math.max(1, pen.s * 0.9), c(mix(DUSK, VIOLET, 0.4)));
+  }
+  const hand = pen.shape([[58, -247], [68, -245], [82, -235], [82, -226], [70, -216], [60, -219], [53, -228]]);
+  plate.fill(hand, white);
+  plate.edge(hand, -0.3, 1, pen.s * 4, glove);
+  rim(hand, 1.4);
+  pen.stroke([[62, -250], [57, -238], [52, -225]], [5, 6, 5], c(mix(hex("#f4efe8"), DUSK, 0.25)));
   // The bird: over the forearm, his head toward the empty chairs.
   const arm = (pts: readonly Pt[]) => {
     const s = pen.shape(pts);
