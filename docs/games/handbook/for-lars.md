@@ -6,8 +6,8 @@ Look one second at each, on the phone: do you know where you
 can go? And in a level you know: does anything look like a
 floor and is none?
 https://larshansen.dev/viking/?debug&level=slottet&x=600&y=384
-https://larshansen.dev/viking/?debug&level=holmenkollen&x=560&y=120
-https://larshansen.dev/viking/?debug&level=gamlebyen&x=2310&y=136
+https://larshansen.dev/viking/?debug&level=holmenkollen&x=640&y=120
+https://larshansen.dev/viking/?debug&level=gamlebyen&x=2360&y=136
 
 ## Rådhuset that does not make you wait (144)
 
@@ -56,7 +56,7 @@ https://larshansen.dev/viking/?debug&level=akershus&card
 4. Slottet: does the palace read as Slottet? (52)
 https://larshansen.dev/viking/?debug&level=slottet&x=3460&y=256
 5. Holmenkollen: the mountain hare, a hare that says "hurts"? (47)
-https://larshansen.dev/viking/?debug&level=holmenkollen&x=3500&y=380
+https://larshansen.dev/viking/?debug&level=holmenkollen&x=3625&y=380
 6. On its side: the map's runes on top, the links under them? (62)
 https://larshansen.dev/viking/?debug&told&cleared=all&seen#kart
 7. The encore: Loki's faces, over the top enough? (47)
@@ -1968,7 +1968,7 @@ skis (48); snow off the spruces (54); your prints in
 the snow (54, 55, 56); Rådhuset far below (43).
 - The hare: a hare, and do its spikes say "hurts from
   above"? (47)
-  https://larshansen.dev/viking/?debug&level=holmenkollen&x=3500&y=380
+  https://larshansen.dev/viking/?debug&level=holmenkollen&x=3625&y=380
 - The prints: a trail of prints behind you, gone
   after five seconds? (56)
   https://larshansen.dev/viking/?debug&level=holmenkollen&x=300
