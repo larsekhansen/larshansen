@@ -3798,7 +3798,7 @@ Order 147 (`orders/147-the-page-on-ekeberg.md`; [ADR 0133](../adr/0133-how-a-pag
 - **Between the hand and «Igjen.» nothing may be funny,** and no picture and no screen reader's sentence may say whom the hand is for (ADR 0133, point 4).
 - **The page takes every key before the game sees it.** Any key wakes the game's sound otherwise.
 - **The letters have ð and Ð** (117 glyphs now).
-- **Next:** the round that puts the page into Ekeberg, when Lars has said whether it hits. What it must know is in `after.md`, section 8.
+- **Next:** the round that puts the page into Ekeberg, when Lars has said whether it hits. What it must know is in `after.md`, section 8; what the pictures left is in #513.
 
 ## Known weak spots, as of order 16
 

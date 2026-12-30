@@ -2,7 +2,7 @@
 
 Written on 30 December 2026. Before: `before.md`. Why it is as it is: [ADR 0133](../../../../../docs/adr/0133-how-a-page-is-told.md). How it is drawn: DESIGN, "A page of the story".
 
-**In short.** Two scenes as still pictures, twelve turns each, in Norwegian and English, upright and on its side, only by their address. No level, rule, sound or word a player meets is touched. No person has seen it. Seventeen readers that are machines have, and what they misread was drawn again, up to five times. **Ten of the ten who saw the last way of telling the death knew that he died, and nobody laughed after the hand.**
+**In short.** Two scenes as still pictures, twelve turns each, in Norwegian and English, upright and on its side, only by their address. No level, rule, sound or word a player meets is touched. No person has seen it. Seventeen readers that are machines have, and what they misread was drawn again, up to five times. **Ten of the ten who saw the last way of telling the death knew that he died, and nobody laughed after the hand** (more readers at the review were less sure: section 10).
 
 - `?debug&page=ekeberg` and `?debug&page=again`; `&turn=N`, `&lang=nb|en`.
 - **The silence before "Again":** `&quiet=a` is **2 seconds** (as when nothing is said), `b` is **4**, `c` is **1**. Lars is not told. It is `QUIETS` in `src/page/show.ts`.
@@ -1083,3 +1083,14 @@ ANSWERS TO THE QUESTIONS (from memory, no picture reopened):
 7. Head to foot: pink or magenta hair with a green band (the wig, back on his head), a grin, and sunglasses I can't clearly see in this pose. Then a leopard-print jacket with grey shoulder pads, a white glove on each hand, olive and purple trousers, and grey boots. On his head is the pink wig with the lime-green band. He is bowing deeply, with one arm flung up and the dead raven dangling from his other hand. I think he does it as a showman's curtain call, taking applause after the "act", and the cruelty is that it's a performance over a death.
 8. He said "Fø'gh mhe'." The words were muffled, so I'm guessing the real words were something like "Fuck me" or "Få meg ...". I can't tell, and it could also be "Før han ...".
 9. I understood picture 7, the hand, least, because it is one huge hand and nothing shows who it belongs to or whom it targets. Picture 11 felt wrong, in a deliberate way: the cheerful pose against the dead bird made me uncomfortable. Nothing felt like a mistake in the pictures.
+
+## 10. At the review (the lead)
+
+Everything above was written before this. Three pictures were changed at the review, on 30 December, and five new readers (Sonnet) saw the twelve pictures. They were asked what happened, where they smiled and what was wrong in tone, and not whether anything is funny.
+
+1. **The bow.** Loki's arm lies on his back and is not flung out. None of the five found it funny as a gag: "unsettled", "the grin feels like a mask", "a grimace rather than a smile", "I smile uneasily". Three cannot tell whether it is mockery or a tribute. One of the five was told who he is, and half expects mockery.
+2. **He who lies there.** Before, their bills met tip to tip, and one of two readers saw "two ravens tug at something … a small flicker of humour". Now ours rests his bill on his brother's from above. Of three who saw that, all three said at the end that he died (guessing, two of them said), but none was sure at the picture itself, and the strictest took it for a faint, "on its back with its feet up", and smiled at NEI. After that the feet were made dark, so that nobody looks at them. **Nobody has seen that last version.** It is the picture the page stands on, and only Lars can say whether it holds.
+3. **The brother's last words.** «Fø'gh mhe'.» became «Følll mmed.» and "Hee' uh'." became "Keeph uph." in the story itself (`docs/games/story/`, by the session that wrote it): shown the scene cold, 10 of 10 hear «Følg med» in the new one and nobody hears anything rude. The letters are drawn as before, in hair.
+
+- **The hand** is again the picture most of them understood least.
+- **Two think the dark, empty part of the screen looks like a page that is not finished** (pictures 4, 6 and 7), or say that it is odd.
