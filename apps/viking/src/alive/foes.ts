@@ -84,6 +84,8 @@ export interface Looks {
    * lean applies). None: each frame's commonest, which is one colour for every look that does not name one.
    */
   glow?: string;
+  /** What it shows while it answers him (order 149, `alive/answer.ts`): its frame, how wide it is and how far over its feet it begins, never squashed. */
+  acts?: (e: Enemy, t: number) => { f: Frame; w: number; h: number } | null;
   /** What it shows when it has seen him (order 132, `notice.ts`): its head on him, its start, its flinch, pleased. None: nothing. */
   seen?: Poses;
   /** Its letters' colours, where they are not `FOE_INK` (a kid's jacket). */
@@ -390,11 +392,21 @@ export function drawFoe(e: Enemy, f: Frame, w: number, h: number, fit = false, g
   for (let i = 0; i < runs.length; i += 4) r(runs[i], runs[i + 1] - h, runs[i + 2], 1, g.ink[runs[i + 3]]);
 }
 
+/** The step of a guard's halt his heels come together on: drawn (`alive/answer.ts`) and heard (`render/feel.ts`). */
+export const HEELS = 14;
+/** An enemy drawn at what it does because of him (order 149), and says so; beaten, the shape it was beaten in. */
+export function drawAct(e: Enemy, t: number, l: Looks): boolean {
+  const a = e.act && l.acts?.(e, Math.min(t, e.beatenAt ?? t));
+  if (a) drawFoe(e, a.f, a.w, a.h, true, l.glow);
+  return !!a;
+}
+
 /** An enemy in one of the looks drawn as frames, and says so; false for any other. */
 export function drawFoeLook(e: Enemy, t: number): boolean {
   const look = e.def.drawAs ?? e.def.look;
   const l = look === "gull" ? (e.def.kind === "flyer" ? FLYING.gull : FOES.gullStanding) : FOES[look];
   if (!l) return false;
+  if (drawAct(e, t, l)) return true;
   if (l.above !== undefined) drawFoe(e, foeFrame(e, t, l), l.w, e.h + l.above, true, l.glow);
   else drawFoe(e, foeFrame(e, t, l), l.w, l.h, l.fit, l.glow);
   return true;

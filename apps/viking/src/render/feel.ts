@@ -47,6 +47,7 @@ import { NEON_A, glam, glows, leanFor } from "../alive/glamour";
 import { NATURAL, drawnLook, naturalName } from "../alive/natural";
 import { createQuay } from "../alive/quay";
 import { ring as glamour } from "../alive/ring";
+import { HEELS } from "../alive/foes";
 import { noteNotice } from "../alive/notice";
 import { SOUND_LISTS, drawChimes, resetChimes, stepChimes } from "../alive/chimes";
 import { forced, noteTurns } from "../alive/parts";
@@ -331,6 +332,10 @@ export const VOICES = {
   hiss: [["n", 5200, 2400, 0.3, MIX92 ? 0.1 : 0.15]],
   rear: [["n", 1500, 6000, 0.5, 0.1], ["t", "sine", 160, 330, 0.5, 0.1], ["t", "sine", 640, 1320, 0.5, 0.025]],
   honk: [["t", "square", 392, 330, 0.1, 0.1], ["t", "square", 392, 330, 0.16, 0.1, 0.13]],
+  // They answer him (order 149): a gull's long call, three falling squeals, each shorter; a pigeon's wings, four claps going up. The guard's
+  // heels are the statue's `freeze`: one hard clack.
+  cry: ([[0, 0.2], [0.27, 0.15], [0.47, 0.11]] as const).flatMap(([d, len]): Voice[] => [["t", "triangle", 1180, 1560, 0.05, 0.075, d], ["t", "triangle", 1560, 980, len, 0.075, d + 0.05], ["n", 3400, 2200, len, 0.012, d + 0.05]]),
+  wings: [0, 0.06, 0.125, 0.195].map((d, i): Voice => ["n", 1900 - 200 * i, 420, 0.032, 0.085 - 0.012 * i, d]),
   growl: [["t", "sawtooth", 70, 130, 0.7, 0.12]],
   rev: [["t", "sawtooth", 90, 240, 0.9, 0.09], ["n", 300, 1200, 0.9, 0.08]],
   open: [["t", "triangle", 523, 523, 0.1, 0.18], ["t", "triangle", 784, 784, 0.1, 0.18, 0.1], ["t", "triangle", 1047, 1047, 0.3, 0.18, 0.2]],
@@ -398,7 +403,7 @@ export type VoiceName = keyof typeof VOICES;
  * (the glamour's and the encore's), not the encore's tune, not the chimes and notes that mean one thing (a station opening, a flag's
  * tick, a heart filled). Undo: an empty set (or `vary: false` in `SFX_OPTS`).
  */
-export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "land", "thud", "splash", "quickDash", "pit", "rattle", "crumble", "glug", "arrive", "wake", "freeze", "hiss", "honk", "bossHit", "growl", "rev", "rear"]);
+export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "land", "thud", "splash", "quickDash", "pit", "rattle", "crumble", "glug", "arrive", "wake", "freeze", "hiss", "honk", "cry", "wings", "bossHit", "growl", "rev", "rear"]);
 
 /**
  * His voice's and the blips' takes (order 107, ADR 0089): each sound's alternates, played in turn, each varied a little more by the
@@ -449,10 +454,10 @@ export const DUCKED: readonly VoiceName[] = ["hurt", "stomp", "bossHit", "block"
 /**
  * The page's voices of the world (order 93, ADR 0075): when the cap is full they give way before his own and a boss's (the rest of
  * `VOICES`), and take from the music and the bed. What the world does by itself: a throw, a carrier's stop and start, a ledge's
- * warning and its going, a pad sinking, a statue waking or freezing, a swan's warning and its coming, an invader turning on him, the
- * map's station and stone and line 2 opening, a flag's tick, and the card's glamour lifted.
+ * warning and its going, a pad sinking, a statue waking or freezing, a swan's warning and its coming, a gull's
+ * cry, a pigeon's wings, an invader turning on him, the map's station and stone and line 2 opening, a flag's tick, and the card's glamour lifted.
  */
-export const WORLDLY: readonly VoiceName[] = ["throw", "arrive", "leave", "rattle", "crumble", "glug", "wake", "freeze", "hiss", "honk", "neon", "open", "stone", "rise", "tick", "lifted"];
+export const WORLDLY: readonly VoiceName[] = ["throw", "arrive", "leave", "rattle", "crumble", "glug", "wake", "freeze", "hiss", "honk", "cry", "wings", "neon", "open", "stone", "rise", "tick", "lifted"];
 
 /**
  * The mix (order 93, ADR 0075; `tools/review/o93/`): how deep the music ducks under each sound, dB (#230), by the cap's ranks. His
@@ -560,6 +565,9 @@ export const SOUND_OF: Record<string, VoiceName | `kit:${string}`> = {
   "statue wakes": "wake",
   "statue freezes": "freeze",
   "thrower throws": "throw",
+  "gull cries": "cry",
+  "pigeon flies up": "wings",
+  "guard's heels": "freeze",
   "swan turns": "hiss",
   "swan comes": "honk",
   "door opens": "kit:door",
@@ -1006,6 +1014,8 @@ export function createFeel(host: Host) {
   };
   /** Beaten enemies' broken glamours (order 27), and enemies' calm a step ago (statues, guards). */
   const shapes = new Map<Enemy, Broken>();
+  /** When what an enemy says as it answers him was last heard (order 149). */
+  const spoke = new Map<VoiceName, number>();
   /** What was in flight before this step (order 76: for what struck him). */
   const flying: Shot[] = [];
   /** The level's id (the names its looks go by), and the rune's ring of daylight (order 27): the step it set off, where from, and what it has lifted. */
@@ -1715,6 +1725,16 @@ export function createFeel(host: Host) {
         }
         if (e.alive && e.def.kind === "thrower" && untilThrow(e, t) === WINDUP && seen(e.x, e.y, 0) && Math.abs(e.x - (b.x + PLAYER.w / 2)) < (e.def.reach ?? 7) * TILE) alert(0, i, now);
         calm[i] = c;
+        // One that answers him (order 149): what says something is heard, each kind at most once in two seconds.
+        const a = e.act;
+        if (a && e.alive && seen(e.x, e.y)) {
+          const say = a.as === "cry" ? "cry" : a.as === "rise" ? "wings" : a.as === "heels" ? "freeze" : null;
+          if (say && t - a.at === (say === "freeze" ? HEELS : 0) && now - (spoke.get(say) ?? -999) >= 120) {
+            spoke.set(say, now);
+            voice(say, e.x);
+          }
+          if (a.as === "cry" && t === a.at) alert(0, i, now);
+        }
         if (e.def.look === "swan" && e.alive) {
           if (e.n === 180) {
             alert(0, i, now);

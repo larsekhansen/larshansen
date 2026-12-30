@@ -65,7 +65,27 @@ export interface EnemyDef {
    * lands on its head where the head is drawn.
    */
   small?: boolean;
+  /**
+   * What it does because he is there (order 149, ADR 0134; `answer.ts`): the rule itself, by name (`answers: flies`). Without it, nothing:
+   * it is the enemy of its kind, to the step.
+   */
+  answers?: Answer;
 }
+
+/**
+ * What an enemy is at while it answers him: what (`as`), since which step, from where and to where (its middle and its feet). Replaced, never
+ * changed: a copied run keeps its own.
+ */
+export interface Act {
+  as: "duck" | "rise" | "hover" | "cross" | "fall" | "settle" | "cry" | "dive" | "climb" | "back" | "sit" | "bolt" | "cower" | "heels" | "march" | "stand";
+  at: number;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+/** One step of an enemy that answers him: true when it moved it (or held it still), false when it is as its kind is. */
+export type Answer = (e: Enemy, all: readonly Enemy[], map: TileMap, t: number, him: Body) => boolean;
 
 /**
  * Every enemy is drawn a quarter larger than it was before order 18, and its box (the kind's, or the
@@ -112,6 +132,14 @@ export interface Enemy {
   calm?: boolean;
   /** A count a level's own rules keep for it (how long he has lingered in a swan's water). */
   n?: number;
+  /** What it is at as it answers him (order 149); nothing: as its kind is. */
+  act?: Act;
+  /** It is only afraid (a pigeon flying up): it hurts nobody, and can still be landed on. */
+  shy?: boolean;
+  /** Till which step it does not answer again. */
+  rests?: number;
+  /** Steps he has come running at it; under nought: steps he has been in the air. */
+  ran?: number;
 }
 
 /** Something lobbed by a thrower, flying until it hits the ground. */
@@ -155,11 +183,11 @@ export function createEnemies(defs: readonly EnemyDef[], map: TileMap): Enemy[] 
 }
 
 /** Its own clock: the level's, with its offset and its phase (order 101). */
-const clock = (e: Enemy, t: number) => t + (e.def.offset ?? 0) + (e.def.phase ?? 0);
-const periodOf = (e: Enemy) => e.def.period ?? KIND[e.def.kind].period;
+export const clock = (e: Enemy, t: number) => t + (e.def.offset ?? 0) + (e.def.phase ?? 0);
+export const periodOf = (e: Enemy) => e.def.period ?? KIND[e.def.kind].period;
 
 /** True when there is something to walk on at x, at the height of feet y: a slope near it, or the top of a tile. */
-function groundAt(map: TileMap, x: number, y: number): boolean {
+export function groundAt(map: TileMap, x: number, y: number): boolean {
   const ramp = map.rampAt(x);
   if (ramp !== null && Math.abs(ramp - y) <= 8) return true;
   const r = Math.round(y / TILE);
@@ -240,7 +268,7 @@ export function stepEnemies(enemies: Enemy[], shots: Shot[], map: TileMap, t: nu
   const hx = him.x + PLAYER.w / 2;
   enemies.forEach((e, i) => {
     e.prevY = e.y;
-    if (!e.alive || own?.(e)) return;
+    if (!e.alive || own?.(e) || e.def.answers?.(e, enemies, map, t, him)) return;
     switch (e.def.kind) {
       case "walker":
       case "spiky":

@@ -41,9 +41,15 @@ function quiet() {
 /** What the rules hold, to compare two plays step by step. */
 const state = (p: Play) => JSON.stringify([p.t, p.body, p.hearts, p.lives, p.enemies.map((e) => [e.x, e.y, e.alive]), p.shots, p.skilling.map((s) => s.at), p.raisedAt, p.run]);
 
+/** Langkaia with pigeons that fly from nobody (order 149): one who runs into them is hit. */
+async function bold() {
+  const def = await loadLevel("langkaia");
+  return { ...def, enemies: def.enemies?.map((e) => ({ ...e, answers: undefined })) };
+}
+
 describe("the answers are pictures and sounds only", () => {
   test(`a hit asks the page to stop the game ${HOLD} steps (order 78), and the answers leave the rules as they were: the same play, step for step`, async () => {
-    const def = await loadLevel("langkaia");
+    const def = await bold();
     const plain = newPlay(def, {});
     const felt = newPlay(def, {});
     for (const p of [plain, felt]) placeBody(p.body, 700, 256);
@@ -134,7 +140,7 @@ describe("the answers are pictures and sounds only", () => {
   });
 
   test("with reduced motion: the hold stays, no shake, nothing flying; a hit still answers with a still ring", async () => {
-    const def = await loadLevel("langkaia");
+    const def = await bold();
     const p = newPlay(def, {});
     placeBody(p.body, 700, 256);
     const { feel } = quiet();
@@ -203,7 +209,7 @@ describe("the shake (order 94, G19)", () => {
   });
 
   test("a hit knocks the picture the way it knocks him, away from what struck him", async () => {
-    const def = await loadLevel("langkaia");
+    const def = await bold();
     const p = newPlay(def, {});
     placeBody(p.body, 700, 256);
     const { feel } = quiet();

@@ -1568,14 +1568,14 @@ function drawThings(v: View) {
 /**
  * An enemy in its look (the level's own, or one every level may meet), outlined: in the warning red, or in the
  * calm pale while it cannot hurt him (a watched statue, a guard still stone, a calm swan, a sledger pulled off:
- * order 22); once beaten, the squares it puffs into.
+ * order 22; a pigeon that has taken fright: order 149); once beaten, the squares it puffs into.
  */
 function foe(e: Enemy, v: View) {
   const look = () => void (scene.def.art.enemy?.(e, v) || drawEnemy(e, v.t));
   // Beaten, its glamour breaks and it leaves; after the rune, itself again (order 27: `render/feel.ts`).
   if (!e.alive) return void feel?.beaten(e, v.t, look);
   if (feel?.lifted(e, look)) return;
-  outlined(look, e, e.calm ? ROLES.calm : ENEMY.warning);
+  outlined(look, e, e.calm || e.shy ? ROLES.calm : ENEMY.warning);
 }
 /** Something thrown, outlined as its thrower is. */
 const thrown = (s: Shot, v: View) => outlined(() => void (scene.def.art.shot?.(s, v) || drawShot(s)), THROWN);

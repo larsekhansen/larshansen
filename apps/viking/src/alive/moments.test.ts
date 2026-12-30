@@ -86,7 +86,9 @@ function page(p: Play, def: LevelDef) {
 
 /** Langkaia's quay with one heart left, walking into the first enemy: a life is lost within a few hundred steps. */
 async function quay(lives = 3) {
-  const def = await loadLevel("langkaia");
+  // Its enemies as their kinds are (order 149: a pigeon flies up from who runs at it, and hits nobody).
+  const quays = await loadLevel("langkaia");
+  const def = { ...quays, enemies: quays.enemies?.map((e) => ({ ...e, answers: undefined })) };
   const p = newPlay(def, {});
   placeBody(p.body, 700, 256);
   p.hearts = 1;

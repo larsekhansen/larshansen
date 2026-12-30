@@ -91,6 +91,10 @@ export default defineConfig({
           if (/\/src\/levels\/kart(Art|Days|Gold)\.ts$/.test(id)) return "kart";
           // The enemy looks several levels share but the first does not: fetched with the first level that has one.
           if (/\/src\/render\/looks\.ts$/.test(id)) return "looks";
+          // What an enemy does because he is there (order 149): with the levels that have such enemies; how it looks, a file of its own, since
+          // that needs feel's and Langkaia is drawn before feel's has come. The switch that turns it off, which two bosses read too, is the page's.
+          if (/\/src\/game\/answer\.ts$/.test(id)) return "answers";
+          if (/\/src\/alive\/answer\.ts$/.test(id)) return "acts";
           // What answers events (order 19), and the frames, shadows and depth that keep the picture alive (order 23):
           // fetched as the page starts, alongside the map's look.
           // The story's words (order 27) come with it, and since order 108 its way in (`render/wayin`, the beats in the game's own hand), and the page's drawing after dusk and of the rune's flight (order 33).
