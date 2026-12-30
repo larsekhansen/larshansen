@@ -566,7 +566,14 @@ lines changing, and the viking's one sentence as proposed ("Was that important?"
 The analysis was done the same day by three readers who had not followed the conversation: as literature, as dialogue with the Old Norse, and as something played. What it
 changed and why stands in `STORY.md`; the first version is in that file's history.
 
-**Open.** The rewrite is his to read, above all by ear, in Norwegian. Then still pictures of Ekeberg and of "Again" for him to look at before anything is in the game.
+> gått og dødd igjen -- virker ikke idiomatisk
+
+> Gåd gjennom språk og replikker og slikt for naturlig språk. Make in non-trite if possible. Take head from great movies and written works if that makes sense. ... Critique the work
+> like you would a great work. Then use that critique to make it better. And just find similar smart ways to make sure bias isnt an issue.
+
+Done the same day: [`../story/WORK.md`](../story/WORK.md) (the plan, the tests, the numbers) and [`../story/critique.md`](../story/critique.md).
+
+**Open.** The third version is his to read, above all by ear, in Norwegian. Whether the president moves from the opening card to a poster at Rådhuset is his to say. Then still pictures of Ekeberg and of "Again" for him to look at before anything is in the game.
 
 ## Questions waiting for Lars
 

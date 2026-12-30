@@ -2,8 +2,8 @@
  {
   "id": "opening",
   "see": {
-   "nb": "Natt over Oslo, høyt oppe. To svarte fugler sitter på hver sin side av et brettspill med flaskekorker og småstein. Under dem slås det på neonlys, gate for gate. En tekst: «Ifølge avisene fikk ikke en president fredsprisen, og han tok det tungt. Han betalte Loke for å gjøre Oslo lei seg.» Den ene flytter kongen helt ut på kanten av brettet, legger hodet på skakke mot lysene og stuper. Så er det morgen. Den andre sitter alene ved brettet.",
-   "en": "Night over Oslo, from high up. Two black birds sit on either side of a board game with bottle caps and small stones. Below them neon lights come on, street by street. A text: \"Reports say a president did not get the Peace Prize, and took it badly. He paid Loki to make Oslo miserable.\" One of them moves the king right out to the edge of the board, tips its head at the lights, and dives. Then it is morning. The other one sits alone by the board."
+   "nb": "Natt over Oslo, høyt oppe. To svarte fugler sitter på hver sin side av et brettspill med flaskekorker og småstein. Under dem slås det på neonlys, gate for gate. Den ene flytter kongen helt ut på kanten av brettet, legger hodet på skakke mot lysene og stuper. Så er det morgen. Den andre sitter alene ved brettet.",
+   "en": "Night over Oslo, from high up. Two black birds sit on either side of a board game with bottle caps and small stones. Below them neon lights come on, street by street. One of them moves the king right out to the edge of the board, tips its head at the lights, and dives. Then it is morning. The other one sits alone by the board."
   },
   "say": [
    [
@@ -43,17 +43,12 @@
    [
     "raven",
     "Broren min elsker sånt.",
-    "My brother loves all that."
+    "My brother can't resist."
    ],
    [
     "raven",
     "Vi må hente ham.",
     "We have to fetch him."
-   ],
-   [
-    "raven",
-    "Du går. Jeg flyr.",
-    "You walk. I'll fly."
    ]
   ]
  },
@@ -68,8 +63,8 @@
  {
   "id": "radhuset",
   "see": {
-   "nb": "Rådhuset. Ravnen roper blant klokkene, og bare klokkene svarer.",
-   "en": "The City Hall. The raven calls among the bells, and only the bells answer."
+   "nb": "Rådhuset, der fredsprisen deles ut. Lokes plakat henger blant klokkene. Nederst med små bokstaver: «Betalt av en president som ikke fikk prisen.» Ravnen roper, og bare klokkene svarer.",
+   "en": "The City Hall, where the Peace Prize is given. Loki's poster hangs among the bells. At the bottom, in small letters: \"Paid for by a president who did not get the prize.\" The raven calls, and only the bells answer."
   },
   "say": []
  },
@@ -88,7 +83,7 @@
    [
     "raven",
     "Da skal han svare «Váfuðr».",
-    "Then he's meant to answer \"Váfuðr\"."
+    "And he answers \"Váfuðr\"."
    ],
    [
     "raven",
@@ -97,13 +92,8 @@
    ],
    [
     null,
-    "på balkongen, ved stolen",
-    "on the balcony, by the chair"
-   ],
-   [
-    "raven",
-    "Stolen er varm ennå.",
-    "The chair's still warm."
+    "på balkongen; ravnen setter seg i stolen et øyeblikk",
+    "on the balcony; the raven sits down in the chair for a moment"
    ]
   ]
  },
@@ -211,13 +201,13 @@
   "say": [
    [
     "loki",
-    "Vær så god og sitt.",
-    "Please. Have a seat."
+    "Jeg holdt av en plass.",
+    "I saved you a seat."
    ],
    [
     "raven",
-    "Han kom ikke for din skyld.",
-    "He didn't come for you."
+    "Han kom bare for parykken.",
+    "He only came for the wig."
    ],
    [
     null,
@@ -241,8 +231,8 @@
    ],
    [
     null,
-    "fuglen ligger på plankene; plakaten henger rett ned, vinden har stoppet; ravnen legger nebbet inntil nebbet hans",
-    "the bird lies on the planks; the poster hangs straight down, the wind has stopped; the raven lays its beak to his"
+    "fuglen ligger på plankene og rører seg ikke; plakaten henger rett ned, vinden har stoppet; ravnen legger nebbet inntil nebbet hans; det kommer ikke noe svar",
+    "the bird lies on the planks and does not move; the poster hangs straight down, the wind has stopped; the raven lays its beak to his; there is no answer"
    ],
    [
     null,
@@ -256,8 +246,8 @@
    ],
    [
     null,
-    "Loke har parykken på igjen, litt skjevt; han ser på sin egen hånd; så bukker han, med fuglen i armen som en bukett; ingen klapper; to tomme stoler",
-    "Loki has his wig on again, a little crooked; he looks at his own hand; then he bows, with the bird in his arm like a bouquet; nobody claps; two empty chairs"
+    "Loke har parykken på igjen, litt skjevt; han bukker, med den døde fuglen i armen som en bukett; ingen klapper; han blir stående i bukket; to tomme stoler",
+    "Loki has his wig on again, a little crooked; he bows, with the dead bird in his arm like a bouquet; nobody claps; he stays down in the bow; two empty chairs"
    ],
    [
     null,
@@ -291,17 +281,17 @@
    [
     "raven",
     "Og det er han som skal være den smarte.",
-    "And he's meant to be the clever one."
+    "And he's the clever one."
    ],
    [
     "raven",
     "Alltid «følg med». Og hvem er det som må hente ham?",
-    "Always \"keep up\". And who has to go and fetch him?"
+    "\"Keep up,\" he says. And who has to go and fetch him?"
    ],
    [
     "raven",
     "Husker han aldri noe?",
-    "Does he never remember anything?"
+    "Can't he remember anything?"
    ],
    [
     "raven",
@@ -311,7 +301,12 @@
    [
     "raven",
     "Som regel ligger han der han falt.",
-    "He's usually lying where he fell."
+    "He's usually where he fell."
+   ],
+   [
+    "raven",
+    "Nå har Loke ham.",
+    "Now Loki's got him."
    ],
    [
     null,
@@ -321,7 +316,7 @@
    [
     "raven",
     "Kommer du? Han hater å vente.",
-    "Coming? He hates to be kept waiting."
+    "Coming? He hates waiting."
    ]
   ]
  },
@@ -350,12 +345,12 @@
    [
     "raven",
     "Han hører dårlig når han er død.",
-    "He doesn't hear well when he's dead."
+    "His hearing goes when he's dead."
    ],
    [
     null,
-    "du tar runen på Bygdøy; fjæra rører så vidt på seg",
-    "you take the rune at Bygdøy; the feather only just stirs"
+    "etter dette roper ravnen ikke lenger fra det første flagget på hver bane; fjæra ligger stille i beltet ditt",
+    "after this the raven no longer calls from the first flag of each level; the feather lies still under your belt"
    ],
    [
     null,
@@ -382,14 +377,14 @@
  {
   "id": "vigeland",
   "see": {
-   "nb": "Vigelandsparken. Fjæra rører litt på seg når du tar runen.",
-   "en": "The Vigeland sculpture park. The feather stirs a little when you take the rune."
+   "nb": "Vigelandsparken. Ravnen roper ikke.",
+   "en": "The Vigeland Park. The raven does not call."
   },
   "say": [
    [
     "raven",
     "En gang husket jeg ham feil.",
-    "Once I remembered him wrong."
+    "I remembered him wrong once."
    ],
    [
     "raven",
@@ -425,8 +420,8 @@
  {
   "id": "ostensjovannet",
   "see": {
-   "nb": "Østensjøvannet, stille vann, tidlig morgen. Fjæra rørte ikke på seg etter den siste runen. Vikingen ser på ravnen.",
-   "en": "Østensjøvannet, still water, early morning. The feather did not stir after the last rune. The viking looks at the raven."
+   "nb": "Østensjøvannet, stille vann, tidlig morgen. Ravnen sitter på det første flagget og sier ingenting.",
+   "en": "Østensjøvannet, still water, early morning. The raven sits on the first flag and says nothing."
   },
   "say": [
    [
@@ -447,21 +442,21 @@
    [
     "raven",
     "Nei.",
-    "No."
+    "Nei."
    ]
   ]
  },
  {
   "id": "bjorvika",
   "see": {
-   "nb": "Høyt oppe i kranene i Bjørvika. Det blåser igjen, for første gang siden Ekeberg.",
-   "en": "High up in the cranes at Bjørvika. The wind blows again, for the first time since Ekeberg."
+   "nb": "Høyt oppe i kranene i Bjørvika, der det alltid blåser. Det er helt stille.",
+   "en": "High up in the cranes of Bjørvika, where it always blows. It is quite still."
   },
   "say": [
    [
     "raven",
     "Jeg kunne ha holdt nebbet.",
-    "I could have kept my beak shut."
+    "I could have kept quiet."
    ],
    [
     null,
@@ -478,8 +473,8 @@
  {
   "id": "gamlebyen",
   "see": {
-   "nb": "Ruinene i Gamlebyen, natt. Steinene reiser seg der du går. Fjæra ligger ikke stille lenger.",
-   "en": "The ruins of the old town, night. The stones rise where you walk. The feather no longer lies still."
+   "nb": "Ruinene i Gamlebyen, natt. Steinene reiser seg der du går.",
+   "en": "The ruins of the old town, night. The stones rise where you walk."
   },
   "say": [
    [
@@ -524,7 +519,7 @@
    [
     "loki",
     "Så han på meg?",
-    "Did he watch me?"
+    "Was he watching me?"
    ],
    [
     "raven",
@@ -546,9 +541,14 @@
   },
   "say": [
    [
-    "raven",
-    "Vindr.",
-    "Vindr."
+    null,
+    "ravnen åpner nebbet; det kommer ingenting; du kan trykke på én ting: Rop.",
+    "the raven opens its beak; nothing comes; there is one thing you can press: Call."
+   ],
+   [
+    "viking",
+    "Vindr?",
+    "Vindr?"
    ],
    [
     null,
@@ -567,8 +567,8 @@
    ],
    [
     null,
-    "vinden kommer tilbake; den andre fuglen våkner",
-    "the wind comes back; the other bird wakes"
+    "vinden kommer tilbake; fjæra rører på seg i beltet ditt; den andre fuglen våkner",
+    "the wind comes back; the feather stirs under your belt; the other bird wakes"
    ],
    [
     "brother",

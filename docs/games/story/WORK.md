@@ -123,3 +123,25 @@ The machine: the lead is measuring order 148. Nothing heavy (browser, encoding) 
   Side by side with the version before, half of the judges getting them the other way round (`ab.py`): 8 of 8 would keep the new one, 8 find it funnier, 7 are more struck by the death, 6 find the old one more worn and
   none the new one. The last words with the wig in his beak against the same scene silent: 8 of 8 for the wig. They are all models, and models may share a taste; that is what this cannot tell us.
   Not solved: three of eight call the text about the president the weakest thing in it. It is Lars's own premise and stands in the game today, so it is for him to say.
+- 16:30 **E, the critique.** Four critics, blind ([`critics/`](critics/)); what they said and what came of it is in [`critique.md`](critique.md). The prosecutor gave up the case: "that the whole is trite, I cannot prove."
+- 16:40 **F, two rounds.** First round: the player calls when the raven cannot; the feather lies dead; the president to Rådhuset; «Han kom bare for parykken». Against the version before: 7 of 8 keep it, 8 more struck, 8 find the old one more worn.
+  Second round: small things one at a time, eight judges each. The seat line 8 to 0; staying in the bow over looking at his hand 7 to 1; without the warm chair 7 to 1.
+- 16:50 **Two faults in the method, found on the way.** (1) "What was better in the other one?" makes everybody name something, so a wish to have a line back is worth little until it is tested alone. (2) A control: with the best lines taken out one at a time,
+  the judges kept «Jeg bar ham.» 8 to 0 but would have cut «Og hvem skulle ha hentet meg?» 7 to 1, the line readers most often call the best. They like silence too well. So a cut is never decided by them alone; the readers' understanding goes first.
+- 17:00 **The last measurement, the two hard ones done twice.**
+
+  | Criterion | Wanted | Approved version | Final |
+  |---|---|---|---|
+  | 1 the goal | 7 of 8 | 5 | **8** |
+  | 2 the death believed, the scream not laughed at | 7 of 8 | 8 | **16 of 16** |
+  | 3 "Again" is funny | 6 of 8 | 6 | 5 and 5: **not met** |
+  | 3 ... and does not make the scream false | 6 of 8 | 4 | 4 and 3: **not met**; the rest say "a little", nobody "yes" |
+  | 4 did he mean to die | none over half | "stepped in the way" 6 | cannot say 4, yes 2, no 2 |
+  | 5 the raven blames himself, said unasked | 4 of 8 | 6 | 6 |
+  | 6 the end understood | 6 of 8 | 7 | 8 on «Nei.», 7 on «Igjen?» |
+  | 7 every Norwegian line natural | blind judges | - | **cannot be tested so**; counted in the National Library, and left to Lars |
+  | 8 no longer than before | 274 / 283 words | 274 / 283 | 269 / 265 |
+  | 11 what Lars decided stands | yes | yes | yes, but the president's card, which is asked about |
+
+  In between, two single readings gave 7 and 6 on criterion 3, and were written down here as met. Read twice it is not. One reading by eight is not enough to tell five from seven; believe the earlier numbers accordingly.
+  Side by side, the approved version against the final: 8 of 8 keep the final, 8 find it funnier, 6 are more struck by the death, 5 find the old one more worn and 1 the new.

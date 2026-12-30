@@ -22,7 +22,7 @@ change it in the same commit.
 | The levels as built, with a screenshot of each | [`LEVELS.html`](LEVELS.html) (see the note below) |
 | What the planner knew: what Lars said and chose, what is next, how to run a round, lessons, resources | [`handbook/`](handbook/README.md) |
 | Where the game lags, aspect by aspect, against Silksong; what to work on next | [`aspects/`](aspects/README.md) (ADR 0060) |
-| The story he is to follow (approved 30 December 2026, not built yet) | [`STORY.md`](STORY.md) and [ADR 0132](../adr/0132-the-raven-looks-for-his-brother.md) |
+| The story he is to follow (approved 30 December 2026, not built yet; third version, to be read by Lars) | [`STORY.md`](STORY.md) and [ADR 0132](../adr/0132-the-raven-looks-for-his-brother.md); how it was tested, and its critique, in [`story/`](story/WORK.md) |
 | Hosting and deploy | [`../../infra/README.md`](../../infra/README.md), [`../../CLAUDE.md`](../../CLAUDE.md) |
 
 **About `LEVELS.html`.** It began as the plan (13 November) and was rewritten on 14 November to
