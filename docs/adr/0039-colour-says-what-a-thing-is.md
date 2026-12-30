@@ -32,7 +32,8 @@ own.
   Vigelandsparken, Korketrekkeren and Østensjøvannet, but for Ekeberg's magpie at column 116 and
   Østensjøvannet's coot at 110 (a bigger box broke the scripted clear) and the statues (their heads are steps).
   On Langkaia, Akershus, Rådhuset, Slottet, Akerselva, Stortinget, Bjørvika and Gamlebyen growing cost the
-  sloppy player more than 0.3 hearts a run against the code before, so every enemy there keeps its box
+  sloppy player more than 0.3 hearts a run against the code before, so every enemy there keeps its box (0.3 was the bound then; since
+  30 December 2026 it is [0131](0131-how-much-harder-or-easier.md)'s)
   (`keepBoxes`) and plays exactly as before (`apps/viking/tools/review/o18/summary.md`); so do Slottet's
   hot-dog cart and Stortinget's umbrella. A kept box's picture is as wide as the others and drawn to the box's
   height (`parts`), so he lands on its head where the head is drawn (tested within two pixels for every enemy

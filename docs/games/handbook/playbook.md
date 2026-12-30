@@ -13,7 +13,8 @@ everything. The shape that worked, every time:
    than a paraphrase, and the ADR can quote it later.
 2. **Before you start**: what to read (CLAUDE.md, HANDOVER, DESIGN, the ADRs by number, the
    last two orders, the files it will touch); the branch name, cut from `origin/main`; "commit
-   as you go, do not push"; Bun only; the rules that stand (ADR 0003, ADR 0014); which sloppy
+   as you go, do not push"; Bun only; the rules that stand (ADR 0003, ADR 0014); which levels
+   may get a little harder or easier (at most about half a heart a run, and nobody shut out: ADR 0131) and which sloppy
    run files must be byte-identical; the front page's 28 pictures; the first script's size now
    and its limit.
 3. **Look first**: measure or picture the present state into `apps/viking/tools/review/oNN/`
@@ -113,7 +114,8 @@ The suite keeps the classic body's sloppy run files for three levels byte for by
 as "The sloppy run files" below says.
 
 **The sloppy run files** (seeds 201 to 260 at ±2 and ±4, every level and the encore), when an order says they must stay or be taken
-again: in `apps/viking/tools/review`, for each level, `bun --no-install fresh.ts levels=<id> ks=2,4 seeds=60 first=201
+again (a level whose way or rides an order changes is held to ADR 0131's half a heart instead, on 201 to 260 and on 301 to 360, main's
+build and the round's with the same tools): in `apps/viking/tools/review`, for each level, `bun --no-install fresh.ts levels=<id> ks=2,4 seeds=60 first=201
 out=<dir>/fs-<id>.jsonl`, then `md5sum <dir>/fs-*.jsonl` (order 59's `runs.sh` in `~/.cache/claude-scratch-larshansen/o71/bin/` does all
 seventeen and the maze's runs on any checkout, about 20 minutes alone). Since order 71 (ADR 0059) there are two bodies: the tools play the
 classic body unless told otherwise, and its files are order 70's, byte for byte (Langkaia `dd2406a1c3c0` ... the list in

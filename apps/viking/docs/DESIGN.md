@@ -63,7 +63,7 @@ Line 1, LARS HANSEN:
 |---|---|---|---|
 | Langkaia | L | rafts and moving ground, the longship | the first level: everything taught where little can go wrong |
 | Akershus festning | A | cannons, a hoist, the saluting battery | the first spiky things and guards |
-| Rådhuset | R | bells on a beat, climbing the towers, the clock's hand | the first level that climbs; the carillon is its hard part |
+| Rådhuset | R | bells on a beat, climbing the towers, the clock's hand | the first level that climbs; the carillon is its hard part; its rides wait for him (order 148) |
 | Slottet | S | 17 May: banners, the bass drum, the Guard | the easy breather: the rest before the mountain |
 | Holmenkollen | H | ice, the inrun, the ski jump | the mountain; clearing it gives the ski pole |
 | Akerselva | A | logs, falls that push down, the wheel | the dash in use |
@@ -118,7 +118,7 @@ loss) or a beat (a timed rule he must wait out) lasts at most 3 s on the perfect
 the level's rule stays the rule: a ride is made quicker, given something to do, or made a choice. This is a target, not yet every level:
 `tools/review/o100/before.md` lists every wait over 3 s outside a boss, per body. Order 100 built cuts at three levels and put them back:
 a shorter ride brought him to every timed thing after it in another phase of its beat, and the sloppy player's difficulty moved past what
-Lars set (ADR 0082).
+Lars set then (ADR 0082; since order 148 it is about half a heart a run, and nobody shut out: ADR 0131).
 
 **A cut keeps the phase of what follows it** (order 101, ADR 0083). Every enemy has a phase (`EnemyDef.phase`: its beat and its patrol
 that many steps ahead); carriers, timed ledges and beats have their offset. A ride is cut only as a pure shift: the carrier keeps its
@@ -204,7 +204,7 @@ Where the tool and the must disagree (a flag inside a group by the five-tile rea
 - **The dark** (Nordmarka, and Vålerenga's lane behind the church after dusk, whose lanterns and the church's first window throw their light through it: back since order 33, missing from order 15): under the spruces only his headlamp shows what is there (since order 126 a cone ahead of him and a little light round him, and the dark is the forest's own ranks: ADR 0104); lit windows, the blue trail marks, the sign boards, the bogs' water and the dawn show through, and eyes shine in it; the invaders glow in their neon and keep their red outline over it (order 31: the outline alone, copied again over the dark on its own pixels, so the dark round it is as dark; the palette test holds it at least as far off the forest's fields under the dark as by day). The marsh and the clearings are lighter. The headlamp lights what stands in front of the backdrop (trees, walls, the ground's top edge); where its circle falls on the sky, the far layers or deeper into the soil, the night is put back.
 - **The troll** (Nordmarka's end, with a flag and a bench right before): asleep it is a boulder; it wakes when he comes in, walks at him, raises its club for a full second, slams it (a wave runs along the ground: jump it), and the club sticks for three seconds. Stuck where the dawn comes through the trees (a bright shaft with a pool of light on the floor, pulsing while the club is stuck) with his headlamp on it (seven tiles), a third of it turns to stone, the wave stops and it backs off, quickly, out of the light; three times, and it is a boulder with rune N on it. Its lines show in a bubble beside it, on the side away from him. A round with no hit shows a two-line hint over it and sends it back to the far end to come again; so does ten seconds of not being able to get nearer him. Its body hurts only while it walks or raises the club, not while the club is stuck, it flinches or it backs off. A lost life sends it back to sleep, its stone kept; Game over in the fight, see Hearts.
 - **Flags** (checkpoints): touched once, the front page's flag goes up the pole, and falls bring him back there. Forwards only.
-- **Moving ground** (carriers): rafts that bob or drift (two on Langkaia drift together and stand side by side), a rowing boat moored against the longship's stern (solid, so a step too far bumps into the hull), a ferry that crosses, lifts, a hoist, a bell that swings, banners on a path, logs that drift, lie a second against the rock at the end of their stretch and come round again, buckets on a water wheel and the tips of Rådhuset's clock hand (orbits), a moose's back. He is carried with them, and drawn on the same whole pixels as they are.
+- **Moving ground** (carriers): rafts that bob or drift (two on Langkaia drift together and stand side by side), a rowing boat moored against the longship's stern (solid, so a step too far bumps into the hull), a ferry that crosses, lifts, a hoist, a bell that swings, banners on a path, logs that drift, lie a second against the rock at the end of their stretch and come round again, buckets on a water wheel and the tips of Rådhuset's clock hand (orbits), a moose's back. He is carried with them, and drawn on the same whole pixels as they are; a jump keeps their speed ("Keeping him moving").
 - **Cannons**: walk in, a third of a second in the barrel (the arc is shown, dotted), then the shot. In the air the keys only lean on the flight. A cannon he lands in takes him in: Akershus's saluting battery fires him from one to the next.
 - **Ledges on a beat** (the bells): two seconds there, one second of the maze's warning shimmer, two gone. Neighbours are a step apart. Bygdøy's oars are ledges on a beat too, drawn as oars out of their ports (`oars.ts`), each a stroke behind the one below; an oar rings no bell (`note: -1`).
 - **Rocking decks** (Bygdøy; `deck.ts`): a deck that tilts on a beat between two angles, a row of narrow ledges (4 px) that rise and fall in whole pixels, the ends most. Standing on it he is carried up and down with the ledge under his middle and slides nowhere; walking along it he is carried the pixel or two from one ledge to the next. Fram's far end must be up for a jump to reach her foredeck.
@@ -1588,7 +1588,7 @@ with a note each, a cord, and the phrase the place plays back.
 3. **Space it on paper.** A beat of the score is 36 steps. Pixels a step times 36 is a beat along the way: 16 on a log, 65 on a train, 72 on the ferry. The theme's notes are on beats 0, 1, 2.5, 3, 4, 5.5 and 6. On a slow ride take fewer
    notes, not closer ones: two things nearer than his own width (10 px) ring as one. Where the carrier eases, let the tune slow with it.
 4. **His feet need room too.** On a ride a step or two should reach the next and the last. If they are all behind him after a second he has nothing to do but listen.
-5. **Never a hop on what moves sideways.** A jump leaves the ground at no speed, and the ride goes on without him. Hang nothing just over his head there either.
+5. **Never a hop on what moves sideways.** He goes along with it since order 148, but these were hung for feet, and a hop there is a gamble on a narrow ride. Hang nothing just over his head there either.
 6. **Draw it by its outline**, 3 to 9 px wide and larger the deeper its note. Grey iron, birch, glass, enamel: not gold, not the paint's yellow, not a warning's red. A dark thing on a dark hill is not seen: the glass floats were drawn
    twice.
 7. **The cord is a thing too.** It goes nine pixels over a coin or six under it, and it is not tied to a ledge's top corner: tie it eight pixels down, or the ledge is harder to see.
@@ -1598,26 +1598,39 @@ with a note each, a cord, and the phrase the place plays back.
 **What the test holds** (`alive/chimes.test.ts`): all of the above for every thing, in both bodies, on every carrier that goes there, standing in front, in the middle and at the back; and that the proof fails when one is moved over the
 water, out of reach, on to a coin or to a flag.
 
-## Keeping him moving: a trial
+## Keeping him moving
 
-Order 144 ([ADR 0123](../../../docs/adr/0123-a-trial-behind-an-address.md)). **None of this is in the live game.** `?debug&level=radhuset&try=moving` is Rådhuset as a trial; `try=jump` and `try=ride` are each half alone. `tryOut` in `src/debug.ts` fetches one file for the word (`levels/radhusetTry.ts` with the kit's `keep.ts`, the chunk `try`) and lays it over the level on that page. Nothing is saved from such a page.
+Order 148 ([ADR 0129](../../../docs/adr/0129-a-jump-keeps-its-speed.md), [ADR 0130](../../../docs/adr/0130-rides-that-wait-for-him.md)); tried behind an address first, in order 144 ([ADR 0123](../../../docs/adr/0123-a-trial-behind-an-address.md)).
 
-**The jump** (`Feel.keep`, `packages/pixelkit/src/keep.ts`). `stepBody` calls it once a step, before he moves across, for a body that has it. On his feet it notes what carries him and how fast that has gone in the last steps. In the air, over what he left, he moves by just what it moves. Past its edge he keeps its speed, less 8 % a step and 0.15 px more for each step he steers against it. A wall takes it, a landing takes it, and being put somewhere else (a flag, a cannon) takes it. Only sideways.
+**The jump, in every level** (`Feel.keep`, `packages/pixelkit/src/keep.ts`). `his()` in `game/play.ts` gives it to whichever body a play is made with, and that is the only place: the kit's `CLASSIC` and `SNAPPY` do not have it. `stepBody` calls it once a step, before he moves across, and `dashStep` as a dash's step begins.
 
-**The rides** (`after` in `levels/radhusetTry.ts`, through `LevelDef.grounds`; `put` at the start of each step, through `rules.intent`). There is one trick: a thing's clock is the step plus its `offset`, so a ride that waits is an `offset` that goes down by one each step, and a bell that comes is an `offset` that makes its beat begin now. `carrierAt`, `timedPhase`, the cues and the warnings then need to know nothing. What each does is worked out from where he is and what he last stood on, and lies in the play's state (`Waits`), so that the same presses give the same run and a play can be copied.
+- On his feet it notes what carries him and how fast that has gone in the last eight steps.
+- In the air, over what he left, he moves by just what it moves, also when it stops or turns.
+- Past its edge he has its speed, less 8 % a step (`FADE`), and 0.15 px less for each step he steers against it (`AGAINST`).
+- A wall takes it, a landing takes it, and being put somewhere else (a flag, a cannon) takes it. Only sideways.
+- Two rides alike in one place (a chairlift's chairs passing): he follows the one that goes on as his did.
 
-| What | When it comes | When it goes |
+What it asks of a level: straight up off anything that moves he lands on it again (`game/keeps.test.ts`, every ride in every level). A coin over a ride is taken from a little before it, not from right under it. Forward with a ride at 2 px a step a leap at a run takes him 95 px over the ground, not 64.
+A route's `jump(0)` off a ride goes along with it, and one that wants to stay under something leans back (`under` in `levels.test.ts`). The search for what he can reach (`game/reach.ts`) gives him the ride's greatest speed over all of its way.
+
+**Rides that wait for him** (`levels/waits.ts`; Rådhuset's in `levels/radhusetRides.ts`; through `LevelDef.grounds`). There is one trick: a thing's clock is the step plus its `offset`, so a ride that waits is an `offset` that goes down by one each step, and a bell that comes is an `offset` that makes its beat begin now. `carrierAt`,
+`timedPhase`, the cues and the warnings then need to know nothing. What each does is worked out from where he is and what he last stood on, and lies in the play's state (`Waits`): the same presses give the same run, and a play can be copied. The level's rides are module data, so `restore(p)` (`Grounds.put`) lays a run's state on them: `stepPlay` does it
+as a step begins, and whoever asks where a ride is between two steps of different runs has to do it first.
+
+| What, in Rådhuset | When it comes | When it goes |
 |---|---|---|
 | The ferry, the lift | he is on that side: it waits there, or turns round if it is empty and on its way from him | 31 steps after his foot is on it, all of them warned; at the other end it stands till he is off |
 | The bell on its rod | he is on the bells below it: it waits at the tower's end. Empty, it swings to its end before it comes back | the same |
 | The bells in a row | the next one is there while he is on the one before; the first of a row while he is on his way to it | its two seconds, and its second of warning, begin as he lands |
 | The clock's hand | from the third bell from the top the hands go at double pace until a tip is 90 steps past the bottom | at its own pace, as soon as he is on it |
 
-**What waits looks as if it waits** (`carrier`): the ferry is made fast to a bollard and her funnel smokes, the bell on its rod is tied to the tower, the clock's hand ticks once a second. The rope is let go in the step he comes aboard.
+**What waits looks as if it waits** (`carrier` in `radhusetRides.ts`): the ferry is made fast to a bollard and her funnel smokes, the bell on its rod is tied to the tower, the clock's hand ticks once a second. The rope is let go in the step he comes aboard. All of it keeps the yellow edge, for he can step on it; the rope, the bollards and the smoke have none.
 
-**The route** is `RADHUSET_TRY_ROUTE`: the old one, with the jumps from the middle of each bell instead of from its edge, where there was a second to walk there in. The next bell is already there.
+**Where a ride was some time ago:** `stepThen(then, t, held)`. The rings from the ferry's funnel ask it, for they are drawn from where she was when the note rang.
 
-**What a yes costs** is in `tools/review/o144/after.md`.
+**The tower is a dance with a rest in it:** four bells up, the ride across on the big bell's rod with nothing to press, six bells up. Each bell gives him three seconds.
+
+**A level that wants it next:** its rides in `<level>Rides.ts`, `waits({ carriers, timed, rides, rows })` as its `grounds`, what makes them look as if they wait, the proved way timed anew, and the careless player counted ([ADR 0131](../../../docs/adr/0131-how-much-harder-or-easier.md)). `waits.ts` then needs a file of its own in `vite.config.ts`.
 
 ## In the hand
 

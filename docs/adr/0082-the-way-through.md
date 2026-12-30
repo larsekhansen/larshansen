@@ -59,3 +59,7 @@ and where it rests.
 - **Waiting in the route for the old phase** after a cut (Stortinget's umbrella): it put the perfect route right but synchronised every
   sloppy run there, which is a difficulty change of its own (the classic body's umbrella hurts went from 60 to none).
 - **A route that splits a wait by a jump**, so no stretch is over 3 s while the standing is the same: it games the measure.
+
+## The bound since (30 December 2026, order 148)
+
+The bound of 15 % is no more. [0131](0131-how-much-harder-or-easier.md): about half a heart a run, and nobody shut out. The cuts in point 2 were judged by the old one; who takes them up again judges them by the new.

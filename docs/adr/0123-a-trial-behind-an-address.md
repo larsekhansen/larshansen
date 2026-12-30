@@ -1,5 +1,8 @@
 # 0123. A change to how he moves is tried behind an address, and the live game waits for the word
 
+**The answer, 29 December 2026: yes to both halves** ([#471](https://github.com/larsekhansen/larshansen/issues/471), [#448](https://github.com/larsekhansen/larshansen/issues/448)). Order 148 put them into the game ([0129](0129-a-jump-keeps-its-speed.md) the jump, [0130](0130-rides-that-wait-for-him.md) the rides) and took the address and `radhusetTry.ts` away.
+Points 1 to 5 hold for the next trial.
+
 Decided 2026-12-28 by the order 144 implementer, on the lead's order (`docs/games/orders/144-keep-him-moving.md`), from the aspect map's P3, S2 and S4, for Lars to answer (#448, #471).
 Within [0003](0003-fixed-body-constants.md) (run and jump never change: a yes to the jump would amend it), [0020](0020-waiting-is-not-length.md), [0059](0059-two-bodies-snappy-by-default.md) and [0098](0098-fair-warning.md).
 

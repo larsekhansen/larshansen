@@ -1644,7 +1644,7 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A shorter ride moves everything after it** (order 100): cutting Stortinget's, Ekeberg's and Slottet's rides to 3 s brought him to
   every walker, gull and squirrel after them sooner, in another phase of its beat. The routes then met hurts that needed new waits, and
   the sloppy player's hearts a run moved by 15 to 160 % (Slottet's gull and pigeon after the pond, Stortinget's umbrella and bicycle
-  after the tunnel), past the bound Lars set; all three were put back. A route wait that restores the old phase does not restore the
+  after the tunnel), past the bound Lars set then (it is wider since order 148, ADR 0131); all three were put back. A route wait that restores the old phase does not restore the
   difficulty: it synchronises every sloppy run there. *Before changing a level's timing, list the timed things after the change and how
   their phase will be kept; measure one level's sloppy runs (about four minutes for three sets) before building the next.*
 
@@ -1694,7 +1694,8 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 - **Quoting Lars exactly** in orders, ADRs and messages to implementers.
 - **"Look first"** as section 1 of every order: a table of the present state before any change.
-- **Byte-identical gates**: the front page's 28 pictures; sloppy run files on named seeds. They
+- **Byte-identical gates**: the front page's 28 pictures; sloppy run files on named seeds, for every level an order does not mean
+  to change (one it does may move by about half a heart a run since order 148, ADR 0131). They
   turn "nothing else changed" from a claim into a fact.
 - **The palette test** (`render/palette.test.ts`): colour rules as numbers, with the nearest
   pair named when it fails. It is why four rounds of repainting broke nothing.

@@ -60,3 +60,7 @@ given a phase: it was stepped from the level's start.
 - **One phase for everything after a ride when the carriers' round or count changes** (order 100's six locals): different runs then
   take carriers whose times after the ride are not one shift of the old ones, and no single phase puts back what each met.
 - **Waiting in the route for the old phase** (ADR 0082): it synchronises every sloppy run, which is a difficulty change of its own.
+
+## The bound since (30 December 2026, order 148)
+
+The bound in point 4 is no more ([0131](0131-how-much-harder-or-easier.md)). A pure shift is still the way to cut a ride without moving anything else, but it is no longer the only one: a ride may wait for him ([0130](0130-rides-that-wait-for-him.md)).

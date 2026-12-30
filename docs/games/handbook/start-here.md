@@ -196,7 +196,10 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
 - **ADR 0003**: the body's `MOVE` and `JUMP` are fixed (one exception, ADR 0048); since ADR 0059 they are the classic body, and the
   viking game plays a second, snappy one. Read a body's numbers with `feelOf(b)`; with the classic body nothing may change. Since
   ADR 0071 the snappy body has four rules the classic one has not (`corner`, `ledge`, `apex`, `clock` in `snappy.ts`): a new rule is a
-  field of `Feel` that `CLASSIC` leaves off.
+  field of `Feel` that `CLASSIC` leaves off. Since ADR 0129 both bodies, in the viking game alone, keep the speed of what they left
+  (`his()` in `game/play.ts`): make him with `newPlay`, never with a body of your own.
+- **ADR 0131**: a level may get a little harder or easier when the waiting is cut or an enemy answers him, at most about half a heart a
+  run for the careless player at ±2 and ±4, and never so that somebody who gets through today does not.
 - **ADR 0014**: Lars's personal places are used discreetly; no addresses, nothing about a
   wedding, in any committed file. The private notes are in the session memory directory, not
   here.
