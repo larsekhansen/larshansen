@@ -113,7 +113,8 @@ export const flies: Answer = rule((e, _others, map, t, him) => {
       // Over its landing place until he is clear of it; he stops there: over to the other end.
       if (Math.abs(hx - e.x) >= F.clear || age >= 3 * F.wait) begin(e, "fall", t, { y1: a.y1 });
       else if (age >= F.wait) {
-        const [lo, hi] = [e.home - (e.def.range ?? 0) * TILE + e.w / 2 + 1, e.home + (e.def.range ?? 0) * TILE - e.w / 2 - 1];
+        // (Its own ground as it lies under it: no farther than a wall or an edge lets it walk.)
+        const [lo, hi] = beat({ ...e, y: a.y1 }, map);
         const x1 = Math.abs(hx - lo) > Math.abs(hx - hi) ? lo : hi;
         e.dir = side(x1 - e.x, e.dir);
         begin(e, "cross", t, { x1, y1: a.y1 });

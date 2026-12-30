@@ -1,7 +1,7 @@
 import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { R, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, FOREST, INK, ROLES, WHITE } from "@larshansen/pixelkit/palette";
-import { SPRUCE, logAt, spruces, type Troll } from "../game/troll";
+import { SPRUCE, TROLL, logAt, spruces, type Troll } from "../game/troll";
 import { outlined, plain } from "../render/sprite";
 import type { View } from "./types";
 
@@ -109,13 +109,15 @@ export function pulling(t: Troll, age: number) {
   return { over: k, out: 6, lean: left < throws ? 0.5 * t.dir * (1 - left / throws) : 0, pull: 0, face: age < up + hold * 0.62 ? ("shade" as const) : ("look" as const) };
 }
 
+/** How high over the floor it holds the tree's root: clear of its hair, so that there is air between them and it is seen to hold it up. */
+export const HELD = 59;
 /** The tree in the troll's hands: at its foot, or over its head like a parasol. What it holds up can hurt soon: outlined in the red. */
 export function drawPulled(t: Troll, v: View) {
   const age = v.t - t.since;
   const p = pulling(t, age);
   const at = spruces(t.def)[t.x < (t.def.x0 + t.def.x1) / 2 ? 0 : 1];
   const x = Math.round(at + (t.x + t.dir * 2 - at) * p.over);
-  const y = t.def.floor - Math.round(p.out + (49 - p.out) * Math.sin((p.over * Math.PI) / 2));
+  const y = t.def.floor - Math.round(p.out + (HELD - p.out) * Math.sin((p.over * Math.PI) / 2));
   outlined(() => drawTree(x, y, p.lean, 1, true), undefined, p.over ? ENEMY.warning : ROLES.calm);
   // Earth thrown up at each heave.
   if (!view.reduced && age < SPRUCE.up + 10) plain(() => [0, 1, 2, 3, 4, 5].forEach((i) => R(at - 9 + i * 3 + ((i * 5) % 3), t.def.floor - 2 - ((age * (1 + (i % 2)) + i * 5) % 9), 1 + (i % 2), 1, i % 2 ? EARTH : FOREST.moss)));
@@ -130,7 +132,7 @@ export function drawLog(t: Troll, v: View) {
   const floor = t.def.floor;
   if (!at.down) {
     const k = age / SPRUCE.air;
-    outlined(() => drawTree(x, floor - Math.round(at.up) - Math.round(6 * (1 - k)), t.log!.dir * (0.5 + k * 1.1), 1 - 0.72 * k, true));
+    outlined(() => drawTree(x, floor - Math.round(at.up) - Math.round((HELD - TROLL.h - 3) * (1 - k)), t.log!.dir * (0.5 + k * 1.1), 1 - 0.72 * k, true));
     return;
   }
   // As far round as it has rolled: its size and the way it has gone.

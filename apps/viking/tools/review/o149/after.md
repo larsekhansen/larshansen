@@ -196,3 +196,10 @@ Each `git revert` here was tried: it goes in without a conflict and `tsc` is cle
 - All pictures, films and clocks are headless Firefox on the Raspberry Pi: no Safari, no Chrome, and WebGL not at all.
 - The 85 places, the thirteen levels' run files, the level clocks and the films are from b2ee1d71 or before it, not from f2e696e7.
 - The rest of `for-lars.md`'s addresses (older rounds') were not all opened: the first sixteen were, this round's five among them.
+
+## 15. At the review (the lead)
+
+Two mends, before the full run of the checks:
+
+- **The troll holds its tree up.** Its arms were drawn behind its face and ended where the roots began, so on film the tree grew out of its head. Now the arms go up wide of its head, a hand on each side of the roots, and the tree is ten pixels higher (`HELD`, `levels/nordmarkaFight.ts`), with air between the roots and its hair. The rules are untouched: from when the tree leaves its hands it is where it was (its picture comes down the last pixels in the air). Both ways up at 360 x 780 the whole tree is in the picture.
+- **The pigeon that crosses back in the air** went to the ends of its `range` as counted in tiles, whatever stood there. Now it asks `beat()`, as it does when it sets off: no farther than a wall or an edge lets it walk. At Langkaia nothing stands there. The careless player again, both sets of seeds: snappy ±2 0.20 and ±4 1.07, as in section 3; classic ±2 0.05, as there, and ±4 0.75 where section 3 has 0.68 (0.99 before the round). As many get through.

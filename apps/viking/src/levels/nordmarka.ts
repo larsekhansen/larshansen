@@ -293,7 +293,7 @@ function lights(v: View): Light[] {
       out.push({ rect: { x: d[0], y: 0, w: d[1] - d[0], h: G * TILE + 4 }, dark: 0 });
     }
     // The spruce over its head takes the first of the sun (order 149), and the trunk rolls in what light there is.
-    if (t.phase === "pull") out.push({ x: t.x, y: TROLL_DEF.floor - 48, rings: [[48, 0.55], [40, 0.25], [32, 0]] });
+    if (t.phase === "pull") out.push({ x: t.x, y: TROLL_DEF.floor - 54, rings: [[54, 0.55], [46, 0.25], [38, 0]] });
     const log = logAt(t, v.t);
     if (log) out.push({ x: log.x, y: TROLL_DEF.floor - 7 - log.up, rings: [[20, 0.5], [13, 0.15]] });
     // The troll's eyes are what you see of it in the dark; once stone, the rune on it shines.
@@ -999,10 +999,10 @@ function trollBody(t: Troll, v: View) {
   const sy = 31 - bend + lift;
   box(sx, sy, 1, 3, [FOREST.trunkDark, FOREST.trunk], 1);
   for (const [dx, dy, w] of [[-2, 2, 5], [-1, 4, 3], [-2, 5, 5], [-1, 7, 3], [0, 8, 1]] as const) box(sx + dx, sy + dy, w, 1, SPRUCE, 1);
-  // The spruce over its head (order 149): its arms straight up on both sides of its face, the hands together round the trunk.
+  // The spruce over its head (order 149): its long arms up, wide of its face on both sides, and in over it, a hand on each side of the roots.
   if (hands?.over)
-    for (const [foot, hand] of [[-9, -3], [13, 5]])
-      for (let k = 0, n = 6 + Math.round(17 * hands.over); k < n; k++) box(Math.round(foot + (hand - foot) * Math.max(0, (k - 8) / 15) ** 1.5), 22 + k, 4, 1, HIDE, foot < 0 ? 1 : 2);
+    for (const [foot, hand] of [[-11, -7], [13, 8]])
+      for (let k = 0, n = 6 + Math.round(30 * hands.over); k < n; k++) box(Math.round(foot + (hand - foot) * Math.max(0, (k - 18) / 17) ** 1.3), 22 + k, 4, 1, HIDE, foot < 0 ? 1 : 2);
   // The head, forward and low; its ear, nose, mouth and hair; an eye under the brow.
   part = "head";
   blob(hx, hy, 7, 6, HIDE, 2);
