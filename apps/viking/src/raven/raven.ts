@@ -28,7 +28,7 @@ export const HOPES = { from: 96, till: 186, gives: 236, end: 284 } as const;
  * Where the wrong word answers him (order 152), in the call's own steps: when it is heard, and when he is off, which is before it is over; when it is over, and
  * he stops, in the middle of the air; and how long he hangs there. `far`: a viking who is so far past by then is flown after, and not come back to.
  */
-export const FOOLED = { hears: 92, off: 99, stops: 131, hangs: 54, v: 2.3, far: 130 } as const;
+export const FOOLED = { hears: 92, off: 99, stops: 131, hangs: 54, v: 2.3, far: 130, sunk: 50 } as const;
 /** How near the viking may come, in pixels, before he goes on ahead; and how far past him he lets him get while he has something to say. */
 export const NEAR = 46;
 export const PAST = 34;
@@ -108,7 +108,7 @@ const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null }) {
   let def: Ravens | null = null;
   const him = { x: 0, y: 0, still: 0, was: 0 };
-  const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, stop: -1, slow: false, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
+  const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, stop: -1, slow: false, sunk: -1, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
   /** The step the call began, or -1; how often he has been run past with it unsaid. */
   let called = -1;
   let snubs = 0;
@@ -151,6 +151,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   /** Begun, or begun again after a lost life: he is where the viking has yet to come. */
   const place = (p: Play) => {
     called = -1;
+    Object.assign(b, { sunk: -1, slow: false });
     const i = ahead(p);
     sit(p, i);
     if (def!.perches[i].lands && him.x < b.x - 130) b.mode = "away";
@@ -264,7 +265,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   const landed = (p: Play) => {
     const at = perch(p, b.i);
-    Object.assign(b, { mode: "sit", x: at.x, y: at.y, since: t, dir: him.x < at.x ? -1 : 1 });
+    // Back from what was not his brother: his head is down for a moment, before he says so.
+    Object.assign(b, { mode: "sit", x: at.x, y: at.y, since: t, dir: him.x < at.x ? -1 : 1, sunk: b.slow ? t + FOOLED.sunk : -1, slow: false });
     begin("still");
     settle();
   };
@@ -339,6 +341,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
 
   const sitting = (p: Play) => {
+    if (t < b.sunk) return;
     const q = def!.perches[b.i];
     const due = !!q.talk && has();
     // Heard out, he bears no grudge.
@@ -476,6 +479,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       return SIT[k < 26 || (k > 74 && k < 104) ? "smallup" : blink ? "smallshut" : k < 130 ? "small" : "smalldry"];
     }
     const name = ((): Sit => {
+      if (t < b.sunk) return "sunk";
       if (called >= 0 && def!.answers) {
         const a = t - called;
         if (a >= HOPES.from) return a < HOPES.till ? "hopes" : a < HOPES.till + 22 ? "tall" : a < HOPES.gives ? "level" : "sunk";
@@ -608,7 +612,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     },
     /** The flag whose top he sits on: its tick waits for him to go. */
     get onFlag(): number | null {
-      return def && b.mode === "sit" ? def.perches[b.i].flag ?? null : null;
+      return def && (b.mode === "sit" || b.mode === "fooled" || (b.mode === "fly" && b.slow)) ? def.perches[b.i].flag ?? null : null;
     },
     /** How much higher a label over the viking's head goes, whose top is at (x, y), so that it is not on top of him. */
     lifts: (x: number, y: number) => (def && b.mode === "sit" && Math.abs(b.x - x) < 44 && Math.abs(b.y - y) < 24 ? Math.max(0, Math.round(y - b.y + 28)) : 0),
