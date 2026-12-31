@@ -59,6 +59,8 @@ export function createTalk(o: {
   let t = 0;
   let age = 0;
   let atEnd: (() => void) | undefined;
+  /** He heard some of it and went. */
+  let left = false;
   const last: Record<"raven" | "viking" | "words", Painted | null> = { raven: null, viking: null, words: null };
 
   /** What is painted of what is wanted: the cel itself, or while it is not there the face it goes to, or the last one. */
@@ -110,6 +112,10 @@ export function createTalk(o: {
     get open() {
       return open;
     },
+    /** The last time he heard some of it and went on, which is an answer: not here again. (In the first steps he had only not seen that it began.) */
+    get left() {
+      return left;
+    },
     /** `left`: the viking stands to the left of the raven, as he mostly does: then so does his face. */
     begin(at: { left: boolean; atEnd?: () => void }) {
       if (open || done) return;
@@ -117,6 +123,7 @@ export function createTalk(o: {
       turned = at.left;
       atEnd = at.atEnd;
       n = t = age = 0;
+      left = false;
       o.panel.open(turned);
       o.panel.touched();
       line();
@@ -128,7 +135,7 @@ export function createTalk(o: {
       age++;
       t++;
       const touched = o.panel.touched();
-      if (hand.held.left || hand.held.right || hand.pressed("left") || hand.pressed("right") || hand.pressed("dash") || ((hand.pressed("jump") || hand.pressed("up")) && age <= GRACE)) return shut(), "moves";
+      if (hand.held.left || hand.held.right || hand.pressed("left") || hand.pressed("right") || hand.pressed("dash") || ((hand.pressed("jump") || hand.pressed("up")) && age <= GRACE)) return (left = age > GRACE), shut(), "moves";
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
       // What turned a line does nothing else.
       hand.endStep?.();

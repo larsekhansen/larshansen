@@ -138,6 +138,8 @@ describe("how it is turned and left", () => {
         // What leaves it is still there for the game's own step; what turned it is not, though it is still held.
         expect(s.input.pressed(key)).toBe(leaves);
         expect(s.talk.open).toBe(!leaves);
+        // Gone in the first steps he had not seen that it began; later, it is an answer.
+        expect(s.talk.left).toBe(leaves && at > GRACE);
         if (leaves) (expect(s.log).not.toContain("told"), expect(s.talk.due).toBe(true));
         else expect(s.talk.at.n).toBe(key === "down" || at <= GRACE ? 0 : 1);
       }

@@ -47,6 +47,8 @@ export interface Says {
   /** Its first faces are painted. */
   readonly ready: boolean;
   readonly open: boolean;
+  /** The last time he heard some of it and went. */
+  readonly left: boolean;
   begin(at: { left: boolean; atEnd?: () => void }): void;
 }
 
@@ -68,6 +70,9 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   /** The step the call began, or -1; how often he has been run past with it unsaid. */
   let called = -1;
   let snubs = 0;
+  /** The place where he was left talking: he does not begin again there while the viking is about. */
+  let spoken = -1;
+  let spoke = false;
   let t = 0;
   let lives = 0;
 
@@ -115,7 +120,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
   const by = (p: Play) => {
-    if (o.taken?.() || him.still < STANDS || Math.abs(him.x - b.x) > BY.x || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
+    if (o.taken?.() || spoken === b.i || him.still < STANDS || Math.abs(him.x - b.x) > BY.x || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
     if (Math.abs(p.lastGround.x - him.x) > 1 || Math.abs(p.lastGround.bottom - him.y) > 1 || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
     for (const e of p.enemies) {
       if (!e.alive || e.calm || e.shy) continue;
@@ -190,8 +195,12 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (!due) leave();
       return;
     }
+    if (Math.abs(pass) > 120) spoken = -1;
     if (due) {
-      if (pass > PAST) {
+      // Left while he spoke, he has his answer, and goes ahead to where he may be heard.
+      const cut = o.says!.left && spoken !== b.i && spoke;
+      if (cut) (spoken = b.i), (spoke = false);
+      if (pass > PAST || cut) {
         snubs++;
         return go(p);
       }
@@ -211,6 +220,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   const speak = (atEnd?: () => void) => {
     o.sound(CROAK, b.x);
     b.dir = him.x < b.x ? -1 : 1;
+    spoke = true;
     o.says!.begin({ left: him.x < b.x, atEnd });
   };
 
@@ -285,6 +295,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       def = p.def.ravens ?? null;
       done.clear();
       snubs = 0;
+      spoken = -1;
+      spoke = false;
       if (!def) return;
       t = p.t;
       lives = p.lives;

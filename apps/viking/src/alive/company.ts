@@ -64,6 +64,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
         get open() {
           return !!talk?.open;
         },
+        get left() {
+          return !!talk?.left;
+        },
         begin: (at) => talk?.begin(at)
       }
     });

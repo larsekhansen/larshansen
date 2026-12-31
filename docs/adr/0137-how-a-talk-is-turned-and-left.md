@@ -13,6 +13,7 @@ The story has short talks in the levels. Lars wants them only where he stands st
 - **Opens** when he has stood still by the raven for 40 steps (two thirds of a second) on ground that does not move, with nothing on its way at him, no sign half read, and the first faces painted. A breath before a jump is shorter.
 - **Turns** at a jump, up, enter, or a touch anywhere but on the pad's left and right. What turned it does nothing else. Nothing turns by itself, and there is no hurry.
 - **Is left** with left, right or the dash. The talk closes and he goes in the same step: a test presses each key at each of the first sixty steps.
+  The raven has his answer then: he flies ahead, and begins again from the first line at the next place, not where he was left.
 - **The first fifteen steps belong to the game.** A jump then is a jump, and the talk closes as if it had not begun.
 - **The game holds its breath**: the clock, the enemies and the rides stand. No time, ghost or run file knows of it.
 - **Whoever runs past is not stopped.** The raven tries again at the first flag, the pier and the longship, a little more put out each time. At the rune he gets to say it, before the card.

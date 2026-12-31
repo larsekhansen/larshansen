@@ -29,7 +29,7 @@ const kept = (p: Play) => JSON.stringify([p.t, p.body, p.enemies, p.shots, p.run
 function company(due: boolean) {
   const heard: { n: number; x: number }[] = [];
   let hushed = 0;
-  const says = { due, ready: true, open: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
+  const says = { due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
   const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), hush: () => void hushed++, says });
   return { raven, says, heard, hushes: () => hushed };
 }
@@ -191,6 +191,24 @@ describe("he has something to say", () => {
       c.says.begun[0].atEnd!();
       expect(card).toBe(1);
     } else expect(c.says.begun[0].i).toBeGreaterThan(1); // the route waits for the raft at the pier's end, and there he has him
+  });
+  test("left while he spoke, he does not begin again there: he flies ahead, and tries at the next place; left before a word was read, he waits", () => {
+    for (const left of [true, false]) {
+      const o = by(-30);
+      for (let n = 0; n < 120 && !o.c.says.begun.length; n++) (stepPlay(o.p, STILL), o.c.raven.step(o.p));
+      expect(o.c.says.begun.length).toBe(1);
+      const from = o.c.raven.state.i;
+      Object.assign(o.c.says, { due: true, left });
+      for (let n = 0; n < 200; n++) (stepPlay(o.p, STILL), o.c.raven.step(o.p));
+      if (left) {
+        expect(o.c.says.begun.length).toBe(1);
+        expect(o.c.raven.state.i).toBe(from + 1);
+        expect(o.c.raven.state.snubs).toBe(1);
+      } else {
+        expect(o.c.says.begun.map((b) => b.i)).toEqual([from, from]);
+        expect(o.c.raven.state.snubs).toBe(0);
+      }
+    }
   });
   test("with nothing to say he does not hold the card", () => {
     expect(company(false).raven.atEnd(() => {})).toBe(false);
