@@ -176,7 +176,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     // The flag goes up under him: when it is up, he calls.
     if (q.flag === def!.call && q.flag !== undefined) {
       const up = p.raisedAt[q.flag];
-      if (up !== null && t - up >= HOIST_STEPS + 4 && t - up < 400 && b.n >= 0 && !done.has(up)) {
+      if (up !== null && t - up >= HOIST_STEPS + 4 && t - up < 400 && !done.has(up)) {
         done.add(up);
         called = t;
         return;

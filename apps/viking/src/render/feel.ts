@@ -59,7 +59,7 @@ import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { into, tidy } from "../alive/shelf";
-import { DRESSED, agesOver, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, lateWorn, overheadOf, runeUp } from "../alive/dressed";
+import { DRESSED, agesOver, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, hourOf, lateWorn, overheadOf, runeUp } from "../alive/dressed";
 import "../alive/wardrobe";
 import { LIGHTS, TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
@@ -962,6 +962,7 @@ export function createFeel(host: Host) {
   const company = createCompany({
     sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
     hush: hushed,
+    night: () => hourOf() !== "day",
     // The place's name has gone first; a sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
     taken: () => telling.named || (!!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines))
   });

@@ -5,7 +5,6 @@ import { sy } from "@larshansen/pixelkit/text";
 import type { Play } from "../game/play";
 import type { Raven } from "../raven/raven";
 import type { Talk } from "../raven/talk";
-import { hourOf } from "./dressed";
 import { cellNow } from "../render/lettering";
 
 // The raven's place in feel's file (order 150, ADR 0136): what the page asks of him, and nothing of him himself. He is a file of his own (`raven/`),
@@ -30,7 +29,7 @@ type Company = {
   atEnd(then: () => void): void;
 };
 
-export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; taken(): boolean }): Company {
+export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; taken(): boolean; /** After dark. */ night(): boolean }): Company {
   const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
   const alone = q.has("debug") && q.has("alone");
   let play: Play | null = null;
@@ -72,7 +71,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     if (play) raven.visit(play);
     if (!wants) return;
     const s = await import("../raven/stage");
-    talk = s.stageTalk(scene, { where, lang, calm: () => view.reduced, night: () => hourOf() !== "day" });
+    talk = s.stageTalk(scene, { where, lang, calm: () => view.reduced, night: o.night });
   };
   // For `?debug` and the tools: where he is and what he is at (`document.getElementById("stage").company()`, on a stepped page alone).
   const state = () => ({ raven: raven?.state ?? null, talk: talk ? { ...talk.at, open: talk.open, ready: talk.ready, due: talk.due } : null });

@@ -235,7 +235,8 @@ export function boa(x: number, ground: number, tall: number, age: number, t: num
       const q = smooth((age - 2 - u * 10) / 14);
       const a = Math.max(0, age - 6);
       const fx = 10 + a * 1.1 + (0.5 - u) * 58;
-      const fy = -long * 0.62 - 66 * smooth(a / 26) - a * 0.35 - Math.max(0, a - 60) ** 2 * 0.01 + Math.sin(u * 8 + age * 0.13) * 6 - (0.5 - u) * 10;
+      // And away, quickly: a second after the flag is up the raven calls from it, and then nothing may move (order 150).
+      const fy = -long * 0.62 - 66 * smooth(a / 26) - a * 0.35 - Math.max(0, a - 20) ** 2 * 0.07 + Math.sin(u * 8 + age * 0.13) * 6 - (0.5 - u) * 10;
       return [wx + (fx - wx) * q, wy + (fy - wy) * q, back && q < 0.3, q];
     }
     const q = smooth((age - 5 - u * 24) / 20);
@@ -264,11 +265,12 @@ export function boa(x: number, ground: number, tall: number, age: number, t: num
   if (!its) glow(x + 5, ground - tall + 1, 3, 1, "window", lit ? undefined : age < 0 ? E.hotPink : "#4a4e58");
   puffs(false);
   if (age < 0 || age > 130) return;
-  // A few feathers do not go with it.
-  for (let i = 0; i < 7; i++) {
+  // A few feathers do not go with it. (Fewer and quicker where it goes `up`: they lie before the raven listens.)
+  const [few, fall] = goes === "up" ? [5, 0.6] : [7, 0.42];
+  for (let i = 0; i < few; i++) {
     const k = age - 12 - i * 5;
     if (k < 0) continue;
-    const fy = -tall * (0.25 + 0.1 * i) + k * 0.42;
+    const fy = -tall * (0.25 + 0.1 * i) + k * fall;
     if (fy < -1) stamp(FEATHER[(Math.floor(k / 7) + i) % 3], Math.round(x + 4 + (i % 2 ? -1 : 1) * (4 + i) + Math.sin(k * 0.12 + i) * 5), Math.round(ground + fy));
   }
 }

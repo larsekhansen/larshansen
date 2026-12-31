@@ -31,4 +31,4 @@ Vikingfjorden already has a crow that hurts.
 
 - **He flies beside the viking.** Then he moves all the time at the edge of the eye, and is in the picture at every jump.
 - **He points the way.** The levels go to the right; nobody has got lost. He would be a guide with feathers.
-- **Loki's boa waits with coming off the first flag's lamp until the silence is over.** It turned out not to be needed: it is gone before he calls.
+- **Loki's boa waits on the first flag's lamp until the silence is over.** Then whoever runs on never sees the flag take it off. It goes quicker instead, and is out of the picture before the raven listens.
