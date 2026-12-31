@@ -104,6 +104,25 @@ const LEANED: Piece = [[
   "......c..c........",
   "......cc.cc......."
 ], -1, 6];
+/** A wing up out of the water, and down in it (order 152). */
+const WINGUP: Piece = [[
+  "k..k..k....",
+  "kk.kk.kk...",
+  ".kkkskkkk..",
+  "..kkSsskk..",
+  "...kkSsssk.",
+  "....kkSssk.",
+  ".....kkssk."
+], 0, 3];
+const WINGIN: Piece = [[
+  "...kkSssk..",
+  "..kkSssskk.",
+  ".kkSssskk..",
+  "kkkssskkk..",
+  "kk.kkkk....",
+  "k..kk......"
+], -2, 9];
+
 /** As small as he can be made: in a chair that is too large, with nobody to look at him. */
 const SMALL: Piece = [[
   "....kkSskkk.......",
@@ -324,6 +343,12 @@ export const SIT = {
   smalldry: make("small, his lid half down", SMALL, head("dry", 6, 5)),
   smallshut: make("small, his eyes shut", SMALL, head("shut", 6, 5)),
   smallup: make("small, looking up", SMALL, head("level", 6, 4)),
+  /** Order 152: he bathes. His face in it; a wing up, a wing in; and he has been seen, wet through. */
+  dips: make("his face in the water", FLAT, head("sunk", 8, 7)),
+  splash: make("bathing, a wing up", FLAT, head("shut", 8, 6), WINGUP),
+  splash2: make("bathing, a wing in the water", FLAT, head("shut", 8, 7), WINGIN),
+  wet: make("wet through, looking at us", HUFFED, head("front", 4, 0)),
+  talldry: make("drawn up, his lid half down", TALL, head("dry", 7, -2)),
   /** Flat, for something over him. */
   flat: make("flat on his perch", FLAT, head("level", 8, 7)),
   flatup: make("flat on his perch, one eye up", FLAT, head("up", 8, 5))

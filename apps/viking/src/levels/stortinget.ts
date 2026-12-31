@@ -16,13 +16,13 @@ import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
 import { FOE_INK, RAT, SHADES, drawFoe, foeFrame, foeLooks, mark, seeing, type Looks } from "../alive/foes";
 import { part, type Poses, type Upper } from "../alive/notice";
-import { frame } from "../alive/frames";
+import { frame, stamp as stampAt } from "../alive/frames";
 import { plain } from "../render/sprite";
 import { mapBuilder } from "./build";
 // What he may play with on the way (order 134): registers itself.
 import { passengers } from "./stortingetChimes";
 import { hisStortinget } from "./stortingetHis";
-import type { LevelDef, View } from "./types";
+import type { LevelDef, Ravens, View } from "./types";
 import { spedX } from "../alive/depth";
 import { EDGE, edgesAt, tile as textured, type Grain } from "../alive/ground";
 
@@ -697,6 +697,83 @@ function board(c: number, y: number, until: number, line: number, t: number) {
   light(x + 2, y + 2, 4 * TILE - 4, 14, "soft");
 }
 
+// --- The loudspeakers (order 152) ---------------------------------------------------------------------------------------------------------
+// Two grey horns back to back on a bracket: on the first platform and over the track after it, and wherever the raven can say what he thinks of it. Nobody has heard them say anything, till somebody calls a name
+// on the platform and what is in them answers. The word is his, as his name is on the board over it: in his colours, with his heart for a point.
+const SPEAKERS = [{ x: 1446, y: 195, from: 190 }, { x: 1644, y: 178, from: 160 }, { x: 1836, y: 178, from: 160 }, { x: 2262, y: 195, from: 190 }, { x: 2542, y: 178, from: 162 }, { x: 2760, y: 178, from: 162 }, { x: 3866, y: 178, from: 162 }, { x: 4286, y: 178, from: 162 }] as const;
+const HORNS = frame("two loudspeakers", { s: METRO.steelDark, S: METRO.steel, l: METRO.trainShade, d: METRO.concreteDark, k: METRO.vault }, [
+  [
+    "Sl...........lS",
+    "SkSs...d...sSkS",
+    "SkkSss.d.ssSkkS",
+    "SkkkSssdssSkkkS",
+    "SkkkssdddssskkS",
+    "SkkSss.d.ssSkkS",
+    "Ssss...d...sssS",
+    "ss...........ss"
+  ]
+]);
+/** «Æpir!», as his letters are: runs of light, x, y, how long, and which of its two syllables. */
+export const WRONG = "Æpir!";
+const LETTER: Record<string, readonly string[]> = {
+  Æ: ["..#######", ".###.##..", ".##..##..", "##...####", "########.", "##...##..", "##...####"],
+  p: [".....", ".....", "####.", "##.##", "##.##", "####.", "##...", "##..."],
+  i: ["#.#", "###", ".#.", "...", ".##", ".##", ".##"],
+  r: ["....", "....", "#.##", "###.", "##..", "##..", "##.."],
+  "!": ["##", "##", "##", "##", "..", "##", "##"]
+};
+const ANSWER: { x: number; y: number; n: number; part: number }[] = [];
+let answerW = 0;
+for (const [k, ch] of [...WRONG].entries()) {
+  LETTER[ch].forEach((row, y) => {
+    for (let i = 0; i < row.length; i++) if (row[i] === "#") {
+      let n = 1;
+      while (row[i + n] === "#") n++;
+      ANSWER.push({ x: answerW + i, y, n, part: k ? 1 : 0 });
+      i += n;
+    }
+  });
+  answerW += LETTER[ch][0].length + 1;
+}
+/** When it was last heard. */
+const heard = { at: -1e9 };
+/** Its sound has the shape of a voice in a bad loudspeaker: a click, a long low first syllable that slides, a short high second, and the horn's own ring after it. */
+const wrong: NonNullable<NonNullable<Ravens["wrong"]>["hears"]> = (t, him, held) => {
+  // While they talk the level's clock stands, and the word with it, whole and still.
+  heard.at = held ? t - 41 : t;
+  // The nearest whose word can be read in the picture: that is the one the raven turns to.
+  const read = SPEAKERS.filter((s) => seen(s.x - 13 - answerW, s.x - 13 - answerW) && seen(s.x, s.x));
+  const near = (read.length ? read : SPEAKERS).reduce((a, b) => (Math.abs(b.x - him) < Math.abs(a.x - him) ? b : a));
+  return {
+    x: near.x,
+    parts: [
+      ["n", 2600, 1800, 0.03, 0.05],
+      ["t", "square", 196, 174, 0.27, 0.045, 0.04], ["t", "sawtooth", 590, 505, 0.25, 0.026, 0.05], ["n", 1500, 1150, 0.25, 0.022, 0.05],
+      ["n", 3200, 900, 0.03, 0.05, 0.34],
+      ["t", "square", 262, 330, 0.24, 0.045, 0.37], ["t", "sawtooth", 1050, 1290, 0.22, 0.02, 0.38], ["n", 2300, 2700, 0.22, 0.018, 0.38],
+      ["t", "sine", 1980, 1930, 0.4, 0.008, 0.62]
+    ]
+  };
+};
+/** The word by each of them that is in the picture: it comes a syllable at a time, as it is heard, shakes a little as the horn does, and goes out as his lamps do. */
+function speakers(t: number) {
+  const age = t - heard.at;
+  for (const s of SPEAKERS) {
+    if (!seen(s.x - 60, s.x + 12)) continue;
+    R(s.x, s.from, 1, s.y - s.from, METRO.steelDark);
+    stampAt(HORNS, s.x - 7, s.y - 1);
+    if (age < 0 || age > 78 || (age > 66 && age % 6 > 2 && !view.reduced)) continue;
+    const jar = view.reduced || age > 40 ? 0 : (Math.floor(age / 3) % 2);
+    const [x, y] = [s.x - 13 - answerW, s.y - 2 - jar];
+    const now = ANSWER.filter((c) => age >= (c.part ? 21 : 2));
+    for (const c of now) (R(x + c.x - 1, y + c.y, c.n + 2, 1, ENEMY.plumDark), R(x + c.x, y + c.y - 1, c.n, 3, ENEMY.plumDark));
+    for (const c of now) R(x + c.x, y + c.y, c.n, 1, c.y < 3 ? ENEMY.pale : ENEMY.hotPink);
+    // From the horn's mouth.
+    for (let k = 0; k < 3; k++) if (age > 2 + k * 5 && age < 44) R(s.x - 10, y + 1 + k * 3, 2, 1, ENEMY.hotPink);
+    light(x, y, answerW, 8, "soft");
+  }
+}
+
 /** A tunnel's wall: blasted rock in courses, a cable tray, a small lamp every few metres. */
 function tunnelWall(c0: number, c1: number) {
   if (!seen(c0 * TILE - 4, (c1 + 1) * TILE + 32)) return;
@@ -754,6 +831,7 @@ function cavern() {
   for (let k = 0; k < 9; k++) R(DIP + 44 + k * 4, P * TILE - 52, 3, 4, METRO.led);
 }
 
+const MAST = { x: 4364, y: U * TILE - 42 };
 /** The gate past the end of platform 3, the cable drums under the service walkway, and the signal cabinet with its lamps, under the rune. */
 function pastTheEnd(v: View) {
   if (!seen(237 * TILE - 8, 270 * TILE + 8)) return;
@@ -772,6 +850,13 @@ function pastTheEnd(v: View) {
   const on = view.reduced || Math.floor(v.t / 30) % 2 === 0;
   R(269 * TILE + 6, (U - 3) * TILE + 6, 3, 3, on ? PLANT_GREEN : METRO.board);
   R(269 * TILE + 12, (U - 3) * TILE + 6, 3, 3, on ? METRO.board : TRAIN_STRIPE);
+  // A signal by the rune (order 152), its hood broad enough for a bird.
+  R(MAST.x + 1, MAST.y + 12, 3, g - MAST.y - 12, METRO.steelDark);
+  R(MAST.x + 1, MAST.y + 12, 1, g - MAST.y - 12, METRO.steel);
+  R(MAST.x - 2, MAST.y, 9, 13, METRO.board);
+  R(MAST.x - 3, MAST.y, 11, 1, METRO.steel);
+  R(MAST.x + 1, MAST.y + 3, 3, 3, on ? METRO.board : TRAIN_STRIPE);
+  R(MAST.x + 1, MAST.y + 8, 3, 3, on ? PLANT_GREEN : METRO.board);
   // The siding's end: a buffer stop, red and white.
   R(263 * TILE - 6, P * TILE - 12, 6, 12, TRAIN_STRIPE);
   R(263 * TILE - 6, P * TILE - 8, 6, 2, WHITE);
@@ -1587,6 +1672,13 @@ export const STORTINGET: LevelDef = {
   underground: true,
   falls: FALLS,
   flourish: 120,
+  // The raven's places (order 152): on the ticket machine, on the flags of the platforms, on a departure board, on the sign over the depot's slot; and last on a signal by the rune.
+  // He calls from the first flag, and the loudspeakers answer.
+  ravens: {
+    perches: [{ x: 150, y: H * TILE - 26 }, { flag: 0, talk: true }, { flag: 1, talk: true }, { x: 2680, y: 12 * TILE, talk: true, reach: 60 }, { x: DIP + 48, y: P * TILE - 56 }, { flag: 3, talk: true }, { x: MAST.x + 2, y: MAST.y }],
+    call: 0,
+    wrong: { x: SPEAKERS[0].x - 4, y: SPEAKERS[0].y + 16, hears: wrong }
+  },
   floor: (x) => {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
     return Math.min(ROWS * TILE, (floorRow(c) + 2) * TILE + 8);
@@ -1594,6 +1686,7 @@ export const STORTINGET: LevelDef = {
   signs: [
     {
       label: { nb: "Stortinget", en: "Stortinget" },
+      quiet: true,
       lines: { nb: ["Alle linjene i byen går gjennom denne stasjonen.", "Rulletrappene går ned. Én av dem går opp."], en: ["Every line in the city runs through this station.", "The escalators go down. One of them goes up."] }
     },
     {
@@ -1642,6 +1735,7 @@ export const STORTINGET: LevelDef = {
       escalator(ESC2, BELT.up, v.t);
     },
     front(v) {
+      speakers(v.t);
       board(74, 14 * TILE + 5, nextLocal(0, v.t), 1, v.t);
       board(167, 12 * TILE, nextLocal(1, v.t), 1, v.t);
       // The walkway's belt, moving against him.

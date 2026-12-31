@@ -15,7 +15,7 @@ import { KIND, sizeOf, type Enemy } from "../game/enemies";
 // reads what a thing is doing. The looks drawn as frames (`foes.ts`) have frames of their own and draw with no bob.
 
 /** The clock the frames run on: the level's, set by the page before it draws what moves. */
-export const clock = { t: 0 };
+export const clock = { t: 0, /** The steps a talk has held the game (order 152): a fire burns through them. */ held: 0 };
 /**
  * Order 99's bosses (ADR 0081, `alive/blow.ts`): on, each boss's own hit reaction and end, its burst in its own colour and a stomp's
  * shake on a blow; `?debug&blow=0` off, as order 98 left them, to compare. Here, not in `blow.ts`, so feel's file reads it without a cycle.

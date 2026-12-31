@@ -38,6 +38,35 @@ function quiet() {
   return { feel, heard };
 }
 
+test("a count that changed in one level is its own size in the next (order 152): the page's steps begin again with every scene", async () => {
+  const el = () => ({ style: { transform: "", filter: "", color: "" } }) as unknown as HTMLElement;
+  const [lives, coins] = [el(), el()];
+  const feel = createFeel({ sfx: { voice: () => {} }, hearts: [], lives, coins });
+  const p = newPlay(await loadLevel("langkaia"));
+  feel.reset(p);
+  p.skilling[0].box.x = p.body.x;
+  p.skilling[0].box.y = p.body.y;
+  p.hearts = 1;
+  let steps = 4000;
+  const step = (q: Play) => {
+    feel.before(q, steps);
+    feel.react(q, stepPlay(q, IDLE));
+    feel.step(q, steps);
+    // (As on the map: what a level draws ahead of itself there needs a page.)
+    feel.hud(q, true);
+    steps++;
+  };
+  step(p);
+  expect(coins.style.transform).toMatch(/^scale\(1\.[1-4]/);
+  p.body.y = 9000;
+  for (let k = 0; k < 4 && !lives.style.transform; k++) step(p);
+  expect(lives.style.transform).toMatch(/^scale\(1\.[1-4]/);
+  const q = newPlay(await loadLevel("akershus"));
+  feel.reset(q);
+  steps = 0;
+  for (let k = 0; k < 40; k++) (step(q), expect([lives.style.transform, coins.style.transform]).toEqual(["", ""]));
+});
+
 /** What the rules hold, to compare two plays step by step. */
 const state = (p: Play) => JSON.stringify([p.t, p.body, p.hearts, p.lives, p.enemies.map((e) => [e.x, e.y, e.alive]), p.shots, p.skilling.map((s) => s.at), p.raisedAt, p.run]);
 

@@ -1,5 +1,22 @@
 # For Lars, when you are back
 
+## The fire (152, #503)
+
+On the phone, upright, with sound. He is in Holmenkollen, Akerselva,
+Nordmarka and Stortinget now. Best is to play Nordmarka as you would
+play it, and stop where you feel like stopping.
+*Does «Jeg bar ham.» hit?*
+Each place by itself, as if you had never been here (saves nothing):
+The fire in the forest (go right to it, and stand still):
+https://larshansen.dev/viking/?debug&new&level=nordmarka&x=2990
+The station (go right to the flag, and stand still):
+https://larshansen.dev/viking/?debug&new&level=stortinget&x=1320&y=274
+On top of the jump (look at the snow, then go down):
+https://larshansen.dev/viking/?debug&new&level=holmenkollen&x=3340&y=242
+The last pool of the river (go right to the flag, look at the
+water, and go on over the rafts):
+https://larshansen.dev/viking/?debug&new&level=akerselva&x=3428&y=434
+
 ## What he finds on the way (151, #503)
 
 On the phone, upright, with sound. Best is to play Akershus,

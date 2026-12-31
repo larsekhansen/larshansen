@@ -25,10 +25,22 @@ export interface Panel {
   show(raven: Painted | null, viking: Painted | null, words: Painted | null): void;
   /** A small mark at the foot of the balloon: there is more. */
   more(): void;
-  close(): void;
+  /** Where they sit by a fire: it burns lower (0), higher (1), or as it mostly does. */
+  burn?(as: 0 | 1 | null): void;
+  close(slowly?: boolean): void;
   /** A touch on it since the last asking. */
   touched(): boolean;
 }
+/** How a talk ends that is let be quiet after its last line (order 152): the steps that line has at the least, also for whoever turns it sooner; and then the steps with nothing said. */
+export interface Rests {
+  least: number;
+  quiet: number;
+}
+/** A small fire's light: mostly as it is, now and then lower or higher for a moment, never in a beat. */
+export const burning = (t: number): 0 | 1 | null => {
+  const v = Math.sin(t * 0.13) + 0.8 * Math.sin(t * 0.29 + 1.3) + 0.6 * Math.sin(t * 0.067 + 0.5);
+  return v > 1 ? 1 : v < -1 ? 0 : null;
+};
 export interface Hand {
   held: { left: boolean; right: boolean };
   pressed(a: Action): boolean;
@@ -43,6 +55,10 @@ export function createTalk(o: {
   acts: readonly Acted[];
   /** The line that is wanted first: the second where the first is his call. Until its faces are painted he does not begin. */
   first?: number;
+  /** It is let be quiet after its last line. */
+  rests?: Rests;
+  /** They sit by a fire. */
+  fire?: boolean;
   lang: () => Lang;
   calm: () => boolean;
   panel: Panel;
@@ -61,6 +77,9 @@ export function createTalk(o: {
   let t = 0;
   let age = 0;
   let atEnd: (() => void) | undefined;
+  /** The step of the last line at which its words go; -1 while nobody has turned it. */
+  let goes = -1;
+  let heard: (() => void) | undefined;
   /** He heard some of it and went. */
   let left = false;
   const last: Record<"raven" | "viking" | "words", Painted | null> = { raven: null, viking: null, words: null };
@@ -72,7 +91,7 @@ export function createTalk(o: {
     return got ?? last[who];
   };
   const lay = () => {
-    const now = { raven: cel("raven"), viking: cel("viking"), words: words.get(`${n}/${turned}`) ?? null };
+    const now = { raven: cel("raven"), viking: cel("viking"), words: goes >= 0 && t >= goes ? null : words.get(`${n}/${turned}`) ?? null };
     if (now.raven === last.raven && now.viking === last.viking && now.words === last.words) return;
     Object.assign(last, now);
     o.panel.show(now.raven, now.viking, now.words);
@@ -82,10 +101,10 @@ export function createTalk(o: {
     o.say(`${WHO[who][o.lang()]}: ${said[o.lang()]}`);
     lay();
   };
-  const shut = () => {
+  const shut = (slowly = false) => {
     open = false;
     last.raven = last.viking = last.words = null;
-    o.panel.close();
+    o.panel.close(slowly);
     const run = atEnd;
     atEnd = undefined;
     run?.();
@@ -119,14 +138,16 @@ export function createTalk(o: {
       return left;
     },
     /** `left`: the viking stands to the left of the raven, as he mostly does: then so does his face. `from`: the line it begins with. */
-    begin(at: { left: boolean; from?: number; atEnd?: () => void }) {
+    begin(at: { left: boolean; from?: number; atEnd?: () => void; /** A line has been turned to the next. */ turns?: () => void }) {
       if (open || done) return;
       open = true;
       turned = at.left;
       atEnd = at.atEnd;
+      heard = at.turns;
       n = at.from ?? 0;
       t = age = 0;
       left = false;
+      goes = -1;
       o.panel.open(turned);
       o.panel.touched();
       line();
@@ -137,6 +158,7 @@ export function createTalk(o: {
       hand.pollPad?.();
       age++;
       t++;
+      if (o.fire && !o.calm()) o.panel.burn?.(burning(age));
       const touched = o.panel.touched();
       if (hand.held.left || hand.held.right || hand.pressed("left") || hand.pressed("right") || hand.pressed("dash") || ((hand.pressed("jump") || hand.pressed("up")) && age <= GRACE)) return (left = age > GRACE), shut(), "moves";
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
@@ -144,19 +166,27 @@ export function createTalk(o: {
       hand.endStep?.();
       if (turns && age > GRACE) {
         if (n === o.lines.length - 1) {
-          done = true;
-          o.told();
+          // It is let be quiet; and whoever does not want that has only to press once more, or to go.
+          const waits = !!o.rests && goes < 0;
+          if (!done) (done = true), o.told();
+          if (waits) return (goes = Math.max(t, o.rests!.least)), lay(), "holds";
           shut();
           return "over";
         }
         n++;
         t = 0;
         line();
+        heard?.();
       } else {
+        if (goes >= 0 && t >= goes + o.rests!.quiet) return shut(true), "over";
         lay();
-        if (t === WAITS) o.panel.more();
+        if (t === WAITS && goes < 0) o.panel.more();
       }
       return "holds";
+    },
+    /** The last line stands, or has stood, and it is to be quiet round it. */
+    get rests() {
+      return open && !!o.rests && n === o.lines.length - 1;
     },
     /** Out of the picture at once, unsaid (another level, a restart). */
     drop() {

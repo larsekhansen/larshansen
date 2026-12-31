@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
 import { LANGKAIA, SLOTTET, celAt, celsOf } from "./acts";
-import { RAVEN, VIKING, lookOf } from "./cast";
+import { RAVEN, VIKING, lookOf, paintWords } from "./cast";
 import { paintTalk, type Painted } from "./painter";
 import { SCENES } from "./scenes";
 import { setFor } from "./set";
@@ -46,7 +46,7 @@ function stood(over: { calm?: boolean } = {}) {
 describe("the words", () => {
   test("are the script's, to the letter, in both languages, and nobody else's", () => {
     const script = JSON.parse(readFileSync(join(import.meta.dir, "../../../../docs/games/story/script.json"), "utf8")) as { id: string; say: [string, string, string][] }[];
-    for (const [id, { lines }] of Object.entries(SCENES)) expect(lines.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === id)!.say.filter(([who]) => who).map(([who, nb, en]) => [who as "raven", nb, en]));
+    for (const [id, { lines, after }] of Object.entries(SCENES)) expect(lines.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === id)!.say.filter(([who]) => who).slice(after ?? 0).map(([who, nb, en]) => [who as "raven", nb, en]));
   });
   test("each scene there is a name for has its lines and its faces, and no other; the first line of one that begins with his call is the call", () => {
     expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).sort());
@@ -74,6 +74,22 @@ describe("the faces", () => {
       for (const [step, look] of act.viking) (expect(VIKING).toHaveProperty(look), expect(step).toBeLessThan(act.round));
       expect(act.raven[0][0] + act.viking[0][0]).toBe(0);
     });
+  });
+  test("while a loudspeaker says something nobody else has his mouth open (order 152), and its balloon is another's than theirs", () => {
+    const set = setFor({ w: 360, h: 780, dpr: 3, ground: 468, bar: 60, cell: 6 });
+    let n = 0;
+    for (const { acts, lines } of Object.values(SCENES)) acts.forEach((act, k) => {
+      if (act.who !== "speaker") return;
+      n++;
+      for (const [, look] of act.raven) expect((RAVEN[look as keyof typeof RAVEN] as { face: { gape?: number } }).face.gape ?? 0, look).toBeLessThan(0.06);
+      const blare = paintWords(set, "speaker", lines[k].said.nb, true);
+      const [theirs, colours] = [paintWords(set, "raven", lines[k].said.nb, true), (b: typeof blare) => new Set(b.plate.px).size];
+      expect([...new Set(blare.plate.px)].some((c) => ![...new Set(theirs.plate.px)].includes(c))).toBe(true);
+      expect(colours(blare)).toBeGreaterThan(2);
+      // It points up, out of the picture of the two, and never into a face.
+      expect(blare.y + blare.plate.h).toBeLessThan(Math.min(set.raven.y, set.viking.y));
+    });
+    expect(n).toBe(1);
   });
   test("they are alive: both faces change within every line, and blink while it stands", () => {
     for (const act of EVERY)
@@ -205,6 +221,74 @@ describe("how it is turned and left", () => {
     expect(talk.ready).toBe(true);
     talk.begin({ left: true });
     for (let i = 0; i < 400; i++) (talk.step(input), expect(last.every(Boolean)).toBe(true));
+  });
+});
+
+describe("by the fire (order 152)", () => {
+  const { lines, acts, rests } = SCENES.nordmarka;
+  const sat = () => {
+    const input = createInput();
+    const log: string[] = [];
+    let shown: (Painted | null)[] = [];
+    let burns = 0;
+    const talk = createTalk({ lines, acts, rests, fire: true, lang: () => "nb", calm: () => false, say: () => {}, told: () => void log.push("told"), panel: { open() {}, show: (...a) => void (shown = a), more: () => void log.push("more"), close: (slowly) => void log.push(slowly ? "fades" : "close"), touched: () => false, burn: () => void burns++ } });
+    acts.forEach((act, n) => {
+      talk.take(painted("words", { n, turned: true }));
+      for (const { who, cel } of celsOf(act, false)) talk.take(painted("cel", { who, cel }));
+      talk.take(painted("line", { n }));
+    });
+    const press = () => (input.hold("jump", true), input.hold("jump", false), talk.step(input));
+    const run = (n: number) => { let [g, k] = ["holds" as ReturnType<typeof talk.step>, 0]; while (k < n && g === "holds") (g = talk.step(input)), k++; return { g, k }; };
+    talk.begin({ left: true });
+    run(GRACE + 1);
+    for (let i = 0; i < lines.length - 1; i++) (press(), run(20));
+    expect(talk.at.n).toBe(lines.length - 1);
+    return { talk, input, log, press, run, words: () => shown[2], faces: () => shown.slice(0, 2), burns: () => burns };
+  };
+  test("he looks at nobody while «Jeg bar ham.» stands, and nobody has the last look: they come to rest on the fire, both of them", () => {
+    const last = acts.at(-1)!;
+    for (const [, look] of last.raven) expect(RAVEN[look as "bore"].face.look[1]).toBeGreaterThan(0.4);
+    expect(VIKING[last.viking.at(-1)![1] as "there"].look[1]).toBeGreaterThan(0.4);
+    // And in the five before it he does look at him.
+    for (const act of acts.slice(0, -1)) expect(act.raven.some(([, look]) => RAVEN[look as "bore"].face.look[0] >= 0.6 && Math.abs(RAVEN[look as "bore"].face.look[1]) < 0.2)).toBe(true);
+  });
+  test("«Akershus festning» stands till it is turned, as every line; the last one is let be quiet: its words go, they sit there, and then it fades", () => {
+    const s = sat();
+    expect(s.run(4000).g).toBe("holds");
+    expect(s.press()).toBe("holds");
+    expect(s.log).toEqual(["more", "told"]);
+    expect(s.words()).toBeNull();
+    expect(s.faces().every(Boolean)).toBe(true);
+    const { g, k } = s.run(4000);
+    expect([g, k]).toEqual(["over", rests!.quiet]);
+    expect(s.log.at(-1)).toBe("fades");
+    expect(s.burns()).toBeGreaterThan(100);
+  });
+  test("turned sooner than it is read, it stands its time; pressed once more, or with a step to the side, it is over at once", () => {
+    const early = sat();
+    early.press();
+    expect(early.words()).not.toBeNull();
+    expect(early.run(4000)).toEqual({ g: "over", k: rests!.least + rests!.quiet - 21 });
+    const twice = sat();
+    twice.press();
+    twice.run(3);
+    expect(twice.press()).toBe("over");
+    const goes = sat();
+    goes.press();
+    goes.input.hold("right", true);
+    expect(goes.talk.step(goes.input)).toBe("moves");
+    for (const s of [early, twice, goes]) (expect(s.log.filter((l) => l === "told").length).toBe(1), expect(s.talk.due).toBe(false));
+  });
+  test("both faces are painted by the fire, with what is another colour when it burns lower and higher; less than a third of them", () => {
+    const set = setFor({ w: 360, h: 780, dpr: 3, ground: 468, bar: 60, cell: 6 });
+    let n = 0;
+    for (const p of paintTalk({ ...jobOf(lines, acts, "nb", set, false, true, "fire"), acts: acts.slice(0, 1) })) {
+      if (p.kind !== "cel") continue;
+      n++;
+      expect(p.burns!.length).toBe(2);
+      for (const b of p.burns!) (expect(b.length / 2).toBeGreaterThan(200), expect(b.length / 2).toBeLessThan((p.w * p.h) / 3));
+    }
+    expect(n).toBeGreaterThan(3);
   });
 });
 

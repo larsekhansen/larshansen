@@ -311,6 +311,8 @@ Red team: uphold (3 to 3). One clear path, safe first meetings, frequent flags. 
 
 ## S3 Challenge, difficulty & failure: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 31 December 2026 (the lead, after order 152, PR #520): 3.5.** Every level is asked whether one gets out of every hole in it (ADR 0142), and the well at Akershus was mended (`apps/viking/tools/review/o152/after.md`). How hard the levels are has not changed.
+
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** Help and close checkpoints; no intended curve is written down, and line 2 costs the scripted player fewer hearts than line 1 (0.36 against 0.62 a run two steps off), against Lars's wish (#448).
 
 **Moved after order 106 (the lead, 20 December 2026): 3 to 3.5.** Since order 106 (ADR 0088, amending 0008 and 0017 by an option only): help a player chooses on the line map ("Help: off / on", off unless pressed, kept on the phone), and offered on the Game over card the moment a level would start over: five hearts, and a Game over away from a boss goes on from the last flag or bench with three lives, the clock and what he found kept, as ADR 0017 does at a boss. Helped times are kept apart and marked. With help off nothing changes (51 run files and the maze's ghosts byte-identical; the sloppy players' clears the same). The sloppy players with help: Nordmarka 109 to 119 clears of 120 (its 11 Game overs ended runs; with help 5 went on), lives lost a run 0.08 to 0.01, hearts lost and clean clears unchanged: no level made trivial. S3.4-1 (assists) and S3.3-2 (a Game over's cost bounded) move from absent to partly. Not 4: the measured curve still does not rise and none is intended (G30), only two kinds of help (no slower game, no skip), and no person has played with it or set a difficulty number (G32).
@@ -463,6 +465,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 31 December 2026 (the lead, after order 152, PR #520): 3.5.** He is in the first eight levels now, and the brother has become somebody. Both newcomers told the two of them back rightly, and both stopped at «Jeg bar ham.» (`apps/viking/tools/review/o152/after.md`). They are machines that read a screen, nine levels have nothing yet, and Lars has not met him: so the score stands, and is the first to be looked at when he has.
+
 **Held on 31 December 2026 (the lead, after order 151, PR #518): 3.5.** The story goes on for three levels more, found and not told: he wants something, tries, and does not get it. Both newcomers could say what has become of the brother; neither saw that anything on the way had to do with him (`apps/viking/tools/review/o151/after.md`). Four levels of seventeen, and Lars has not met him: so the score stands.
 
 **Held on 31 December 2026 (the lead, after order 150, PR #516): 3.5.** There is somebody to follow, and something to do for him. Two of two newcomers with the raven said what the game is about, and none of two without him (`apps/viking/tools/review/o150/after.md`). It is one level of seventeen and six lines, the brother is only spoken of, and Lars has not met him: so the score stands, and 4 is near once line 1 is told.
@@ -535,6 +539,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 31 December 2026 (the lead, after order 152, PR #520): 3.** Both newcomers called the lines by the fire the best writing in the game, and laughed on the way to the last one (`apps/viking/tools/review/o152/after.md`). The score moves when Lars or a player has said so.
 
 **Held on 31 December 2026 (the lead, after order 151, PR #518): 3.** «Samme vind. Finere ord.», and a poster that says who has paid: both newcomers laughed at both (`apps/viking/tools/review/o151/after.md`). They are machines; the score moves when Lars or a player has said so.
 
@@ -839,6 +845,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 31 December 2026 (the lead, after order 152, PR #520): 3.5.** Words are up between a fifth and a half less in the four levels (`apps/viking/tools/review/o152/after.md`), and a count no longer fills the screen at the start of a level. Nine levels are as they were.
 
 **Held on 31 December 2026 (the lead, after order 151, PR #518): 3.5.** About half the words are gone from Akershus and Rådhuset and a quarter from Slottet, the talk counted in (`apps/viking/tools/review/o151/after.md`). Thirteen levels are as they were.
 

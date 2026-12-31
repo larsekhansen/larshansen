@@ -12,7 +12,7 @@ import type { LevelDef } from "../levels/types";
 import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
-import { ANSWERS, BY, CALL, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
+import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
 
@@ -20,7 +20,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet"] as const;
+const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva"] as const;
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -37,17 +37,17 @@ function company(due: boolean, calls = false, loki: (() => Loki | null) | undefi
   const heard: { n: number; x: number }[] = [];
   let hushed = 0;
   const says = {
-    calls, due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
+    calls, due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void; turns?: () => void }[], begin(at: { left: boolean; atEnd?: () => void; turns?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd, turns: at.turns }); this.due = false; } };
   const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), hush: () => void hushed++, says, loki });
   return { raven, says, heard, hushes: () => hushed };
 }
 /** The level by its route, with what is asked of him each step. */
 function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => void, id = "langkaia") {
-  const p = newPlay(defs.get(id)!, { feel: SNAPPY });
+  const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true });
   const c = company(due, id === "slottet");
   c.raven.visit(p);
   const go = pilot(id);
-  for (let n = 0; n < 6000 && p.runeAt === null && p.run.state !== "over"; n++) {
+  for (let n = 0; n < 12000 && p.runeAt === null && p.run.state !== "over"; n++) {
     stepPlay(p, go(p) ?? STILL);
     c.raven.step(p);
     each(p, c);
@@ -56,7 +56,7 @@ function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => v
 }
 
 describe("his places", () => {
-  test("the four levels that have him, and no other", async () => {
+  test("the levels that have him, and no other", async () => {
     const has: string[] = [];
     for (const st of BUILT) if ((await loadLevel(st.id)).ravens) has.push(st.id);
     expect(has.sort()).toEqual([...HAUNTS].sort());
@@ -69,8 +69,9 @@ describe("his places", () => {
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     // He calls from the first flag; at Rådhuset from the one under the towers, where something answers.
-    expect(def.ravens!.call).toBe(id === "radhuset" ? 3 : 0);
-    expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
+    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody.
+    expect(def.ravens!.call).toBe(id === "holmenkollen" ? undefined : id === "radhuset" ? 3 : 0);
+    if (def.ravens!.call !== undefined) expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
     // Never on a flag an enemy crow flies at.
     for (const q of def.ravens!.perches) if (q.flag !== undefined) for (const e of p.enemies) if (e.def.look === "crow") expect(Math.abs(e.home - p.flags[q.flag].x)).toBeGreaterThan(80);
   });
@@ -109,7 +110,7 @@ describe("he comes along", () => {
       const s = raven.state;
       if (s.mode === "sit") seen.add(s.i);
       const back = p.body.x + PLAYER.w / 2 - s.x;
-      behind = s.mode === "sit" && back > 8 && def.ravens!.perches[s.i].flag !== def.ravens!.call && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
+      behind = s.mode === "sit" && back > 8 && def.ravens!.perches[s.i].flag !== def.ravens!.call && !def.ravens!.perches[s.i].bathes && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
       if (behind > most) (most = behind), (where = `place ${s.i} at step ${p.t}, ${Math.round(back)} px, ${s.act}`);
     }, id);
     expect(p.runeAt).not.toBeNull();
@@ -509,6 +510,130 @@ describe("what he finds (order 151)", () => {
         expect([def.id, x, lanes.length]).toEqual([def.id, x, 0]);
       }
     }
+  });
+
+  test("Nordmarka: by the fire he looks into it, and at the viking only while he has something to say; he is not the first to go, and it is not said at the rune", () => {
+    const def = defs.get("nordmarka")!;
+    const i = def.ravens!.perches.findIndex((q) => q.stays);
+    const q = def.ravens!.perches[i] as { x: number; y: number; stays: 1 };
+    for (const dx of [-34, 11, 30]) {
+      const { p, c, run } = at("nordmarka", q.x + dx, 288, true);
+      expect(c.raven.state).toMatchObject({ i, act: "gaze" });
+      const acts = new Set<string>();
+      run(STANDS - 2, (k) => k > 1 && acts.add(c.raven.state.act));
+      expect([...acts]).toEqual(["still"]);
+      run(8);
+      expect(c.says.begun.map((b) => b.i)).toEqual([i]);
+      // Told. He sits, and looks where he looked, however long; also while the viking gets up and stands about.
+      acts.clear();
+      run(1500, (k) => (k > 1 && acts.add(`${c.raven.state.mode} ${c.raven.state.i} ${c.raven.state.act} ${c.raven.state.dir}`), k === 700 && (p.body.x = q.x + 40)));
+      expect([...acts]).toEqual([`sit ${i} gaze 1`]);
+      expect(c.heard.length).toBe(1);
+      p.body.x = q.x + GONE + 2;
+      run(4);
+      expect(c.raven.state.i).toBe(i + 1);
+    }
+    // Run past, he keeps it: at the rune there is no fire.
+    const { c } = along(true, () => {}, "nordmarka");
+    if (!c.says.begun.length) (expect(c.raven.atEnd(() => {})).toBe(false), expect(c.says.due).toBe(true));
+    // Begun again at the bench there after a lost life, he is by the fire, and not past the troll.
+    const b = newPlay(def).benches.at(-1)!;
+    expect(at("nordmarka", b.x, b.bottom).c.raven.state.i).toBe(i);
+  });
+
+  test("Akerselva: he bathes till he is seen at it; then he is wet, and then he has never been in the water, and goes", () => {
+    const def = defs.get("akerselva")!;
+    const at = def.ravens!.perches.findIndex((q) => q.bathes);
+    const acts: string[] = [];
+    let [near, flew] = [0, 0];
+    along(false, (p, { raven }) => {
+      const s = raven.state;
+      if (s.i !== at || s.mode !== "sit") return void (s.i === at + 1 && !flew && (flew = p.t));
+      if (s.act !== acts.at(-1)) acts.push(s.act);
+      if (s.act === "caught" && !near) near = p.t;
+    }, "akerselva");
+    expect(acts.filter((a) => a !== "still")).toEqual(["bath", "caught"]);
+    expect(flew - near).toBe(BATH.never);
+    // A newcomer could not tell what it was in the water while his head was always under it: he sits up, his head clear, a good part of each round.
+    expect((BATH.round - BATH.shakes) / BATH.round).toBeGreaterThan(0.4);
+  });
+
+  test("Stortinget: something answers, and he is in the air before it is over; then he stops there, goes back, and says what it was", () => {
+    const def = defs.get("stortinget")!;
+    const f = newPlay(def).flags[0];
+    const { p, c, run } = at("stortinget", f.x + 12, f.bottom, true);
+    // Before he has called there is nothing to say no to.
+    run(300);
+    expect(c.says.begun.length + c.heard.length).toBe(0);
+    p.raisedAt[0] = p.t + 1;
+    const film: { t: number; mode: string; x: number; y: number }[] = [];
+    let [called, answered, landed, said] = [-1, -1, -1, -1];
+    let before = 0;
+    run(700, () => {
+      const s = c.raven.state;
+      if (said < 0 && c.says.begun.length) said = p.t;
+      // Which way he is turned the step before he goes back; and the flag's tick is away till he has done with it.
+      if (s.mode === "fooled") before = s.dir;
+      if (called >= 0 && said < 0) expect(c.raven.onFlag).toBe(0);
+      if (s.called >= 0) called = s.called;
+      if (answered < 0 && called >= 0 && p.t === called + FOOLED.hears) (answered = p.t), expect(c.heard.length).toBe(2);
+      if (landed < 0 && answered > 0 && s.mode === "sit" && film.some((q) => q.mode === "fooled")) landed = p.t;
+      film.push({ t: p.t - called, mode: s.mode, x: s.x, y: s.y });
+      if (s.mode === "fooled") expect(c.raven.speaks).toBe(true);
+    });
+    const off = film.filter((q) => q.mode === "fooled");
+    expect(off[0].t).toBe(FOOLED.off);
+    // The word is two syllables, and over a little after half a second.
+    expect(FOOLED.off - FOOLED.hears).toBeLessThan(21);
+    // He stops short of it, and hangs where he is most of a second.
+    const hangs = off.filter((q) => q.t > FOOLED.stops + 6);
+    expect(hangs.length).toBeGreaterThan(40);
+    expect(Math.max(...hangs.map((q) => q.x)) - Math.min(...hangs.map((q) => q.x))).toBeLessThan(1);
+    expect(hangs[0].x - f.x).toBeGreaterThan(34);
+    expect(def.ravens!.wrong!.x - hangs[0].x).toBeGreaterThan(24);
+    expect(landed).toBeGreaterThan(0);
+    expect(before).toBe(-1);
+    // His head is down first, and then he says so.
+    expect(said - landed).toBeGreaterThanOrEqual(FOOLED.sunk);
+    expect(c.says.begun.map((b) => b.i)).toEqual([1]);
+    // The loudspeaker says it again as the talk opens, from where it hangs; and he croaks when it is his turn.
+    const n = c.heard.length;
+    expect(c.heard[n - 1].x).toBe(def.ravens!.wrong!.x + 4);
+    c.says.begun[0].turns!();
+    expect(c.heard.length).toBe(n + 1);
+    expect(c.heard[n].x).toBe(c.raven.state.x);
+  });
+  test("Stortinget: whoever runs on hears the call, the answer and the wings, and has him ahead again; and what is said at the rune is said only to one who heard it", () => {
+    let modes = "";
+    let from = -1;
+    const { c } = along(true, (_, { raven, heard, says }) => {
+      if (!modes.endsWith(raven.state.mode)) modes += ` ${raven.state.mode}`;
+      if (from < 0 && says.begun.length) from = Math.abs(heard[heard.length - 1].x - raven.state.x);
+    }, "stortinget");
+    expect(modes).toContain("fooled fly sit");
+    expect(c.heard.length).toBeGreaterThan(6);
+    // He is told where one waits for the train, on the ledge by the board.
+    expect(c.says.begun.map((b) => b.i)).toEqual([3]);
+    // It is a good while since the word was heard by then, and a line that answers nothing is no answer: it is heard once more as they begin, from one that hangs near by.
+    expect(from).toBeGreaterThan(20);
+    expect(from).toBeLessThan(200);
+    // A newcomer had heard the answer from the roof of the train and got nothing at the rune: the raven had gone from his last place while it flew.
+    const { p: q, c: e } = along(true, (_, c) => void (c.says.ready = false), "stortinget");
+    expect(q.runeAt).not.toBeNull();
+    for (let k = 0; k < 200; k++) (stepPlay(q, STILL), e.raven.step(q));
+    expect(e.raven.state).toMatchObject({ mode: "sit", i: defs.get("stortinget")!.ravens!.perches.length - 1 });
+    e.says.ready = true;
+    let map = 0;
+    const quiet = e.heard.length;
+    expect(e.raven.atEnd(() => void map++)).toBe(true);
+    // At the rune too the word comes with it.
+    expect(e.heard.length).toBe(quiet + 1);
+    expect([e.says.begun.length, map]).toEqual([1, 0]);
+    e.says.begun[0].atEnd!();
+    expect(map).toBe(1);
+    expect(e.raven.state.mode).toBe("gone");
+    const { c: d } = at("stortinget", 4320, 256, true);
+    expect(d.raven.atEnd(() => {})).toBe(false);
   });
 
   /** To the balcony by the route, the show's clock run as the level draws it. */

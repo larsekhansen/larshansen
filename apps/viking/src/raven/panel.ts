@@ -12,6 +12,8 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
   let was: { raven: Painted | null; viking: Painted | null; words: Painted | null };
   let s: Set;
   let hit = false;
+  /** How the fire burns, where they sit by one: lower (0) or higher (1) than it mostly does, or as it mostly does. */
+  let fire: 0 | 1 | null = null;
   let top = 0;
   const canvas = () => {
     const c = document.createElement("canvas");
@@ -28,7 +30,14 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
     if (b) b.style.visibility = shown ? "" : "hidden";
   };
   const lay = (c: HTMLCanvasElement, p: Painted | null, x: number, y: number) => {
-    if (p && "px" in p) c.getContext("2d")!.putImageData(new ImageData(p.px, p.w, p.h), x, y);
+    if (!p || !("px" in p)) return;
+    let { px } = p;
+    const other = p.kind === "cel" && fire !== null ? p.burns?.[fire] : undefined;
+    if (other) {
+      const all = new Uint32Array((px = px.slice()).buffer);
+      for (let i = 0; i < other.length; i += 2) all[other[i]] = other[i + 1];
+    }
+    c.getContext("2d")!.putImageData(new ImageData(px, p.w, p.h), x, y);
   };
   return {
     open(turned) {
@@ -50,6 +59,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       // Nothing of it reaches the street: he does not walk to where the words were.
       root.addEventListener("click", (e) => e.stopPropagation());
       was = { raven: null, viking: null, words: null };
+      fire = null;
       stage.append(root);
       slot(false);
       if (!calm() && root.animate) root.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 130, easing: "ease-out" });
@@ -64,6 +74,11 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       }
       was = { raven, viking, words: said };
     },
+    burn(as) {
+      if (!root || as === fire) return;
+      fire = as;
+      for (const who of ["raven", "viking"] as const) lay(faces, was[who], s[who].x, s[who].y);
+    },
     more() {
       const p = was.words;
       if (!root || p?.kind !== "words") return;
@@ -74,7 +89,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       g.fillStyle = "#141018";
       for (let i = 0; i < 3; i++) g.fillRect(x + i * u, y + i * u, (5 - 2 * i) * u, u);
     },
-    close() {
+    close(slowly) {
       const r = root;
       root = null;
       if (!r) return;
@@ -82,7 +97,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       // It takes no more touches from here on, and is gone before he has landed from the jump that closed it.
       r.style.pointerEvents = "none";
       if (calm() || !r.animate) r.remove();
-      else r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: "forwards" }).onfinish = () => r.remove();
+      else r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: slowly ? 700 : 110, fill: "forwards" }).onfinish = () => r.remove();
     },
     touched() {
       const h = hit;

@@ -3774,6 +3774,23 @@ Before: `tools/review/o146/before.md`; after, with every number: `after.md`; sco
 - **Holmenkollen's kid under the jump throws** (#129): a slope stops a shot only where the shot comes down on it from over it. `game/faults.test.ts` is gone, for it held nothing else.
 - **Issues**: #508 (what is left). #129, #130 and #142 are done; #133 stays open for its other half.
 
+## Order 152: the fire
+
+Order 152 (`orders/152-the-fire.md`; [ADR 0141](../adr/0141-by-the-fire.md), [ADR 0142](../adr/0142-no-hole-he-cannot-get-out-of.md)).
+Before: `tools/review/o152/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "The raven who comes along".
+
+- **The raven is in the first eight levels.** New: Holmenkollen, Akerselva, Nordmarka and Stortinget.
+- **Nordmarka: the fire.** In the clearing before the troll somebody has left a fire, with a log to sit on (the bench there). Whoever stands by it hears the scene (`FIRE` in `raven/words.ts`). After the last line the words go and the two faces stay for two seconds. It is not told at the rune (`here`): whoever runs past has it to come. Taking `here: true` out of `levels/nordmarka.ts` changes that.
+- **Stortinget: the wrong word.** He calls from the first flag, and the loudspeakers answer (`wrong` in `levels/stortinget.ts`). He is off before it is over, stops in the air, comes back, and says the one line to whoever stands there. Whoever has run on is told at the next flag, on the ledge by the departure board, at the last flag or at the rune, and wherever it is, the loudspeaker says the word again as the talk's first line, in a balloon out of a drawn horn, and he answers that (`speaker` in `raven/words.ts`, `blare` in `cast.ts`, `SPEAKERS` in the level). Nobody explains the word. **No newcomer has understood it yet**, and none has played it as it is now: `after.md`, sections 4, 8 and 13.
+- **Holmenkollen: a bird's footprints** down the middle of the inrun to the lip, and none after. The first eight are seen from the bench by the hut. No call and no talk here.
+- **Akerselva: a light day.** The call at the first flag, and he bathes in the last pool until somebody sees it.
+- **Quiet signs:** the steps; the river and Aamodt bru; Ullevålseter; the station.
+- **No hole he cannot get out of:** `tools/review/ways.ts` has asked all seventeen levels; the well at Akershus was mended. The suite asks a level again when its map is changed.
+- **Loki's shades** on Slottet's balcony lie with both glasses to us.
+- **Addresses:** in `handbook/for-lars.md`: `nordmarka&x=2990`, `stortinget&x=1320&y=274`, `holmenkollen&x=3340&y=242`, `akerselva&x=3428&y=434`, each with `?debug&new`.
+- **At the review:** the counts in the bar are set back with every scene (`reset` in `render/feel.ts`); one that had changed late in a level was drawn up to a hundred times its size in the next.
+- **Next:** Ekeberg. What the page needs from the level is in `after.md`, section 9. What it left: #521.
+
 ## Order 151: the trail
 
 Order 151 (`orders/151-the-trail.md`; [ADR 0139](../adr/0139-the-trail-is-found-not-shown.md), [ADR 0140](../adr/0140-what-gives-way-to-the-raven.md), which amends 0136, 0137 and 0138 at a point each).
