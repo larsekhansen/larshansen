@@ -1627,8 +1627,8 @@ lies it is calm, and what can be stood on has its edge (`standTop`, "gives" wher
 
 ## The raven who comes along
 
-Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 0137](../../../docs/adr/0137-how-a-talk-is-turned-and-left.md)) and order 151 ([ADR 0139](../../../docs/adr/0139-the-trail-is-found-not-shown.md), [ADR 0140](../../../docs/adr/0140-what-gives-way-to-the-raven.md)).
-At Langkaia, Akershus, Rådhuset and Slottet. The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
+Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 0137](../../../docs/adr/0137-how-a-talk-is-turned-and-left.md)), order 151 ([ADR 0139](../../../docs/adr/0139-the-trail-is-found-not-shown.md), [ADR 0140](../../../docs/adr/0140-what-gives-way-to-the-raven.md)) and order 152 ([ADR 0141](../../../docs/adr/0141-by-the-fire.md)).
+In the first eight levels, Langkaia to Stortinget. The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
 
 | File in `src/raven/` | What it has |
 |---|---|
@@ -1637,7 +1637,8 @@ At Langkaia, Akershus, Rådhuset and Slottet. The story he is in: [`STORY.md`](.
 | `acts.ts` | **What each of the two faces does while a line stands**: a track of looks and steps, one entry a line |
 | `cast.ts`, `painter.ts` | The faces behind the names, how they are painted, and the worker that paints them. The drawing is the pages' own (`page/ravens.ts`, `page/viking.ts`) |
 | `words.ts` | The lines, held to `docs/games/story/script.json` by the test |
-| `scenes.ts` | Which lines and which tracks a level's scene has, and what is behind the faces (`place`: the fjord or the street) |
+| `scenes.ts` | Which lines and which tracks a level's scene has, and what is behind the faces (`place`: the fjord, the street, the forest by the fire, the station); `after`: how many of the scene's lines are heard in the level before the talk; `rests`: how long the last line is quiet |
+| `firelight.ts` | The fire's light on the two faces: what each part turns toward it, and the two strengths it burns in |
 | `talk.ts` | How a talk is turned and left. No page in it, so the tests press every key |
 | `panel.ts`, `set.ts`, `stage.ts` | The two canvases, where the faces and the words stand on a screen, and the page's side of it |
 | `story.ts` | What has been told in this browser (`viking.story`), and **`TALKS`: which levels have something to say, and how it begins** (`stands`: whoever stands by him; `call`: his call is the first line). He begins only where nothing comes to carry the listener off within `PEACE` steps (`raven.ts`, ADR 0140) |
@@ -1671,12 +1672,26 @@ something is not told.
 | `waits: true` on a place | he does not fly on from there while Loki is still on his way out on the balcony |
 | `wet: true` | he shakes himself now and then |
 | `answers: (k, t) => ...` | something answers his call: the k-th stroke, what it sounds like and where. He looks up with his bill open, and then lets his head down. He stays for it also when the viking has run on |
+| `stays: 1` on a place | he looks that way (a fire, the last of the footprints) and does not fly on before the viking has gone 66 pixels past him |
+| `bathes: true` on a place | there is water round it: he bathes till the viking is near, is wet and caught (`BATH`), and then has never been in the water |
+| `wrong: { x, y, hears }` | something answers his call with the wrong word: he is off toward it before it is over, stops in the air, turns round, goes back to where he sat, and his head is down for a moment before he says so (`FOOLED`). The flag's tick is away all that while. For one who runs on too |
+| `here: true` | what he has to say is said in the level or not at all, never at the rune |
 | `chair: { x, y, faces, stage? }` | the chair with its cap, drawn by him (`alive/chair.ts`), before a stage of Loki's if there is one |
 | `loki: { x, y }` | when Loki steps back on the balcony (`CHASE.off`) he flies straight at him from wherever he is, comes too late, and sits down in the chair |
 
 **The chair is for the last scene too.** Mode `chair` and the poses `small`, `smalldry`, `smallshut` and `smallup` are how he sits in it; `CHASE.sits` how long. The last scene wants the same drawing and the same poses, and no new ones.
 
 **What is found on the way** (`alive/dent.ts`, `alive/chair.ts`): drawn over the level's own wall, under him and the viking, with no edge, no outline and no movement. A dark mark on stone wants the wall's shade, not its sunlit side. Before a new small thing is drawn large to be recognised: ask what usually stands there. On a chair that is a cushion.
+
+**The fire in the forest** (`alive/hearth.ts`, order 152) is drawn three times: the logs and the flames on the ground (`hearth`), its light in the lamps' own layer (`hearthLights`), and the flames once more over the dark and the
+headlamp's mist (`hearthBurns`, but for where the viking stands before it). Its sound is a kind of place in `game/score/places.ts` (`fire`). `clock.held` in `alive/parts.ts` counts the steps a talk has held the game, so that it burns on while they talk.
+
+**The footprints** at Holmenkollen are part of the inrun's piece (`printed` in `levels/holmenkollen.ts`): three toes ahead and one behind, each foot turned a little toward the other. The track has no truss where they are: lines behind them made them a pattern.
+
+## No hole he cannot get out of
+
+Order 152 ([ADR 0142](../../../docs/adr/0142-no-hole-he-cannot-get-out-of.md)). When a level's map is changed, `levels/out.test.ts` asks again whether he gets out of every place he can come to, and then wants the map's new number. To look at a level by itself:
+`cd tools/review && FEEL=snappy ROUTES=snappy bun ways.ts levels=<id>`. It tells where plain tries seldom take him from, and `TRAP` where most of those who have no plan are still there after twenty seconds.
 
 ## Something to play with
 
