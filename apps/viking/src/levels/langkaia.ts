@@ -709,7 +709,7 @@ export const LANGKAIA: LevelDef = {
       { flag: 2 },
       { x: 138 * TILE + 8, y: 8 * TILE - 2 },
       { flag: 4, talk: true },
-      { x: 216 * TILE, y: 88, talk: true }
+      { x: 216 * TILE, y: 95, talk: true }
     ],
     call: 0
   },
