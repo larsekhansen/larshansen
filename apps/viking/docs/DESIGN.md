@@ -510,7 +510,7 @@ is beside what it is about, stays there.
 |---|---|---|---|---|
 | **A boss's name, a gift's plate** (`render/moments.ts`) | its own plate, the game held | as its moment is staged | the world | nothing: everything below waits |
 | **The raven's talk** (`raven/talk.ts`, order 150) | two faces and a balloon over the street, the two of them still seen in it; under the pad's buttons | until it is turned or left; the game stands | the ground, the sky | a sign he stands at that is not read yet, a boss's entrance, a lost life: then it does not open |
-| **The raven's call** (`raven/raven.ts`, order 150) | «Vindr!», small, by his bill on the first flag | a second; then a second and a half in which nobody has the words | the sky | nothing: a sign's words are away till he has listened, and come back if they were not read |
+| **The raven's call** (`raven/raven.ts`, order 150) | «Vindr!», small, by his bill on the first flag | a second; then a second and a half in which nobody has the words | the sky | nothing: a sign's words are away till he flies on, and come back if they were not read |
 | **A boss's lines, Loki's** (`bossBubbleAt`, the talk panel) | beside its head, on the side away from him; the panel clear of him, the bar and the pad | as `game/story.ts` says | the world, never him or its head | the two above |
 | **His own bubble** (the shield, the feather), **the mound's and a shut station's** (on the map) | over him, over the door | 5 s; while he stands there; 3 s | the world | the above |
 | **The place's name** (`render/banner.ts`) | under the bar | 2.75 s; from 1.25 s it gives way to a sign that waits, in a quarter of a second | the sky; gone if it would cover him or what he needs | a bubble beside it |

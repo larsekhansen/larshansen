@@ -342,9 +342,9 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       });
       return true;
     },
-    /** While he calls and listens, and while they talk, nobody else has the words. */
+    /** From his call till he flies on, and while they talk, nobody else has the words. */
     get speaks() {
-      return !!def && ((called >= 0 && t - called < CALL.gives + 12) || !!o.says?.open);
+      return !!def && (called >= 0 || !!o.says?.open);
     },
     /** The flag whose top he sits on: its tick waits for him to go. */
     get onFlag(): number | null {

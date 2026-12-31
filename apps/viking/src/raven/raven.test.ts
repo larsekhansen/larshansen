@@ -242,7 +242,7 @@ describe("he calls from the first flag", () => {
       if (!calls.includes(s.called)) calls.push(s.called);
       expect(s.i).toBe(def.ravens!.call! + 1);
       const a = p.t - s.called;
-      expect(raven.speaks).toBe(a < CALL.gives + 12);
+      expect(raven.speaks).toBe(true);
       if (a < CALL.hears || a >= CALL.gives) return void (down = hushes());
       after++;
       expect(heard.length).toBe(1);
