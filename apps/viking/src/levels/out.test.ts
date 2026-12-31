@@ -44,7 +44,7 @@ test("whoever falls into the chamber under Karl Johan and jumps about without a 
 });
 
 // Every level (order 152, ADR 0142). `tools/review/ways.ts` has been through them all, and from every place he can come to more than half of those who have no plan are
-// away in twenty seconds. That takes a minute and a half, so it is asked again only of a level whose map is another than it was then. When you have changed a map and
+// away in twenty seconds. That takes nearly four minutes, so it is asked again only of a level whose map is another than it was then. When you have changed a map and
 // this is slow, or fails: run the tool on it, look at what it tells, and put the map's new number here.
 const ASKED: Record<string, string> = {
   langkaia: "5zrkjn",

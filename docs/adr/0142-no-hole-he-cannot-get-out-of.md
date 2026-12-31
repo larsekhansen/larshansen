@@ -10,7 +10,7 @@ Every level is proved by a run that comes to the rune, and by sloppy ones that t
 
 - **A place he can come to is one he can leave:** at least half of those who have no plan are away from it within twenty seconds. Nobody has to find a trick to get out of a mistake.
 - `src/levels/ways.ts` asks it of every surface in a level. Plain tries first, with the run files' own guide saying where the way is; and only where those seldom come off, two dozen who run and jump about.
-- **The suite asks a level again when its map is another** (`levels/out.test.ts`). The seventeen maps have a number each there. To ask all of them takes a minute and a half; to see that nothing is new takes three seconds.
+- **The suite asks a level again when its map is another** (`levels/out.test.ts`). The seventeen maps have a number each there. To ask all of them takes nearly four minutes on the Pi; to see that nothing is new takes three seconds.
 - **A trap is mended by what is there already:** a ledge a tile longer, a grate over a gap. Not a new way through, and nothing that shuts anybody out (0131).
 
 ## Consequences

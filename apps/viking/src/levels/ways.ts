@@ -5,7 +5,7 @@ import { stepPlay, type Play } from "../game/play";
 // Whoever falls in gets out again (order 152). Two questions of every surface he can stand on. First plain tries: run so long, jump, hold so long, keep going, or only
 // walk; and then the way back to the proved run, by its hardest single jump. Where that jump seldom comes off, two dozen who have no plan are set down there to run and
 // jump about, for twenty seconds each: it is hard to leave if fewer than half of them come away. The first question alone tells a two-tile step for a trap;
-// the second alone would take an hour. For `levels/out.test.ts` and `tools/review/ways.ts`; nothing on the page fetches it.
+// the second alone would take about an hour, by reckoning. For `levels/out.test.ts` and `tools/review/ways.ts`; nothing on the page fetches it.
 
 const [T, H, W] = [16, 14, 10];
 const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false };

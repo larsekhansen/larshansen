@@ -105,11 +105,14 @@ Two, Sonnet at low effort, one after the other: Langkaia to Stortinget in turn a
 
 **The fire is understood and felt by both. The station is understood by neither, and it was not a fair test of it.** A newcomer sees a picture every ninety steps or so, and the word stands for 78. It came and went between two pictures for both of them (steps 2658 to 2736, pictures at 2648 and 2750; steps 2709 to 2787, pictures at 2710, one step after it was heard and before it is drawn, and 2802), and they hear nothing. What they show is only what is left for one who did not notice the word.
 
-After the last change both newcomers' own presses were played again. For the first the word is heard again on the ledge, where they walked off before he spoke, and word and line come at the rune; for the second word and line come at the flag. And one untold reader was shown the word and then the line, in two pictures from the ledge. **They did not connect them.** The word was "pink graffiti-style text", read as "FEPIR!", and the line was a no to "something the helmeted man … just said or asked". They had neither heard the word, nor seen the raven call before it.
+After the last change both newcomers' own presses were played again. For the first the word is heard again on the ledge, where they walked off before he spoke, and word and line come at the rune; for the second word and line come at the flag. And one untold reader was shown the word and then the line, in two pictures from the ledge. **They did not connect them.** The word was "pink graffiti-style text", read as "FEPIR!", and the line was a no to "something the helmeted man … just said or asked". They had neither heard the word, nor seen the raven call before it. The raven also looked away from the word there, and at two of the flags the loudspeaker was half out of the picture or in front of a sign. With that put right, a second reader got the two pictures from the second flag. They read the word as «Æpir!», thought the thing beside it "could be a ticker, a loudspeaker or a sign", and to what the line answers said: "The 'Doors closing' sign or the pink 'Æpir!' text could be the phrase in question, but that is only a guess." Better, and still not understood.
 
 ## 5. The numbers
 
-NOTMET
+**Not met, first:**
+
+- **A frame by the fire is 1 to 2 ms dearer** on the Pi, where the order wants none dearer. Standing there: 31.6 → 33.3 ms. While they talk: 0.8 to 2.6 ms more on five of the six lines, 1.0 less on one. In the quiet after: 24.0 → 25.3 ms. It is the fire's soft light and the hole it opens in the dark, drawn by a browser without a graphics card. Whoever runs past does not pay it (30.1 → 29.9 ms on that stretch). What it is on Lars's phone has not been measured.
+- **Nobody has been shown to understand the station** (section 4).
 
 | | Before | After |
 |---|---|---|
@@ -120,15 +123,26 @@ NOTMET
 | Stortinget, the talk read | 38.5 % | **26.4 %** (730 of signs, 173 of the talk, 54 of the call, of 3619) |
 | Stortinget, once it is told | 38.5 % | **23.9 %** |
 | Run files, seventeen levels, three bodies, two slips, sixty seeds each | | 48 of 51 the same to the byte. The three of Akershus differ in 1, 2 and 3 runs of 120: those that fall into the well |
-| Pictures of seventeen levels, five places in each, upright and undressed on its side | | 77 and 77 of 86 the same to the pixel. Seven of each that differ are in Holmenkollen, Akerselva, Nordmarka and Stortinget (the footprints, a quiet sign's mark, the raven's last branch). Two are blank on both builds and prove nothing (#513) |
+| Pictures of seventeen levels, five places in each, upright and undressed on its side | | 75 and 74 of 86 the same to the pixel. The nine and ten that differ in what they show are in Holmenkollen, Akerselva, Nordmarka and Stortinget: the footprints, a quiet sign's mark, the raven's last branch, the loudspeakers. Two of each are blank on both builds and prove nothing (#513) |
 | The front page | | its 28 pictures were not taken: not a line of `apps/landing` or `packages/` is touched |
-| First script, gzipped (limit: 300 bytes more, and never over 58,500) | 54,116 | **54,145** |
-| Holes: levels asked, traps left | | 17, none |
-SUITE
+| First script, gzipped (limit: 300 bytes more, and never over 58,500) | 54,116 | **54,154** |
+| Holes: levels asked, traps left | | 17, none (asked again at the end: 3 min 47 s for all of them) |
+| The suite, three at a time | | **1604 pass, 0 fail**, 116 files of 116 |
+| The suite in one process | | **1604 pass, 0 fail**, 12 minutes |
 
-CLOCKS
+**The clocks**: alone on the machine, turn about (main, mine, mine, main, twice), four passes of each, the whole proved way upright, a picture every second step. Mean of a frame, and the 95th in a hundred:
 
-**The four addresses in Lars's page:** each opened in a page of the last build, untold, and asked step by step what the raven does there. By the fire he looks into it, turns, and the talk opens 40 steps after one has stopped. At the station he calls, listens, is off, comes back, his head is down, and he says it. On top of the jump he sits by the lip and waits. At the river he bathes for as long as one stands there. Twenty seconds at each in the rules alone, standing: no hit. Going right from the pier at the river without waiting for a raft is a swim and a heart, as it was.
+| | main | mine |
+|---|---|---|
+| Nordmarka | 32.5 ms (32.1 to 32.8), 42.5 | 32.6 ms (32.3 to 32.9), 43.2 |
+| Holmenkollen | 32.8 (32.3 to 33.1), 47.5 | 32.4 (31.8 to 33.1), 47.4 |
+| Akerselva | 28.1 (27.9 to 28.3), 37.6 | 28.3 (28.0 to 28.6), 39.1 |
+| Stortinget | 23.1 (22.9 to 23.3), 33.2 | 22.9 (22.8 to 23.1), 32.7 |
+| Langkaia, where nothing is changed | 22.4 (22.0 to 22.9), 31.4 | 22.4 (22.1 to 22.6), 31.5 |
+
+**Seen for the first time:** nothing that is new is over 12 ms more than the frames beside it. What is over it is scenery, on both builds: up to 17.8 on main and 15.8 on mine at Nordmarka, 14.2 and 16.1 at Holmenkollen, 12.2 and 12.5 at Akerselva, 19.3 and 21.3 at Stortinget. In the first measurement by the fire the second line cost 27 ms. That was the music starting: the measuring script's tap was the first touch the page had had. With a touch before it, it is a frame like the others.
+
+**The four addresses in Lars's page:** each opened untold in a page (the station's on the last build, the other three on the one before it, which differs only at the station), and asked step by step what the raven does there. By the fire he looks into it, turns, and the talk opens 40 steps after one has stopped. At the station he calls, listens, is off, comes back, his head is down, and he says it. On top of the jump he sits by the lip and waits. At the river he bathes for as long as one stands there; he is just outside the picture until one goes up to the flag. Twenty seconds at each in the rules alone, standing: no hit. Going right from the pier at the river without waiting for a raft is a swim and a heart, as it was.
 
 **The films** are looked at whole: the fire upright and on its side, the station, the jump, the river. One thing was put right after it: whoever walked on in the quiet after the last line had the troll's sign over him within a second. It waits two seconds now.
 
@@ -154,7 +168,7 @@ CLOCKS
 ## 8. Found and not mended, worst first
 
 - **On the way back to the map the lives' helmet and its number are drawn enormous**, over the whole screen, for a moment after a level. It is so on main too: a newcomer on main wrote about it in order 150, and others in 150 and 151. This one, asked what they would change first, said "Fix the giant lives counter". Seen in stepped pages only; whether it shows in a page that runs by itself I have not looked into. Nothing of this round touches it.
-- **It is not shown that anybody understands the station.** Neither newcomer had a picture of the word, and the one reader who was shown it together with the answer took it for graffiti. It also comes just where the train goes, and whoever steps on at once does not see the raven fall for it. If it fails for a person too, the next thing I would try is that he calls again before the word is heard again. It is the scene of this round I am least sure of.
+- **It is not shown that anybody understands the station.** Neither newcomer had a picture of the word, and of two readers who were shown it together with the answer, one took it for graffiti and one guessed right, as one of two guesses. It also comes just where the train goes, and whoever steps on at once does not see the raven fall for it. If it fails for a person too, the next thing I would try is that he calls again before the word is heard again. It is the scene of this round I am least sure of.
 - **The footprints were mentioned by neither newcomer.** One landed past half of them, the other had them in four pictures and looked for the lip. The two readers who were asked what they saw there did see a bird's tracks.
 - **Whoever runs past the fire hears nothing**, and nothing tells them that something was there. So it is ordered (`here`). It is the heaviest scene in the first half, forty pixels before the troll wakes.
 - **At the top of the jump one can land on the inrun by a mistake**, from the hut's roof, on the way to the bench. The prints go by in two seconds then. The landing is as it was.
@@ -199,4 +213,10 @@ Order 147's `after.md`, section 8, holds: the two chairs (columns 244 and 246), 
 
 ## 12. Not checked
 
-NOTCHECKED
+- **Nobody has played it**, and nobody has heard it. Not the fire, not the splash, not the loudspeaker.
+- **Not on a phone.** Every time in milliseconds is from a Pi without a graphics card, in a browser without a window.
+- **The station as it is now has been seen by no newcomer**, only by two readers of stills. The second newcomer played the build before the word came twice.
+- **Norwegian has been seen by no newcomer.** Both played in English. The Norwegian words are Lars's own, as they stand in STORY.md.
+- **The front page's 28 pictures** were not taken. No file of its is changed.
+- **The pictures of the other sixteen levels** were compared on a build from before the last changes to the raven at Akerselva and Stortinget, and the run files of all levels but Stortinget too. Those changes touch no other level.
+- **The film of the jump** is from an early build (nothing at Holmenkollen has changed since but the footprints' shade), and the two of the fire from the middle of the round.
