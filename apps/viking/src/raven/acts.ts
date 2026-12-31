@@ -5,7 +5,7 @@
 
 export type Track = readonly (readonly [step: number, look: string])[];
 export interface Acted {
-  who: "raven" | "viking";
+  who: "raven" | "viking" | "speaker";
   raven: Track;
   viking: Track;
   /** While the line stands, each track goes back from `round` to `back`. */
@@ -39,6 +39,8 @@ export const SLOTTET: readonly Acted[] = [
 
 /** Stortinget (order 152): he has heard it. He has flown at it, before somebody, and he would like that not to have been seen; and the viking has no idea what a giant says. */
 export const STORTINGET: readonly Acted[] = [
+  // It says it once more. The viking looks up at it; he does not, he knows what it is now.
+  { who: "speaker", raven: [[0, "sour"], [44, "glances"], [92, "sour"], [170, "lid"], [214, "sour"]], viking: [[0, "up"], [96, "sees"], [150, "up"]], back: 92, round: 330 },
   { who: "raven", raven: [[0, "nei"], [26, "shut"], [70, "jotner"], [112, "sour"], [176, "glances"], [206, "sour"]], viking: [[0, "sees"], [34, "blank"], [92, "up"], [150, "blank"]], back: 112, round: 300 }
 ];
 /** Nordmarka, by the fire (order 152): five lines of a story he is good at, and one that he is not telling anybody. While that one stands nobody looks at anybody. */

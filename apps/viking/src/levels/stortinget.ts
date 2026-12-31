@@ -738,8 +738,9 @@ for (const [k, ch] of [...WRONG].entries()) {
 /** When it was last heard. */
 const heard = { at: -1e9 };
 /** Its sound has the shape of a voice in a bad loudspeaker: a click, a long low first syllable that slides, a short high second, and the horn's own ring after it. */
-const wrong: NonNullable<NonNullable<Ravens["wrong"]>["hears"]> = (t, him) => {
-  heard.at = t;
+const wrong: NonNullable<NonNullable<Ravens["wrong"]>["hears"]> = (t, him, held) => {
+  // While they talk the level's clock stands, and the word with it, whole and still.
+  heard.at = held ? t - 41 : t;
   // The nearest whose word can be read in the picture: that is the one the raven turns to.
   const read = SPEAKERS.filter((s) => seen(s.x - 13 - answerW, s.x - 13 - answerW) && seen(s.x, s.x));
   const near = (read.length ? read : SPEAKERS).reduce((a, b) => (Math.abs(b.x - him) < Math.abs(a.x - him) ? b : a));

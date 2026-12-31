@@ -399,7 +399,7 @@ export interface Ravens {
    * What answers him here with the wrong word (order 152): heard when he has called and listened, from the loudspeaker nearest `him`; and where the one is
    * that he makes for before he has heard it out.
    */
-  wrong?: { x: number; y: number; hears: (t: number, him: number) => { parts: readonly Voice[]; x: number } };
+  wrong?: { x: number; y: number; hears: (t: number, him: number, /** It is said again, while they talk and the clock stands: its picture is to stand too. */ held?: boolean) => { parts: readonly Voice[]; x: number } };
   /** Somebody has set out a chair here, with a bottle cap on it (order 151, `alive/chair.ts`): the middle of its feet, and the way one in it looks; `stage`, the middle of the curtain it is set out before. */
   chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
   /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */

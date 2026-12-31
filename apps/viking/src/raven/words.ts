@@ -4,7 +4,8 @@ import type { Lang } from "../page/said";
 // Kept apart from the faces, so the page can read them out while the faces are painted.
 
 export interface Line {
-  who: "raven" | "viking";
+  /** `speaker`: a loudspeaker in the level (order 152): it has a balloon and no face. */
+  who: "raven" | "viking" | "speaker";
   said: Readonly<Record<Lang, string>>;
 }
 export const FIRST: readonly Line[] = [
@@ -30,7 +31,10 @@ export const FIRE: readonly Line[] = [
   { who: "raven", said: { nb: "Han lo hele veien hjem.", en: "He laughed all the way home." } },
   { who: "raven", said: { nb: "Jeg bar ham.", en: "I was carrying him." } }
 ];
-/** Stortinget (order 152): what comes after his call, and after what the loudspeaker answered, both of which are heard in the level. */
-export const ANSWERED: readonly Line[] = [{ who: "raven", said: { nb: "Nei. Det sier bare jotner.", en: "No. Only giants say that." } }];
+/** Stortinget (order 152): what comes after his call, which is heard in the level. The loudspeaker has said it there once already, and says it again: a line that answers nothing is no answer. */
+export const ANSWERED: readonly Line[] = [
+  { who: "speaker", said: { nb: "Æpir!", en: "Æpir!" } },
+  { who: "raven", said: { nb: "Nei. Det sier bare jotner.", en: "No. Only giants say that." } }
+];
 /** Who says it, for one who hears the page read out. The viking does not know the bird's name, so nor does the page. */
-export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" } } as const;
+export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" }, speaker: { nb: "Høyttaleren", en: "The loudspeaker" } } as const;

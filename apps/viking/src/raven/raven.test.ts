@@ -37,7 +37,7 @@ function company(due: boolean, calls = false, loki: (() => Loki | null) | undefi
   const heard: { n: number; x: number }[] = [];
   let hushed = 0;
   const says = {
-    calls, due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
+    calls, due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void; turns?: () => void }[], begin(at: { left: boolean; atEnd?: () => void; turns?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd, turns: at.turns }); this.due = false; } };
   const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), hush: () => void hushed++, says, loki });
   return { raven, says, heard, hushes: () => hushed };
 }
@@ -596,23 +596,27 @@ describe("what he finds (order 151)", () => {
     // His head is down first, and then he says so.
     expect(said - landed).toBeGreaterThanOrEqual(FOOLED.sunk);
     expect(c.says.begun.map((b) => b.i)).toEqual([1]);
+    // The loudspeaker says it again as the talk opens, from where it hangs; and he croaks when it is his turn.
+    const n = c.heard.length;
+    expect(c.heard[n - 1].x).toBe(def.ravens!.wrong!.x + 4);
+    c.says.begun[0].turns!();
+    expect(c.heard.length).toBe(n + 1);
+    expect(c.heard[n].x).toBe(c.raven.state.x);
   });
   test("Stortinget: whoever runs on hears the call, the answer and the wings, and has him ahead again; and what is said at the rune is said only to one who heard it", () => {
     let modes = "";
-    let [last, late, n] = [0, -1, 0];
-    const { c } = along(true, (p, { raven, heard, says }) => {
+    let from = -1;
+    const { c } = along(true, (_, { raven, heard, says }) => {
       if (!modes.endsWith(raven.state.mode)) modes += ` ${raven.state.mode}`;
-      if (heard.length > n && !says.begun.length) last = p.t;
-      n = heard.length;
-      if (late < 0 && says.begun.length) late = p.t - last;
+      if (from < 0 && says.begun.length) from = Math.abs(heard[heard.length - 1].x - raven.state.x);
     }, "stortinget");
     expect(modes).toContain("fooled fly sit");
     expect(c.heard.length).toBeGreaterThan(6);
     // He is told where one waits for the train, on the ledge by the board.
     expect(c.says.begun.map((b) => b.i)).toEqual([3]);
-    // It is a good while since the word was heard by then, and a line that answers nothing is no answer: it is heard once more, and then he says it.
-    expect(late).toBeGreaterThanOrEqual(FOOLED.again);
-    expect(late).toBeLessThan(FOOLED.again + 4);
+    // It is a good while since the word was heard by then, and a line that answers nothing is no answer: it is heard once more as they begin, from one that hangs near by.
+    expect(from).toBeGreaterThan(20);
+    expect(from).toBeLessThan(200);
     // A newcomer had heard the answer from the roof of the train and got nothing at the rune: the raven had gone from his last place while it flew.
     const { p: q, c: e } = along(true, (_, c) => void (c.says.ready = false), "stortinget");
     expect(q.runeAt).not.toBeNull();
@@ -620,10 +624,10 @@ describe("what he finds (order 151)", () => {
     expect(e.raven.state).toMatchObject({ mode: "sit", i: defs.get("stortinget")!.ravens!.perches.length - 1 });
     e.says.ready = true;
     let map = 0;
+    const quiet = e.heard.length;
     expect(e.raven.atEnd(() => void map++)).toBe(true);
-    // At the rune too the word comes first, and nobody else has the words meanwhile.
-    expect(e.says.begun.length).toBe(0);
-    for (let k = 0; k < FOOLED.again; k++) (stepPlay(q, STILL), expect(e.raven.speaks).toBe(true), e.raven.step(q));
+    // At the rune too the word comes with it.
+    expect(e.heard.length).toBe(quiet + 1);
     expect([e.says.begun.length, map]).toEqual([1, 0]);
     e.says.begun[0].atEnd!();
     expect(map).toBe(1);

@@ -79,6 +79,7 @@ export function createTalk(o: {
   let atEnd: (() => void) | undefined;
   /** The step of the last line at which its words go; -1 while nobody has turned it. */
   let goes = -1;
+  let heard: (() => void) | undefined;
   /** He heard some of it and went. */
   let left = false;
   const last: Record<"raven" | "viking" | "words", Painted | null> = { raven: null, viking: null, words: null };
@@ -137,11 +138,12 @@ export function createTalk(o: {
       return left;
     },
     /** `left`: the viking stands to the left of the raven, as he mostly does: then so does his face. `from`: the line it begins with. */
-    begin(at: { left: boolean; from?: number; atEnd?: () => void }) {
+    begin(at: { left: boolean; from?: number; atEnd?: () => void; /** A line has been turned to the next. */ turns?: () => void }) {
       if (open || done) return;
       open = true;
       turned = at.left;
       atEnd = at.atEnd;
+      heard = at.turns;
       n = at.from ?? 0;
       t = age = 0;
       left = false;
@@ -174,6 +176,7 @@ export function createTalk(o: {
         n++;
         t = 0;
         line();
+        heard?.();
       } else {
         if (goes >= 0 && t >= goes + o.rests!.quiet) return shut(true), "over";
         lay();

@@ -20,5 +20,5 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   langkaia: { lines: FIRST, acts: LANGKAIA },
   slottet: { lines: WIND, acts: SLOTTET, place: "street" },
   nordmarka: { lines: FIRE, acts: NORDMARKA, place: "fire", rests: { least: 100, quiet: 110 } },
-  stortinget: { lines: ANSWERED, acts: STORTINGET, after: 2, place: "station" }
+  stortinget: { lines: ANSWERED, acts: STORTINGET, after: 1, place: "station" }
 };

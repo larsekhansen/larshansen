@@ -9,7 +9,7 @@ import type { Set } from "./set";
 export interface Job {
   set: Set;
   acts: readonly Acted[];
-  lines: readonly { who: "raven" | "viking"; text: string }[];
+  lines: readonly { who: "raven" | "viking" | "speaker"; text: string }[];
   night: boolean;
   calm: boolean;
   /** What stands behind the two of them; the fjord where nothing is said. */

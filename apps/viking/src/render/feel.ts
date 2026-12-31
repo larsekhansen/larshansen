@@ -1314,7 +1314,8 @@ export function createFeel(host: Host) {
       primed = false;
       told = p.def.carriers.map(() => -999);
       fill = null;
-      pop.broken = -1;
+      // The page's steps begin again with the scene: what changed in the last one has not changed in this one (order 152: a count was drawn a hundred times its size).
+      Object.assign(pop, { hearts: -99, coins: -99, lives: -99, gold: -99, broke: -99, broken: -1 });
       risen.cheese.at = risen.bract.at = risen.pole.at = -99;
       was.apex = Infinity;
       was.hearts = p.hearts;
@@ -2863,7 +2864,7 @@ function natural(e: Enemy, look: () => void, level: string) {
 /** A count in the header that has just changed: it swells and shrinks back (with reduced motion it only takes a colour a moment). */
 function ticked(el: HTMLElement | undefined, age: number, colour: string) {
   if (!el) return;
-  if (age >= 16) return style(el, "", "");
+  if (age < 0 || age >= 16) return style(el, "", "");
   if (view.reduced) return style(el, "", "", colour);
   style(el, `scale(${(1 + 0.35 * (1 - age / 16)).toFixed(2)})`, "", colour);
 }

@@ -28,7 +28,7 @@ export const HOPES = { from: 96, till: 186, gives: 236, end: 284 } as const;
  * Where the wrong word answers him (order 152), in the call's own steps: when it is heard, and when he is off, which is before it is over; when it is over, and
  * he stops, in the middle of the air; how long he hangs there; and how long his head is down when he is back (`sunk`). `far`: a viking who is so far past by then is flown after, and not come back to.
  */
-export const FOOLED = { hears: 92, off: 99, stops: 131, hangs: 54, v: 2.3, far: 130, sunk: 50, fresh: 300, again: 62 } as const;
+export const FOOLED = { hears: 92, off: 99, stops: 131, hangs: 54, v: 2.3, far: 130, sunk: 50 } as const;
 /** How near the viking may come, in pixels, before he goes on ahead; and how far past him he lets him get while he has something to say. */
 export const NEAR = 46;
 export const PAST = 34;
@@ -84,7 +84,7 @@ export interface Says {
   readonly calls: boolean;
   /** Its last line stands, where it is let be quiet after it: he looks at nobody. */
   readonly rests?: boolean;
-  begin(at: { left: boolean; from?: number; atEnd?: () => void }): void;
+  begin(at: { left: boolean; from?: number; atEnd?: () => void; turns?: () => void }): void;
 }
 
 type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair" | "fooled";
@@ -158,21 +158,10 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   /** It is to be said here, and what it is about has been heard: at the station, the wrong word. */
   const has = () => !!o.says?.due && (!def!.wrong || once.fooled);
-  /** When the wrong word was last heard; and what he says to it, when it is heard once more first: a line that answers nothing is no answer (order 152, the second newcomer). */
-  let word_ = -1e9;
-  let then_: (() => void) | null = null;
-  const hears = () => {
-    const { parts, x } = def!.wrong!.hears(t, him.x);
+  /** What answers him wrongly says it; `held`: while the game stands and they talk. */
+  const hears = (held = false) => {
+    const { parts, x } = def!.wrong!.hears(t, him.x, held);
     o.sound(parts, x);
-    word_ = t;
-    return x;
-  };
-  /** What he says, at once; or where it is a good while since what it is about was heard, after it has been heard again: they say it all the time. */
-  const answer = (say: () => void) => {
-    if (!def!.wrong || t - word_ < FOOLED.fresh) return say();
-    b.dir = hears() < b.x ? -1 : 1;
-    then_ = say;
-    begin("after");
   };
   /** And it is to be said at the rune, wherever he sits by then: he waits for its flight to be over (`atEnd`). */
   const unsaid = () => !def!.here && has();
@@ -359,16 +348,6 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   const sitting = (p: Play) => {
     if (t < b.sunk) return;
-    if (then_) {
-      o.hush(0.25);
-      if (t - word_ < FOOLED.again) return;
-      const say = then_;
-      then_ = null;
-      begin("still");
-      // Whoever has gone meanwhile has heard it now, and is told where they stop next.
-      if (p.runeAt !== null || by(p)) say();
-      return;
-    }
     const q = def!.perches[b.i];
     const due = !!q.talk && has();
     // Heard out, he bears no grudge.
@@ -429,7 +408,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         snubs++;
         return go(p);
       }
-      if (o.says!.ready && by(p) && t - b.since > 20) return answer(speak);
+      if (o.says!.ready && by(p) && t - b.since > 20) return speak();
       return ways(p, true);
     }
     // In the bath he goes on when he has been seen, and has never been in the water; or when whoever saw it is well on his way.
@@ -453,10 +432,12 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   const leave = () => Object.assign(b, { mode: "gone", since: t, v: 0, dir: 1 });
   const speak = (atEnd?: () => void) => {
     const from = o.says!.calls && heard === b.i && b.mode === "sit" ? 1 : 0;
-    o.sound(o.says!.calls && !from ? CRY : CROAK, b.x);
+    // Where he has been answered with the wrong word it is said once more first, whoever has run however far since: then he has something to say no to, and says it.
+    if (def!.wrong) hears(true);
+    else o.sound(o.says!.calls && !from ? CRY : CROAK, b.x);
     b.dir = him.x < b.x ? -1 : 1;
     spoke = true;
-    o.says!.begin({ left: him.x < b.x, from, atEnd });
+    o.says!.begin({ left: him.x < b.x, from, atEnd, turns: def!.wrong ? () => o.sound(CROAK, b.x) : undefined });
   };
 
   const ways = (p: Play, due: boolean) => {
@@ -577,8 +558,6 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       spoken = -1;
       spoke = false;
       heard = -1;
-      then_ = null;
-      word_ = -1e9;
       Object.assign(once, { stared: false, crow: false, chased: false, fooled: false });
       if (!def) return;
       t = p.t;
@@ -626,17 +605,15 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     /** The rune is his and its flight is over: what has not been said is said now, and then `then` is run. False when there is nothing to say. */
     atEnd(then: () => void): boolean {
       if (!def || def.here || (b.mode !== "sit" && b.mode !== "chair") || !has() || !o.says!.ready) return false;
-      answer(() =>
-        speak(() => {
-          leave();
-          then();
-        })
-      );
+      speak(() => {
+        leave();
+        then();
+      });
       return true;
     },
     /** From his call till he flies on, and while they talk, nobody else has the words. */
     get speaks() {
-      return !!def && (called >= 0 || !!then_ || !!o.says?.open || b.mode === "chase" || b.mode === "chair" || b.mode === "fooled");
+      return !!def && (called >= 0 || !!o.says?.open || b.mode === "chase" || b.mode === "chair" || b.mode === "fooled");
     },
     /** Where he is while he calls and listens, for a viking who has gone a little past him and stopped: the view looks back that far (order 151). */
     get looked(): number | null {

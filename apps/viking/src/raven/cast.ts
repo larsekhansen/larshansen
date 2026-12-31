@@ -1,9 +1,9 @@
-import { LINE, plumage } from "../page/colours";
+import { LINE, PAPER, plumage } from "../page/colours";
 import { frame } from "../page/frame";
-import { Pen, Plate, hex, mix, rnd, wander, type Ink } from "../page/ink";
+import { Pen, Plate, cut, hex, mix, rnd, wander, type Ink } from "../page/ink";
 import { OURS, front, head, type Face } from "../page/ravens";
 import { MIENS, hisHead, hisShoulders, type Lit, type Mien } from "../page/viking";
-import { balloon, lines } from "../page/words";
+import { balloon, letters, lines, outline } from "../page/words";
 import { width } from "../render/letters";
 import { Sitter, UNLIT, byFire, unlit, wood } from "./firelight";
 import type { Set } from "./set";
@@ -317,11 +317,45 @@ export interface Balloon {
   /** Where there is room in it for a small mark: under the end of its last line. */
   mark: Two;
 }
+const BLARE = { edge: hex("#e0218a"), ink: hex("#8f0f58"), lit: hex("#aeb4c4"), steel: hex("#7c8397"), shade: hex("#4c5165"), mouth: hex("#262638") } as const;
+/**
+ * What a loudspeaker says (order 152): all points, as nothing with a mouth has it, in his pink; and beside it the horn it comes out of, as it hangs over the
+ * platform. (Without the horn an untold reader gave the word to the raven.) `side`: which side of the balloon the horn is on.
+ */
+function blare(plate: Plate, text: string, x: number, y: number, cell: number, side: 1 | -1) {
+  const w = width(text) * cell;
+  const [rx, ry] = [w / 2 + 6 * cell, 9 * cell];
+  const n = 26;
+  const spikes = Array.from({ length: n }, (_, k): [number, number] => {
+    const a = ((k + 0.5) / n) * Math.PI * 2;
+    const q = (v: number) => Math.sign(v) * Math.abs(v) ** 0.6;
+    const out = k % 2 ? 0 : 5 + rnd(k, 5) * 4;
+    return [x + q(Math.cos(a)) * rx + Math.cos(a) * out, y + q(Math.sin(a)) * ry + Math.sin(a) * out];
+  });
+  // The horn: its mouth to the balloon, a little above it, and the bracket it hangs by.
+  const [hx, hy] = [x + side * (rx + 24), y - 5];
+  const at = (dx: number, dy: number): [number, number] => [hx + side * dx, hy + dy];
+  const tail: [number, number][] = [[x + side * (rx - 8), y - 9], [hx + side * 3, hy + 2], [x + side * (rx - 8), y + 7]];
+  const shape = cut([spikes, tail], plate.w, plate.h);
+  plate.fill(shape, PAPER);
+  outline(plate, shape, BLARE.edge);
+  const horn = cut([[at(0, -14), at(5, -13), at(20, -5), at(29, -5), at(29, 5), at(20, 5), at(5, 13), at(0, 14)]], plate.w, plate.h);
+  const hung = cut([[at(22, -19), at(25, -19), at(25, -4), at(22, -4)]], plate.w, plate.h);
+  plate.fill(hung, BLARE.shade);
+  outline(plate, hung, LINE);
+  plate.fill(horn, (_, py) => (py < hy - 3 ? BLARE.lit : py < hy + 4 ? BLARE.steel : BLARE.shade));
+  outline(plate, horn, LINE);
+  const mouth = cut([[at(-3, -10), at(0, -14), at(3, -10), at(4, 0), at(3, 10), at(0, 14), at(-3, 10), at(-4, 0)]], plate.w, plate.h);
+  plate.fill(mouth, BLARE.mouth);
+  outline(plate, mouth, LINE);
+  letters(plate, text, x - w / 2, y - 6.5 * cell, cell, BLARE.ink);
+}
 /** The balloon of a line, cut to what it covers. `turned`: the two have changed sides, as they stand in the street. */
-export function paintWords(set: Set, who: "raven" | "viking", text: string, turned: boolean): Balloon {
+export function paintWords(set: Set, who: "raven" | "viking" | "speaker", text: string, turned: boolean): Balloon {
   const whole = new Plate(set.w, set.h);
-  const [tx, ty] = set.words[who];
-  balloon(whole, { text, x: set.words.x, y: set.words.y, cell: set.words.cell, most: set.words.most, to: [turned ? set.w - 1 - tx : tx, ty] });
+  const [tx, ty] = who === "speaker" ? [0, 0] : set.words[who];
+  if (who === "speaker") blare(whole, text, set.words.x, set.words.y, set.words.cell, turned ? 1 : -1);
+  else balloon(whole, { text, x: set.words.x, y: set.words.y, cell: set.words.cell, most: set.words.most, to: [turned ? set.w - 1 - tx : tx, ty] });
   let [x0, y0, x1, y1] = [set.w, set.h, 0, 0];
   for (let y = 0; y < set.h; y++) for (let x = 0; x < set.w; x++) if (whole.px[y * set.w + x]) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x + 1), Math.max(y1, y + 1)];
   const plate = new Plate(Math.max(1, x1 - x0), Math.max(1, y1 - y0));

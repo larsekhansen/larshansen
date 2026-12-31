@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
 import { LANGKAIA, SLOTTET, celAt, celsOf } from "./acts";
-import { RAVEN, VIKING, lookOf } from "./cast";
+import { RAVEN, VIKING, lookOf, paintWords } from "./cast";
 import { paintTalk, type Painted } from "./painter";
 import { SCENES } from "./scenes";
 import { setFor } from "./set";
@@ -74,6 +74,22 @@ describe("the faces", () => {
       for (const [step, look] of act.viking) (expect(VIKING).toHaveProperty(look), expect(step).toBeLessThan(act.round));
       expect(act.raven[0][0] + act.viking[0][0]).toBe(0);
     });
+  });
+  test("while a loudspeaker says something nobody else has his mouth open (order 152), and its balloon is another's than theirs", () => {
+    const set = setFor({ w: 360, h: 780, dpr: 3, ground: 468, bar: 60, cell: 6 });
+    let n = 0;
+    for (const { acts, lines } of Object.values(SCENES)) acts.forEach((act, k) => {
+      if (act.who !== "speaker") return;
+      n++;
+      for (const [, look] of act.raven) expect((RAVEN[look as keyof typeof RAVEN] as { face: { gape?: number } }).face.gape ?? 0, look).toBeLessThan(0.06);
+      const blare = paintWords(set, "speaker", lines[k].said.nb, true);
+      const [theirs, colours] = [paintWords(set, "raven", lines[k].said.nb, true), (b: typeof blare) => new Set(b.plate.px).size];
+      expect([...new Set(blare.plate.px)].some((c) => ![...new Set(theirs.plate.px)].includes(c))).toBe(true);
+      expect(colours(blare)).toBeGreaterThan(2);
+      // It points up, out of the picture of the two, and never into a face.
+      expect(blare.y + blare.plate.h).toBeLessThan(Math.min(set.raven.y, set.viking.y));
+    });
+    expect(n).toBe(1);
   });
   test("they are alive: both faces change within every line, and blink while it stands", () => {
     for (const act of EVERY)
