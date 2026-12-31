@@ -5,6 +5,8 @@ import type { Plate } from "./ink";
 import { box } from "./place";
 import type { Lang } from "./said";
 
+export { OVER_LEVEL } from "./turns";
+
 // How the frames stand on the screen (order 147, ADR 0133). Size is time: a picture that fills the screen stops the one who reads, two on one screen
 // make him go on. The dark round them is part of the page, and there is more and more of it.
 
