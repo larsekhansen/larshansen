@@ -28,5 +28,5 @@ So far: the dent and the first chair at Akershus, the poster at Rådhuset, the s
 ## Considered and not chosen
 
 - **The raven tells what it is.** Then there is nothing left to find.
-- **The cap larger, with its face to us.** Then it can be seen from afar, and it is a cushion, an orb, a hat or a prize (nine readers, eight drawings; none said "bottle cap"). A cushion belongs on a chair, and a prize that cannot be taken is a fault. It lies there small. That somebody left something on the seat is enough; what it is the story tells later.
+- **The cap larger, with its face to us.** Then it can be seen from afar, and it is a cushion, an orb, a hat or a prize (eleven readers, seven drawings; none said "bottle cap"). A cushion belongs on a chair, and a prize that cannot be taken is a fault. It lies there small. That somebody left something on the seat is enough; what it is the story tells later.
 - **The dent in the sun.** The raking light made it a bat. It is in the shade beside it.
