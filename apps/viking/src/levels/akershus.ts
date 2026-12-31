@@ -635,10 +635,6 @@ function outerWall() {
   }
   // And what flew into it, once (order 151).
   drawDent(DENT.x, DENT.y);
-  // A stone beside it that stands out from the course, as one does where something else was built on once.
-  R(DENT.x - 47, DENT.y + 3, 15, 1, STONE.light);
-  R(DENT.x - 47, DENT.y + 4, 15, 4, STONE.base);
-  R(DENT.x - 46, DENT.y + 8, 13, 1, mix(STONE.dark, INK, 0.45));
   // The drainpipe: down from a hopper under the wall-walk to a spout over the quay, on its brackets.
   const px = 41 * TILE + 9;
   R(px - 2, top + 3, 6, 4, P.ironDark);
@@ -649,6 +645,21 @@ function outerWall() {
   R(px, WATER - 6, 5, 2, P.ironDark);
   R(px + 3, WATER - 4, 2, 1, P.ironDark);
   R(px - 1, WATER - 4, 4, 4, mix(STONE.dark, STONE.moss, 0.35));
+}
+
+/**
+ * The stone the raven sits on beside what is in the wall (order 151): one that stands out from its course, the sun on its top, its front in shade and
+ * what it throws under it. Drawn after the low light on the wall: under it nobody saw the stone, and the raven on it was in the air.
+ */
+const JUT = { x: DENT.x - 50, y: DENT.y + 4, w: 19 } as const;
+function jut() {
+  const { x, y, w } = JUT;
+  if (!seen(x, x + w + 6)) return;
+  for (let i = 0; i < 4; i++) R(x + 2 + i, y + 7 + i, w - 1 - i, 1, mix(STONE.dark, INK, 0.42 - i * 0.08));
+  R(x, y, w, 2, mix(STONE.light, "#fff3dc", 0.45));
+  R(x, y + 2, w, 4, STONE.dark);
+  R(x, y + 2, 1, 4, STONE.light), R(x + 10, y + 3, 1, 3, STONE.mortar);
+  R(x, y + 6, w, 1, mix(STONE.dark, INK, 0.6));
 }
 
 /**
@@ -1212,6 +1223,7 @@ export const AKERSHUS: LevelDef = {
     // By day its walls' details lie under the light on them, which draws them first (`FALLS`).
     front(v) {
       if (!falling.on || v.sky.phase !== "day") wallDetails();
+      jut();
     },
     edge: ["#f7ecd2", "#23212a"],
     ground: () => ({ top: P.grass, dot: P.grassDark, fill: P.earth }),
