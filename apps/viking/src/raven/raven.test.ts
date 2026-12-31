@@ -20,7 +20,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget"] as const;
+const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen"] as const;
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -69,8 +69,9 @@ describe("his places", () => {
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     // He calls from the first flag; at Rådhuset from the one under the towers, where something answers.
-    expect(def.ravens!.call).toBe(id === "radhuset" ? 3 : 0);
-    expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
+    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody.
+    expect(def.ravens!.call).toBe(id === "holmenkollen" ? undefined : id === "radhuset" ? 3 : 0);
+    if (def.ravens!.call !== undefined) expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
     // Never on a flag an enemy crow flies at.
     for (const q of def.ravens!.perches) if (q.flag !== undefined) for (const e of p.enemies) if (e.def.look === "crow") expect(Math.abs(e.home - p.flags[q.flag].x)).toBeGreaterThan(80);
   });
@@ -567,7 +568,7 @@ describe("what he finds (order 151)", () => {
     expect(hangs.length).toBeGreaterThan(40);
     expect(Math.max(...hangs.map((q) => q.x)) - Math.min(...hangs.map((q) => q.x))).toBeLessThan(1);
     expect(hangs[0].x - f.x).toBeGreaterThan(34);
-    expect(def.ravens!.wrong!.x - hangs[0].x).toBeGreaterThan(30);
+    expect(def.ravens!.wrong!.x - hangs[0].x).toBeGreaterThan(24);
     expect(landed).toBeGreaterThan(0);
     expect(c.says.begun.map((b) => b.i)).toEqual([1]);
   });

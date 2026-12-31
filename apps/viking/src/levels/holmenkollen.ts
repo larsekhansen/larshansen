@@ -600,6 +600,20 @@ function towerPiece(g: Grid) {
   for (let y = 15 * TILE + 4; y < 16 * TILE; y++) at((J + 20) * TILE + 12, y, S(3)), at((J + 20) * TILE + 13, y, S(0));
 }
 
+/**
+ * Somebody has walked down the inrun (order 152, line 1's trail): a bird, one foot and then the other, a little pigeon-toed, in no hurry, down the middle of
+ * the track to the lip. After the lip there are none. `x`, how far along; `low`, the
+ * nearer foot.
+ */
+export const PRINTS = Array.from({ length: 32 }, (_, i) => ({ x: (J + 21) * TILE + 4 + i * 12.8, low: i % 2 === 1 }));
+/** One of them: from the ball of the foot three toes ahead, spread, and one behind; turned a little toward the other foot (pigeon-toed). `slope`: the way he goes, in radians. */
+const printed = (dot: (x: number, y: number) => void, x: number, y: number, slope: number, low: boolean) => {
+  const way = slope + (low ? -0.2 : 0.2);
+  for (const [turn, long] of [[0, 5], [0.8, 4.4], [-0.8, 4.4], [Math.PI, 2.6]] as const)
+    for (let k = 0; k <= long; k += 0.5) dot(Math.round(x + Math.cos(way + turn) * k), Math.round(y + Math.sin(way + turn) * k));
+};
+/** A post by the lip (order 152): he sits on it, and looks at the last of them. */
+const POST = { x: LIP.x - 26, y: LIP.y - 46 };
 /** The inrun's truss from its deck down to `foot`: what was drawn a column at a time, one piece. */
 function inrunPiece(g: Grid, ramp: Ramp, lip: { x: number; y: number }, foot: number) {
   const x0 = ramp.points[0][0];
@@ -648,6 +662,10 @@ function inrunPiece(g: Grid, ramp: Ramp, lip: { x: number; y: number }, foot: nu
       at(x + i, foot - 1, S(1));
     }
   }
+  if (ramp !== INRUN) return;
+  // The jump's own track, wide enough to walk in: snow nobody has skied in since it fell (order 152), and who has walked in it.
+  for (let x = x0; x < lip.x; x++) for (let k = 3; k < 17; k++) at(x, deck(x) + k, k === 3 ? SNOW.lying : k === 15 ? SNOW.shade : k === 16 ? S(1) : ICY.crust);
+  for (const p of PRINTS) printed((x, y) => at(x, y, mix(ICY.groove, INK, 0.6)), p.x + 3, deck(p.x + 3) + (p.low ? 11 : 7), Math.atan2(deck(p.x + 14) - deck(p.x - 6), 20), p.low);
 }
 
 /** The judges' box beside the landing hill: a stem of concrete, the glazed box over it, its windows turned to the hill. */
@@ -687,6 +705,10 @@ function jump(v: View) {
   flagFlying(tx + 6 * TILE / 2 + 1, 2 * TILE - 1, v.t, 5);
   // The lift's shaft: a steel frame from the hollow up to the hut, beside it (order 68: one piece).
   if (seen(LIFT.x - 4, LIFT.x + LIFT.w + 4)) prop("lift shaft", [JUMP_STEEL], "", LIFT.w + 8, 25 * TILE - SHAFT_TOP, LIFT.x - 4, SHAFT_TOP, shaftPiece);
+  // The post by the lip (order 152), behind the track.
+  R(POST.x - 1, POST.y, 2, 25 * TILE - POST.y, ICY.steelDark);
+  R(POST.x - 1, POST.y, 1, 25 * TILE - POST.y, ICY.steel);
+  R(POST.x - 4, POST.y, 8, 2, ICY.steelDark);
   // The inrun: its deck of packed snow with two grooves, on its truss and braced legs down to the ground (order 52: one piece each,
   // the jump's and the kids').
   for (const [ramp, lip, foot, key] of [
@@ -1107,6 +1129,11 @@ export const HOLMENKOLLEN: LevelDef = {
   carriers: CARRIERS,
   timed: SLABS,
   cannons: [{ vx: 5, vy: 6.5 }],
+  // The raven's places (order 152). No call here: he has just had an answer, and there is nobody. By the lip he looks at the last of the footprints, and
+  // does not go on before the viking has jumped and has the rune.
+  ravens: {
+    perches: [{ x: 344, y: 99 }, { flag: 0 }, { flag: 1 }, { flag: 3 }, { flag: 5 }, { x: POST.x, y: POST.y, stays: 1 }]
+  },
   enemies: ENEMIES,
   surfaceAt: (x, y) => surfaceAt(x, y),
   flourish: 120,
