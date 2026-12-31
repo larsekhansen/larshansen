@@ -46,6 +46,7 @@ import { BREAK, drawBreak, struckOf, type Broken } from "../alive/death";
 import { NEON_A, glam, glows, leanFor } from "../alive/glamour";
 import { NATURAL, drawnLook, naturalName } from "../alive/natural";
 import { createQuay } from "../alive/quay";
+import { createCompany } from "../alive/company";
 import { ring as glamour } from "../alive/ring";
 import { HEELS } from "../alive/foes";
 import { noteNotice } from "../alive/notice";
@@ -957,6 +958,8 @@ export function createFeel(host: Host) {
   // Loki seen from afar at Langkaia, once (order 128, ADR 0106): the calm quay and the show's clock; the show's drawing is a file of its own.
   const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
   quayReady = quay.ready;
+  // The raven who comes along (order 150, ADR 0136).
+  const company = createCompany({ sound: (parts, x) => host.sfx.voice(parts, true, at(x)) });
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
@@ -1281,6 +1284,7 @@ export function createFeel(host: Host) {
       leanFor(p.def.id);
       level = p.def.id;
       begun = p;
+      company.visit(p);
       // What answers him in the level (order 54): every branch, flock, tuft and print at rest.
       resetAnswers(p.def.id);
       resetChimes(p.def.id);
@@ -1651,6 +1655,7 @@ export function createFeel(host: Host) {
     /** Every step, held or not: what is in the air moves on, what waits to be heard is heard; and what the clock alone brings on. */
     step(p: Play, steps: number) {
       quay.step(p);
+      company.step(p);
       now = steps;
       const story = wayIn();
       story?.step();
@@ -1843,6 +1848,7 @@ export function createFeel(host: Host) {
       clock.t = p.t;
       drawChimes(p);
       shadows(p, body, alpha);
+      company.draw(p, alpha);
     },
 
     /**
@@ -2388,6 +2394,9 @@ export function createFeel(host: Host) {
       t.x = signs.find((q) => q.i === t.up?.sign.i)?.x ?? 0;
       return by.turn?.sign.lines ?? null;
     },
+    /** The flag the raven sits on the top of (order 150): the tick there waits until he has gone. */
+    perched: () => company.onFlag(),
+
     /** Where a sign's words are drawn now, CSS pixels: for the pad's note, and `?debug`. */
     words: () => telling.box,
 
@@ -2518,6 +2527,7 @@ export function createFeel(host: Host) {
     /** The header, every frame: a heart breaking, the rest pulsing once, the last one's slow pulse, the counts ticking. */
     hud(p: Play, map: boolean) {
       quay.drawn();
+      company.drawn();
       if (!map) ahead(p.def);
       tidy();
       // The way in over the map (order 108), drawn on its own canvas once a frame.

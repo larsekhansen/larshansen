@@ -1538,7 +1538,7 @@ function drawThings(v: View) {
     if (!art.flag?.(i, f, p.raisedAt[i], v)) (LOOKS.flag ?? drawCheckpoint)(f, p.raisedAt[i], p.t, p.def.id);
     // Raised, it says so as an earned rune does: a tick at the top of its pole (order 18).
     const up = p.raisedAt[i];
-    if (up !== null && (view.reduced || p.t - up >= HOIST_STEPS)) drawTick(f.x + 2, f.bottom - POLE.h - 9);
+    if (up !== null && i !== feel?.perched() && (view.reduced || p.t - up >= HOIST_STEPS)) drawTick(f.x + 2, f.bottom - POLE.h - 9);
   });
   p.benches.forEach((s, i) => drawBench(s.x, s.bottom, p.sitting?.i === i));
   // Sheep move and cannot hurt him: outlined in the calm pale (order 22).

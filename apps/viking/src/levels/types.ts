@@ -377,7 +377,26 @@ export interface SkyLook {
   rain?: string;
 }
 
+/**
+ * Where the raven sits in a level (order 150, ADR 0136): five to seven places, left to right, each a thing that stands there anyway (a bench's back, a
+ * flag's top, a mast). None where a player lands, none that hides an edge, something to take or an enemy.
+ */
+export interface Ravens {
+  /** Where his feet are, in the level's pixels; or the index of the flag he sits on top of. */
+  perches: readonly ({ flag?: undefined; x: number; y: number } & Perch | ({ flag: number } & Perch))[];
+}
+interface Perch {
+  /** He has flown in from ahead when the viking comes: he was not sitting there. */
+  lands?: true;
+  /** Here he says what he has to say, if it is not said. */
+  talk?: true;
+  /** It is broad enough for a hop to the side. */
+  room?: true;
+}
+
 export interface LevelDef {
+  /** The raven's places here (order 150). */
+  ravens?: Ravens;
   id: string;
   /** Which of the ten runes of LARS HANSEN it ends at, 0 to 9. */
   rune: number;

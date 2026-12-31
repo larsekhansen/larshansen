@@ -699,6 +699,19 @@ export const LANGKAIA: LevelDef = {
   enemies: keepBoxes(ENEMIES),
   flourish: 150,
   flourishLook: 30,
+  // The raven (order 150): the back of the sauna club's bench, where the viking was going to sit; the first two flags and the pier's own (at the
+  // second one waits for the raft, and so may he); the sailing boat's mast; the flag before the longship; and the stay by the yard the rune hangs over.
+  ravens: {
+    perches: [
+      { x: 55 * TILE + 14, y: 15 * TILE - 13, lands: true, talk: true, room: true },
+      { flag: 0, talk: true },
+      { flag: 1, talk: true },
+      { flag: 2 },
+      { x: 138 * TILE + 8, y: 8 * TILE - 2 },
+      { flag: 4, talk: true },
+      { x: 216 * TILE, y: 88, talk: true }
+    ]
+  },
   signs: [
     {
       label: { nb: "Operaen", en: "The Opera" },
