@@ -34,7 +34,7 @@ const QUIET = { stands: 26, runs: 8, sat: 8 } as const;
 /** Whoever is this far past the flag has run on, and the raven after him, in good time to sit ahead of him when Loki has gone; how far ahead that is. */
 const RUNS = 70;
 const LEAVES_FLAG = 74;
-const AHEAD = 100;
+const AHEAD = 134;
 /** Steps after the word that it is heard once more, further off, by one who has not come far; and how much of it is left. */
 const AGAIN = { after: 210, much: 0.5 } as const;
 /** Steps after the page before the leaves come that come before the wind. */
@@ -105,6 +105,8 @@ export function createOnce(o: OnceKit) {
   let snaps = false;
   let muted = 0;
   let runeAt: number | null = null;
+  /** How high the word stands: in the sky under the page's bar, which over the deck is near him and by the flag is not. */
+  let foot = 0;
   /** Steps the page has held the game; and whether the wind is heard under its picture. */
   let held = 0;
   let blowing = false;
@@ -165,6 +167,7 @@ export function createOnce(o: OnceKit) {
     if (k === CALLS.open) o.sound(CRY, b.x), o.say(HEARD.call[o.lang()]);
     if (k === CALLS.hears) {
       word = t;
+      foot = def!.floor - (him.x > def!.rail.x0 - 40 ? 68 : 84);
       o.sound(ANSWER, him.x + 400);
       o.say(HEARD.answer[o.lang()]);
     }
@@ -393,8 +396,8 @@ export function createOnce(o: OnceKit) {
       }
       if (on(d.chair)) seated(d);
       if (phase === "calls" || phase === "out") drawLeaves(t, Math.min(1, (t - calls) / 90), d.floor, LEAF);
-      if (word >= 0) drawAnswer(t - word, view.camX + view.w - 12, foot());
-      if (again >= 0) drawAnswer(t - again, view.camX + view.w - 8, foot() - 8, AGAIN.much);
+      if (word >= 0) drawAnswer(t - word, view.camX + view.w - 12, foot);
+      if (again >= 0) drawAnswer(t - again, view.camX + view.w - 8, def!.floor - 74, AGAIN.much);
       if (b.how === "gone") return;
       const f = view.reduced ? 1 : alpha;
       const [x, y] = [Math.round(b.px + (b.x - b.px) * f), Math.round(b.py + (b.y - b.py) * f)];
@@ -417,10 +420,6 @@ export function createOnce(o: OnceKit) {
     }
   };
 
-  /** How high the word stands: in the sky over the deck, under the page's bar. */
-  function foot() {
-    return Math.max(def!.floor - 84, view.camY + 44);
-  }
   function posed(): Frame {
     const blink = t % 127 < 4;
     if (phase !== "calls") return blink ? SIT.shut : phase === "flag" && t - from > def!.after - 70 ? SIT.dry : SIT.level;

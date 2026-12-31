@@ -2009,8 +2009,8 @@ export function createFeel(host: Host) {
      * help (order 107, #379: `keptAs`), from the play feel was last given, his.
      */
     card(r: CardResult, def: LevelDef, progress: Progress, lang: "nb" | "en", touch: boolean, bracteate: boolean, toMap: string): string {
-      // Low on an upright screen where the sky over him is what he won (order 137).
-      document.getElementById("finish")?.classList.toggle("low", !!def.skyEnd);
+      // Low on an upright screen where the sky over him is what he won (order 137), and where the lights are and the feather (order 153).
+      document.getElementById("finish")?.classList.toggle("low", !!def.skyEnd || company.still);
       const p = ground.p;
       // The one time the rune does not help (order 153): the place, the rune, and the button on. Nothing is counted out, and nothing sounds.
       if (company.still) return quietCard(def, toMap);
