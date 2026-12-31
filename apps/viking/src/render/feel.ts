@@ -25,7 +25,7 @@ import type { LevelDef, View } from "../levels/types";
 import { airOf, hazeOf } from "./haze";
 import { PLATE_PAD, besideBoss, fitLine, placed, platesOf, roomAcross } from "./say";
 import { HAND, PITCH, PLATE, TAIL, cellNow, hintFrame, lettered, plateHOf, plateWOf, tell, tellAhead } from "./lettering";
-import { NAME, NEAR, blockAt, homeOf, isAt, isTurned, needs, reader, type Place, type Room, type Type, type Up } from "./read";
+import { NAME, NEAR, blockAt, homeOf, isAt, isTurned, needs, reader, wholeOf, type Place, type Room, type Type, type Up } from "./read";
 import { bannerAlpha } from "./banner";
 import { openWayIn, wayIn } from "./wayin";
 import type { Rect } from "../game/frame";
@@ -959,7 +959,12 @@ export function createFeel(host: Host) {
   const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
   quayReady = quay.ready;
   // The raven who comes along (order 150, ADR 0136), and what he says.
-  const company = createCompany({ sound: (parts, x) => host.sfx.voice(parts, true, at(x)), hush: hushed });
+  const company = createCompany({
+    sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
+    hush: hushed,
+    // A sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
+    taken: () => !!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines)
+  });
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
@@ -1008,7 +1013,7 @@ export function createFeel(host: Host) {
    * A sign's words as he plays (order 135, `render/read.ts`): whose turn it is, the room they stand in, and what is drawn of them (`up`,
    * since when; `gone`, the step their time ran out, for the moment they take to go).
    */
-  const telling = { by: reader(), at: 0, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
+  const telling = { by: reader(), at: 0, by0: -1, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
   /** A sign's words drawn (`read`): they come up the last few pixels to their place, once, and go in a blink; with reduced motion they are simply there. */
   const telltale = () => {
     const { up, r, place } = telling;
@@ -2351,6 +2356,7 @@ export function createFeel(host: Host) {
       t.at = steps;
       const s = quay.holds() ? undefined : signs.find((q) => isAt(him.x + PLAYER.w / 2, him.y + PLAYER.h, q));
       const words = s && p.def.signs[s.i];
+      t.by0 = s?.i ?? -1;
       const lines = words && ((touch && words.touch) || words.lines)[lang];
       const wait = !!name && bannerAlpha(steps - name.since) > 0;
       if (name && wait && by.next && steps - name.since >= NAME.least) name.since = Math.min(name.since, steps - 135) - went;

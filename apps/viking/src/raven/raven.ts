@@ -21,12 +21,14 @@ import { CALLED, WORD } from "./word";
 export const CALL = { open: 8, shut: 46, hears: 62, gives: 152, end: 196 } as const;
 /** How near the viking may come, in pixels, before he goes on ahead; and how far past him he lets him get while he has something to say. */
 export const NEAR = 46;
-export const PAST = 56;
+export const PAST = 34;
 /** Steps the viking has stood still by him before he speaks: a breath before a jump is shorter. */
 export const STANDS = 40;
 /** How near, across and up or down, is by him. */
 export const BY = { x: 46, y: 44 } as const;
+/** How fast he flies, pixels a step; and when he has the viking to overtake. */
 const PACE = 3.2;
+const HASTE = 4.6;
 
 /** His voice: low and dry, two knocks of it. And the call, which is meant to carry. */
 export const CROAK: readonly Voice[] = [
@@ -59,7 +61,7 @@ const hash = (n: number, k: number) => {
 };
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; says?: Says | null }) {
+export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null }) {
   let def: Ravens | null = null;
   const him = { x: 0, y: 0, still: 0, was: 0 };
   const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
@@ -113,7 +115,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
   const by = (p: Play) => {
-    if (him.still < STANDS || Math.abs(him.x - b.x) > BY.x || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
+    if (o.taken?.() || him.still < STANDS || Math.abs(him.x - b.x) > BY.x || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
     if (Math.abs(p.lastGround.x - him.x) > 1 || Math.abs(p.lastGround.bottom - him.y) > 1 || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
     for (const e of p.enemies) {
       if (!e.alive || e.calm || e.shy) continue;
@@ -145,7 +147,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const k = t - b.since;
     if (k < 8) return;
     const to = perch(p, b.i);
-    b.v = Math.min(PACE, b.v + 0.4);
+    b.v = Math.min(him.x > b.x - 30 ? HASTE : PACE, b.v + 0.5);
     const left = to.x - b.x;
     const wide = Math.max(view.w, 200);
     // Out of sight the rest of the way takes no time.
@@ -164,7 +166,13 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const q = def!.perches[b.i];
     const due = !!q.talk && !!o.says?.due;
     const pass = him.x - b.x;
-    if (called >= 0) return calling();
+    if (called >= 0) {
+      // Whoever has run on is not called back: he has called, and goes after.
+      if (pass < 84 || t - called < CALL.hears) return calling();
+      called = -1;
+      if (due) snubs++;
+      return go(p);
+    }
     // The flag goes up under him: when it is up, he calls.
     if (q.flag === def!.call && q.flag !== undefined) {
       const up = p.raisedAt[q.flag];

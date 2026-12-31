@@ -198,26 +198,54 @@ describe("he has something to say", () => {
 });
 
 describe("he calls from the first flag", () => {
+  /** To the first flag by the route, and there he stands (`stays`), or runs on. */
+  const raise = (stays: boolean, each: (p: Play, c: ReturnType<typeof company>) => void) => {
+    const p = newPlay(def, { feel: SNAPPY });
+    const c = company(false);
+    c.raven.visit(p);
+    const go = pilot();
+    for (let n = 0; n < 1100; n++) {
+      stepPlay(p, stays && p.raisedAt[0] !== null ? STILL : go(p) ?? STILL);
+      c.raven.step(p);
+      each(p, c);
+    }
+    return c;
+  };
   test("once it is up; then a second and a half in which nothing of his is heard, the sounds stay down, and he does not move", () => {
     const calls: number[] = [];
     let up = -1;
     let after = 0;
-    let frames = new Set<string>();
-    along(false, (p, { raven, heard }) => {
+    let down = 0;
+    const frames = new Set<string>();
+    raise(true, (p, { raven, heard, hushes }) => {
       const s = raven.state;
       if (up < 0 && p.raisedAt[0] !== null) up = p.t;
-      if (s.called >= 0 && !calls.includes(s.called)) calls.push(s.called);
-      if (s.called >= 0) {
-        expect(s.i).toBe(def.ravens!.call!  + 1);
-        const a = p.t - s.called;
-        expect(raven.speaks).toBe(a < CALL.gives + 12);
-        if (a >= CALL.hears && a < CALL.gives) (after++, expect(heard.length).toBe(1), frames.add(`${s.x},${s.y},${s.act}`));
-      }
+      if (s.called < 0) return;
+      if (!calls.includes(s.called)) calls.push(s.called);
+      expect(s.i).toBe(def.ravens!.call! + 1);
+      const a = p.t - s.called;
+      expect(raven.speaks).toBe(a < CALL.gives + 12);
+      if (a < CALL.hears || a >= CALL.gives) return void (down = hushes());
+      after++;
+      expect(heard.length).toBe(1);
+      expect(hushes()).toBe(++down);
+      frames.add(`${s.x},${s.y},${s.act}`);
     });
     expect(calls.length).toBe(1);
     expect(calls[0] - up).toBeGreaterThan(30);
+    expect(calls[0] - up).toBeLessThan(80);
     expect(after).toBe(90);
     expect(frames.size).toBe(1);
+  });
+  test("whoever runs on hears it behind him, once, and has him ahead again at the next place", () => {
+    let heard = 0;
+    const seen: number[] = [];
+    raise(false, (_, c) => {
+      heard = c.heard.length;
+      if (c.raven.state.mode === "sit" && seen.at(-1) !== c.raven.state.i) seen.push(c.raven.state.i);
+    });
+    expect(heard).toBe(1);
+    expect(seen.slice(0, 3)).toEqual([0, 1, 2]);
   });
 });
 

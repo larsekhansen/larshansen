@@ -30,7 +30,7 @@ type Company = {
   atEnd(then: () => void): void;
 };
 
-export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void }): Company {
+export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; taken(): boolean }): Company {
   const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
   const alone = q.has("debug") && q.has("alone");
   let play: Play | null = null;
@@ -54,6 +54,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     raven = r.createRaven({
       sound: o.sound,
       hush: o.hush,
+      taken: o.taken,
       says: {
         get due() {
           return !!talk?.due || (!talk && wants);
