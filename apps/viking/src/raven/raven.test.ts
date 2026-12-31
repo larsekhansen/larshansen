@@ -12,7 +12,7 @@ import type { LevelDef } from "../levels/types";
 import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
-import { ANSWERS, BY, CALL, FOOLED, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
+import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
 
@@ -20,7 +20,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen"] as const;
+const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva"] as const;
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -110,7 +110,7 @@ describe("he comes along", () => {
       const s = raven.state;
       if (s.mode === "sit") seen.add(s.i);
       const back = p.body.x + PLAYER.w / 2 - s.x;
-      behind = s.mode === "sit" && back > 8 && def.ravens!.perches[s.i].flag !== def.ravens!.call && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
+      behind = s.mode === "sit" && back > 8 && def.ravens!.perches[s.i].flag !== def.ravens!.call && !def.ravens!.perches[s.i].bathes && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
       if (behind > most) (most = behind), (where = `place ${s.i} at step ${p.t}, ${Math.round(back)} px, ${s.act}`);
     }, id);
     expect(p.runeAt).not.toBeNull();
@@ -539,6 +539,21 @@ describe("what he finds (order 151)", () => {
     // Begun again at the bench there after a lost life, he is by the fire, and not past the troll.
     const b = newPlay(def).benches.at(-1)!;
     expect(at("nordmarka", b.x, b.bottom).c.raven.state.i).toBe(i);
+  });
+
+  test("Akerselva: he bathes till he is seen at it; then he is wet, and then he has never been in the water, and goes", () => {
+    const def = defs.get("akerselva")!;
+    const at = def.ravens!.perches.findIndex((q) => q.bathes);
+    const acts: string[] = [];
+    let [near, flew] = [0, 0];
+    along(false, (p, { raven }) => {
+      const s = raven.state;
+      if (s.i !== at || s.mode !== "sit") return void (s.i === at + 1 && !flew && (flew = p.t));
+      if (s.act !== acts.at(-1)) acts.push(s.act);
+      if (s.act === "caught" && !near) near = p.t;
+    }, "akerselva");
+    expect(acts.filter((a) => a !== "still")).toEqual(["bath", "caught"]);
+    expect(flew - near).toBe(BATH.never);
   });
 
   test("Stortinget: something answers, and he is in the air before it is over; then he stops there, goes back, and says what it was", () => {

@@ -1715,6 +1715,12 @@ export const AKERSELVA: LevelDef = {
   legend: { solid: "#K", oneWay: "=-_^", water: "~" },
   ramps: [FOOTBRIDGE],
   carriers: CARRIERS,
+  // The raven's places (order 152): a light day. He calls at the first flag, where nobody answers; and in the last pool, past the end of the third stretch, he bathes, straight ahead of whoever
+  // comes on the log. No stone under him: somebody would jump for it.
+  ravens: {
+    perches: [{ x: 520, y: 166 }, { flag: 0 }, { flag: 1 }, { flag: 2 }, { flag: 4 }, { x: 3582, y: POOL * TILE + 5, bathes: true }, { x: 3976, y: 335 }],
+    call: 0
+  },
   timed: [],
   cannons: [],
   // Every enemy here keeps the box it had before order 18: growing them cost the sloppy player more than 0.3 hearts a run.

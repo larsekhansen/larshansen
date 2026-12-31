@@ -88,8 +88,12 @@ export interface Says {
 }
 
 type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair" | "fooled";
-type Act = "still" | "tilt" | "preen" | "hop" | "down" | "front" | "coin" | "back" | "flat" | "after" | "huff" | "shake" | "stare" | "off" | "crow" | "gaze";
-const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 108, gaze: 1e9 };
+type Act = "still" | "tilt" | "preen" | "hop" | "down" | "front" | "coin" | "back" | "flat" | "after" | "huff" | "shake" | "stare" | "off" | "crow" | "gaze" | "bath" | "caught";
+const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 108, gaze: 1e9, bath: 1e9, caught: 1e9 };
+/** His bath (order 152): how long one dip and splash takes, how near the viking is when he is seen at it, how long he is wet and caught, and how long he then has never been in the water. */
+export const BATH = { round: 64, dips: 18, near: 46, caught: 34, never: 96 } as const;
+/** Water off him: small, and not at every splash. */
+const SPLASH: readonly Voice[] = [["n", 2600, 1400, 0.05, 0.012], ["n", 3400, 2200, 0.04, 0.008, 0.06]];
 const ROUND: readonly Act[] = ["tilt", "preen", "hop", "down", "front", "back"];
 
 /** Two steps each. */
@@ -395,8 +399,17 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (o.says!.ready && by(p) && t - b.since > 20) return speak();
       return ways(p, true);
     }
+    // In the bath he goes on when he has been seen, and has never been in the water; or when whoever saw it is well on his way.
+    if (q.bathes && (b.act !== "caught" || t - b.actAt < BATH.never) && pass < GONE) return bathing(pass);
     if (b.i < def!.perches.length - 1 && pass > (q.stays ? GONE : -NEAR) && t - b.since > 24) return go(p);
     ways(p, false);
+  };
+  const bathing = (pass: number) => {
+    if (b.act === "caught") return;
+    if (b.act !== "bath") begin("bath");
+    const k = (t - b.actAt) % BATH.round;
+    if (pass > -BATH.near && Math.abs(him.y - b.y) < 90) return void (begin("caught"), (b.dir = pass < 0 ? -1 : 1));
+    if (seen(b.x) && k > BATH.dips && k % 23 === 0) o.sound(SPLASH, b.x);
   };
   const done = new Set<number>();
   const go = (p: Play) => {
@@ -501,6 +514,13 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
           return blink ? "leanshut" : "lean";
         case "gaze":
           return blink ? "shut" : "down";
+        case "bath": {
+          const k = age % BATH.round;
+          return k < BATH.dips || view.reduced ? "dips" : k > BATH.round - 8 ? "huffshut" : Math.floor(k / 4) % 2 ? "splash" : "splash2";
+        }
+        case "caught":
+          // Seen. And he has never been in the water, and looks at something else.
+          return age < BATH.caught ? "wet" : blink ? "tallshut" : "talldry";
         case "off":
           return age < 34 ? "backdry" : "back";
         case "crow":
@@ -610,6 +630,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
           const [s, k] = [i % 2 ? 1 : -1, shakes - 2 - i * 2];
           if (k > 0 && k < 16) R(x + s * Math.round(5 + k * (0.7 + (i % 3) * 0.25)), y - 13 - Math.round(k * 0.7 - k * k * 0.07) - (i % 3), 1, 1, "#cfe0ea");
         }
+        if (def.perches[b.i].bathes) waters(x, y);
         word(x, y);
         return;
       }
@@ -639,6 +660,22 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       return { mode: b.mode, i: b.i, x: b.x, y: b.y, act: b.act, called, snubs, dir: b.dir, still: him.still, frame: b.pose.name };
     }
   };
+
+  /** The water he stands in, over his feet, and what flies as he bathes; and when he has been seen at it, one drop, off the end of his bill. */
+  function waters(x: number, y: number) {
+    const [age, bath] = [t - b.actAt, b.act === "bath"];
+    const wide = bath && !view.reduced ? 11 + (Math.floor(age / 8) % 3) : 10;
+    for (const [dx, dy, w] of [[-wide, -1, 5], [-5, 0, 11], [wide - 4, -1, 5], [-wide - 3, 1, 4], [wide, 1, 4]] as const) R(x + dx, y + dy, w, 1, dy ? "#9cc7de" : "#e4f2f7");
+    if (bath && !view.reduced) {
+      const k = (age % BATH.round) - BATH.dips;
+      for (let i = 0; i < 18; i++) {
+        const [s, a] = [i % 2 ? 1 : -1, k - (i * 5) % 36];
+        if (k > 0 && a > 0 && a < 20) R(x + s * Math.round(5 + a * (0.5 + (i % 4) * 0.22)), y - 8 - Math.round(a * (1.5 + (i % 3) * 0.3) - a * a * 0.085), i % 3 ? 1 : 2, i % 3 === 1 ? 1 : 2, i % 3 ? "#bfe0ee" : "#ffffff");
+      }
+    }
+    const a = age - BATH.caught - 14;
+    if (b.act === "caught" && a >= 0 && a < 22) R(x + b.dir * 11, y - 15 + (view.reduced ? 0 : a < 8 ? 0 : Math.round((a - 8) * (a - 8) * 0.08)), 1, 2, "#e4f2f7");
+  }
 
   /** «Vindr!», small, by his bill: there as he calls, and gone while he listens. */
   function word(x: number, y: number) {

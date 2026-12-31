@@ -416,6 +416,8 @@ interface Perch {
   stares?: -1 | 1;
   /** He looks into what is on this side of him (a fire), and does not go on from here before the viking has, also when he has said what he had to say (order 152). */
   stays?: -1 | 1;
+  /** There is water round it: he bathes there, till somebody sees it (order 152). */
+  bathes?: true;
   /** From here the balcony is seen: he does not go on before Loki has been there, or is not. */
   waits?: true;
 }
