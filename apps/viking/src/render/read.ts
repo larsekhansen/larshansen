@@ -93,6 +93,8 @@ export const NAME = { least: 75, going: 15 };
 
 /** He reads a sign he stands at: standing still this long at the next one, its words come at once; and see `met` in the reader. */
 const STANDS = 60;
+/** A quiet sign's words come once he has stood by it this long, half a second: somebody who runs past has not (order 150). */
+export const LINGERS = 30;
 /** Between one sign's words and the next's, steps: a change is seen as one. */
 const GAP = 10;
 /** Words that had to step out of the way come back once it has been clear this long; and are given up after so long away. */
@@ -108,6 +110,8 @@ export interface Sign {
   turned?: boolean;
   /** It warns of what is just ahead (`SignDef.warns`): it need not wait until one that only tells has been read. */
   warns?: boolean;
+  /** It speaks only to whoever stops at it, or is carried past it standing (`SignDef.quiet`, order 150). */
+  quiet?: boolean;
 }
 
 /** What the page asks with every frame. */
@@ -145,12 +149,16 @@ export interface Up {
  * move once to the other place, if this screen has another (the sky is none on a phone on its side); else they step out of the way and
  * come back when it has gone by, and only the time they are seen counts. What a boss cuts off before it could be read comes back once,
  * when the boss has said its words. A sign that warns waits less (order 137): one that only tells gives way to it once it has been up as
- * long as any sign must be (`TIME.least`), read or not; and a warning that waits is not pushed out by one that only tells.
+ * long as any sign must be (`TIME.least`), read or not; and a warning that waits is not pushed out by one that only tells. A quiet sign (order
+ * 150, ADR 0138) is as if it were not there until he has stood by it for `LINGERS`, and has done once he leaves it.
  */
 export function reader() {
   let up: Up | null = null;
   let next: Sign | null = null;
   let stood = 0;
+  /** The quiet sign he stands by, and for how many steps. */
+  let by = -1;
+  let lingers = 0;
   let last = -1;
   let ended = -GAP;
   /** The step he was last at the sign that waits. */
@@ -168,9 +176,15 @@ export function reader() {
     },
     /** What is shown this frame: null while nothing is, or while the words are away. */
     step(q: Ask): Up | null {
-      const { at, steps } = q;
+      const { steps } = q;
       const went = last < 0 ? 0 : Math.max(0, steps - last);
       last = steps;
+      let { at } = q;
+      if (at?.quiet) {
+        lingers = q.still ? (by === at.i ? lingers + went : 0) : by === at.i && lingers >= LINGERS ? lingers : 0;
+        by = at.i;
+        if (lingers < LINGERS && up?.sign.i !== at.i) at = null;
+      } else by = -1;
       if (q.cut) {
         if (up && !next && up.seen < wholeOf(up.sign.lines) && again !== up.sign.i) (next = up.sign), (again = next.i), (passed = steps);
         return (up = null);
@@ -182,7 +196,7 @@ export function reader() {
         if (up.away) up.away += went;
         else up.seen += went;
         const here = at?.i === up.sign.i;
-        const due = !next ? stayOf(up.sign.lines) : next.warns && !up.sign.warns ? TIME.least : wholeOf(up.sign.lines);
+        const due = up.sign.quiet || (next?.warns && !up.sign.warns) ? TIME.least : next ? wholeOf(up.sign.lines) : stayOf(up.sign.lines);
         if (up.away > GONE || (!here && up.seen >= due) || (next && next.i === at?.i && stood >= STANDS)) (up = null), (ended = steps);
       }
       // Standing at it a second, he is reading: what he could land on next may lie behind its words until he moves.

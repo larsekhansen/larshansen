@@ -1,5 +1,17 @@
 # For Lars, when you are back
 
+## Somebody on the quay (150, #135, #503)
+
+On the phone, upright, with sound. Play Langkaia as you would
+play it, and stop where you feel like stopping. You get it in the
+game itself too, the next time you go to Langkaia.
+*Do you want to help him?*
+As if you had never been here (saves nothing):
+https://larshansen.dev/viking/?debug&new&level=langkaia
+Right before he speaks (go right a little, and stand still):
+https://larshansen.dev/viking/?debug&talk&level=langkaia&x=840
+With &alone after "debug" the level is without him.
+
 ## They answer you (149, #448)
 
 Run at the pigeon, then walk at one. Stand still when the gull

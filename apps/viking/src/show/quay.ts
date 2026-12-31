@@ -138,14 +138,34 @@ function hair(a: number, X: number, Y: number, top: { x: number; y: number; low:
     const feel = pull > -4 ? 0 : reach > 6 ? 3 : 5;
     const ax = top.x + 1 + feel;
     for (let i = 0; i < up + 6; i++) R(ax - 1, top.y + 6 - i, 5, 1, E.line);
-    for (let i = 0; i < up + 6; i++) R(ax, top.y + 6 - i, 3, 1, (i * 3) % 7 === 2 ? E.line : i % 7 === 4 ? E.orange : E.amber);
-    R(ax - 1, top.y - up - 3, 5, 4, E.line);
-    R(ax, top.y - up - 2, 3, 3, E.pale);
+    for (let i = 0; i < up + 6; i++) {
+      // Leopard, as large as three pixels of it can be.
+      R(ax, top.y + 6 - i, 3, 1, i % 5 === 4 ? E.orange : E.amber);
+      if (i % 3 === 1) R(ax + (i % 2 ? 0 : 1), top.y + 6 - i, i % 4 ? 1 : 2, 1, E.line);
+    }
+    // The hand is the one from the hill (order 150, `page/hand.ts`): a white glove, its cuff standing out from the leopard's sleeve, the fingers bent
+    // to take hold and the thumb out to one side.
+    const y = top.y - up;
+    const shut = pull > -4;
+    R(ax - 2, y - 1, 7, 4, E.line);
+    R(ax - 1, y, 5, 2, CLOTH);
+    R(ax - 1, y + 1, 5, 1, GLOVE);
+    R(ax - 2, y - 6, shut ? 6 : 7, 6, E.line);
+    R(ax - 3, y - 4, 2, 4, E.line);
+    R(ax - 1, y - 4, shut ? 4 : 5, 4, CLOTH);
+    R(ax - 2, y - 3, 1, 2, CLOTH);
+    if (shut) R(ax, y - 5, 3, 1, CLOTH);
+    else for (let i = 0; i < 3; i++) (R(ax - 2 + i * 2, y - 8, 3, 3, E.line), R(ax - 1 + i * 2, y - 7 + (i === 1 ? 0 : 1), 1, 3, CLOTH));
+    R(ax + (shut ? 2 : 3), y - 3, 1, 3, GLOVE);
   }
   const sway = pull > -4 ? 0 : [0, 1, 1, 0, 0, -1, -1, 0][Math.floor(k / 5) % 8];
   stamp(wig(pull > 0 ? 2 : Math.floor(k / 10) % 2), X + sway, Y + Math.round(dy));
   ctx().restore();
 }
+
+/** The glove, and the glove in its own shade: the hill's cloth. */
+const CLOTH = "#faf5ee";
+const GLOVE = "#c4bccb";
 
 /** A star of four points, swelling and going. */
 function star(x: number, y: number, k: number, most: number) {

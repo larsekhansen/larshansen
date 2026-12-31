@@ -391,6 +391,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 
 ## S5 Onboarding & teaching: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 31 December 2026 (the lead, after order 150, PR #516): 3.** What brought it down on 28 December was that the game teaches by text. In the first level it does so less now, and the goal comes in the first half minute, from somebody who wants it (`apps/viking/tools/review/o150/after.md`). No person has been watched learning.
+
 **Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 3.5 to 3.** The words stand clear of the lane and are read to the end, but it teaches by text: a plate is up in about a third of all the pictures along the routes, and nobody has been watched learning.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** Of two who throw by turns one sees now who is next, in the level where the shield is first needed. It is four enemies in one level, and whether anybody reads it is asked.
@@ -461,6 +463,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 31 December 2026 (the lead, after order 150, PR #516): 3.5.** There is somebody to follow, and something to do for him. Two of two newcomers with the raven said what the game is about, and none of two without him (`apps/viking/tools/review/o150/after.md`). It is one level of seventeen and six lines, the brother is only spoken of, and Lars has not met him: so the score stands, and 4 is near once line 1 is told.
+
 **Target 3 to 5 and weight 1 to 3 on 30 December 2026 (the lead).** Lars, 29 and 30 December 2026: the game is "missing... intent i think", he misses "a good story, and a motivating goal", and the story is to be "at the level of a great literary work" (#503, ADR 0132). What stands below was written when it was one of the lightest aspects there are.
 
 **Held on 30 December 2026 (the lead, after order 147, PR #512): 3.5.** The first scene of the story can be seen, by its address (`apps/viking/tools/review/o147/after.md`): the raven has a brother, and loses him. Of fifteen blind readers of the page as it is told now fourteen knew at its end that he had died, though several were not sure at the picture itself. Nothing of it is in the game yet, so the score stands.
@@ -529,6 +533,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 31 December 2026 (the lead, after order 150, PR #516): 3.** «Det hender.» is funny without a joke, and now there is a face that says it (`apps/viking/tools/review/o150/after.md`). The newcomers liked his dry way best of all, unasked. They are machines; the score moves when Lars or a player has said so.
 
 **Held on 31 December 2026 (the lead, after order 149, PR #514): 3.** Two jokes without a word: the troll under its parasol, and the plough that ploughs him in (`apps/viking/tools/review/o149/after.md`). Nobody has laughed yet, so the score stands.
 
@@ -829,6 +835,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 31 December 2026 (the lead, after order 150, PR #516): 3.5.** At Langkaia words are up 26 % of the way the first time and 19 % after, where it was 38 %, and three signs wait to be asked (ADR 0138) (`apps/viking/tools/review/o150/after.md`). Sixteen levels are as they were.
 
 **Held on 26 December 2026 (the lead, after order 135, PR #473): 3.5.** One voice at a time, by a table, and a sign's words have one place, which upright is the same as the place's name. On its side they step aside at least once for 101 of 232 signs, and nobody has read them with a phone in the hand. The builder proposed half a step.
 

@@ -699,13 +699,29 @@ export const LANGKAIA: LevelDef = {
   enemies: keepBoxes(ENEMIES),
   flourish: 150,
   flourishLook: 30,
+  // The raven (order 150): the back of the sauna club's bench, where the viking was going to sit; the first two flags and the pier's own (at the
+  // second one waits for the raft, and so may he); the sailing boat's mast; the flag before the longship; and the stay by the yard the rune hangs over.
+  ravens: {
+    perches: [
+      { x: 55 * TILE + 14, y: 15 * TILE - 13, lands: true, talk: true, room: true },
+      { flag: 0, talk: true },
+      { flag: 1, talk: true },
+      { flag: 2 },
+      { x: 138 * TILE + 8, y: 8 * TILE - 2 },
+      { flag: 4, talk: true },
+      { x: 216 * TILE, y: 95, talk: true }
+    ],
+    call: 0
+  },
   signs: [
     {
       label: { nb: "Operaen", en: "The Opera" },
+      quiet: true,
       lines: { nb: ["Operaen, sett bakfra.", "Samme tak som på forsida. Gå ned."], en: ["The Opera, seen from behind.", "The same roof as on the front page. Walk down."] }
     },
     {
       label: { nb: "Kaia", en: "The quay" },
+      quiet: true,
       lines: { nb: ["Runesmia og Verkstedet har flyttet ned på kaia.", "Husleia var lavere."], en: ["Runesmia and Verkstedet moved down to the quay.", "The rent was lower."] }
     },
     {
@@ -715,6 +731,7 @@ export const LANGKAIA: LevelDef = {
     },
     {
       label: { nb: "Langskipet", en: "The longship" },
+      quiet: true,
       lines: { nb: ["Skipet fra det gamle spillet, flyttet hit.", "Runen henger over råa."], en: ["The ship from the old game, moved here.", "The rune hangs over the yard."] }
     }
   ],

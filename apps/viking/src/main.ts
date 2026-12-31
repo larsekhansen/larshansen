@@ -1538,7 +1538,7 @@ function drawThings(v: View) {
     if (!art.flag?.(i, f, p.raisedAt[i], v)) (LOOKS.flag ?? drawCheckpoint)(f, p.raisedAt[i], p.t, p.def.id);
     // Raised, it says so as an earned rune does: a tick at the top of its pole (order 18).
     const up = p.raisedAt[i];
-    if (up !== null && (view.reduced || p.t - up >= HOIST_STEPS)) drawTick(f.x + 2, f.bottom - POLE.h - 9);
+    if (up !== null && i !== feel?.perched() && (view.reduced || p.t - up >= HOIST_STEPS)) drawTick(f.x + 2, f.bottom - POLE.h - 9);
   });
   p.benches.forEach((s, i) => drawBench(s.x, s.bottom, p.sitting?.i === i));
   // Sheep move and cannot hurt him: outlined in the calm pale (order 22).
@@ -1870,7 +1870,8 @@ let lit: Light | null = null;
 const tick = () => {
   if (!halting.go()) return;
   // Held: a stop's steps count down; a moment's go by its own clock, and a press cuts it short (order 83, feel's file).
-  if (stopped > 0) return void (stopped = feel?.wait(stopped, input) ?? stopped - 1);
+  // Under nought (order 150): a talk was left with a move, and this step is the game's.
+  if (stopped > 0 && (stopped = feel?.wait(stopped, input) ?? stopped - 1) >= 0) return;
   given++;
   if (mode === "maze" && maze) {
     input.pollPad(0.35);

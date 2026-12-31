@@ -165,7 +165,7 @@ export const motionNow = () => current;
 
 /**
  * Starting over (G82, ADR 0094, amending 0012): what it clears. The progress and the kept run, and everything that says what has been
- * seen or won: the way in's story, the gifts' moments, the endings heard, the gold helmet, the feather, and the mound's marks, the levels
+ * seen or won: the way in's story, Loki on the quay, what the raven has told, the gifts' moments, the endings heard, the gold helmet, the feather, and the mound's marks, the levels
  * reached in it and its ghosts. The settings stay: the sound, the thumb, the body, help, the language, the motion and the pulses,
  * and since order 116 the two volumes.
  */
@@ -173,10 +173,12 @@ export const PROGRESS_KEYS = [
   "viking.progress",
   "viking.run",
   "viking.told",
+  "viking.quay",
   "viking.gifts",
   "viking.ended",
   "viking.crowned",
   "viking.feather",
+  "viking.story",
   "viking.featherGold",
   "maze.records",
   "maze.reached"

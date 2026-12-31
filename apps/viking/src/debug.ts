@@ -151,7 +151,9 @@ export function debugProgress(params: URLSearchParams): Progress | null {
     } catch {
       /* Nothing kept: the card shows. */
     }
-  if (!params.has("cleared") && !params.has("gold") && !params.has("clean")) return null;
+  // `?debug&new` (order 150): as to somebody who has never been here: nothing cleared, Loki on the quay (`alive/quay.ts`), the raven's story untold
+  // (`raven/story.ts`; `&talk` that alone); pretended, so nothing of it is kept.
+  if (!params.has("cleared") && !params.has("gold") && !params.has("clean") && !params.has("new") && !params.has("talk")) return null;
   const list = (k: string) => (params.get(k) === "all" ? [...ORDER] : (params.get(k) ?? "").split(",").filter((id) => ORDER.includes(id)));
   // The same pretended times for both bodies (order 71: kept by body, the snappy one's as `snappy:<id>`, `timeKey` in
   // game/progress.ts, written out here so the first script need not hand it to this file), so a picture shows them whichever is on;

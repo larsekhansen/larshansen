@@ -149,7 +149,7 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
       const room: Room = { w: v.q.w, h: v.q.h, left: v.s.safe.left, right: v.s.safe.right, bar: v.s.bar * u, unit: u, pad: buttons(v.s, p).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h })) };
       const home = homeOf(room, v.type);
       v.said.forEach((l, li) => {
-        const sign: Sign | null = sg ? { i: sg.i, lines: words[touch ? li * 2 + (v.q.keys ? 1 : 0) : li], turned: isTurned(id, sg.i, home), warns: def.signs[sg.i]?.warns } : null;
+        const sign: Sign | null = sg ? { i: sg.i, lines: words[touch ? li * 2 + (v.q.keys ? 1 : 0) : li], turned: isTurned(id, sg.i, home), warns: def.signs[sg.i]?.warns, quiet: def.signs[sg.i]?.quiet } : null;
         if (!sign && !l.read.turn && !l.read.next) return;
         let rested = false;
         const met = (place: Place, lines: readonly string[], near: boolean, rests: boolean) => {

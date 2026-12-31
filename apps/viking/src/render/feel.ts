@@ -17,7 +17,7 @@ import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
 import { gainOf, keepVolume, readSettings, readVolume, type Part } from "../game/settings";
 import { mono, whereOf } from "../game/score/pan";
-import { musicHook, musicOff, stinging } from "../game/score/heard";
+import { hushed, musicHook, musicOff, stinging } from "../game/score/heard";
 import { FONT, boardWidth, bubble, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -25,7 +25,7 @@ import type { LevelDef, View } from "../levels/types";
 import { airOf, hazeOf } from "./haze";
 import { PLATE_PAD, besideBoss, fitLine, placed, platesOf, roomAcross } from "./say";
 import { HAND, PITCH, PLATE, TAIL, cellNow, hintFrame, lettered, plateHOf, plateWOf, tell, tellAhead } from "./lettering";
-import { NAME, NEAR, blockAt, homeOf, isAt, isTurned, needs, reader, type Place, type Room, type Type, type Up } from "./read";
+import { NAME, NEAR, blockAt, homeOf, isAt, isTurned, needs, reader, wholeOf, type Place, type Room, type Type, type Up } from "./read";
 import { bannerAlpha } from "./banner";
 import { openWayIn, wayIn } from "./wayin";
 import type { Rect } from "../game/frame";
@@ -46,6 +46,7 @@ import { BREAK, drawBreak, struckOf, type Broken } from "../alive/death";
 import { NEON_A, glam, glows, leanFor } from "../alive/glamour";
 import { NATURAL, drawnLook, naturalName } from "../alive/natural";
 import { createQuay } from "../alive/quay";
+import { createCompany } from "../alive/company";
 import { ring as glamour } from "../alive/ring";
 import { HEELS } from "../alive/foes";
 import { noteNotice } from "../alive/notice";
@@ -58,7 +59,7 @@ import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { into, tidy } from "../alive/shelf";
-import { DRESSED, agesOver, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, lateWorn, overheadOf, runeUp } from "../alive/dressed";
+import { DRESSED, agesOver, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, hourOf, lateWorn, overheadOf, runeUp } from "../alive/dressed";
 import "../alive/wardrobe";
 import { LIGHTS, TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
@@ -913,6 +914,17 @@ function interfaceSounds(sfx: Host["sfx"]) {
   new MutationObserver(() => up() !== was && ((was = !was), sound("press"))).observe(card, { attributes: true, attributeFilter: ["class", "hidden"] });
 }
 
+/** There is something to read here, for whoever stops: a scrap of a bubble with three dots in it, standing on the middle of a board's top. */
+function toRead(x: number, y: number) {
+  R(x - 6, y - 8, 13, 6, INK);
+  R(x - 5, y - 9, 11, 8, INK);
+  R(x - 1, y - 1, 3, 1, INK);
+  R(x - 5, y - 7, 11, 4, PALETTE.wool);
+  R(x - 4, y - 8, 9, 6, PALETTE.wool);
+  R(x, y - 2, 1, 1, PALETTE.wool);
+  for (const dx of [-3, 0, 3]) R(x + dx, y - 5, 1, 1, INK);
+}
+
 export function createFeel(host: Host) {
   /** Where he stands on the screen, for all that is far away (order 138). */
   const footing: Stand = { row: null, top: 0, street: NaN, floor: NaN };
@@ -946,6 +958,14 @@ export function createFeel(host: Host) {
   // Loki seen from afar at Langkaia, once (order 128, ADR 0106): the calm quay and the show's clock; the show's drawing is a file of its own.
   const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
   quayReady = quay.ready;
+  // The raven who comes along (order 150, ADR 0136), and what he says.
+  const company = createCompany({
+    sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
+    hush: hushed,
+    night: () => hourOf() !== "day",
+    // The place's name has gone first; a sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
+    taken: () => telling.named || (!!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines))
+  });
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
@@ -994,7 +1014,7 @@ export function createFeel(host: Host) {
    * A sign's words as he plays (order 135, `render/read.ts`): whose turn it is, the room they stand in, and what is drawn of them (`up`,
    * since when; `gone`, the step their time ran out, for the moment they take to go).
    */
-  const telling = { by: reader(), at: 0, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
+  const telling = { by: reader(), at: 0, by0: -1, named: false, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
   /** A sign's words drawn (`read`): they come up the last few pixels to their place, once, and go in a blink; with reduced motion they are simply there. */
   const telltale = () => {
     const { up, r, place } = telling;
@@ -1270,6 +1290,7 @@ export function createFeel(host: Host) {
       leanFor(p.def.id);
       level = p.def.id;
       begun = p;
+      company.visit(p);
       // What answers him in the level (order 54): every branch, flock, tuft and print at rest.
       resetAnswers(p.def.id);
       resetChimes(p.def.id);
@@ -1640,6 +1661,7 @@ export function createFeel(host: Host) {
     /** Every step, held or not: what is in the air moves on, what waits to be heard is heard; and what the clock alone brings on. */
     step(p: Play, steps: number) {
       quay.step(p);
+      company.step(p);
       now = steps;
       const story = wayIn();
       story?.step();
@@ -1832,6 +1854,7 @@ export function createFeel(host: Host) {
       clock.t = p.t;
       drawChimes(p);
       shadows(p, body, alpha);
+      company.draw(p, alpha);
     },
 
     /**
@@ -2032,7 +2055,7 @@ export function createFeel(host: Host) {
 
     /** The steps the page should now stop the game for, after a stomp or a hit in this step's answers; asked once, then nought. */
     stop() {
-      const n = Math.max(stopFor, moments.hold());
+      const n = Math.max(stopFor, moments.hold(), company.hold());
       stopFor = 0;
       return n;
     },
@@ -2043,7 +2066,7 @@ export function createFeel(host: Host) {
     wait(left: number, input: Pick<Input, "pressed"> & Partial<Pick<Input, "endStep" | "pollPad">>): number {
       // Start pauses while the game is held too (a life's beat, a boss's entrance, a gift), as Escape does (order 113).
       if (padHand && stepped) padHand.step(stepped, !!wayIn());
-      return moments.wait(left, input);
+      return company.wait(input) ?? moments.wait(left, input);
     },
     /**
      * The rune's flight over (order 109): the ski pole's moment where this rune gave it, the first time in this browser, then the card
@@ -2051,7 +2074,7 @@ export function createFeel(host: Host) {
      */
     toCard<R extends { pole: boolean }>(r: R, show: (r: R) => void): true {
       if (r.pole) moments.gift("pole");
-      return moments.after(() => show(r));
+      return moments.after(() => company.atEnd(() => show(r)));
     },
     /** The moments of this page (order 83): what is going on, for the tests and `?debug`. */
     moments,
@@ -2272,9 +2295,13 @@ export function createFeel(host: Host) {
           const s = p.benches[i];
           corners(s.x - 12, s.bottom - 15, 24, 15);
         }
-      for (let i = 0; i < boards.length; i++) {
+      for (let i = 0, n = 0; i < boards.length; i++) {
         const b = boards[i];
-        if (b.post !== undefined) corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, (b.h ?? 10) + 2);
+        if (b.post === undefined) continue;
+        corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, (b.h ?? 10) + 2);
+        // A sign that keeps quiet (order 150): three dots over its board, still, until it speaks. (The posts' boards are the signs, in their order.)
+        if (p.def.signs[n]?.quiet && telling.up?.sign.i !== n) toRead(Math.round(b.cx), b.y);
+        n++;
       }
     },
 
@@ -2330,8 +2357,10 @@ export function createFeel(host: Host) {
       t.at = steps;
       const s = quay.holds() ? undefined : signs.find((q) => isAt(him.x + PLAYER.w / 2, him.y + PLAYER.h, q));
       const words = s && p.def.signs[s.i];
+      t.by0 = s?.i ?? -1;
       const lines = words && ((touch && words.touch) || words.lines)[lang];
       const wait = !!name && bannerAlpha(steps - name.since) > 0;
+      t.named = wait;
       if (name && wait && by.next && steps - name.since >= NAME.least) name.since = Math.min(name.since, steps - 135) - went;
       // The pad's controls as last shown: it is put away for a moment now and then, and the words stay where they were.
       if (pad.length || !touch) t.pad = pad.map(edges);
@@ -2348,9 +2377,9 @@ export function createFeel(host: Host) {
       const home = homeOf(r, type);
       const was = t.up;
       const up = by.step({
-        at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns } : null,
+        at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns, quiet: words?.quiet } : null,
         steps,
-        cut: cut || moments.quiet(),
+        cut: (cut ||= company.speaks()) || moments.quiet(),
         wait,
         still: Math.abs(p.body.vx) < 0.1 && p.body.onGround,
         home,
@@ -2373,6 +2402,9 @@ export function createFeel(host: Host) {
       t.x = signs.find((q) => q.i === t.up?.sign.i)?.x ?? 0;
       return by.turn?.sign.lines ?? null;
     },
+    /** The flag the raven sits on the top of (order 150): the tick there waits until he has gone. */
+    perched: () => company.onFlag(),
+
     /** Where a sign's words are drawn now, CSS pixels: for the pad's note, and `?debug`. */
     words: () => telling.box,
 
@@ -2503,6 +2535,7 @@ export function createFeel(host: Host) {
     /** The header, every frame: a heart breaking, the rest pulsing once, the last one's slow pulse, the counts ticking. */
     hud(p: Play, map: boolean) {
       quay.drawn();
+      company.drawn();
       if (!map) ahead(p.def);
       tidy();
       // The way in over the map (order 108), drawn on its own canvas once a frame.

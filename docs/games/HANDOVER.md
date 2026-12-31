@@ -3774,6 +3774,22 @@ Before: `tools/review/o146/before.md`; after, with every number: `after.md`; sco
 - **Holmenkollen's kid under the jump throws** (#129): a slope stops a shot only where the shot comes down on it from over it. `game/faults.test.ts` is gone, for it held nothing else.
 - **Issues**: #508 (what is left). #129, #130 and #142 are done; #133 stays open for its other half.
 
+## Order 150: the raven comes along
+
+Order 150 (`orders/150-the-raven-comes-along.md`; [ADR 0136](../adr/0136-the-raven-comes-along.md), [ADR 0137](../adr/0137-how-a-talk-is-turned-and-left.md), [ADR 0138](../adr/0138-signs-that-keep-quiet.md); W1, W3, I1; #135, #503).
+Before: `tools/review/o150/before.md`; after, with every number and the newcomers' answers: `after.md`; scores: `aspects.md`. How it is made, and how the next level gets its raven: DESIGN, "The raven who comes along".
+
+- **At Langkaia a raven is always one place ahead.** Seven places, in the level's data (`ravens` in `levels/langkaia.ts`). He reads the play and never writes to it, so run files, ghosts and times are the same with him.
+- **The first talk** opens for whoever stands still by him for 40 steps. A jump or a touch turns it; left, right or the dash closes it and he goes in that very step. Whoever runs past gets it at the first flag, the pier, the longship, or at the rune.
+- **The game stands while they talk** through the pause that was there for blows (`stopped` in `main.ts`): feel's `wait` answers how much is left, and less than nothing means that the talk was left with a move and the step is taken.
+- **`viking.story`** holds what has been told. It is among `PROGRESS_KEYS`, so starting over tells it again.
+- **From the first flag he calls,** and nobody answers. `hushed` in `render/feel.ts` holds the music and the place's sounds down.
+- **Three quiet signs** (`quiet: true`): the Opera, the quay, the longship. Other levels are as they were.
+- **Four files, each fetched only when wanted:** the raven (with the level), the talk, and the faces' painter (a worker with the drawings of order 147 in it), only where something is not told. `vite.config.ts` says what goes where; a talk never fetches the pages' pictures.
+- **Addresses:** `?debug&new&level=langkaia` (as somebody who has never been here), `?debug&talk&level=langkaia&x=840` (right before the talk), `&alone` (without him). None of them saves anything. Any other `?debug` page counts everything as told, so that no tool is held by a talk.
+- **Tests:** `raven/raven.test.ts` (his places, his ways, the call), `raven/talk.test.ts` (the words to the letter, every key at each of the first sixty steps), `render/read.test.ts` (the quiet signs).
+- **Next:** Akershus, Rådhuset and Slottet; where he should sit is in `after.md`. What it left: #517.
+
 ## Order 149: they answer him
 
 Order 149 (`orders/149-they-answer-him.md`; [ADR 0134](../adr/0134-what-an-enemy-may-do-when-it-sees-him.md), [ADR 0135](../adr/0135-what-a-boss-does-in-its-last-round.md); P4, S4, P5; #448, #204, #508).

@@ -91,6 +91,11 @@ export interface SignDef {
   touch?: { nb: string[]; en: string[] };
   /** It warns (order 137): it names what takes a heart or a life just ahead, or says how to keep clear of it. It may go before a sign that only tells (`render/read.ts`). */
   warns?: true;
+  /**
+   * It keeps quiet (order 150, ADR 0138): its words come when he stands by it for half a second, or is carried past it standing on something, and not
+   * when he runs by. A small mark over its board says that there is something to read. What it says is for whoever wants it, never what he needs.
+   */
+  quiet?: true;
 }
 
 export interface DoorDef {
@@ -372,7 +377,28 @@ export interface SkyLook {
   rain?: string;
 }
 
+/**
+ * Where the raven sits in a level (order 150, ADR 0136): five to seven places, left to right, each a thing that stands there anyway (a bench's back, a
+ * flag's top, a mast). None where a player lands, none that hides an edge, something to take or an enemy.
+ */
+export interface Ravens {
+  /** Where his feet are, in the level's pixels; or the index of the flag he sits on top of. */
+  perches: readonly ({ flag?: undefined; x: number; y: number } & Perch | ({ flag: number } & Perch))[];
+  /** The flag he calls from when it goes up: the level's first. */
+  call?: number;
+}
+interface Perch {
+  /** He has flown in from ahead when the viking comes: he was not sitting there. */
+  lands?: true;
+  /** Here he says what he has to say, if it is not said. */
+  talk?: true;
+  /** It is broad enough for a hop to the side. */
+  room?: true;
+}
+
 export interface LevelDef {
+  /** The raven's places here (order 150). */
+  ravens?: Ravens;
   id: string;
   /** Which of the ten runes of LARS HANSEN it ends at, 0 to 9. */
   rune: number;

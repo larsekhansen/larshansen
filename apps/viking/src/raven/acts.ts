@@ -1,0 +1,67 @@
+// What the two faces of a talk do, and when (order 150, ADR 0137): names and steps alone, so the page can play a talk without the code that paints it
+// (`cast.ts` has the faces behind the names, and is run in a worker). A picture of a face is called a cel.
+//
+// Each line has a track for each of the two: which face from which step, and where the track goes back to while the line is left standing.
+
+export type Track = readonly (readonly [step: number, look: string])[];
+export interface Acted {
+  who: "raven" | "viking";
+  raven: Track;
+  viking: Track;
+  /** While the line stands, each track goes back from `round` to `back`. */
+  back: number;
+  round: number;
+}
+
+/** The looks that are straight at one: there is nothing between them and a face from the side, so it is a cut. */
+export const AHEAD: ReadonlySet<string> = new Set(["asks", "asked"]);
+const rnd = (a: number, b: number) => {
+  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/** What each does while each line stands, in the order of the script (`words.ts`). */
+export const LANGKAIA: readonly Acted[] = [
+  { who: "raven", raven: [[0, "over"], [10, "tells"], [46, "over"], [84, "glances"], [122, "over"]], viking: [[0, "bird"], [56, "talks"], [150, "round"], [186, "talks"]], back: 122, round: 300 },
+  { who: "viking", raven: [[0, "glances"], [30, "waits"], [74, "lid"], [112, "waits"]], viking: [[0, "hm"], [40, "hears"]], back: 112, round: 260 },
+  { who: "raven", raven: [[0, "shrugs"], [30, "settles"], [82, "checks"], [128, "settles"]], viking: [[0, "hears"], [36, "doubt"], [96, "doubts"], [150, "doubt"]], back: 128, round: 320 },
+  { who: "raven", raven: [[0, "sharp"], [40, "town"], [110, "checks"], [146, "town"]], viking: [[0, "doubt"], [18, "that"], [92, "him"]], back: 146, round: 330 },
+  { who: "raven", raven: [[0, "fond"], [42, "fonder"], [112, "caught"], [134, "never"]], viking: [[0, "him"], [34, "soft"], [78, "smiles"]], back: 134, round: 330 },
+  { who: "raven", raven: [[0, "asks"], [90, "asked"], [150, "asks"]], viking: [[0, "smiles"], [16, "looked"], [92, "nods"], [116, "comes"]], back: 150, round: 330 }
+];
+
+/** Steps from one face to the next: two pictures between them, three steps each. */
+export const TWEEN = 6;
+/** A blink: when in a track's life, and for how long. His white lid comes from the front, the viking's come down. */
+export const BLINK = 5;
+export const blinksAt = (who: "raven" | "viking", t: number): boolean => {
+  const every = who === "raven" ? 173 : 137;
+  const k = Math.floor(t / every);
+  const at = 58 + Math.floor(rnd(k, who === "raven" ? 3 : 8) * (every - 70));
+  const d = t - k * every - at;
+  // Now and then twice, as one does.
+  return (d >= 0 && d < BLINK) || (rnd(k, 15) < 0.3 && d >= 11 && d < 11 + BLINK);
+};
+
+/** The cel of `who` at step `t` of line `n`: its name, `from>to:k` between two faces, with `~` while he blinks. `calm`: nothing slides (reduced motion). */
+export function celAt(act: Acted, who: "raven" | "viking", t: number, calm: boolean): string {
+  const track = act[who];
+  const u = t < act.round ? t : act.back + ((t - act.back) % (act.round - act.back));
+  let k = 0;
+  while (k + 1 < track.length && track[k + 1][0] <= u) k++;
+  const now = track[k][1];
+  const since = u - track[k][0];
+  const before = k ? track[k - 1][1] : null;
+  if (before && before !== now && since < TWEEN && !calm && AHEAD.has(before) === AHEAD.has(now)) return `${before}>${now}:${since < TWEEN / 2 ? 0 : 1}`;
+  return blinksAt(who, t) ? `${now}~` : now;
+}
+/** Every cel a line can show, the ones it begins with first. */
+export function celsOf(act: Acted, calm: boolean): { who: "raven" | "viking"; cel: string }[] {
+  const out: { who: "raven" | "viking"; cel: string }[] = [];
+  const add = (who: "raven" | "viking", cel: string) => void (out.some((o) => o.who === who && o.cel === cel) || out.push({ who, cel }));
+  for (const who of ["raven", "viking"] as const) add(who, act[who][0][1]);
+  for (const who of ["raven", "viking"] as const) for (const [, look] of act[who]) add(who, look);
+  for (let t = 0; t < act.round + 2 * 173 * 8; t++) for (const who of ["raven", "viking"] as const) add(who, celAt(act, who, t, calm));
+  return out;
+}
+

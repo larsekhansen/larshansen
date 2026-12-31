@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 150: the raven comes along
+
+Order 150 (`orders/150-the-raven-comes-along.md`; branch `the-raven-comes-along`; built and reviewed on 31 December, PR #516; ADR 0136, 0137, 0138). The story came into the game, at the place where everybody begins. A raven sits on the bench at Langkaia, says in six lines that his brother did not come home, and flies ahead from then on. From the first flag he calls, and nobody answers. Three of the level's four signs speak only to whoever stops at them, so there are fewer words than before with the talk counted in.
+
+He speaks to whoever stands still, and whoever runs is not held. That was the whole difficulty: a talk takes the buttons one plays with. So left and right always mean "I want on", a jump in the first quarter of a second is still a jump, and the raven tries again further on.
+
+What was learned: **ask the newcomer what the game is about.** Four who had never seen it played Langkaia. The two who met the raven said that they were to fetch his brother. The two who did not had seen Loki, the runes and the signs, and found no goal. One of them asked which bird was meant. And **what closes a talk is an answer:** left in the middle, he began again from the first line, to somebody who had just walked away from him. Each half was right, and no test asked.
+
+At the review the lead found that he was offended for the rest of the level, also after he had been heard, and that starting over brought back the raven and not Loki.
+
+What it left is in #517. Next: the raven in the other levels, one after the other (DESIGN has the steps); the lane's talk in the same grammar; the opening page with the board, which takes the place of the card.
+
 ## Order 149: they answer him
 
 Order 149 (`orders/149-they-answer-him.md`; branch `they-answer-him`; built on 30 December, reviewed on 31 December, PR #514; ADR 0134, 0135). Lars had said that the town feels a little empty, and that he does not want it crowded either. So nothing was added to it. What was there already woke up.

@@ -63,7 +63,7 @@ function remember() {
 function wanted(): { now: boolean; asked: boolean } {
   if (typeof location === "undefined") return { now: false, asked: false };
   const q = new URLSearchParams(location.search);
-  const asked = q.has("debug") && q.has("glamour");
+  const asked = q.has("debug") && (q.has("glamour") || q.has("new"));
   return { now: asked || (!q.has("debug") && !shown()), asked };
 }
 

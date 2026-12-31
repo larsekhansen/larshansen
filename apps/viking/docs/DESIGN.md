@@ -509,11 +509,14 @@ is beside what it is about, stays there.
 | Voice | Where | How long | May lie over | Gives way to |
 |---|---|---|---|---|
 | **A boss's name, a gift's plate** (`render/moments.ts`) | its own plate, the game held | as its moment is staged | the world | nothing: everything below waits |
+| **The raven's talk** (`raven/talk.ts`, order 150) | two faces and a balloon over the street, the two of them still seen in it; under the pad's buttons | until it is turned or left; the game stands | the ground, the sky | a sign he stands at that is not read yet, a boss's entrance, a lost life: then it does not open |
+| **The raven's call** (`raven/raven.ts`, order 150) | «Vindr!», small, by his bill on the first flag | a second; then a second and a half in which nobody has the words | the sky | nothing: a sign's words are away till he flies on, and come back if they were not read |
 | **A boss's lines, Loki's** (`bossBubbleAt`, the talk panel) | beside its head, on the side away from him; the panel clear of him, the bar and the pad | as `game/story.ts` says | the world, never him or its head | the two above |
 | **His own bubble** (the shield, the feather), **the mound's and a shut station's** (on the map) | over him, over the door | 5 s; while he stands there; 3 s | the world | the above |
 | **The place's name** (`render/banner.ts`) | under the bar | 2.75 s; from 1.25 s it gives way to a sign that waits, in a quarter of a second | the sky; gone if it would cover him or what he needs | a bubble beside it |
 | **A sign's words** (`render/read.ts`) | **the sky under the bar; on a phone on its side the foot of the screen, between the thumbs** | a second and four steps a letter; with another sign waiting, 3.5 steps a letter, a second and a half at least | the sky, the hills, the ground under him; coins more than six tiles from him; never him or anything he needs | all the above. Cut by a boss before it was read, it comes back once |
 | **A sign that warns** (`warns` on it in its level, order 137) | as any sign | as any sign | as any sign | as any sign; but it waits for one that only tells no longer than a second and a half of that one, read or not. It is never cut by one that tells |
+| **A sign that keeps quiet** (`quiet` on it in its level, order 150, [ADR 0138](../../../docs/adr/0138-signs-that-keep-quiet.md)) | as any sign; three dots in a scrap of a bubble over its board till it speaks | only once he has stood by it half a second (`LINGERS`), or been carried past it standing; gone when he goes | as any sign | as any sign. Never one that warns |
 | **The pad's note** (`render/pad.ts`, touch) | under the bar or over the pad | 5 s | nothing he needs | everything above: it waits, and its time with it |
 | **The key at a door, a bench, the shield's passage** | at his head | while he stands there | the world | a boss, his own bubble |
 | **The help line** (keys) | the foot of the page | till his first move; 5 s when what it says changes | the ground | nothing: a sign's words at the foot stand over it |
@@ -1621,6 +1624,40 @@ Langkaia and Akershus the pigeon, the gull, the rat and the guard each do one th
 lies it is calm, and what can be stood on has its edge (`standTop`, "gives" where it goes again, its pieces loose as the plough revs). After dusk snow is dark unless it is lit: the bank and the load give their own soft light (`light(…, "soft", …)`).
 
 **What stands on air** (#508): Bjørvika's riveters stand in a boom lift's basket or one hung from the jib, where they stood on a level beam he fell through. Whoever is to be out of reach wants something under him that has no level edge.
+
+## The raven who comes along
+
+Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 0137](../../../docs/adr/0137-how-a-talk-is-turned-and-left.md)). At Langkaia, live. The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
+
+| File in `src/raven/` | What it has |
+|---|---|
+| `raven.ts` | The bird: his places, his flight, what he does while he sits, when he speaks, the call. Pure: it reads the play and is stepped with it |
+| `frames.ts`, `word.ts` | His drawings, some thirty; the word he calls, five pixels high |
+| `acts.ts` | **What each of the two faces does while a line stands**: a track of looks and steps, one entry a line |
+| `cast.ts`, `painter.ts` | The faces behind the names, how they are painted, and the worker that paints them. The drawing is the pages' own (`page/ravens.ts`, `page/viking.ts`) |
+| `words.ts` | The lines, held to `docs/games/story/script.json` by the test |
+| `talk.ts` | How a talk is turned and left. No page in it, so the tests press every key |
+| `panel.ts`, `set.ts`, `stage.ts` | The two canvases, where the faces and the words stand on a screen, and the page's side of it |
+| `story.ts` | What has been told in this browser (`viking.story`) |
+
+What the page asks of him is `alive/company.ts`, in feel's file. He is a file of his own (5 kB), asked for after the third picture of a level that has places for him; the talk is another (4 kB), and the painter a third (36 kB), asked for only where
+something is not told.
+
+**How the next level gets him**
+
+1. Look at the level in wide strips and pick **five to seven places**, each a thing that stands there: a flag's top, a bench's back, a mast, a gable, a cannon. The first a little way in (`lands: true`: he flies in as the viking comes), one on the first flag, the last by the rune.
+2. Write them in the level as `ravens: { perches: [...], call: 0 }` (`Ravens` in `levels/types.ts`): `{ x, y }` is where his feet are in the level's pixels, `{ flag: n }` the top of a flag. `room: true` where he can hop to the side.
+3. Mark `talk: true` where he may speak: ground that stands still, where a player is likely to stop anyway. Three to five of them, and the last always.
+4. `bun test src/raven`: the test of places fails when one hides a skilling, an enemy's ground or an edge, or stands where he can stand. (It names Langkaia as the only level that has him: add the level.)
+5. `?debug&level=<id>&x=<a little before a place>`: does he fly up *ahead*, or across what the player looks at? `&sky=night` too.
+6. For a talk of the level's own: its lines in `words.ts` by the script's scene, its tracks in `acts.ts` (looks that are missing: `cast.ts`), and which scene the level has in `company.ts`. That is still written for one scene; the second one makes it a table.
+7. Draw the faces first and look at them large, a row a line. Each line should be understood with the words taken out.
+
+**Keep in mind**
+
+- He never says what to do or which way to go.
+- In the second and a half after the call nothing else happens. If the level has something that comes loose at its first flag, look at the two together.
+- One croak before he speaks. Otherwise he is quiet.
 
 ## Something to play with
 
