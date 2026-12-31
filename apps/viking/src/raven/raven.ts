@@ -270,7 +270,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       once.crow = true;
       begin("crow");
     }
-    if (b.act === "crow" && called < 0) return ways(p, due);
+    // Whoever only runs by, he follows when he has done looking.
+    if ((b.act === "crow" || b.act === "stare" || b.act === "off") && called < 0 && pass < 260) return ways(p, due);
     if (called >= 0) {
       // His call is a name, and whoever stands there gets the rest of it.
       if (due && o.says!.calls && t - called >= CALL.goes && o.says!.ready && by(p)) return (called = -1), speak();

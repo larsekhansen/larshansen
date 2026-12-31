@@ -1,7 +1,7 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import { drawCannon } from "@larshansen/pixelkit/launcherart";
 import { R, layerX, light, mix, stoneWall, view } from "@larshansen/pixelkit/paint";
-import { BRICK, FACADE, FIRE, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, STONE_BACK, WHITE, type Stone } from "@larshansen/pixelkit/palette";
+import { BRICK, ENEMY as E, FACADE, FIRE, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, STONE_BACK, WHITE, type Stone } from "@larshansen/pixelkit/palette";
 import { STONE_LEDGE, type LedgeLook } from "@larshansen/pixelkit/props";
 import { bolts, stands } from "../game/answer";
 import { keepBoxes, type Enemy, type EnemyDef } from "../game/enemies";
@@ -15,6 +15,7 @@ import { part, type Poses } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
 import { CAST, dot, prop, tone, type Grid, type Stuff } from "../alive/props";
+import { drawDent } from "../alive/dent";
 import { hash } from "../alive/ground";
 import { EIDER_DRAKE, EIDER_DUCK, JACKDAW, answers, drawAnswers, flock, grass, paddle, tufts } from "../alive/answers";
 import { tbaneDoor } from "../render/furniture";
@@ -547,7 +548,7 @@ const ANSWERS = answers("akershus", [
 /** Arrow slits, the old gate's arch in the outer wall, and ivy trailing down from its ledge. */
 function wallDetails() {
   for (const [x, y] of [
-    [33, 31],
+    [35, 27],
     [38, 32],
     [43, 31],
     [54, 25],
@@ -601,6 +602,7 @@ function wallDetails() {
  * a course of darker stone where it was raised later, damp and moss running down from the wall-walk,
  * iron ties holding it together, and a drainpipe from the wall-walk down to the quay.
  */
+const DENT = { x: 542, y: 504 } as const;
 function outerWall() {
   const x0 = 30 * TILE;
   const x1 = 46 * TILE;
@@ -631,6 +633,12 @@ function outerWall() {
     R(x - 1, y - 1, 3, 3, P.iron);
     R(x, y + 4, 1, 4, mix(STONE.dark, P.ironDark, 0.4));
   }
+  // And what flew into it, once (order 151).
+  drawDent(DENT.x, DENT.y);
+  // A stone beside it that stands out from the course, as one does where something else was built on once.
+  R(DENT.x - 47, DENT.y + 3, 15, 1, STONE.light);
+  R(DENT.x - 47, DENT.y + 4, 15, 4, STONE.base);
+  R(DENT.x - 46, DENT.y + 8, 13, 1, mix(STONE.dark, INK, 0.45));
   // The drainpipe: down from a hopper under the wall-walk to a spout over the quay, on its brackets.
   const px = 41 * TILE + 9;
   R(px - 2, top + 3, 6, 4, P.ironDark);
@@ -978,6 +986,23 @@ function shadesAcross(his: His) {
     }
   };
 }
+/** His curtain, the balcony's own, drawn. */
+const STAGE = { x: 3682, y: KEEP_FLOOR * TILE } as const;
+function stage(x: number, y: number) {
+  const [w, h] = [26, 46];
+  const left = x - w / 2;
+  const top = y - h;
+  for (let i = 0; i < w; i++) {
+    const fold = [0, 1, 2, 3, 2, 1][(i < w / 2 ? i : w - 1 - i) % 6];
+    R(left + i, top, 1, h - 2, ["#1c0f2a", E.plumDark, E.plum, E.plumLight][fold]);
+    R(left + i, y - 2, 1, 2, fold ? E.lime : E.poison);
+    const d = Math.round(Math.sin(((i % 10) / 9) * Math.PI) * 3);
+    R(left + i, top, 1, 4 + d, i % 10 === 0 ? "#1c0f2a" : i % 10 < 4 ? E.plum : E.plumDark);
+    R(left + i, top + 4 + d, 1, 1, E.lime);
+  }
+  R(left - 2, top - 2, w + 4, 2, "#c9a03c");
+  R(left - 3, top - 3, 2, 4, "#ecd28a"), R(left + w + 1, top - 3, 2, 4, "#c9a03c");
+}
 function dressed(his: His) {
   const across = shadesAcross(his);
   // The near layer's own ground, as it climbs with the view.
@@ -988,7 +1013,9 @@ function dressed(his: His) {
     { name: "boots", flag: 2, at: 0.4, own: true, x: 2771, y: shore, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
     // High on a tall lamp down on the quay, over the wall's top and the guard who walks there.
     { name: "boa", flag: 3, at: 0.4, own: true, x: 3280, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 104, age, t, 62) },
-    { name: "towers", flag: 4, at: 0.4, x: 3900, y: shore, half: 80, ends: 170, ahead: across.ahead, draw: across.draw }
+    { name: "towers", flag: 4, at: 0.4, x: 3900, y: shore, half: 80, ends: 170, ahead: across.ahead, draw: across.draw },
+    // In the keep, in the corner past the last of the light: a stage no wider than he is (order 151). The chair before it is the raven's to draw.
+    { name: "stage", flag: 4, at: 1, late: true, x: STAGE.x, y: STAGE.y, half: 24, ends: 1, draw: stage }
   ] as const;
 }
 
@@ -1104,6 +1131,20 @@ export const AKERSHUS: LevelDef = {
   enemies: keepBoxes(ENEMIES),
   flourish: 140,
   flourishLook: 30,
+  // The raven's places (order 151): first beside what is in the wall. The chair stands in the keep.
+  ravens: {
+    perches: [
+      { x: DENT.x - 40, y: DENT.y + 3, stares: 1 },
+      { flag: 0 },
+      { x: 1126, y: 275 },
+      { flag: 1 },
+      { flag: 2 },
+      { flag: 3 },
+      { x: 4268, y: 90 }
+    ],
+    call: 0,
+    chair: { x: 3654, y: KEEP_FLOOR * TILE, faces: 1 }
+  },
   signs: [
     {
       label: { nb: "Porten", en: "The gate" },
