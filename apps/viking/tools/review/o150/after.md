@@ -29,7 +29,7 @@ The game stands still while they think, so what they say about difficulty is wor
 
 **In short.** Both on the new build say what the game is about (fetch the brother), and neither on the old one does. Both name the raven as the best thing in the level, unasked: "It gave me a reason to go on", "his dry delivery was what I enjoyed most". On the old build both ask what bird is meant.
 
-**What hurts.** Both guessed from their own reading which ravens these are; nothing on the screen says it. Both did not know at first how to turn a line, and pressed jump. (Since then a line that has stood for three seconds has a small mark at its foot.) The second saw that the pad's slot for "Go in" lay over the viking's chin. (Since then it is put away while they talk.)
+**What hurts.** Both guessed from their own reading which ravens these are; nothing on the screen says it. Neither knew at first how to turn a line; both pressed jump, and it was right. (After the first of them a line that has stood for three seconds got a small mark at its foot; the second pressed before it came.) The second saw that the pad's slot for "Go in" lay over the viking's chin. (Since then it is put away while they talk.)
 Both hope that the brother is having a wonderful time and does not want to be rescued. That is what the story has him do, until Ekeberg.
 
 **1, with the raven:**
@@ -68,14 +68,14 @@ What they said of the level itself, on both builds alike: the rafts are read as 
 
 ## 3. The numbers
 
-**What is not met comes first.** **Nothing measured is over its limit.** What could not be measured is in section 7 and 10.
+Nothing that could be measured is over its limit. What could not is in sections 7 and 11.
 
 | | Before | After |
 |---|---|---|
 | Steps with words up at Langkaia, by the proved way, the first time (the talk read at a second and four steps a letter) | 1284 of 3407, 37.7 % | 1091 of 4201, **26.0 %** (signs 243, talk 794, the call 54) |
 | the same, in the first sixty seconds | 37.7 % (the way takes 57) | 30.3 % |
 | the same, once he has been told | 37.7 % | 632 of 3407, **18.6 %** |
-| Run files, seventeen levels, three bodies, two slips, sixty seeds each | | 51 of 51 the same to the byte |
+| Run files (no rule and no level's file was changed after they were made), seventeen levels, three bodies, two slips, sixty seeds each | | 51 of 51 the same to the byte |
 | Pictures of the other sixteen levels, 81 places, dressed upright and undressed on its side | | the same to the pixel, 79 and 79; two are blank on both builds and prove nothing (#513) |
 | `?debug&page=ekeberg` and `again`, every turn in both languages | | 48 of 48 the same to the pixel |
 | The front page | | not a line of it or of `packages/` is touched |
@@ -96,6 +96,10 @@ What they said of the level itself, on both builds alike: the rafts are read as 
 No frame is dearer that can be told from the noise. While they talk a picture takes 18.4 to 19.9 and just before it 17.7 to 19.8 (median, three turns).
 Seen for the first time (ADR 0103, 12 ms over the frames beside it, the quickest of the turns): nothing of the raven or the talk is over 9. The dearest step of a talk is the one that opens it, 2 to 4 ms.
 The faces are painted in a worker beside the game, the first line's before the others. If they are not there when he arrives, the raven waits.
+
+**The live page**, with no `?debug` and nothing kept, in a headless Firefox whose frames were given by a timer: he ran, stood still by the bench, the talk opened, a touch turned each of the six lines, each stood in what a screen reader hears with who says it, and `viking.story` was `["langkaia"]` after.
+
+**Tests:** the whole suite in one process, 1538 pass, none fails, 114 files, twelve minutes. In groups before it one failed, the check of the addresses in Lars's page, which did not know `new` and `talk`; now it does.
 
 **The two addresses, stood on for twenty seconds in the rules alone:** no hit at either.
 
@@ -148,7 +152,11 @@ Looked at in stills by every flag and bench, upright. Nothing is built.
 | The raven, and with him all of it but the signs | take `ravens` out of the level |
 | Loki's hand | `git revert` the commit "the arm that fetches the wig" |
 
-## 10. Not checked
+## 10. Found late
+
+- **The bench's key («↑ sett deg») lies over the raven** for a moment as he walks by the bench, upright. When he stands still the talk comes and the key goes.
+
+## 11. Not checked
 
 - On a phone, with sound, by a person. An iPhone's Safari with a worker of modules (it falls back to painting on the page when there is none).
 - A real gamepad: its presses go through the same `pressed`, and the test presses those.

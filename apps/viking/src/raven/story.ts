@@ -34,5 +34,3 @@ export function tell(scene: string) {
     // for this visit only
   }
 }
-/** Started over: told again. */
-export const forgetStory = () => here.clear();
