@@ -270,8 +270,8 @@ const CAM_DECK = T * TILE - 112;
 const fy = (screenY: number) => screenY + view.camY - (view.camY - CAM_DECK) * 0.12 - nearer()[1];
 /** A layer's x for something `dx` from the panorama's centre, rigid in that layer. */
 const pan = (dx: number, f: number) => layerX(VIEW_X, f) + dx + nearer()[0];
-/** The one time the wind has stopped (order 153) an upright screen has the town further in and higher over the deck, so that more of its lights are seen come on. It is moved while the page is up. */
-const nearer = (): readonly [number, number] => (stopped !== null && view.h > view.w ? [46, 24] : [0, 0]);
+/** The one time the wind has stopped (order 153) the town lies higher over the deck, and upright further in: else most of its lights come on where nobody sees them, outside the picture, or on its side under the deck. It is moved while the page is up. */
+const nearer = (): readonly [number, number] => (stopped === null ? [0, 0] : view.h > view.w ? [46, 24] : [0, 32]);
 
 /**
  * The Scream's sky: five bands of colour waving over the hill, darker blue above them. Order 114 (#150, #146): they were five thin
@@ -1242,6 +1242,8 @@ function flourish(age: number, v: View) {
     const r = Math.round(2 + (k / 40) * 8);
     const x = pan(p.dx, f);
     const y = fy(p.y);
+    // (And not from under the deck, where its light is not seen either.)
+    if (stopped !== null && y > T * TILE - 6) return;
     const a = (1 - k / 40) * 0.6;
     // Drawn in the street layer, so placed by where the panorama shows it on the screen.
     R(view.camX + x - r, y - 1, r * 2 + 1, 3, `rgba(255, 220, 140, ${a.toFixed(2)})`);
