@@ -602,7 +602,17 @@ describe("what he finds (order 151)", () => {
     const { c } = along(true, (_, { raven }) => { if (!modes.endsWith(raven.state.mode)) modes += ` ${raven.state.mode}`; }, "stortinget");
     expect(modes).toContain("fooled fly sit");
     expect(c.heard.length).toBeGreaterThan(6);
-    if (!c.says.begun.length) expect(c.raven.atEnd(() => {})).toBe(true);
+    // He is told where one waits for the train, on the ledge by the board.
+    expect(c.says.begun.map((b) => b.i)).toEqual([3]);
+    // A newcomer had heard the answer from the roof of the train and got nothing at the rune: the raven had gone from his last place while it flew.
+    const { p: q, c: e } = along(true, (_, c) => void (c.says.ready = false), "stortinget");
+    expect(q.runeAt).not.toBeNull();
+    for (let k = 0; k < 200; k++) (stepPlay(q, STILL), e.raven.step(q));
+    expect(e.raven.state).toMatchObject({ mode: "sit", i: defs.get("stortinget")!.ravens!.perches.length - 1 });
+    e.says.ready = true;
+    expect(e.raven.atEnd(() => {})).toBe(true);
+    e.says.begun[0].atEnd!();
+    expect(e.raven.state.mode).toBe("gone");
     const { c: d } = at("stortinget", 4320, 256, true);
     expect(d.raven.atEnd(() => {})).toBe(false);
   });

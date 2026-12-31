@@ -1672,7 +1672,7 @@ export const STORTINGET: LevelDef = {
   // The raven's places (order 152): on the ticket machine, on the flags of the platforms, on a departure board, on the sign over the depot's slot; and last on a signal by the rune.
   // He calls from the first flag, and the loudspeakers answer.
   ravens: {
-    perches: [{ x: 150, y: H * TILE - 26 }, { flag: 0, talk: true }, { flag: 1, talk: true }, { x: 169 * TILE, y: 12 * TILE, talk: true }, { x: DIP + 48, y: P * TILE - 56 }, { flag: 3, talk: true }, { x: MAST.x + 2, y: MAST.y }],
+    perches: [{ x: 150, y: H * TILE - 26 }, { flag: 0, talk: true }, { flag: 1, talk: true }, { x: 2680, y: 12 * TILE, talk: true, reach: 60 }, { x: DIP + 48, y: P * TILE - 56 }, { flag: 3, talk: true }, { x: MAST.x + 2, y: MAST.y }],
     call: 0,
     wrong: { x: SPEAKERS[0].x - 4, y: SPEAKERS[0].y + 16, hears: wrong }
   },

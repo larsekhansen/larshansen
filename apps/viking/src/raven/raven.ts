@@ -158,6 +158,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   /** It is to be said here, and what it is about has been heard: at the station, the wrong word. */
   const has = () => !!o.says?.due && (!def!.wrong || once.fooled);
+  /** And it is to be said at the rune, wherever he sits by then: he waits for its flight to be over (`atEnd`). */
+  const unsaid = () => !def!.here && has();
   const fly = (p: Play, i: number) => {
     Object.assign(b, { mode: "fly", i, since: t, v: 0, slow: false, from: { x: b.x, y: b.y } });
     b.dir = perch(p, i).x < b.x ? -1 : 1;
@@ -200,7 +202,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
   const by = (p: Play) => {
-    if (o.taken?.() || spoken === b.i || him.still < STANDS || Math.abs(him.x - b.x) > BY.x || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
+    if (o.taken?.() || spoken === b.i || him.still < STANDS || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? BY.x) || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
     if (Math.abs(p.lastGround.x - him.x) > 1 || Math.abs(p.lastGround.bottom - him.y) > 1 || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
     for (const e of p.enemies) {
       if (!e.alive || e.calm || e.shy) continue;
@@ -384,7 +386,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       }
     }
     if (p.runeAt !== null) {
-      if (!due) leave();
+      if (!unsaid()) leave();
       return;
     }
     // From here he can see the balcony, and there is somebody on it.
