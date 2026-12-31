@@ -2381,8 +2381,10 @@ export function createFeel(host: Host) {
         at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns, quiet: words?.quiet } : null,
         steps,
         cut: (cut ||= company.speaks()) || moments.quiet(),
+        raven: company.speaks(),
         wait,
         still: Math.abs(p.body.vx) < 0.1 && p.body.onGround,
+        rides: Math.abs(p.lastGround.x - him.x) > 1,
         home,
         met
       });

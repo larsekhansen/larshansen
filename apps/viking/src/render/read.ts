@@ -121,10 +121,14 @@ export interface Ask {
   steps: number;
   /** Something else has the words (a boss, a talk panel, a gift, a card, a shut door): the signs' go at once. */
   cut: boolean;
+  /** Cut by the raven's call or his talk (order 151): words he has had time for do not come back after it, far from their sign. */
+  raven?: boolean;
   /** The place's name is up: a sign waits for it. */
   wait: boolean;
   /** He stands still. */
   still: boolean;
+  /** On something that carries him past (order 151): that is no stopping at a sign that keeps quiet. */
+  rides?: boolean;
   home: Place;
   /** Whether words at a place would lie over anything he needs there; `near`, with a little to spare; `rests`, he stands reading: ledges not asked. */
   met: (place: Place, lines: readonly string[], near: boolean, rests: boolean) => boolean;
@@ -181,12 +185,12 @@ export function reader() {
       last = steps;
       let { at } = q;
       if (at?.quiet) {
-        lingers = q.still ? (by === at.i ? lingers + went : 0) : by === at.i && lingers >= LINGERS ? lingers : 0;
+        lingers = q.still && !q.rides ? (by === at.i ? lingers + went : 0) : by === at.i && lingers >= LINGERS ? lingers : 0;
         by = at.i;
         if (lingers < LINGERS && up?.sign.i !== at.i) at = null;
       } else by = -1;
       if (q.cut) {
-        if (up && !next && up.seen < wholeOf(up.sign.lines) && again !== up.sign.i) (next = up.sign), (again = next.i), (passed = steps);
+        if (up && !next && up.seen < (q.raven ? TIME.least : wholeOf(up.sign.lines)) && again !== up.sign.i) (next = up.sign), (again = next.i), (passed = steps);
         return (up = null);
       }
       if (at && at.i !== up?.sign.i && !(next?.warns && !at.warns && next.i !== at.i)) (next = at), (passed = steps);

@@ -73,6 +73,8 @@ describe("a sign's words are read as he runs, and lie over nothing he needs", ()
           if (all[t.sign].quiet && t.from < 0) continue;
           // Cut by a sign that warns (order 137): up as long as any must be, and only one that tells.
           if (t.end === "warning" && t.up >= TIME.least && WARNED.has(key)) continue;
+          // One that keeps quiet, and he stands at the next already (order 151): it only told, and he has gone on.
+          if (t.end === "next" && t.up >= TIME.least && all[t.sign].quiet) continue;
           if ((t.from < 0 || t.up < t.whole) && !SHORT[key]) short.push(`${name(t)}: ${t.up} of ${t.whole} steps (${t.end})`);
         }
         expect(over).toEqual([]);
@@ -210,7 +212,7 @@ describe("whose words are up", () => {
         if (s.quiet) all.push(`${st.id} ${i} ${s.label.en}`);
         expect(s.quiet && s.warns).toBeFalsy();
       });
-    expect(all).toEqual(["langkaia 0 The Opera", "langkaia 1 The quay", "langkaia 3 The longship"]);
+    expect(all).toEqual(["langkaia 0 The Opera", "langkaia 1 The quay", "langkaia 3 The longship", "akershus 0 The gate", "akershus 3 The keep", "radhuset 2 The carillon", "radhuset 3 The lift", "slottet 1 Spikersuppa", "slottet 3 The palace"]);
   });
 
   test("standing still a second at the next one brings its words at once", () => {

@@ -2201,6 +2201,7 @@ export const SLOTTET: LevelDef = {
     },
     {
       label: { nb: "Spikersuppa", en: "Spikersuppa" },
+      quiet: true,
       lines: { nb: ["Skøytebane om vinteren.", "I dag: en dam."], en: ["An ice rink in winter.", "Today: a pond."] }
     },
     {
@@ -2209,6 +2210,7 @@ export const SLOTTET: LevelDef = {
     },
     {
       label: { nb: "Slottet", en: "The palace" },
+      quiet: true,
       lines: { nb: ["Garden marsjerer i takt.", "De bærer deg gjerne et stykke."], en: ["The Guard march in step.", "They will carry you a little way."] }
     }
   ],

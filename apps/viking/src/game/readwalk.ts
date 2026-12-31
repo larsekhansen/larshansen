@@ -161,7 +161,7 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
         if (l.read.next && n >= NAME.least && !l.named) l.named = n + NAME.going;
         const was = l.read.turn;
         const seen = was?.seen ?? 0;
-        const up = l.read.step({ at: sign, steps: n, cut, wait: n < Math.min(165, l.named || 165), still: Math.abs(b.vx) < 0.1 && b.onGround, home, met });
+        const up = l.read.step({ at: sign, steps: n, cut, wait: n < Math.min(165, l.named || 165), still: Math.abs(b.vx) < 0.1 && b.onGround, rides: Math.abs(p.lastGround.x - b.x - PLAYER.w / 2) > 1, home, met });
         if (sign && !l.told.has(sign.i)) l.told.set(sign.i, { level: id, sign: sign.i, screen: v.q.name, lang: l.lang, at: n, from: -1, up: 0, whole: wholeOf(sign.lines), place: "", moved: false, away: 0, times: 0, why: {}, end: "", over: {}, coins: 0, rows: 0, jumps: 0, rested: 0 });
         const turn = l.read.turn;
         if (was && was !== turn) l.told.get(was.sign.i)!.end = cut ? "boss" : seen + 1 >= stayOf(was.sign.lines) ? "time" : was.away ? "away" : seen + 1 < wholeOf(was.sign.lines) && l.read.next?.warns ? "warning" : "next";

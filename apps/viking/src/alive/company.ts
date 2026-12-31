@@ -34,6 +34,9 @@ type Company = {
   atEnd(then: () => void): void;
 };
 
+/** Steps after a talk in which no sign says anything: what was said is let stand (order 151). */
+const QUIET = 120;
+
 export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; taken(): boolean; /** After dark. */ night(): boolean }): Company {
   const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
   const alone = q.has("debug") && q.has("alone");
@@ -45,6 +48,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   let loki: Loki | null = null;
   let asked = false;
   let drawn = 0;
+  /** Till when nobody else has the words, after they have talked. */
+  let after = 0;
   let lean = 0;
   const lang = () => (document.documentElement.lang.startsWith("en") ? "en" : "nb") as "nb" | "en";
   const where = () => ({
@@ -108,7 +113,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   return {
     visit(p) {
       play = p;
-      drawn = 0;
+      drawn = after = 0;
       talk?.drop();
       raven?.visit(p);
       if (!raven) return;
@@ -126,7 +131,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     },
     step: (p) => raven?.step(p),
     draw: (p, alpha) => raven?.draw(p, alpha),
-    speaks: () => !!raven?.speaks,
+    speaks: () => !!raven?.speaks || (!!play && play.t < after),
     onFlag: () => raven?.onFlag ?? null,
     leans(x, w, ms, snap) {
       const at = raven?.looked ?? null;
@@ -140,6 +145,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     wait(input) {
       if (!talk?.open) return null;
       const goes = talk.step(input as Input);
+      if (goes === "over") after = play!.t + QUIET;
       return goes === "holds" ? 1 : goes === "over" ? 0 : -1;
     },
     atEnd(then) {
