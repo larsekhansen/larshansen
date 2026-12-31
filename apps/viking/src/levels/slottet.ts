@@ -2178,7 +2178,8 @@ export const SLOTTET: LevelDef = {
     [237 * TILE, 3 * TILE],
     [229 * TILE, 1 * TILE]
   ],
-  // The raven's places (order 151): from the last but one he sees who is on the balcony; the chair is on it.
+  // The raven's places (order 151): from the last but one he sees who is on the balcony; the chair is on it. By the palace he sits on the hoods over
+  // its ground floor's windows.
   ravens: {
     perches: [
       { flag: 0, talk: true },
@@ -2186,8 +2187,8 @@ export const SLOTTET: LevelDef = {
       { flag: 2, talk: true },
       { x: 2670, y: 307, talk: true },
       { flag: 4 },
-      { x: 3530, y: 178, waits: true },
-      { x: 3757, y: 178, talk: true }
+      { x: 3527, y: 172, waits: true },
+      { x: 3751, y: 172, talk: true }
     ],
     call: 0,
     loki: { x: 227 * TILE + 16, y: 12 * TILE },

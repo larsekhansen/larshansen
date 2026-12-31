@@ -1217,6 +1217,8 @@ export const AKERSHUS: LevelDef = {
         [238, 239, TOP - 3],
         [250, 251, TOP - 3]
       ]);
+      // The last of them stands on the wall's corner and is as wide as that: the raven sits on it, clear of the rune (order 151).
+      R(4262, TOP * TILE - 6, 10, 6, STONE.base), R(4262, TOP * TILE - 6, 10, 1, STONE.light), R(4271, TOP * TILE - 5, 1, 5, STONE.dark);
       drawAnswers(ANSWERS, v, "back");
       tbaneDoor(v.doors.get("tbane"));
     },
