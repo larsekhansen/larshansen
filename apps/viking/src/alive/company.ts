@@ -171,7 +171,10 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
         if (k % 79 === 30 || k % 131 === 90) o.sound(crackle((k % 10) / 10), raven!.state.x + 30);
       }
       const goes = talk.step(input as Input);
-      if (goes === "over") (after = play!.t + (rests ? LONG_QUIET : QUIET)), rests && (still = play!.t + HUSHED);
+      if (goes === "over") after = play!.t + (rests ? LONG_QUIET : QUIET);
+      // Whoever goes while the last line stands, or in the quiet after it, has heard it too: no sign on his heels, and the music as slow to come back.
+      else if (goes === "moves" && rests) after = play!.t + QUIET;
+      if (goes !== "holds" && rests) still = play!.t + HUSHED;
       return goes === "holds" ? 1 : goes === "over" ? 0 : -1;
     },
     atEnd(then) {
