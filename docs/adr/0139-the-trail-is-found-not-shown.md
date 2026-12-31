@@ -11,7 +11,7 @@ The raven looks for his brother, and the levels are where the brother has been. 
 > What the brother left behind stands in the level like anything else there. Nobody points at it: no sign, no arrow, no glow, no sound, no word. The raven may look at it too long, and then look away.
 
 - **Seen by whoever runs, understood by whoever stops.** It stands clear of what is round it, close to where he passes, and is in the picture for a second or more upright. Whoever runs past has lost nothing and is told nothing.
-- **It is a thing first.** It is drawn until somebody who knows nothing of the story says what it *is*: a mark where a bird flew into the wall, a chair, a bottle cap. What it means is not asked for.
+- **It is a thing first.** It is drawn until somebody who knows nothing of the story says what it *is*: a mark where a bird flew into the wall, a chair, something small that was left on it. What it means is not asked for.
 - **What comes again is the very same.** The chair is one drawing (`alive/chair.ts`), with the same cap on it, wherever it stands. So is the way the raven sits down in it (`small`). Nothing else in a level may look like it by chance.
 - **It is never counted.** No score, no list, no "1 of 4".
 - **Whatever he sees, he does once a level, and only where it is in the picture.** The dent, a crow that was stomped, Loki on the balcony.
@@ -28,5 +28,5 @@ So far: the dent and the first chair at Akershus, the poster at Rådhuset, the s
 ## Considered and not chosen
 
 - **The raven tells what it is.** Then there is nothing left to find.
-- **The cap flat on the seat.** Three readers of three took it for a cup, a bowl, a lid or a hat. It leans on the chair's back with its face to us.
+- **The cap larger, with its face to us.** Then it can be seen from afar, and it is a cushion, an orb, a hat or a prize (nine readers, eight drawings; none said "bottle cap"). A cushion belongs on a chair, and a prize that cannot be taken is a fault. It lies there small. That somebody left something on the seat is enough; what it is the story tells later.
 - **The dent in the sun.** The raking light made it a bat. It is in the shade beside it.

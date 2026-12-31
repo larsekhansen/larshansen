@@ -1676,7 +1676,7 @@ something is not told.
 
 **The chair is for the last scene too.** Mode `chair` and the poses `small`, `smalldry`, `smallshut` and `smallup` are how he sits in it; `CHASE.sits` how long. The last scene wants the same drawing and the same poses, and no new ones.
 
-**What is found on the way** (`alive/dent.ts`, `alive/chair.ts`): drawn over the level's own wall, under him and the viking, with no edge, no outline and no movement. A dark mark on stone wants the wall's shade, not its sunlit side. A small thing wants its face to us and its rim in a middle tone, or it goes into one of the two grounds it stands before.
+**What is found on the way** (`alive/dent.ts`, `alive/chair.ts`): drawn over the level's own wall, under him and the viking, with no edge, no outline and no movement. A dark mark on stone wants the wall's shade, not its sunlit side. Before a new small thing is drawn large to be recognised: ask what usually stands there. On a chair that is a cushion.
 
 ## Something to play with
 

@@ -13,14 +13,11 @@ const INKS: Readonly<Record<string, string>> = {
   w: mix(WOOD, "#ffd9b0", 0.14),
   d: WOOD,
   k: mix(WOOD, INK, 0.62),
-  // The cap: its crimped edge of steel, and blue enamel. Not a skilling's amber, nor a rune's gold, nor a warning's red.
-  S: "#eef2f5",
-  s: "#a9b4c0",
-  // Its teeth, seen on the keep's dark and on the palace's cream.
-  t: "#8794a3",
+  // The cap: blue enamel, crimped steel. Not a skilling's amber, nor a rune's gold, nor a warning's red.
+  c: "#7aa3dc",
   B: "#3b69ad",
-  b: "#a8c8ee",
-  D: "#274a80"
+  S: "#eef2f5",
+  e: "#5f6b78"
 };
 const names = Object.keys(INKS);
 
@@ -58,19 +55,14 @@ const ROWS = [
   "lwk.........lwk....."
 ];
 const SEAT_ROW = 16;
-/** On its edge against the back, its face to whoever looks: flat on the seat it was a cup, a bowl or a hat to everybody who was asked. */
+/**
+ * Lying on the seat, and small: enamel over a fluted edge. Eight were drawn and shown to readers (`tools/review/o151/after.md`). As large as his hat it was
+ * a hat, round and plain a cushion, shaded an orb, with a star a prize to be taken; what lies there small is only *something small*, and that is the point.
+ */
 const CAP = [
-  "...t.t.t...",
-  "..tSSSSSt..",
-  ".tSSbbBSst.",
-  "tSSbBBBBsst",
-  ".SbBBBBBBs.",
-  "tSbBBBBBBst",
-  ".SBBBBBBDs.",
-  "tSsBBBBDsst",
-  ".tssDDDsst.",
-  "..tssssst..",
-  "...t.t.t..."
+  ".cBBBB.",
+  "SBBBBBS",
+  "SeSeSeS"
 ];
 export const CHAIR = { w: ROWS[0].length, h: ROWS.length } as const;
 /** Where one who sits in it has his feet: from its middle, and over the floor. */
@@ -115,5 +107,5 @@ export function drawStage(x: number, y: number) {
 export function drawChair(x: number, y: number, faces: 1 | -1 = -1, capped = true) {
   const left = x - CHAIR.w / 2;
   stamp(faces < 0 ? chair.left : chair.right, left, y - CHAIR.h);
-  if (capped) stamp(cap, faces < 0 ? left + 3 : left + CHAIR.w - 3 - CAP[0].length, y - SEAT.y - CAP.length);
+  if (capped) stamp(cap, faces < 0 ? left + 4 : left + CHAIR.w - 4 - CAP[0].length, y - SEAT.y - CAP.length);
 }

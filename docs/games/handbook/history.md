@@ -16,7 +16,7 @@ Order 151 (`orders/151-the-trail.md`; branch `the-trail`; built on 31 December; 
 
 There are three lines in it. The rest is to be found, and nobody says that something can be found.
 
-What was learned: **draw it until somebody who knows nothing says what it is.** The dent was a bat, then a splat, then a bird that had hit the wall. The cap was a bowl. The raven's hope was a squint. Each was put right by one stranger's sentence.
+What was learned: **draw it until somebody who knows nothing says what it is.** The dent was a bat, then a splat, then a bird that had hit the wall. The raven's hope was a squint. Each was put right by one stranger's sentence. The bottle cap was not: nobody ever saw one, however it was drawn, and it lies there small.
 
 What it left, and where he should sit in Holmenkollen, Nordmarka and Stortinget: `apps/viking/tools/review/o151/after.md`.
 
