@@ -17,13 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 150, the raven comes along** (`orders/150-the-raven-comes-along.md`, branch `the-raven-comes-along`): the story's first scene in the game. At Langkaia the raven waits for him on the quay, says in Lars's six lines what has happened, and flies ahead; from the first flag he calls, and nobody answers. He speaks only when the viking stands still, and nobody is held. Three of the level's four signs speak only to one who stops, so that there are fewer words than before (#503).
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene goes into the level when he has answered; how is in `apps/viking/tools/review/o147/after.md`, section 8, and what the pictures left is in #513. And which of the animals makes him smile (#448); the other levels get theirs after that (#515).
 
-Written and waiting their turn:
-
-1. **Order 150, the raven comes along:** the raven at Langkaia, the story's first talk, and signs that say less.
+Next in line, not written: the raven along the rest of line 1; the page into Ekeberg, when Lars has answered; animals that answer him in more levels (#515).
 
 ## Next
 
