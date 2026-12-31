@@ -384,7 +384,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const name = ((): Sit => {
       if (called >= 0 && def!.answers) {
         const a = t - called;
-        if (a >= HOPES.from) return a < HOPES.till ? "hopes" : a < HOPES.till + 22 ? "tall" : a < HOPES.gives ? "level" : "down";
+        if (a >= HOPES.from) return a < HOPES.till ? "hopes" : a < HOPES.till + 22 ? "tall" : a < HOPES.gives ? "level" : "sunk";
       }
       const loki = def!.perches[b.i].waits && !once.chased ? o.loki?.() : null;
       if (loki && loki.state.vis > 0 && loki.state.a < loki.gone) return "tall";

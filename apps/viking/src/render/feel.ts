@@ -2384,7 +2384,6 @@ export function createFeel(host: Host) {
         raven: company.speaks(),
         wait,
         still: Math.abs(p.body.vx) < 0.1 && p.body.onGround,
-        rides: Math.abs(p.lastGround.x - him.x) > 1,
         home,
         met
       });

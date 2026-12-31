@@ -419,7 +419,7 @@ describe("what he finds (order 151)", () => {
     expect(ANSWERS[0]).toBeGreaterThan(CALL.hears);
     expect(HOPES.from).toBeGreaterThan(ANSWERS[0]);
     expect(frames.indexOf(SIT.hopes.name)).toBeGreaterThan(0);
-    expect(frames.at(-1)).toBe(SIT.down.name);
+    expect(frames.at(-1)).toBe(SIT.sunk.name);
   });
 
   test("Rådhuset: whoever runs on hears them too, near him, and he is by the next flag in time", () => {

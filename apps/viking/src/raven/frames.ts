@@ -232,12 +232,25 @@ const HEADS = {
   hopes: [
     "..........gg.",
     "..kkkk..ggGg.",
-    ".kSkkkggggGg.",
-    "kSskWWgggcm..",
-    "kskWWekgcmc..",
-    "kskkWWkkcc...",
+    ".kSkWWWggGg..",
+    "kSskWeWggcm..",
+    "kskkWWWgcmc..",
+    "kskkkkkkcc...",
     "kkkkkkkk.....",
     "kkkkkkk......"
+  ],
+  /** Let down between his shoulders: it was not. */
+  sunk: [
+    "..kkkk.......",
+    ".kSskkkk.....",
+    "kSskkkkkk....",
+    "kskkkSSkg....",
+    "kkkkkWekgg...",
+    "kkkkkkkkggg..",
+    ".kkdkkkcgGg..",
+    "..kkkk.ccGg..",
+    "........cgG..",
+    ".........gG.."
   ],
   /** Turned to one side and to the other: no. */
   no: [
@@ -306,6 +319,7 @@ export const SIT = {
   no: make("no", BODY, head("no", 4, -1)),
   no2: make("no, the other way", BODY, head("no2", 5, -1)),
   hopes: make("drawn up, his bill up and open", TALL, head("hopes", 6, -3)),
+  sunk: make("his head let down", BODY, head("sunk", 7, 3)),
   small: make("small", SMALL, head("down", 6, 5)),
   smalldry: make("small, his lid half down", SMALL, head("dry", 6, 5)),
   smallshut: make("small, his eyes shut", SMALL, head("shut", 6, 5)),

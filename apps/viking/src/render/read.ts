@@ -127,8 +127,6 @@ export interface Ask {
   wait: boolean;
   /** He stands still. */
   still: boolean;
-  /** On something that carries him past (order 151): that is no stopping at a sign that keeps quiet. */
-  rides?: boolean;
   home: Place;
   /** Whether words at a place would lie over anything he needs there; `near`, with a little to spare; `rests`, he stands reading: ledges not asked. */
   met: (place: Place, lines: readonly string[], near: boolean, rests: boolean) => boolean;
@@ -185,7 +183,7 @@ export function reader() {
       last = steps;
       let { at } = q;
       if (at?.quiet) {
-        lingers = q.still && !q.rides ? (by === at.i ? lingers + went : 0) : by === at.i && lingers >= LINGERS ? lingers : 0;
+        lingers = q.still ? (by === at.i ? lingers + went : 0) : by === at.i && lingers >= LINGERS ? lingers : 0;
         by = at.i;
         if (lingers < LINGERS && up?.sign.i !== at.i) at = null;
       } else by = -1;
