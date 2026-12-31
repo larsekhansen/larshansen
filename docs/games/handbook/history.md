@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 152: the fire
+
+Order 152 (`orders/152-the-fire.md`; branch `the-fire`; built and reviewed on 31 December, PR #520; ADR 0141, 0142). The raven in the four levels that were left of the first eight. In the forest, just before the troll, somebody has left a fire, and there he tells what his brother is like: six lines, two faces with the fire's light on them, and then two seconds without a word. At the station something answers his call at last, with the wrong word; he is off before it is over, stops in the air and comes back. A bird's footprints go down the inrun to the lip and no further. At the river he bathes, and is seen at it.
+
+And every level was asked whether one gets out of every hole in it. One more kept people: the well at Akershus, four in ten out in twenty seconds, and now six.
+
+What was learned: both newcomers stopped at «Jeg bar ham.» and called it the best writing in the game, and neither understood the station. They had been given the reply without the question. **Put the question where the answer is read.** At the review the loudspeaker got a line of its own in the talk, in a balloon out of a horn, as the script had had it all the time; the next stranger who was shown it said at once who had said what to whom.
+
+The review also found an old fault that newcomers had written about since order 150, and that had been put down to the way they play: a life lost or a skilling taken late in one level made its count fill the screen at the start of the next, up to a hundred times its size. It was so for everybody. **What strangers complain of three rounds running is looked at, not explained.**
+
+What it left is in #521; what the page needs from Ekeberg: `apps/viking/tools/review/o152/after.md`, section 9.
+
 ## Order 151: the trail
 
 Order 151 (`orders/151-the-trail.md`; branch `the-trail`; built and reviewed on 31 December, PR #518; ADR 0139, 0140). The next three stations of the story: a dent in the fortress wall where a bird flew straight in, a chair set out for one with a bottle cap on it, bells that answer when the raven calls, and at Slottet the word that would have been the right answer. Then he sees Loki on the balcony, flies at him, comes too late, and sits down in the chair for a moment.

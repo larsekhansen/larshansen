@@ -3788,7 +3788,8 @@ Before: `tools/review/o152/before.md`; after, with every number and every reader
 - **No hole he cannot get out of:** `tools/review/ways.ts` has asked all seventeen levels; the well at Akershus was mended. The suite asks a level again when its map is changed.
 - **Loki's shades** on Slottet's balcony lie with both glasses to us.
 - **Addresses:** in `handbook/for-lars.md`: `nordmarka&x=2990`, `stortinget&x=1320&y=274`, `holmenkollen&x=3340&y=242`, `akerselva&x=3428&y=434`, each with `?debug&new`.
-- **Next:** Ekeberg. What the page needs from the level is in `after.md`, section 9.
+- **At the review:** the counts in the bar are set back with every scene (`reset` in `render/feel.ts`); one that had changed late in a level was drawn up to a hundred times its size in the next.
+- **Next:** Ekeberg. What the page needs from the level is in `after.md`, section 9. What it left: #521.
 
 ## Order 151: the trail
 
