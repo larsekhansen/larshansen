@@ -1560,7 +1560,7 @@ export function createFeel(host: Host) {
         burst(p.bracteate.x + 6, p.bracteate.y + 6, 10, 0.9, 22, COIN.gold, WHITE);
         pop.gold = t;
       }
-      // (Where the wind has stopped, order 153, nothing shines and nothing lifts: ADR 0143.)
+      // (Where the wind has stopped, order 153, nothing shines and nothing lifts: ADR 0145.)
       if (ev.rune && p.rune && !company.still) {
         ring(p.rune.x + 8, p.rune.y + 8, 4, 20, 18, COIN.gold, t);
         // The glamour lifts (order 27): a ring of plain daylight runs out from the stone, and every invader it passes is itself again.
@@ -2012,7 +2012,7 @@ export function createFeel(host: Host) {
       // Low on an upright screen where the sky over him is what he won (order 137), and where the lights are and the feather (order 153).
       document.getElementById("finish")?.classList.toggle("low", !!def.skyEnd || company.still);
       const p = ground.p;
-      // The one time the rune does not help (order 153): the place, the rune, and the button on. Nothing is counted out, and nothing sounds.
+      // The one time the rune does not help (order 153, ADR 0145): the place, the rune, and the button on. Nothing is counted out, and nothing sounds.
       if (company.still) return quietCard(def, toMap);
       // The ski pole's line is the moment's, if it had one (order 109): the card does not say it again.
       const f = fillFinish(moments.told === "pole" ? { ...r, pole: false } : r, def, progress, lang, touch, bracteate, toMap, p ? keptAs(def.id, feelOf(p.body).name, p.help) : def.id);

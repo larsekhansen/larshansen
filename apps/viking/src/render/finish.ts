@@ -100,7 +100,7 @@ export interface CardResult {
 
 const el = (id: string) => document.getElementById(id)!;
 
-/** The card that only says where he was (order 153): no time, no count, no praise. What there was is kept as ever, and stands on the map. */
+/** The card that only says where he was (order 153, ADR 0145): no time, no count, no praise. What there was is kept as ever, and stands on the map. */
 export function quietCard(def: LevelDef, toMap: string): string {
   for (const id of ["finish-line", "finish-gold", "finish-coins", "finish-clean", "finish-more"]) (el(id).textContent = ""), (el(id).hidden = true);
   return `${def.name}. ${toMap}.`;
