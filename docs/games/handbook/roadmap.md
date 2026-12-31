@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 31 December 2026: order 150 (the raven comes along at Langkaia, and says why; ADR 0136 to 0138) reviewed and merged (PR #516); order 149 (enemies that answer him at Langkaia and Akershus, ADR 0134; the troll's tree and the plough's bank, ADR 0135) reviewed and merged (PR #514); order 147 (two scenes of the story as still pictures, by address only, ADR 0133) live (PR #512), and with it the story's text ([`../STORY.md`](../STORY.md), ADR 0132). Lars said yes to the story on 30 December (#503); he has not read its third version or seen the pictures yet, and has not met the raven in the game.
+As of 31 December 2026: order 151 (the trail: the raven at Akershus, Rådhuset and Slottet; ADR 0139 and 0140) built, on the branch `the-trail`; order 150 (the raven comes along at Langkaia, and says why; ADR 0136 to 0138) reviewed and merged (PR #516); order 149 (enemies that answer him at Langkaia and Akershus, ADR 0134; the troll's tree and the plough's bank, ADR 0135) reviewed and merged (PR #514); order 147 (two scenes of the story as still pictures, by address only, ADR 0133) live (PR #512), and with it the story's text ([`../STORY.md`](../STORY.md), ADR 0132). Lars said yes to the story on 30 December (#503); he has not read its third version or seen the pictures yet, and has not met the raven in the game.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 

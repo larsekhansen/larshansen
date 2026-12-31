@@ -1,5 +1,23 @@
 # For Lars, when you are back
 
+## What he finds on the way (151, #503)
+
+On the phone, upright, with sound. Best is to play Akershus,
+Rådhuset and Slottet as you would play them. He is in all three
+now. Nothing tells you that there is anything to find.
+*What do you think has happened there?*
+Each place by itself, as if you had never been here (saves nothing):
+In front of the fortress (stand there, look at the wall):
+https://larshansen.dev/viking/?debug&new&level=akershus&x=440
+Down in the keep (go right a little):
+https://larshansen.dev/viking/?debug&new&level=akershus&x=3560&y=300
+Under the towers (go right to the flag, and stand still):
+https://larshansen.dev/viking/?debug&new&level=radhuset&x=2770&y=480
+At Slottet (go right to the flag, stop by the pond, and stand still):
+https://larshansen.dev/viking/?debug&new&level=slottet&x=700&y=380
+Before the balcony (just go right):
+https://larshansen.dev/viking/?debug&new&level=slottet&x=3480&y=200
+
 ## Somebody on the quay (150, #135, #503)
 
 On the phone, upright, with sound. Play Langkaia as you would
