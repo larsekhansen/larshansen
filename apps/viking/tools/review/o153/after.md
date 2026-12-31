@@ -118,7 +118,62 @@ Two, one after the other, Sonnet at low effort, who play from the screen alone: 
 
 ## 5. The numbers
 
-NUMBERS
+**Not met, first:**
+
+- **Nobody has heard it.** The sound is half of this order.
+- **The brother is not dead at a glance when he lies there alone** (section 3): dead for all three readers, and for all three possibly something else.
+- **Upright, whoever dashes has the chair in the picture 46 steps before the page** where a runner has it 53; in the rules, with a narrower view, 27 to 48. The order asks for 40, at a run.
+- **The clocks were taken one commit before the last one with code in it.** After them only the split of the files was changed (which file the pages' word lists lie in).
+
+| | Before | After |
+|---|---|---|
+| Steps with words up on Ekeberg, by the proved way, untold, English, upright | 41.8 % (1408 of 3371) | **about 25 %** (776 of signs and 54 of his call). Put together from two counts: the tools' way stops on the deck, so the last stretch was gone by hand. The word on the wind stands 99 steps more for one who runs |
+| Run files, seventeen levels, three bodies, two slips, sixty seeds each | | **51 of 51 the same to the byte** |
+| Pictures of seventeen levels, five places in each, upright and undressed on its side | | 83 and 83 of 86 the same to the pixel. What differs in what it shows is one place on Ekeberg, by the three dots over a sign that keeps quiet. The two others are Rådhuset's that are blank on both builds and prove nothing (#513) |
+| The maze's ghosts and the front page's 28 pictures | | not made again: not a line of `packages/` or `apps/landing` is touched |
+| First script, gzipped (limit: 300 bytes more, and never over 58,500) | 54,116 | **54,157** |
+| Fetched on Ekeberg where it is not told | | 9 kB the scene and the page over the level, 3 kB its words, 34 kB its painter in a worker |
+| Fetched where it is not to be seen | | nothing of it, looked at in Ekeberg told and in Nordmarka untold (a talk fetched the pages' inks before too; their words are 3 kB of that in a file of their own now) |
+| The suite, in groups | | 1623 pass, 1 fail, 118 files of 118. The one is not of this round: `render/upright.test.ts` fails wherever `game/making.test.ts` happens to run before it, on main too (section 8) |
+| The suite in one process | | 1624 pass, 0 fail, 118 files (771 s) |
+
+**The clocks**, alone on the machine, turn about (main, mine, mine, main, twice), four passes of each, upright; mean of a frame, and the 95th in a hundred:
+
+| | main | mine |
+|---|---|---|
+| The deck, from the last flag to the chair | 31.5 ms (31.3 to 31.6), 43.4 | 30.9 ms (29.7 to 31.9), 41.9 |
+| From where the page closes to the card | 27.4 (26.7 to 28.2), 38.8 | 25.7 (24.0 to 26.9), 35.2 |
+| The whole of Ekeberg, told | 29.4 (28.5 to 30.1), 39.6 | 29.4 (29.2 to 29.7), 39.9 |
+| Langkaia, where nothing is changed | 22.7 (22.2 to 23.5), 32.0 | 23.1 (22.7 to 23.5), 32.5 |
+
+**While the page's pictures are being painted** he can run from the very first step: the first picture is there after 12 or 13 steps. The first hundred steps took 33.7 and 32.9 ms in the mean, and 32.4 on main. Nothing was more than 12 ms dearer than the steps beside it that is not so on main too. The one dear step is the one where the page opens (28 ms), and there the game stands.
+
+**How long things are seen, upright and on its side**, in the page:
+
+| | The call in the picture | The word up before the page | The chair whole in the picture before the page |
+|---|---|---|---|
+| Runs | 64 of 64 steps, both ways | 99 | 53 steps, and 118 |
+| Hops all the way | 51, and 64 | 169 | 82, and 147 |
+| Dashes every 50 steps | 64, both ways | 87 | 46, and 93 |
+| Stops by the view's sign, or just past the flag | 64, both ways | for as long as one likes | as for one who runs |
+
+**The page over the level**, each tried in the page itself, upright, with made events in Firefox:
+
+| | |
+|---|---|
+| A thumb that hammers three times a second from before the chair to the end | The first picture stands 2.4 seconds, then each press turns; he stands where he shall and is no step further, also with the way right held all the while |
+| Enter, Space, up, a tap | turn. A held Space turns once |
+| Left, right, down, X | do nothing |
+| Back | On the first picture nothing, five times over; else the picture before. Forward again. After the page the history's state is as before it |
+| Escape | Away at once. A way pressed while it fades carries on |
+| The tab lost and found | Still on its picture, no pause's card; the next press turns |
+| The phone turned | Painted again on its side, same picture, and he stands right afterwards |
+| Reduced motion, and a screen reader's text | Every picture's text comes with its picture; at the end "The wind has stopped. Two empty chairs. On the boards lies a black feather." |
+| The clock while it is up | stood, in every try |
+
+**The two addresses in Lars's page:** opened in a browser with progress in it and Ekeberg told. Twenty seconds standing at each: he stands where he stood, with three hearts. Then to the right, the page, the rune, the card. What was saved is the same to the letter afterwards.
+
+**The films** (not in the repository): runner upright, stander upright, runner on its side, each from before the flag, two of them to the card. Looked at whole. Three things were put right after them: the word behind the bar, the raven too near a runner, and, on its side, the lights under the deck.
 
 ## 6. What was tried and dropped
 
@@ -149,6 +204,7 @@ NUMBERS
 - **Out on the deck, upright, he stands near the top and more than half of the screen is haze.** The second newcomer wrote about it twice. It is as on main.
 - **Ekeberg's first squirrel and the water after it** took most of both newcomers' lives, and the first one's game. The hedgehog's quills are hardly seen. As on main.
 - **The line about the arrow keys comes up on a phone** in these pages. On a real touch screen it is hidden; the harness has none.
+- **A test that hangs on its neighbours:** the snow behind the lane (`render/upright.test.ts`) finds "nothing drawn" in every level when `game/making.test.ts` has run before it in the same process. The groups fall another way each time, so it comes and goes. The same twelve files in the same order fail in the same way on `5614642c`.
 - **The proved way of the tools stops on the deck the one time,** since it waits for a magpie that is not there. No test and no run file goes there untold.
 
 ## 9. For Gamle Oslo: what the lane needs from this
@@ -175,7 +231,7 @@ NUMBERS
 | The town moved | `nearer` in `levels/ekeberg.ts` to `[0, 0]` |
 | The lights one by one | `LIT_BY` in `levels/ekeberg.ts` to 0 |
 | The quiet card | take the line with `quietCard` out of `render/feel.ts` |
-| The dark paper | take the call of `paper` out of `page/page.ts` |
+| The dark paper | take the three calls of `paper` out of `page/page.ts` |
 
 ## 11. What only a person can judge
 
