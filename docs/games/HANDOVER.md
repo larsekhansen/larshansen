@@ -3774,6 +3774,21 @@ Before: `tools/review/o146/before.md`; after, with every number: `after.md`; sco
 - **Holmenkollen's kid under the jump throws** (#129): a slope stops a shot only where the shot comes down on it from over it. `game/faults.test.ts` is gone, for it held nothing else.
 - **Issues**: #508 (what is left). #129, #130 and #142 are done; #133 stays open for its other half.
 
+## Order 149: they answer him
+
+Order 149 (`orders/149-they-answer-him.md`; [ADR 0134](../adr/0134-what-an-enemy-may-do-when-it-sees-him.md), [ADR 0135](../adr/0135-what-a-boss-does-in-its-last-round.md); P4, S4, P5; #448, #204, #508).
+Before: `tools/review/o149/before.md`; after, with every number: `after.md`; scores: `aspects.md`. How it is made: DESIGN, "They answer him".
+
+- **Langkaia and Akershus:** the pigeon flies up from him who runs, the gull cries and dives where he stood, the rat bolts, the guard comes and presents arms. One word an enemy (`answers: flies`, `dives`, `bolts`, `stands` from `game/answer.ts`); every other level is as it was, to the step.
+- **Not every one has it, and that is on purpose:** three of Akershus's seven guards (not where he lands after missing a climb), and not Langkaia's gull over the rafts. The crow is not to be touched.
+- **The troll's last tree** (`game/troll.ts`, phase "pull"; `levels/nordmarkaFight.ts`) and **the plough's bank** (`game/plough.ts`, phase "tip"; `levels/nabolagetFight.ts`): last round only. The careless player never meets the bank, for he waits on the terrace.
+- **A file named `levels/<level>Fight.ts`** goes with its level (`LEVEL` in `vite.config.ts`). One that the pattern does not know falls into the first script, and the page stops starting.
+- **`?debug&unanswered`** turns all of it off, the two last rounds too.
+- **Sound on an iPhone** (#204): with "effects only" the page is `ambient` and the player's own music goes on; else `playback`. Opt-in in the kit (`mixes` in `SfxOptions`). Nobody has heard it on an iPhone.
+- **Bjørvika's riveters** stand in baskets (#508, 1). The four other false floors of #508, 2 are left.
+- **Tests:** `game/answer.test.ts`, `game/trollTree.test.ts`, `game/ploughBank.test.ts`, `render/ambient.test.ts`.
+- **Next:** which looks and levels should follow, and what each takes: `after.md`, section 8. What it left: #515.
+
 ## Order 148: a jump keeps its speed, and Rådhuset waits for him
 
 Order 148 (`orders/148-keeps-its-speed.md`; [ADR 0129](../adr/0129-a-jump-keeps-its-speed.md), [ADR 0130](../adr/0130-rides-that-wait-for-him.md), [ADR 0131](../adr/0131-how-much-harder-or-easier.md); P3, S2, S4; #471, #448, #501).

@@ -2,7 +2,7 @@ import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { carrier, cx, jump, leap, tile, wait, walk, type Move } from "../../game/bot";
 import type { Play } from "../../game/play";
 import { untilThrow } from "../../game/enemies";
-import { TROLL_STEPS, type Troll } from "../../game/troll";
+import { TROLL_STEPS, logAt, type Troll } from "../../game/troll";
 import { MOOSE, TROLL_DEF } from "../nordmarka";
 import { riding } from "./common";
 
@@ -13,15 +13,32 @@ import { riding } from "./common";
 
 const troll = (q: Play) => q.troll as Troll;
 
+/** He stands and lets the spruce come rolling, and jumps it. Done when it has gone by, or was never thrown. */
+const overTheTrunk: Move = {
+  name: "over the trunk",
+  keys(q, s) {
+    const t = troll(q);
+    const log = logAt(t, q.t);
+    const off = log ? (cx(q) - log.x) * t.log!.dir : 0;
+    if ((t.phase === "windup" && !log) || t.hits > 2 || (s.thrown && q.body.onGround && (!log || off < -12))) return "done";
+    if (log) s.thrown = true;
+    return { left: false, right: false, jumpHeld: true, jumpPressed: !!log?.down && off < 22 && off > 0 && q.body.onGround };
+  }
+};
+
 /**
  * One round with the troll: stand just short of where the dawn falls, so it stops in the light to
  * swing; step back from the club while it is raised; jump as it comes down, so the wave goes under;
  * then look at it. Done when the dawn has hit it.
  */
 function round(k: number): Move[] {
-  const stand = TROLL_DEF.dawn[k][0] - 8;
+  // In the last round he goes nearer the end it has fled to (order 149): there it pulls up its spruce once he can see it, and throws it, and he
+  // jumps the trunk.
+  const last = k === TROLL_DEF.dawn.length - 1;
+  const stand = TROLL_DEF.dawn[k][0] + (last ? 26 : -8);
   return [
     walk(stand),
+    ...(last ? [overTheTrunk] : []),
     // (A round may already be won: looked at in the light before the route got here.)
     wait(`the troll comes, round ${k + 1}`, (q) => troll(q).phase === "windup" || troll(q).hits > k),
     {
@@ -30,7 +47,7 @@ function round(k: number): Move[] {
         const t = troll(q);
         if (t.hits > k) return "done";
         const age = q.t - t.since;
-        if (t.phase === "windup" && age < TROLL_STEPS.windup - 6) return { left: cx(q) > stand - 12, right: false, jumpHeld: false, jumpPressed: false };
+        if (t.phase === "windup" && age < TROLL_STEPS.windup - 6) return { left: cx(q) > stand - (last ? 16 : 12), right: false, jumpHeld: false, jumpPressed: false };
         if (t.phase === "windup") {
           s.jumped = true;
           return { left: false, right: false, jumpHeld: true, jumpPressed: age === TROLL_STEPS.windup - 4 };
@@ -41,7 +58,7 @@ function round(k: number): Move[] {
       }
     },
     // It backs off to the far end of the clearing: following it, he would walk into it.
-    wait(`the troll backs off, round ${k + 1}`, (q) => troll(q).phase === "walk" || troll(q).phase === "stone")
+    wait(`the troll backs off, round ${k + 1}`, (q) => troll(q).phase === "walk" || troll(q).phase === "stone" || (k === 1 && troll(q).phase === "retreat"))
   ];
 }
 

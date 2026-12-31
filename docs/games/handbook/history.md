@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 149: they answer him
+
+Order 149 (`orders/149-they-answer-him.md`; branch `they-answer-him`; built on 30 December, reviewed on 31 December, PR #514; ADR 0134, 0135). Lars had said that the town feels a little empty, and that he does not want it crowded either. So nothing was added to it. What was there already woke up.
+
+He runs at the pigeon and it takes off; he walks at it and it stays. The gull hangs still, cries, and comes down where he stood. The rat sits up and is gone. The guard bangs his heels, marches over, and stands there with his rifle up. Each is what that creature is like, and none is a stronger enemy. The troll pulls up a tree and holds it over its head against the dawn. The plough does what the plough does to everybody in Oslo.
+
+What was learned: **the place is dearer than the creature.** All seven guards with the same new habit cost half a heart a run, and most of it was one guard under a climb, where whoever misses it lands. Three of them elsewhere cost next to nothing. And **numbers that are the same to the last digit may mean that nobody was there:** the careless player lost as much to the plough as before, for it never went down into the street. Somebody had to be sent there.
+
+At the review the lead gave the troll its arms. They were drawn behind its face, and the tree seemed to grow out of its head, which is another joke.
+
+What it left is in #515, and four false floors in #508.
+
 ## Order 147: the page on Ekeberg, and "Again"
 
 Order 147 (`orders/147-the-page-on-ekeberg.md`; branch `the-page-on-ekeberg`; built and reviewed on 30 December, PR #512; ADR 0133). The first round of the story. Two scenes of it as still pictures behind two addresses, so that Lars can say whether they hit before anything in the game moves.

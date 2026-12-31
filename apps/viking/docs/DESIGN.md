@@ -1598,6 +1598,30 @@ One he has beaten turns natural in the pose it had: the last of it is often its 
 **Who has none, and why**: jumpers (all that is seen of them is a tell or a leap), what stands and burns, stone, and things without a face (scooters, carts, balloons). Those not yet drawn are in
 `tools/review/o132/after.md`. `?debug&unseen` shows the game without any of it.
 
+
+## They answer him
+
+Order 149 ([ADR 0134](../../../docs/adr/0134-what-an-enemy-may-do-when-it-sees-him.md), [ADR 0135](../../../docs/adr/0135-what-a-boss-does-in-its-last-round.md)). Showing that he is there is one thing ("They have seen him"); doing something about it is another. At
+Langkaia and Akershus the pigeon, the gull, the rat and the guard each do one thing because of him, and it is what that creature is like. `?debug&unanswered` shows the game without it.
+
+**How to give a look its reaction.**
+
+1. **Say it in one sentence somebody from Oslo laughs at**: "you run at the pigeon and it takes off". If the sentence is about how clever it is, find another.
+2. **The rule** is a function in `game/answer.ts` (`flies`, `dives`, `bolts`, `stands`) with its numbers in one constant over it. What the enemy is at is `Enemy.act`: what, since which step, from where to where, all settled as it begins; a new object each
+   time and never changed. `true` back means "I moved it this step". End it with `done(e, t, rest)`. What could hurt him has `TELL` steps of warning first; ask `beat(e, map)` how far its ground goes.
+3. **The frames** go in `alive/answer.ts`, drawn at their own size with the feet at the enemy's feet. The **outline** has to be another one than it walks or flies in: down on its belly, wings straight out, up on its hind legs, the bayonet over the cap. Look at it at a phone's size first.
+   No taller than two pixels over the box (`palette.test`). Cycles through `beats`, which hold still with reduced motion. Glam marks as in every look; the natural self and what flies off come of themselves.
+4. **A sound only where it says something**, from the voices there are (`render/feel.ts`, the enemy events).
+5. **The word** (`answers: flies`) on one enemy in one level. Look at the place on film before the next one. Not where he lands blind, not where he has nowhere to move to, not where another thing asks for him at once.
+6. **Tell the test player** (`threat()` in `game/bot.ts`), or its hearts say nothing about a person. Then the numbers (ADR 0131), for this one alone as well.
+
+**What the four taught.** Slow is funnier than fast: the guard at 0.4 pixels a step is a guard, at 0.6 a monster. Going away is a reaction too, and it costs nobody a heart. The place matters more than the creature: the same guard is a joke on the quay and a trap under the keep's climb.
+
+**A boss's last round.** The troll's spruce (`levels/nordmarkaFight.ts`) and the plough's bank (`levels/nabolagetFight.ts`) lie in files that come with their level. Everything that is to come down casts its shadow from the step its place is settled, and is outlined in the warning red only while it hurts; once it
+lies it is calm, and what can be stood on has its edge (`standTop`, "gives" where it goes again, its pieces loose as the plough revs). After dusk snow is dark unless it is lit: the bank and the load give their own soft light (`light(…, "soft", …)`).
+
+**What stands on air** (#508): Bjørvika's riveters stand in a boom lift's basket or one hung from the jib, where they stood on a level beam he fell through. Whoever is to be out of reach wants something under him that has no level edge.
+
 ## Something to play with
 
 Order 134 ([ADR 0113](../../../docs/adr/0113-something-to-play-with.md)). Along the rides, where he stands still for seconds, things of the place hang so that he comes through them, and each sounds a note. The kit is

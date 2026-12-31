@@ -210,6 +210,42 @@ describe("the audio starts on a person's first event (order 78, G70)", () => {
     expect(FakeCtx.made.length).toBe(1);
   });
 
+  test("a page that mixes (order 149, #204) is ambient while it plays no music of its own: as it opens, and each time the choice changes", async () => {
+    let off = true;
+    const { createSfx } = await import("./sfx");
+    const page = () => {
+      lend({ session: true });
+      return createSfx({ music: true, volumes: { music: 1, effects: 1 }, mixes: () => off });
+    };
+    // Opened with "effects only" kept: nothing is asked for before a press, then ambient.
+    let sfx = page();
+    expect(session!.type).toBe("auto");
+    fire("pointerup");
+    expect(session!.type).toBe("ambient");
+    // The music on, by the card or its slider (both move the music's volume), and off again.
+    off = false;
+    sfx.volume!("music", 1);
+    expect(session!.type).toBe("playback");
+    off = true;
+    sfx.volume!("music", 0);
+    expect(session!.type).toBe("ambient");
+    // The effects' slider says nothing new; nor does the sound turned off (it is left as it was), and on again it is what the choice is then.
+    sfx.volume!("effects", 0.5);
+    expect(session!.type).toBe("ambient");
+    sfx.toggleMute();
+    off = false;
+    sfx.volume!("music", 1);
+    expect(session!.type).toBe("ambient");
+    sfx.toggleMute();
+    expect(session!.type).toBe("playback");
+    // Opened with the music on: playback from the first press. A change before it waits for the press.
+    sfx = page();
+    sfx.volume!("music", 1);
+    expect(session!.type).toBe("auto");
+    fire("pointerup");
+    expect(session!.type).toBe("playback");
+  });
+
   test("a paused game holds the sound still: suspended, and no press resumes it until the hold is let go", async () => {
     lend();
     const { createSfx } = await import("./sfx");

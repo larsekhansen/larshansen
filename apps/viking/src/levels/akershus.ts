@@ -3,11 +3,13 @@ import { drawCannon } from "@larshansen/pixelkit/launcherart";
 import { R, layerX, light, mix, stoneWall, view } from "@larshansen/pixelkit/paint";
 import { BRICK, FACADE, FIRE, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, STONE_BACK, WHITE, type Stone } from "@larshansen/pixelkit/palette";
 import { STONE_LEDGE, type LedgeLook } from "@larshansen/pixelkit/props";
+import { bolts, stands } from "../game/answer";
 import { keepBoxes, type Enemy, type EnemyDef } from "../game/enemies";
+import { guardActs } from "../alive/answer";
 import { climbed, drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { skyBand } from "../alive/upright";
-import { FOE_INK, SHADES, drawFoe, foeFrame, glamFire, mark, seeing, type Looks } from "../alive/foes";
+import { FOE_INK, SHADES, drawAct, drawFoe, foeFrame, glamFire, mark, seeing, type Looks } from "../alive/foes";
 import type { Piece } from "../alive/frames";
 import { part, type Poses } from "../alive/notice";
 import { frame } from "../alive/frames";
@@ -189,16 +191,18 @@ export const BATTERY = [4, 5, 6];
 // --- Enemies: a brazier on its own, guards on the walls, crows over the gaps, rats in the ward ------------
 export const ENEMIES: EnemyDef[] = [
   { kind: "spiky", look: "brazier", c: 14, r: G - 1, speed: 0, w: 10, h: 12 },
-  { kind: "walker", look: "guard", c: 23, r: G - 1, range: 2, speed: 0.3, w: 10, h: 14 },
+  // Three of the seven guards halt, bang their heels and stand at attention for him (order 149, `game/answer.ts`): the first he meets, one on the gate
+  // wall, and the one at his post on the long wall. The keep's does not: he would stand where he who misses the climb comes down.
+  { kind: "walker", look: "guard", c: 23, r: G - 1, range: 2, speed: 0.3, w: 10, h: 14, answers: stands },
   { kind: "flyer", look: "crow", c: 66, r: GATE - 3, range: 1, rise: 6, period: 150 },
   { kind: "walker", look: "guard", c: 77, r: GATE - 1, range: 1, speed: 0.3, w: 10, h: 14 },
-  { kind: "walker", look: "guard", c: 82, r: GATE - 1, range: 1, speed: 0.3, w: 10, h: 14, dir: -1 },
-  { kind: "walker", look: "rat", c: 103, r: G - 1, range: 3 },
+  { kind: "walker", look: "guard", c: 82, r: GATE - 1, range: 1, speed: 0.3, w: 10, h: 14, dir: -1, answers: stands },
+  { kind: "walker", look: "rat", c: 103, r: G - 1, range: 3, answers: bolts },
   { kind: "walker", look: "guard", c: 110, r: WALL - 1, range: 1, speed: 0.3, w: 10, h: 14 },
   { kind: "spiky", look: "brazier", c: 58, r: GATE - 1, speed: 0, w: 10, h: 12 },
-  { kind: "walker", look: "rat", c: 128, r: G - 1, range: 2 },
+  { kind: "walker", look: "rat", c: 128, r: G - 1, range: 2, answers: bolts },
   // He stands his post between the flag and the end of the wall, clear of both: the leap over the water is its own problem.
-  { kind: "walker", look: "guard", c: 198, r: WALL - 1, range: 0, speed: 0, w: 10, h: 14 },
+  { kind: "walker", look: "guard", c: 198, r: WALL - 1, range: 0, speed: 0, w: 10, h: 14, answers: stands },
   // A tile on from the ledge he drops off (order 24): a jump for it pressed as he drops now comes after he lands.
   { kind: "spiky", look: "brazier", c: 214, r: WALL - 1, speed: 0, w: 10, h: 12 },
   { kind: "walker", look: "guard", c: 223, r: KEEP_FLOOR - 1, range: 2, speed: 0.3, w: 10, h: 14 },
@@ -1194,7 +1198,11 @@ export const AKERSHUS: LevelDef = {
     carrier: (_i, at) => hoist(at),
     enemy(e, v) {
       if (!e.alive) return false;
-      if (e.def.look === "guard") drawFoe(e, foeFrame(e, v.t, GUARD), GUARD.w, GUARD.h);
+      if (e.def.look === "guard") {
+        // At what he does because of him (order 149), his head following him; or as ever.
+        GUARD.acts = (o, t) => guardActs(o, t, v.him.x);
+        if (!drawAct(e, v.t, GUARD)) drawFoe(e, foeFrame(e, v.t, GUARD), GUARD.w, GUARD.h);
+      }
       else if (e.def.look === "brazier") brazier(e, v.t);
       else return false;
       return true;

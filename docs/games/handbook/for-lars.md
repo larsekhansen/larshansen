@@ -1,5 +1,24 @@
 # For Lars, when you are back
 
+## They answer you (149, #448)
+
+Run at the pigeon, then walk at one. Stand still when the gull
+cries, then don't. Let the guard come. Then the last rounds of
+the troll and the plough: down in the street with the plough,
+not up on the terrace.
+*Which of them made you smile, and is one of them a nuisance?*
+The pigeon (run right):
+https://larshansen.dev/viking/?debug&level=langkaia&x=640
+The gull (go right a little):
+https://larshansen.dev/viking/?debug&level=langkaia&x=2790
+The guard (just stand there):
+https://larshansen.dev/viking/?debug&level=akershus&x=440
+The troll, two hits taken:
+https://larshansen.dev/viking/?debug&cleared=all&back=bench&hits=2#nordmarka
+The plough, two hits taken:
+https://larshansen.dev/viking/?debug&cleared=all&back=bench&hits=2#nabolaget
+With &unanswered after "debug" it is as it was.
+
 ## The page on Ekeberg, and what comes after (147)
 
 Still pictures, on the phone, upright, not on your way to something.

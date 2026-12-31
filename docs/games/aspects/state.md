@@ -142,6 +142,8 @@ Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person,
 
 ## P4 Combat, enemies & bosses: 3 of 5 (target 4, weight 2, confidence medium)
 
+**Held on 31 December 2026 (the lead, after order 149, PR #514): 3.** Four kinds of enemy do something because of him, in two levels of seventeen, and the troll and the plough each do a new thing in their last round (`apps/viking/tools/review/o149/after.md`). The two halves of what brought this down on 25 December are begun. Fifteen levels are as they were and nobody has played it, so the score stands; 3.5 if it makes Lars smile.
+
 **Held on 28 December 2026 (the lead, after order 143, PR #497): 3.** All the game's enemies have seen him now, and the archers show who shoots next and where no arrow comes. No rule is touched: what they show is new and what they do is not (#448).
 
 **Held on 25 December 2026 (the lead, after order 132, PR #464): 3.** 128 of 182 enemies look at him, start, flinch and are pleased (ADR 0111) (`apps/viking/tools/review/o132/after.md`), so half of what brought it down on 25 December, enemies that never notice him, is answered to the eye. The other half stands: what one does in a fight is what it was. That needs Lars's word (#448).
@@ -171,6 +173,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 - **G59** (P4.5; impact 1, effort S): Tells are long and uniform (about 1 s) and do not tighten across the game.
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 31 December 2026 (the lead, after order 149, PR #514): 3.5.** The pigeon at Langkaia is among the first things he meets, and it answers him (`apps/viking/tools/review/o149/after.md`). On the proved way there are three such answers in 57 seconds. If the gull's cry is felt as a nuisance and not as a warning, this goes down.
 
 **Held on 28 December 2026 (the lead, after order 143, PR #497): 3.5.** Each flag answers with a whole ride and a seventh of the sky. Some rides are out in a quarter of a second, and one who runs on may miss it.
 
@@ -330,6 +334,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 - **G32** (S3; impact 3, effort S): No difficulty number comes from a person.
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
+
+**Held on 31 December 2026 (the lead, after order 149, PR #514): 3.** The troll's walk back was dead time and is now the best half minute of its fight. Down in the street the plough's last round has a second thing to do (`apps/viking/tools/review/o149/after.md`). There is still no curve for the whole game.
 
 **Held on 30 December 2026 (the lead, after order 148, PR #510): 3.** Rådhuset has a course in the live game now: a run, a ride with a view, a run, and a tower of ten bells with one rest in it. It is one level; there is still no curve for the whole game.
 
@@ -523,6 +529,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 31 December 2026 (the lead, after order 149, PR #514): 3.** Two jokes without a word: the troll under its parasol, and the plough that ploughs him in (`apps/viking/tools/review/o149/after.md`). Nobody has laughed yet, so the score stands.
 
 **Target 3 to 5 and weight 1 to 3 on 30 December 2026 (the lead).** Lars, 29 and 30 December 2026: the game is "missing... intent i think", he misses "a good story, and a motivating goal", and the story is to be "at the level of a great literary work" (#503, ADR 0132). What stands below was written when it was one of the lightest aspects there are.
 

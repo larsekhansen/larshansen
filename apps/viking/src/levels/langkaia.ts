@@ -7,6 +7,7 @@ import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { DOORWAY, FACADE, GLASS, INK, LAMP, LAND, METAL, PAINT, PALETTE, ROOF as ROOFS, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { WOOD_LEDGE, ledge, pane, plankDoor, type LedgeLook } from "@larshansen/pixelkit/props";
 import { rampHeight } from "@larshansen/pixelkit/tilemap";
+import { bolts, dives, flies } from "../game/answer";
 import { keepBoxes, type EnemyDef } from "../game/enemies";
 import { drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
 import { drawLongship } from "../render/ship";
@@ -191,17 +192,23 @@ const BOAT_INDEX = CARRIERS.length - 1;
 /** The rafts by name, as the scripted player looks for them: their decks. */
 export const RAFT = { first: RAFTS[0], second: RAFTS[2], drift: RAFTS[4], meetA: RAFTS[6], meetB: RAFTS[8] };
 
+// How they look at it: fetched beside the level and not with it, so the level can be drawn before feel's file has come (order 30); till then
+// they do it in their everyday shapes.
+void import("../alive/answer");
+
 // --- Enemies: a pigeon on its own on the quay, then gulls over the water, pigeons and a rat --------------
 export const ENEMIES: EnemyDef[] = [
-  { kind: "walker", look: "pigeon", c: 48, r: 15, range: 2 },
-  { kind: "walker", look: "pigeon", c: 107, r: 15, range: 2 },
+  // They answer him (order 149, `game/answer.ts`): a pigeon flies up from who comes running, the gulls over the quays dive, the rat bolts. The
+  // gull over the rafts does not: he meets it standing on ground that moves, with nowhere to step aside.
+  { kind: "walker", look: "pigeon", c: 48, r: 15, range: 2, answers: flies },
+  { kind: "walker", look: "pigeon", c: 107, r: 15, range: 2, answers: flies },
   { kind: "flyer", look: "gull", c: 131, r: 12, range: 2, rise: 6, period: 150 },
-  { kind: "walker", look: "rat", c: 150, r: 15, range: 2 },
-  { kind: "flyer", look: "gull", c: 153, r: 11, range: 1, rise: 8, period: 170, offset: 40 },
-  { kind: "walker", look: "pigeon", c: 224, r: 14, range: 2 },
+  { kind: "walker", look: "rat", c: 150, r: 15, range: 2, answers: bolts },
+  { kind: "flyer", look: "gull", c: 153, r: 11, range: 1, rise: 8, period: 170, offset: 40, answers: dives },
+  { kind: "walker", look: "pigeon", c: 224, r: 14, range: 2, answers: flies },
   // A tile on from the crates he drops off onto the deck (order 24): a jump for it pressed as he drops comes after he lands.
-  { kind: "walker", look: "pigeon", c: 206, r: 14, range: 2 },
-  { kind: "flyer", look: "gull", c: 182, r: 12, range: 1, rise: 4, period: 140 }
+  { kind: "walker", look: "pigeon", c: 206, r: 14, range: 2, answers: flies },
+  { kind: "flyer", look: "gull", c: 182, r: 12, range: 1, rise: 4, period: 140, answers: dives }
 ];
 
 // --- Art ------------------------------------------------------------------------------------------------

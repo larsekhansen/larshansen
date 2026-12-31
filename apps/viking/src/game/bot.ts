@@ -32,9 +32,16 @@ function threat(p: Play, dir: number): "jump" | "wait" | null {
   const f = feet(p);
   for (const e of p.enemies) {
     const b = enemyBox(e, p.t);
-    if (!b) continue;
+    // One that is only afraid of him is nothing to jump over or to wait for (order 149).
+    if (!b || e.shy) continue;
     const ahead = (dir > 0 ? b.x - (x + PLAYER.w / 2) : x - PLAYER.w / 2 - (b.x + b.w)) ;
     if (e.def.kind === "flyer") {
+      // A gull that has cried comes down where he was then (order 149): it is a place to be gone from, and not to stop at or to walk into.
+      if (e.act && e.act.as !== "back") {
+        const to = (e.act.x1 - x) * dir;
+        if (e.act.as !== "cry" && to > 16 && to < 44) return "wait";
+        continue;
+      }
       // A bird at his height, close ahead or coming: wait for it to go.
       const coming = Math.sign(e.x - x) !== e.dir;
       if (ahead > -b.w && ahead < (coming ? 44 : 22) && b.y + b.h > f - PLAYER.h - 22 && b.y < f) return "wait";

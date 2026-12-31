@@ -283,6 +283,12 @@ export interface SfxOptions {
    */
   volumes?: { music: number; effects: number };
   /**
+   * Whether the page plays no music of its own now, asked each time an iPhone is told what it is (order 149, #204): it is then "ambient",
+   * and the player's own music goes on under the effects (and the ring/silent switch mutes them, as it does any such page). The viking
+   * page's "effects only"; the front page and the maze do not give it, and are "playback" as they were.
+   */
+  mixes?: () => boolean;
+  /**
    * Named sounds to a side (order 119, ADR 0099): `play`'s and `voice`'s `at` heard where the page says, through a pool of panners into
    * the effects. The viking page's; the front page and the maze play every sound in the middle.
    */
@@ -438,7 +444,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   }
 
   function unlock() {
-    if (!muted) playback();
+    if (!muted) playback(opts.mixes);
     if (ctx) {
       if (asleep(ctx) && !holding) wake(ctx);
       return;
@@ -1119,7 +1125,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     toggleMute() {
       muted = !muted;
       saveMuted(muted);
-      if (!muted) playback();
+      if (!muted) playback(opts.mixes);
       // The bus comes down with the switch, and up again with it (order 79): what was scheduled on it is not heard.
       hush?.move(up(), FADE);
       return muted;
@@ -1142,6 +1148,8 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
             const v = Math.max(0, Math.min(1, gain));
             if (part === "music") (musicVol = v), hush?.move(up(), VOLUME_RAMP);
             else (fxVol = v), fxFade?.move(v, VOLUME_RAMP);
+            // The music on or off again changes what an iPhone is told; before the first press nothing is (it is told then).
+            if (opts.mixes && ctx && !muted) playback(opts.mixes);
           }
         }
       : {}),
@@ -1164,12 +1172,14 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
 /**
  * On an iPhone (Safari 16.4 and later) Web Audio is "ambient" unless the page says otherwise, and the ring/silent switch mutes it: as
  * "playback" it sounds whatever the switch, as a video does. Set where sound is on, before the first sound; a browser without it
- * keeps its own rule (order 78; the fallback, a hint on the first card, was not needed where this is there).
+ * keeps its own rule (order 78; the fallback, a hint on the first card, was not needed where this is there). A page that `mixes` is
+ * "ambient" while it does (order 149).
  */
-function playback() {
+function playback(mixes?: () => boolean) {
   try {
     const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-    if (s && s.type !== "playback") s.type = "playback";
+    const type = mixes?.() ? "ambient" : "playback";
+    if (s && s.type !== type) s.type = type;
   } catch {
     // An older browser, or one that refuses: its own rule stands.
   }

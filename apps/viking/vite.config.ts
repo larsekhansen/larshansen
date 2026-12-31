@@ -8,8 +8,8 @@ import { homeScreen } from "./src/home/plugin";
 // fetch. The last three levels' own swatches, and the bosses' rules, go with their level. The
 // scripted routes (for `?debug&auto`) and the scripted player are files of their own, fetched
 // only under `?debug&auto`; what only `?debug` needs is one more. The maze splits as it likes.
-// (`<level>His`: what Loki has hung on it, since order 131, in a file of its own beside the level's and fetched with it. So is `<level>Chimes`, what he may play with there (order 134).)
-const LEVEL = /\/src\/levels\/(langkaia|akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)(?:His|Chimes|Rides)?\.ts$/;
+// (`<level>His`: what Loki has hung on it, since order 131, in a file of its own beside the level's and fetched with it. So is `<level>Chimes`, what he may play with there (order 134), and `<level>Fight`, how a boss's last round looks (order 149).)
+const LEVEL = /\/src\/levels\/(langkaia|akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)(?:His|Chimes|Rides|Fight)?\.ts$/;
 const ROUTE = /\/src\/levels\/routes\/(\w+)\.ts$/;
 // A level's own swatches and its boss come with it: they are imported by that level alone.
 // Line 2's kit pieces come with the level that uses them (the rocking deck and the oars with Bygdøy); the
@@ -91,6 +91,10 @@ export default defineConfig({
           if (/\/src\/levels\/kart(Art|Days|Gold)\.ts$/.test(id)) return "kart";
           // The enemy looks several levels share but the first does not: fetched with the first level that has one.
           if (/\/src\/render\/looks\.ts$/.test(id)) return "looks";
+          // What an enemy does because he is there (order 149): with the levels that have such enemies; how it looks, a file of its own, since
+          // that needs feel's and Langkaia is drawn before feel's has come. The switch that turns it off, which two bosses read too, is the page's.
+          if (/\/src\/game\/answer\.ts$/.test(id)) return "answers";
+          if (/\/src\/alive\/answer\.ts$/.test(id)) return "acts";
           // What answers events (order 19), and the frames, shadows and depth that keep the picture alive (order 23):
           // fetched as the page starts, alongside the map's look.
           // The story's words (order 27) come with it, and since order 108 its way in (`render/wayin`, the beats in the game's own hand), and the page's drawing after dusk and of the rune's flight (order 33).

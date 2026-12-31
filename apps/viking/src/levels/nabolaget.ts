@@ -15,7 +15,7 @@ import * as WINTER from "@larshansen/pixelkit/swatches/winter";
 import { rampHeight, type Ramp, type TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Zone } from "@larshansen/pixelkit/zone";
 import type { EnemyDef } from "../game/enemies";
-import { PLOUGH, catching, lineHolds, ploughBoss, type Plough, type PloughDef } from "../game/plough";
+import { PLOUGH, bankTop, catching, lineHolds, ploughBoss, type Plough, type PloughDef } from "../game/plough";
 import { drawLook, drawLookShot } from "../render/looks";
 import { footAt, type Come } from "../alive/comes";
 import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
@@ -31,6 +31,7 @@ import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { hanging, hisNabolaget, northern } from "./nabolagetHis";
+import { blade as leaving, drawBank, load } from "./nabolagetFight";
 import { EDGE, drawProp, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
@@ -1414,14 +1415,16 @@ function ploughBody(p: Plough, v: View) {
   // while it revs, a sign that holds still (for reduced motion too).
   const bx = at(32);
   /** Order 99: beaten, the blade drops 3 px into the snow, half way first. */
-  const raised = p.phase === "windup" ? 5 : !ending || end < PLOUGH_END.blade ? 0 : end < PLOUGH_END.dropped ? -1 : -3;
+  /** Order 149: it leaves him a bank: its blade comes up with the snow on it, tips back like a spoon, and lets go. */
+  const tips = p.phase === "tip" ? leaving(age) : null;
+  const raised = tips ? tips.up : p.phase === "windup" ? 5 : !ending || end < PLOUGH_END.blade ? 0 : end < PLOUGH_END.dropped ? -1 : -3;
   // (Order 77: in a turn the blade swings with the front, as wide as it is round, its stripes where they were; `ff` its facing.)
   /** Its own frame from dx0 to dx1 on the screen: where it starts and how wide, at least a pixel. */
   const run = (dx0: number, dx1: number): [number, number] => [Math.min(at(dx0), at(dx1)), Math.max(1, Math.abs(at(dx1) - at(dx0)))];
   for (let k = 0; k < 20; k++) {
     const yy = g - 20 + k - raised;
     if (yy >= g) continue;
-    const out = Math.round(k * 0.4) + 2;
+    const out = Math.round(k * 0.4 + (tips ? tips.tip * (k - 12) * 0.5 : 0)) + 2;
     const stripe = ((k + Math.floor((bx + k) / 4)) >> 2) % 2;
     // Raised while it revs, its tell: then in the bosses' "now" colour (order 18).
     const face = stripe ? (raised > 0 ? ROLES.now : WINTER.blade) : INK;
@@ -1433,6 +1436,7 @@ function ploughBody(p: Plough, v: View) {
       R(ff > 0 ? ba : ba + bw - 1, yy, 1, 1, WINTER.bladeDark);
     }
   }
+  if (tips) load(run(43, 44)[0], g - 14 - raised, tips.load, v);
   if (raised <= 0) {
     const [ta, tw] = run(32, 38);
     R(ta, g - 21 - raised, tw, 1, mix(WINTER.blade, WHITE, 0.35));
@@ -1524,6 +1528,8 @@ function ploughBody(p: Plough, v: View) {
  */
 function plough(p: Plough, v: View) {
   outlined(() => ploughBody(p, v), undefined, p.phase === "drive" || p.phase === "charge" || ploughWarns(p, v.t) ? ENEMY.warning : ROLES.calm);
+  // The snow it leaves him in its last round (order 149): in the air, or lying.
+  drawBank(p, v);
 }
 /**
  * About to drive again (order 118, ADR 0098): the warning red blinks in from its first step, ten steps on and ten off (three times a
@@ -1891,6 +1897,8 @@ export const NABOLAGET: LevelDef = {
   zones: [SMOKE],
   drum: 7,
   boss: ploughBoss(PLOUGH_DEF),
+  // The bank it leaves in the street in its last round, to stand on (order 149); anywhere in the stretch it keeps to then, for the reach search.
+  rules: { ground: (p) => [bankTop(p.boss!.state as Plough, p.t) ?? []].flat() },
   // Order 99: its burst when a stomp lands, in its beacons' hot orange.
   bossFlash: WINTER.beaconHot,
   // Order 83 (ADR 0065): the street from the washing line to where the plough is parked, framed while it is awake; its name on a plate.

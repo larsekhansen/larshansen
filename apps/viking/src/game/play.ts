@@ -523,6 +523,8 @@ function meetEnemies(p: Play, ev: Events, intent: PlayIntent, prevBottom: number
       addToPurse(p, ev, -1 - i);
       break;
     }
+    // Only afraid of him (order 149: a pigeon flying up): nothing happens.
+    if (e.shy) continue;
     // Run into the shield from in front: pushed back a tile, and no harm done (a jumper comes from below).
     const sh = p.shield;
     if (!fromAbove && sh && e.def.kind !== "jumper" && sh.rules.holds(sh, b, e.x, box)) {

@@ -80,7 +80,7 @@ b.run(172, 191, F2, "I");
 dock(172, 191);
 b.ground(192, 199, F2, "U").ground(200, 215, ROOF, "U");
 b.run(197, 199, ROOF + 2, "=");
-// --- The jib's girder out from the roof, the riveters' catwalk over its far end ----------------------------------
+// --- The jib's girder out from the roof, the riveters' baskets over its far end -----------------------------------
 /** The second girder: out from the roof's end to the traverse, at the roof's height. */
 export const GIRDER_2 = [216, 231] as const;
 b.run(GIRDER_2[0], GIRDER_2[1], ROOF, "I");
@@ -188,10 +188,10 @@ export const HAZARDS: Hazard[] = [REBAR, REBAR_2, REBAR_3, SPARKS];
  * A crow over the quay, a forklift and a rat by the gate; a forklift and a rat on the open floor (order 47: the site's own); a pigeon on
  * the second tower, each away from where the hooks come and go (the third tower's landing has rebar
  * instead, where a man who jumps off the hook comes down); a pigeon on
- * the girder; the two riveters on the next floor's beam over its far end
+ * the girder; the two riveters in their boom lifts' baskets over its far end
  * (further back, out of his reach from the girder), who throw their bolts straight down along it at where a
  * man coming will be, and not at one nearly under them (four tiles: from nearer, a bolt would come down too
- * steeply for the shield) or past them; two more on the jib's catwalk over the second girder's far end; a
+ * steeply for the shield) or past them; two more in baskets hung from the jib over the second girder's far end; a
  * pigeon by the top crane.
  */
 export const ENEMIES: EnemyDef[] = [
@@ -205,7 +205,7 @@ export const ENEMIES: EnemyDef[] = [
   { kind: "walker", look: "pigeon", c: 184, r: F2 - 1, range: 2, dir: -1 },
   { kind: "thrower", look: "riveter", c: 193, r: ROOF, period: 120, straight: true, lead: true, faces: -1, reach: 10, blind: 4 },
   { kind: "thrower", look: "riveter", c: 196, r: ROOF, period: 120, offset: 60, straight: true, lead: true, faces: -1, reach: 10, blind: 4 },
-  // The jib's girder: two more on its catwalk, far apart on their beats, so a man raises the shield, walks
+  // The jib's girder: two more in its hung baskets, far apart on their beats, so a man raises the shield, walks
   // on, and raises it again.
   { kind: "thrower", look: "riveter", c: 226, r: ROOF - 4, period: 120, straight: true, lead: true, faces: -1, reach: 12, blind: 4 },
   { kind: "thrower", look: "riveter", c: 229, r: ROOF - 4, period: 120, offset: 60, straight: true, lead: true, faces: -1, reach: 12, blind: 4 },
@@ -652,25 +652,70 @@ function hut() {
   R(x0 - 2, y - 46, x1 - x0 + 4, 3, S.hutDark);
 }
 
-/** The riveters' platform: a box of bolts, a compressor, its hose; over it, the next floor's beam they stand on, further back. */
+const RIGGED = mix(S.hardhat, S.concreteDeep, 0.35);
+const RIG = [mix(RIGGED, INK, 0.45), mix(RIGGED, INK, 0.2), RIGGED, mix(RIGGED, WHITE, 0.25)];
+const CAGE = [mix(S.steelDark, INK, 0.35), S.steelDark, S.steel];
+const RIGS: Stuff = { name: "boom lift", ramp: RIG };
+const CAGES: Stuff = { name: "basket", ramp: CAGE };
+/**
+ * What a riveter stands in (order 149, #508): a basket of his own, `x` its middle, `y` under his feet. They stood on a level beam until then,
+ * which looked like a floor and was none: he fell through it. A basket is 28 wide, its sides
+ * lean out and its tray comes to a point, so it has no edge to walk along.
+ */
+function basket(x: number, y: number) {
+  prop("container", [CAGES], "basket", 28, 15, x - 14, y - 10, (g) => {
+    for (let j = 0; j < 15; j++) {
+      // Its sides lean in to the tray, a bar round it half way up, and the tray under him.
+      const lean = j < 10 ? j >> 2 : 2 + (j - 10);
+      for (let k = lean; k < 28 - lean; k++) {
+        if (j >= 10) dot(g, k, j, k < lean + 2 ? CAGE[2] : CAGE[(k + j) % 6 < 3 ? 1 : 0]);
+        else if (k < lean + 2) dot(g, k, j, CAGE[k === lean ? 2 : 1]);
+        else if (k >= 26 - lean) dot(g, k, j, CAGE[0]);
+        else if (j === 4) dot(g, k, j, CAGE[1]);
+      }
+    }
+  });
+}
+/** A boom lift with a basket: its machine on the floor at `at`, its arm up in two lengths. */
+function boomLift(at: number, floor: number, x: number, y: number) {
+  const left = Math.min(at, x) - 40;
+  const w = Math.abs(at - x) + 80;
+  const top = y - 2;
+  prop("container", [RIGS], `lift ${at < x}`, w, floor - top, left, top, (g) => {
+    const arm = (x0: number, y0: number, x1: number, y1: number, thick: number) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2;
+      for (let i = 0; i <= n; i++)
+        for (let k = 0; k < thick; k++) dot(g, Math.round(x0 + ((x1 - x0) * i) / n) + k - left, Math.round(y0 + ((y1 - y0) * i) / n) - top, RIG[k === 0 ? 3 : k === thick - 1 ? 0 : 2]);
+    };
+    const knee = at + Math.sign(at - x) * 20;
+    const half = Math.round((floor + y) / 2) - 2;
+    arm(at, floor - 14, knee, half, 5);
+    arm(knee, half, x, y + 3, 4);
+    // Its machine: a low body on two wheels.
+    for (let j = 0; j < 9; j++) for (let k = j < 2 ? 3 : 0; k < 26; k++) dot(g, at - 11 + k - left, floor - 14 + j - top, RIG[j < 2 ? 3 : j > 6 ? 0 : k > 20 ? 1 : 2]);
+    for (const c of [-6, 8]) for (let j = -4; j < 4; j++) for (let k = -4; k < 4; k++) if ((j + 0.5) ** 2 + (k + 0.5) ** 2 < 15) dot(g, at + c + k + 1 - left, floor - 4 + j - top, Math.abs(j + 0.5) + Math.abs(k + 0.5) < 2.5 ? RIG[1] : mix(S.steelDark, INK, 0.5));
+  });
+  basket(x, y);
+}
+
+/** The riveters' kit on the floor: a box of bolts, a compressor, its hose; and what they stand in over it, further back. */
 function crewKit() {
   const y = F2 * TILE;
-  const by = (ROOF + 1) * TILE;
-  R(191 * TILE, by, 7 * TILE, 4, S.steelDark);
-  R(191 * TILE, by, 7 * TILE, 1, S.steel);
-  for (const c of [191, 197]) R(c * TILE + 4, by + 4, 4, y - by - 4, mix(S.steelDark, S.concreteDeep, 0.4));
+  boomLift(191 * TILE, y, 193 * TILE + 8, (ROOF + 1) * TILE);
+  boomLift(199 * TILE, y, 196 * TILE + 8, (ROOF + 1) * TILE);
   R(192 * TILE + 4, y - 8, 10, 8, S.formworkDark);
   R(192 * TILE + 5, y - 9, 8, 2, S.bolt);
   R(198 * TILE, y - 10, 14, 10, PAINT.red);
   R(198 * TILE, y - 10, 14, 2, mix(PAINT.red, WHITE, 0.3));
   for (let k = 0; k < 20; k++) R(196 * TILE + k, y - 2 - Math.round(Math.sin(k * 0.4) * 1.5), 1, 1, INK);
-  // The jib's catwalk over the second girder's far end, hung from the jib on rods.
+  // Over the second girder's far end two more, each in a basket hung from the jib in its slings.
   const cy = (ROOF - 3) * TILE;
-  R(224 * TILE, cy, 7 * TILE, 4, S.steelDark);
-  R(224 * TILE, cy, 7 * TILE, 1, S.steel);
-  for (const c of [224, 230]) R(c * TILE + 6, TILE + 4, 2, cy - TILE - 4, S.cable);
-  for (let x = 224 * TILE; x < 231 * TILE; x += 6) R(x, cy - 8, 1, 8, S.steel);
-  R(224 * TILE, cy - 8, 7 * TILE, 1, S.steel);
+  for (const c of [226, 229]) {
+    const x = c * TILE + 8;
+    for (let k = 0; k < 13; k++) R(x - 14 + k, cy - 12 - k * 2, 1, 2, S.cable), R(x + 13 - k, cy - 12 - k * 2, 1, 2, S.cable);
+    R(x - 1, TILE + 4, 2, cy - 36 - TILE - 4, S.cable);
+    basket(x, cy);
+  }
 }
 
 /** The top crane's cab, its windows lit, the walkway in front of it. */
