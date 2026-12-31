@@ -20,7 +20,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva"] as const;
+const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg"] as const;
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -69,8 +69,8 @@ describe("his places", () => {
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     // He calls from the first flag; at Rådhuset from the one under the towers, where something answers.
-    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody.
-    expect(def.ravens!.call).toBe(id === "holmenkollen" ? undefined : id === "radhuset" ? 3 : 0);
+    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody. Nor Ekeberg (order 153): there it is at the last flag, once (`once.ts`).
+    expect(def.ravens!.call).toBe(id === "holmenkollen" || id === "ekeberg" ? undefined : id === "radhuset" ? 3 : 0);
     if (def.ravens!.call !== undefined) expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
     // Never on a flag an enemy crow flies at.
     for (const q of def.ravens!.perches) if (q.flag !== undefined) for (const e of p.enemies) if (e.def.look === "crow") expect(Math.abs(e.home - p.flags[q.flag].x)).toBeGreaterThan(80);
@@ -110,7 +110,8 @@ describe("he comes along", () => {
       const s = raven.state;
       if (s.mode === "sit") seen.add(s.i);
       const back = p.body.x + PLAYER.w / 2 - s.x;
-      behind = s.mode === "sit" && back > 8 && def.ravens!.perches[s.i].flag !== def.ravens!.call && !def.ravens!.perches[s.i].bathes && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
+      // (Where he looks at something a little too long, he does: `stares`.)
+      behind = s.mode === "sit" && s.act !== "off" && back > 8 && def.ravens!.perches[s.i].flag !== def.ravens!.call && !def.ravens!.perches[s.i].bathes && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
       if (behind > most) (most = behind), (where = `place ${s.i} at step ${p.t}, ${Math.round(back)} px, ${s.act}`);
     }, id);
     expect(p.runeAt).not.toBeNull();
@@ -120,7 +121,7 @@ describe("he comes along", () => {
     // The rune is his: he is off, over the edge of the picture.
     for (let i = 0; i < 200; i++) (stepPlay(p, STILL), c.raven.step(p));
     expect(c.raven.state.mode).toBe("gone");
-    expect(c.raven.state.x).toBeGreaterThan((def.ravens!.perches.at(-1) as { x: number }).x + 100);
+    expect(c.raven.state.x).toBeGreaterThan(((q) => (q.flag === undefined ? q.x : p.flags[q.flag].x))(def.ravens!.perches.at(-1)!) + 100);
   });
 
   test("the same run has the same raven", () => {

@@ -19,7 +19,7 @@ import { frame } from "../alive/frames";
 import { bank, byWindow, cast, cover, falling, foot, glow, lamps, lay, onlyWater, pane, paneLeft, pools, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import type { LevelDef, View } from "./types";
+import type { LevelDef, Once, View } from "./types";
 import { spedX } from "../alive/depth";
 import { hash, tile as textured, type Grain } from "../alive/ground";
 import { dot, lamp, painted, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Grid, type Stuff } from "../alive/props";
@@ -198,6 +198,37 @@ export const GUSTS: Zone[] = [
 for (const g of GUSTS) g.beat!.offset = (g.beat!.offset ?? 0) + TRESTLE_SOONER;
 
 /**
+ * The first time he comes to the last flag (order 153, ADR 0143; the scene itself is `raven/once.ts`): where on the deck it is, and the wind on it,
+ * which stops for good that one time. Until something stops it, and in every tool and test that does not, the level is what it always was.
+ */
+const DECK_WIND = { gust: GUSTS[5], push: GUSTS[5].push.x };
+let stopped: number | null = null;
+export const ONCE: Once = {
+  flag: 5,
+  after: 160,
+  bare: 203 * TILE,
+  floor: T * TILE,
+  rail: { y: T * TILE - 14, x0: 217 * TILE, x1: 233 * TILE },
+  chair: 244 * TILE + 8,
+  second: 246 * TILE + 8,
+  opens: 242 * TILE,
+  stands: 243 * TILE + 2,
+  feather: 247 * TILE + 1,
+  poster: 241 * TILE + 8,
+  get still() {
+    return stopped;
+  },
+  stop(at) {
+    stopped = at;
+    DECK_WIND.gust.push.x = at === null ? DECK_WIND.push : 0;
+  }
+};
+/** Then the lights of the places he has been are out, and come on one by one as he takes the rune: in the order he was there, this many steps apart. */
+const LIT_BY = 15;
+const been = (v: View) => v.cleared.filter((id) => PLACES.some((p) => p.id === id));
+const litNow = (id: string, v: View) => stopped === null || (v.flourish !== null && v.flourish >= 12 + been(v).indexOf(id) * LIT_BY);
+
+/**
  * A magpie alone in the street first; wasps under the trestle; nothing in the first gust, where the
  * wind is the lesson; squirrels on the sculptures throwing cones, crows over the pond and the deck, a
  * magpie in the last hollow, hedgehogs before the quarry and on the bank, magpies on the bank and the deck.
@@ -236,9 +267,11 @@ function surfaceRow(c: number) {
 const VIEW_X = 234 * TILE;
 /** The camera's top while he stands on the deck, about: the far layers are placed for it, and move a little less than the world up and down. */
 const CAM_DECK = T * TILE - 112;
-const fy = (screenY: number) => screenY + view.camY - (view.camY - CAM_DECK) * 0.12;
+const fy = (screenY: number) => screenY + view.camY - (view.camY - CAM_DECK) * 0.12 - nearer()[1];
 /** A layer's x for something `dx` from the panorama's centre, rigid in that layer. */
-const pan = (dx: number, f: number) => layerX(VIEW_X, f) + dx;
+const pan = (dx: number, f: number) => layerX(VIEW_X, f) + dx + nearer()[0];
+/** The one time the wind has stopped (order 153) an upright screen has the town further in and higher over the deck, so that more of its lights are seen come on. It is moved while the page is up. */
+const nearer = (): readonly [number, number] => (stopped !== null && view.h > view.w ? [46, 24] : [0, 0]);
 
 /**
  * The Scream's sky: five bands of colour waving over the hill, darker blue above them. Order 114 (#150, #146): they were five thin
@@ -351,7 +384,7 @@ function city(v: View) {
   box(L(106), fy(114), 11, 6, HILL.cityLight);
   // The lights of the places he has cleared.
   for (const p of PLACES) {
-    if (!v.cleared.includes(p.id)) continue;
+    if (!v.cleared.includes(p.id) || !litNow(p.id, v)) continue;
     const x = L(p.dx);
     const y = fy(p.y);
     box(x - 4, y - 1, 9, 3, "rgba(255, 211, 107, 0.3)");
@@ -1010,7 +1043,7 @@ function viewpoint(v: View) {
   // The viewpoint's lamp at the end of the railing: lit once this level is cleared.
   const lx = VIEW_LAMP;
   // An old cast-iron lantern (order 28), lit by day too once this level is cleared; after dark its glass is a lamp's light.
-  lamp("old", lx, g, 26, v.cleared.includes("ekeberg") || v.runeAt !== null);
+  lamp("old", lx, g, 26, v.cleared.includes("ekeberg") || v.runeAt !== null || stopped !== null);
 }
 
 /** Ekebergrestauranten's white render, a little grey in its shade; and the glass of its long windows. */
@@ -1201,8 +1234,10 @@ const ANSWERS = answers("ekeberg", [
 function flourish(age: number, v: View) {
   const f = 0.12;
   const list = PLACES.filter((p) => v.cleared.includes(p.id));
+  const order = been(v);
   list.forEach((p, i) => {
-    const k = age - i * 10;
+    // (The one time the wind has stopped, as each comes on.)
+    const k = stopped === null ? age - i * 10 : age - 12 - order.indexOf(p.id) * LIT_BY;
     if (k < 0 || k > 40) return;
     const r = Math.round(2 + (k / 40) * 8);
     const x = pan(p.dx, f);
@@ -1298,10 +1333,19 @@ export const EKEBERG: LevelDef = {
   cannons: [],
   enemies: ENEMIES,
   zones: GUSTS,
+  // The raven (order 153, ADR 0136): on the sign where the tram stops, and on up the hill. From the flag before the quarry he looks out at the town, a little
+  // too long. He does not call at the first flag here; and the first time, at the last, more happens than that.
+  ravens: { perches: [{ x: 217, y: 20 * TILE - 55 }, { flag: 0 }, { flag: 1 }, { flag: 2 }, { flag: 3, stares: 1 }, { flag: 4 }, { flag: 5 }], once: ONCE },
   sheepRange: 0,
   // (Order 146: the wood behind the lane was the lane's own brown and mauve; it lies a step further into the dusk now.)
   haze: [0.12, 0.26, 0.3],
-  flourish: 130,
+  // The one time the wind has stopped (order 153): no peal, so no cheer, and a little longer, for the lights to come on.
+  get flourish() {
+    return stopped === null ? 130 : 156;
+  },
+  get chime() {
+    return stopped === null ? undefined : [];
+  },
   floor: (x) => {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
     if (c >= 216) return ROWS * TILE;
@@ -1335,10 +1379,13 @@ export const EKEBERG: LevelDef = {
     band: { kinds: ["fern", "stump", "rock", "branch", "grass"], seed: 29 },
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the hillside's trees, spruces, birches and a lamp on the path.
     between: { kinds: ["trunk", "spruce", "lamp", "birch", "trunk"], seed: 79, near: { kinds: ["trunk", "spruce"] } },
-    // Order 86 (`alive/air.ts`): smoke over the city in the burning evening, crows going home, leaves off the hill.
-    air: { far: ["smoke", "crows"], mid: ["smoke"], back: "leaves", near: "leaves", seed: 29, wind: 0.3 },
+    // Order 86 (`alive/air.ts`): smoke over the city in the burning evening, crows going home, leaves off the hill. None of it once the wind has stopped.
+    get air() {
+      return stopped === null ? AIR : undefined;
+    },
     far: (v) => {
-      screamSky(v.t);
+      // With the wind the sky stands still too.
+      screamSky(stopped ?? v.t);
       city(v);
     },
     // The Scream's bands are its sky: the depth check counts the sky between them and the ridge as sky (order 105).
@@ -1353,7 +1400,7 @@ export const EKEBERG: LevelDef = {
       quarry();
       sculptures();
       viewpoint(v);
-      for (const z of GUSTS) gustLeaves(z, v.t);
+      for (const z of GUSTS) if (stopped === null || z !== DECK_WIND.gust) gustLeaves(z, v.t);
       drawAnswers(ANSWERS, v, "back");
     },
     front() {
@@ -1406,6 +1453,8 @@ export const EKEBERG: LevelDef = {
     dressed: (his) => hisEkeberg(his, { park: G1 * TILE, bank: 12 * TILE, terrace: T * TILE, leaves: OAK_BACK })
   }
 };
+
+const AIR: LevelDef["art"]["air"] = { far: ["smoke", "crows"], mid: ["smoke"], back: "leaves", near: "leaves", seed: 29, wind: 0.3 };
 
 /** The clock for drawing, kept up by `back`. */
 const VIEW_T = { t: 0 };
