@@ -26,7 +26,7 @@ export const ANSWERS = [92, 116, 142] as const;
 export const HOPES = { from: 96, till: 186, gives: 236, end: 284 } as const;
 /**
  * Where the wrong word answers him (order 152), in the call's own steps: when it is heard, and when he is off, which is before it is over; when it is over, and
- * he stops, in the middle of the air; and how long he hangs there. `far`: a viking who is so far past by then is flown after, and not come back to.
+ * he stops, in the middle of the air; how long he hangs there; and how long his head is down when he is back (`sunk`). `far`: a viking who is so far past by then is flown after, and not come back to.
  */
 export const FOOLED = { hears: 92, off: 99, stops: 131, hangs: 54, v: 2.3, far: 130, sunk: 50 } as const;
 /** How near the viking may come, in pixels, before he goes on ahead; and how far past him he lets him get while he has something to say. */

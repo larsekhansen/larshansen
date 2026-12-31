@@ -565,9 +565,14 @@ describe("what he finds (order 151)", () => {
     expect(c.says.begun.length + c.heard.length).toBe(0);
     p.raisedAt[0] = p.t + 1;
     const film: { t: number; mode: string; x: number; y: number }[] = [];
-    let [called, answered, landed] = [-1, -1, -1];
+    let [called, answered, landed, said] = [-1, -1, -1, -1];
+    let before = 0;
     run(700, () => {
       const s = c.raven.state;
+      if (said < 0 && c.says.begun.length) said = p.t;
+      // Which way he is turned the step before he goes back; and the flag's tick is away till he has done with it.
+      if (s.mode === "fooled") before = s.dir;
+      if (called >= 0 && said < 0) expect(c.raven.onFlag).toBe(0);
       if (s.called >= 0) called = s.called;
       if (answered < 0 && called >= 0 && p.t === called + FOOLED.hears) (answered = p.t), expect(c.heard.length).toBe(2);
       if (landed < 0 && answered > 0 && s.mode === "sit" && film.some((q) => q.mode === "fooled")) landed = p.t;
@@ -585,6 +590,9 @@ describe("what he finds (order 151)", () => {
     expect(hangs[0].x - f.x).toBeGreaterThan(34);
     expect(def.ravens!.wrong!.x - hangs[0].x).toBeGreaterThan(24);
     expect(landed).toBeGreaterThan(0);
+    expect(before).toBe(-1);
+    // His head is down first, and then he says so.
+    expect(said - landed).toBeGreaterThanOrEqual(FOOLED.sunk);
     expect(c.says.begun.map((b) => b.i)).toEqual([1]);
   });
   test("Stortinget: whoever runs on hears the call, the answer and the wings, and has him ahead again; and what is said at the rune is said only to one who heard it", () => {
