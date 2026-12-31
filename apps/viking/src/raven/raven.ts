@@ -370,7 +370,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const blink = (t + b.i * 31) % 127 < 4;
     if (b.mode === "chair") {
       const k = t - b.since;
-      return SIT[k > 44 && k < 92 ? "smallup" : blink ? "smallshut" : "small"];
+      // The curtain; what is on the seat; the curtain again; and then nothing.
+      return SIT[k < 26 || (k > 74 && k < 104) ? "smallup" : blink ? "smallshut" : k < 130 ? "small" : "smalldry"];
     }
     const name = ((): Sit => {
       if (called >= 0 && def!.answers) {
@@ -487,6 +488,10 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     /** From his call till he flies on, and while they talk, nobody else has the words. */
     get speaks() {
       return !!def && (called >= 0 || !!o.says?.open || b.mode === "chase" || b.mode === "chair");
+    },
+    /** Where he is while he calls and listens, for a viking who has gone a little past him and stopped: the view looks back that far (order 151). */
+    get looked(): number | null {
+      return def && called >= 0 && him.still > 6 && him.x > b.x && him.x - b.x < 96 ? b.x : null;
     },
     /** The flag whose top he sits on: its tick waits for him to go. */
     get onFlag(): number | null {

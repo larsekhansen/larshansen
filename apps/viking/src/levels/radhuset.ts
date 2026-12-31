@@ -3,7 +3,7 @@ import { keptStrips, seen } from "@larshansen/pixelkit/kept";
 import { osloClock } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
-import { BRICK, GLASS, GROUND, INK, LAMP, LAND, MASONRY, METAL, PAINT, PALETTE, ROOF, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
+import { BRICK, ENEMY as E, GLASS, GROUND, INK, LAMP, LAND, MASONRY, METAL, PAINT, PALETTE, ROOF, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { WOOD_LEDGE, lampPool, type LedgeLook } from "@larshansen/pixelkit/props";
 import { STEEL, box as pbox, dot, lamp, prop, railing, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import { pen, sash } from "../alive/building";
@@ -18,7 +18,8 @@ import { mapBuilder } from "./build";
 import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
 import { SPARROW, answers, drawAnswers, flock } from "../alive/answers";
-import type { LevelDef, View } from "./types";
+import { small, smallWidth } from "../alive/small";
+import type { LevelDef, Ravens, View } from "./types";
 // What he may play with on the way (order 134): registers itself.
 import { puffs } from "./radhusetChimes";
 import { BELLS, CARRIERS, CLOCK, FERRY, RIDE, RIDES, bollards, moored, ticking, tied, waiting } from "./radhusetRides";
@@ -344,6 +345,19 @@ function bellShape(x: number, y: number, w: number, note: number, swayOn: boolea
   });
 }
 
+/** The bells that have answered the raven (order 151), each by its place in `BELLS`, and since when: they sway as they do under the viking. */
+const rung = { bells: [] as number[], now: -1, at: -Infinity };
+/** Two of them and the first again, soft: a carillon that has been left on, and no tune. */
+const STROKES = [[330, 0.16], [262, 0.13], [330, 0.08]] as const;
+const answer: NonNullable<Ravens["answers"]> = (k, t) => {
+  // Those that hang there just now, nearest the flag he sits on; the same two each time he is answered.
+  if (!k) rung.bells = BELLS.map((_, i) => i).filter((i) => BELLS[i].x > 2800 && BELLS[i].y > 300 && timedPhase(t, BELLS[i]) !== "off").sort((a, b) => BELLS[a].x - 2 * BELLS[a].y - BELLS[b].x + 2 * BELLS[b].y).slice(0, 2);
+  rung.at = t;
+  rung.now = rung.bells[k % 2] ?? rung.bells[0] ?? -1;
+  const [hz, v] = STROKES[k];
+  return { x: rung.now < 0 ? 2928 : BELLS[rung.now].x + 16, parts: [["t", "triangle", hz, hz, 1.1, v], ["t", "sine", hz * 2, hz * 2, 0.7, v * 0.4, 0.01], ["t", "sine", hz * 2.98, hz * 2.98, 0.3, v * 0.16, 0.01]] };
+};
+
 /** A bell of the carillon on its beat: the rod it hangs from, the bell (about to go, its paint crumbles: `standTop`); gone, the hook at its rod's end waits. */
 function bell(i: number, v: View) {
   const bl = BELLS[i];
@@ -359,7 +373,7 @@ function bell(i: number, v: View) {
     return;
   }
   const on = Math.abs(v.him.x - cx) < bl.w / 2 + 5 && Math.abs(v.him.y + 7 - bl.y) < 2;
-  bellShape(bl.x, bl.y, bl.w, bl.note ?? 0, on || v.flourish !== null, v.t);
+  bellShape(bl.x, bl.y, bl.w, bl.note ?? 0, on || (rung.now === i && v.t >= rung.at && v.t - rung.at < 44) || v.flourish !== null, v.t);
 }
 
 /** The swinging bell: the same bell, its rod long, from a beam high over the middle roof. */
@@ -1301,6 +1315,33 @@ function tallShip(his: His) {
     }
   };
 }
+/**
+ * His poster: his hair, his shades, his grin, larger than life; and under them, small, who has paid. The words are Lars's, to the letter
+ * (`docs/games/orders/151-the-trail.md`); nobody is named and nobody is drawn but himself.
+ */
+export const PAID = {
+  nb: ["Betalt av en", "president som", "ikke fikk prisen."],
+  en: ["Paid for by", "a president who", "did not get", "the prize."]
+} as const;
+const POSTER = { w: 64, h: 78, picture: 42 } as const;
+function poster(his: His) {
+  const lang = typeof document !== "undefined" && document.documentElement.lang.startsWith("en") ? "en" : "nb";
+  return his.once(`his poster ${lang}`, () => {
+    const { w, h, picture } = POSTER;
+    const p = his.pix(w, h);
+    his.fill(p, 1, 1, w - 2, h - 2, "#efe6d2");
+    // The picture, in one print of plum with his rays in it.
+    for (let y = 3; y < picture; y++) for (let x = 3; x < w - 3; x++) his.put(p, x, y, Math.floor((Math.atan2(y - 34, x - w / 2) / Math.PI) * 14 + 28) % 2 ? E.plumDark : E.plum);
+    const on = (q: ReturnType<His["pix"]>, x: number, y: number, floor: number) => q.c.forEach((c, i) => c && y + Math.floor(i / q.w) < floor && his.put(p, x + (i % q.w), y + Math.floor(i / q.w), c));
+    on(his.hairOn(56, 44, 28, 15, 18, { up: 13, side: 14, down: 12 }), 4, 3, picture);
+    for (let y = 22; y < 40; y++) for (let x = 23; x < 41; x++) if ((x - 31.5) ** 2 / 81 + (y - 27) ** 2 / 150 < 1) his.put(p, x, y, "#f0b090");
+    on(his.shades(25, 9), 20, 21, picture);
+    on(his.lips("grin"), 26, 31, picture);
+    const lines = PAID[lang];
+    lines.forEach((s, i) => small(p, s, Math.round((w - smallWidth(s)) / 2), picture + (lines.length === 3 ? 5 : 2) + i * (lines.length === 3 ? 10 : 8.4), INK));
+    return p;
+  }, null);
+}
 function dressed(his: His) {
   const ship = tallShip(his);
   // The near layer's own ground, as it climbs with the view.
@@ -1311,7 +1352,15 @@ function dressed(his: His) {
     { name: "ship", flag: 2, at: 0.4, own: true, x: 2262, y: shore, half: 90, ends: 190, ahead: ship.ahead, draw: ship.draw },
     { name: "boa", flag: 3, at: 0.4, own: true, x: 2873, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 130, age, t, 88, false, "back") },
     // A little further out, so its head looks in over the roof's edge at the flag before.
-    { name: "lighthouse", flag: 4, at: 0.4, own: true, x: 2979, y: () => shore() - 12, half: 90, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse }
+    { name: "lighthouse", flag: 4, at: 0.4, own: true, x: 2979, y: () => shore() - 12, half: 90, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse },
+    // Hung among the bells, by two cords from the ledge under the clock (order 151): whoever waits there may read who has paid for it.
+    { name: "poster", flag: 4, at: 1, late: true, x: 3120, y: 340, half: 34, ends: 60, ahead: [() => poster(his)], draw: (x: number, y: number, age: number, t: number) => {
+      const f = poster(his);
+      // The ring lets go of its cords, and it goes down past them.
+      const fall = age < 0 ? 0 : Math.round(age * age * 0.12);
+      if (age < 0) for (const dx of [-24, 23]) R(x + dx, y - f.y1 - 18, 1, 19, METAL.chain);
+      his.stamp(f, x - 32 + (age > 6 && !view.reduced ? Math.round(Math.sin(t * 0.2) * 3) : 0), y - f.y1 + fall);
+    } }
   ] as const;
 }
 
@@ -1341,6 +1390,13 @@ export const RADHUSET: LevelDef = {
   flourish: 150,
   flourishLook: 30,
   chime: [0, 2, 4, 1, 3, 0, 2, 4],
+  // The raven's places (order 151). He calls on the roof between the towers, not at the first flag: here something answers.
+  ravens: {
+    perches: [{ x: 974, y: 739 }, { flag: 0 }, { flag: 1 }, { flag: 2 }, { flag: 3 }, { flag: 4 }, { x: 3304, y: 48 }],
+    call: 3,
+    wet: true,
+    answers: answer
+  },
   signs: [
     // Where the first bells are, up to the terminal's roof (order 148; it stood on the middle roof, after two rows of them).
     {

@@ -54,7 +54,7 @@ const ROWS = [
   "lwk.........lwk....."
 ];
 const SEAT_ROW = 16;
-const CAP = [".eeee.", "eSSSse", "SSSSss", "e.ee.e"];
+const CAP = [".SSSSs.", "SSssSSs", "eSeSeSe"];
 export const CHAIR = { w: ROWS[0].length, h: ROWS.length } as const;
 /** Where one who sits in it has his feet: from its middle, and over the floor. */
 export const SEAT = { x: 0, y: CHAIR.h - SEAT_ROW } as const;

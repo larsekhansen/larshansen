@@ -21,6 +21,11 @@ type Company = {
   speaks(): boolean;
   /** The flag he sits on the top of, or null. */
   onFlag(): number | null;
+  /**
+   * How far back the view looks for him, in pixels (order 151): while he calls and listens, and the viking stands a little past him, so that he is
+   * in the picture; `x`, the middle of the view without it. Nothing for one who runs.
+   */
+  leans(x: number, w: number, ms: number, snap: boolean): number;
   /** Steps to hold the game: 1 while they talk. */
   hold(): number;
   /** One held step; null when it is not they who hold it. Under nought: the game takes this very step. */
@@ -40,6 +45,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   let loki: Loki | null = null;
   let asked = false;
   let drawn = 0;
+  let lean = 0;
   const lang = () => (document.documentElement.lang.startsWith("en") ? "en" : "nb") as "nb" | "en";
   const where = () => ({
     w: view.cssW,
@@ -122,6 +128,14 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     draw: (p, alpha) => raven?.draw(p, alpha),
     speaks: () => !!raven?.speaks,
     onFlag: () => raven?.onFlag ?? null,
+    leans(x, w, ms, snap) {
+      const at = raven?.looked ?? null;
+      const to = at === null ? 0 : Math.max(0, Math.min(60, x - w / 2 + 20 - at));
+      if (!to && !lean) return 0;
+      lean = snap ? 0 : lean + (to - lean) * (1 - Math.exp(-ms / (to > lean ? 260 : 420)));
+      if (Math.abs(to - lean) < 0.05) lean = to;
+      return -lean;
+    },
     hold: () => (talk?.open ? 1 : 0),
     wait(input) {
       if (!talk?.open) return null;

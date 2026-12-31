@@ -2114,6 +2114,7 @@ export function createFeel(host: Host) {
       focus.x += seated(lead, p, vw, elapsedMs, snap || jump);
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
       if (less.w) focus.x = backCut(lead, focus.x, less.w, vw, p.map.width, p.def.closer?.opens);
+      focus.x += company.leans(focus.x, vw, elapsedMs, snap || jump);
       if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, less.short);
       focus.facing = 0;
       // `?debug&fight=0`: the order before (the arena, else the threats).

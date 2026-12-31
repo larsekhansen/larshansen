@@ -1,0 +1,24 @@
+import { put, type Pix } from "./wig";
+
+// Letters for what is printed small on something in the street (order 151): four pixels to a lower-case letter, six to a tall one, the street's own grain.
+// Only the ones a poster has needed.
+
+const GLYPHS: Record<string, readonly string[]> = {
+  a: ["", "", ".##", "#.#", "#.#", ".##"], b: ["#..", "#..", "##.", "#.#", "#.#", "##."], d: ["..#", "..#", ".##", "#.#", "#.#", ".##"],
+  e: ["", "", ".#.", "###", "#..", ".##"], f: [".#", "#.", "##", "#.", "#.", "#."], g: ["", "", ".##", "#.#", "#.#", ".##", "..#", "##."],
+  h: ["#..", "#..", "##.", "#.#", "#.#", "#.#"], i: ["#", "", "#", "#", "#", "#"], k: ["#..", "#..", "#.#", "##.", "#.#", "#.#"], l: ["#", "#", "#", "#", "#", "#"],
+  m: ["", "", "####.", "#.#.#", "#.#.#", "#.#.#"], n: ["", "", "##.", "#.#", "#.#", "#.#"], o: ["", "", ".#.", "#.#", "#.#", ".#."],
+  p: ["", "", "##.", "#.#", "#.#", "##.", "#..", "#.."], r: ["", "", "#.#", "##.", "#..", "#.."], s: ["", "", ".##", "##.", "..#", "##."],
+  t: ["", "#.", "##", "#.", "#.", ".#"], v: ["", "", "#.#", "#.#", "#.#", ".#."], w: ["", "", "#...#", "#.#.#", "#.#.#", ".#.#."],
+  y: ["", "", "#.#", "#.#", "#.#", ".##", "..#", "##."], z: ["", "", "###", "..#", ".#.", "###"],
+  B: ["##.", "#.#", "##.", "#.#", "#.#", "##."], P: ["##.", "#.#", "#.#", "##.", "#..", "#.."], ".": ["", "", "", "", "", "#"], " ": [".."]
+};
+const wide = (ch: string) => Math.max(...GLYPHS[ch].map((r) => r.length));
+export const smallWidth = (text: string) => [...text].reduce((n, ch) => n + wide(ch) + 1, -1);
+/** A line of it onto `p`, its top left at (x, y). */
+export function small(p: Pix, text: string, x: number, y: number, c: string) {
+  for (const ch of text) {
+    GLYPHS[ch].forEach((r, j) => [...r].forEach((q, i) => q === "#" && put(p, x + i, y + j, c)));
+    x += wide(ch) + 1;
+  }
+}

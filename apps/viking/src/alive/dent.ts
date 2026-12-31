@@ -22,6 +22,8 @@ const PARTS: readonly Part[] = [
 /** Which way he was going: up along the wall and to the right. */
 const TURN = 0.62;
 const [COS, SIN] = [Math.cos(TURN), Math.sin(TURN)];
+/** As large as our raven in the air, and no larger. */
+const SIZE = 0.82;
 /** What ran out from where his bill went in, through the stones: from there, step by step. */
 const CRACKS: readonly (readonly (readonly [number, number])[])[] = [
   [[2, -4], [4, -1], [1, -4]],
@@ -40,7 +42,7 @@ const depth = (x: number, y: number): number => {
   let d = depths.get(key);
   if (d !== undefined) return d;
   const [dx, dy] = [x - MID, y - MID];
-  const [u, v] = [dx * COS + dy * SIN, dy * COS - dx * SIN];
+  const [u, v] = [(dx * COS + dy * SIN) / SIZE, (dy * COS - dx * SIN) / SIZE];
   d = 0;
   for (const [x0, y0, r0, x1, y1, r1, deep] of PARTS) {
     const [ax, ay] = [x1 - x0, y1 - y0];
@@ -54,7 +56,7 @@ let cracked: Set<number> | null = null;
 function cracks() {
   const s = new Set<number>();
   // Where his bill's point is.
-  const from = [Math.round(MID + 22 * SIN), Math.round(MID - 22 * COS)];
+  const from = [Math.round(MID + 22 * SIZE * SIN), Math.round(MID - 22 * SIZE * COS)];
   for (const way of CRACKS) {
     let [x, y] = from;
     for (const [dx, dy] of way) {

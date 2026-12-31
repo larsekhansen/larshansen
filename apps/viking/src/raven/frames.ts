@@ -306,7 +306,8 @@ export const SIT = {
   no: make("no", BODY, head("no", 4, -1)),
   no2: make("no, the other way", BODY, head("no2", 5, -1)),
   hopes: make("drawn up, his bill up and open", TALL, head("hopes", 6, -3)),
-  small: make("small", SMALL, head("dry", 6, 5)),
+  small: make("small", SMALL, head("down", 6, 5)),
+  smalldry: make("small, his lid half down", SMALL, head("dry", 6, 5)),
   smallshut: make("small, his eyes shut", SMALL, head("shut", 6, 5)),
   smallup: make("small, looking up", SMALL, head("level", 6, 4)),
   /** Flat, for something over him. */
