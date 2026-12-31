@@ -22,6 +22,11 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
     c.setAttribute("aria-hidden", "true");
     return c;
   };
+  /** The pad's slot for up (a door's, a bench's) has nothing to say while they talk, and lies over his chin: a touch there turns the line, as anywhere. */
+  const slot = (shown: boolean) => {
+    const b = document.querySelector<HTMLElement>('.pad [data-action="enter"]');
+    if (b) b.style.visibility = shown ? "" : "hidden";
+  };
   const lay = (c: HTMLCanvasElement, p: Painted | null, x: number, y: number) => {
     if (p && "px" in p) c.getContext("2d")!.putImageData(new ImageData(p.px, p.w, p.h), x, y);
   };
@@ -46,6 +51,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       root.addEventListener("click", (e) => e.stopPropagation());
       was = { raven: null, viking: null, words: null };
       stage.append(root);
+      slot(false);
       if (!calm() && root.animate) root.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 130, easing: "ease-out" });
     },
     show(raven, viking, said) {
@@ -72,6 +78,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       const r = root;
       root = null;
       if (!r) return;
+      slot(true);
       // It takes no more touches from here on, and is gone before he has landed from the jump that closed it.
       r.style.pointerEvents = "none";
       if (calm() || !r.animate) r.remove();
