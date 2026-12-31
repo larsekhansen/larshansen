@@ -665,7 +665,7 @@ function inrunPiece(g: Grid, ramp: Ramp, lip: { x: number; y: number }, foot: nu
   if (ramp !== INRUN) return;
   // The jump's own track, wide enough to walk in: snow nobody has skied in since it fell (order 152), and who has walked in it.
   for (let x = x0; x < lip.x; x++) for (let k = 3; k < 17; k++) at(x, deck(x) + k, k === 3 ? SNOW.lying : k === 15 ? SNOW.shade : k === 16 ? S(1) : ICY.crust);
-  for (const p of PRINTS) printed((x, y) => at(x, y, mix(ICY.groove, INK, 0.6)), p.x + 3, deck(p.x + 3) + (p.low ? 11 : 7), Math.atan2(deck(p.x + 14) - deck(p.x - 6), 20), p.low);
+  for (const p of PRINTS) printed((x, y) => at(x, y, "#4a4a72"), p.x + 3, deck(p.x + 3) + (p.low ? 11 : 7), Math.atan2(deck(p.x + 14) - deck(p.x - 6), 20), p.low);
 }
 
 /** The judges' box beside the landing hill: a stem of concrete, the glazed box over it, its windows turned to the hill. */

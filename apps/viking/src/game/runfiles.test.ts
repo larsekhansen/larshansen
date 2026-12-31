@@ -12,12 +12,13 @@ import { join, resolve } from "node:path";
 // (encore 23 runs of 120 changed, Akershus 47; Korketrekkeren none; `o99/after.md`). Order 98's sums: encore 112b3fb5..., Akershus
 // 49f3e97e....
 // Order 149 (ADR 0134) moved Akershus's on purpose: three guards and two rats answer him (`o149/after.md`). Before: f96218ad....
+// Order 152 (ADR 0142) moved it again: the ledge under the well is a tile longer each way, and one run of 120 falls into the well (`o152/after.md`). Before: 17944f5b....
 
 const REVIEW = resolve(import.meta.dir, "../../tools/review");
 const CLASSIC: Record<string, string> = {
   encore: "94495f384b05620294be7b3526971eba",
   korketrekkeren: "90ecd44e4eadffd4ed78d6bbde315f64",
-  akershus: "17944f5bbf2969d755b376ba413c20cd"
+  akershus: "b7ff1e96aedd59ce501b215a4355540a"
 };
 
 describe("the classic body's run files (order 71)", () => {

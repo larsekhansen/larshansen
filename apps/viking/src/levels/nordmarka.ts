@@ -1450,7 +1450,7 @@ export const NORDMARKA: LevelDef = {
   sky: "twilight",
   bed: "forest",
   fight: "troll",
-  places: [{ kind: "loon", x: 144, y: 288 }, { kind: "fire", x: FIRE_BY.x, y: G * TILE }],
+  places: [{ kind: "loon", x: 144, y: 288 }, { kind: "fire", x: 3129, y: 288 }],
   // The raven's places (order 152): the trail's blue trunks, the ends of what stands by it, and the branch over the fire, where he has something to say and
   // says it nowhere else; and he does not go on from there before the viking does.
   ravens: {
