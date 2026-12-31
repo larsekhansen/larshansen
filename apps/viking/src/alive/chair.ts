@@ -56,7 +56,7 @@ const ROWS = [
 ];
 const SEAT_ROW = 16;
 /**
- * Lying on the seat, and small: enamel over a fluted edge. Eight were drawn and shown to readers (`tools/review/o151/after.md`). As large as his hat it was
+ * Lying on the seat, and small: enamel over a fluted edge. Seven were drawn and shown to readers (`tools/review/o151/after.md`). As large as his hat it was
  * a hat, round and plain a cushion, shaded an orb, with a star a prize to be taken; what lies there small is only *something small*, and that is the point.
  */
 const CAP = [
