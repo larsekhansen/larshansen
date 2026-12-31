@@ -17,7 +17,7 @@ import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
 import { gainOf, keepVolume, readSettings, readVolume, type Part } from "../game/settings";
 import { mono, whereOf } from "../game/score/pan";
-import { musicHook, musicOff, stinging } from "../game/score/heard";
+import { hushed, musicHook, musicOff, stinging } from "../game/score/heard";
 import { FONT, boardWidth, bubble, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -959,7 +959,7 @@ export function createFeel(host: Host) {
   const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
   quayReady = quay.ready;
   // The raven who comes along (order 150, ADR 0136), and what he says.
-  const company = createCompany({ sound: (parts, x) => host.sfx.voice(parts, true, at(x)) });
+  const company = createCompany({ sound: (parts, x) => host.sfx.voice(parts, true, at(x)), hush: hushed });
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.

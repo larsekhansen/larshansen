@@ -47,7 +47,7 @@ describe("the words", () => {
     expect(FIRST.map((l) => [l.who, l.said.nb, l.said.en])).toEqual(scene.say.map(([who, nb, en]) => [who as "raven", nb, en]));
   });
   test("name nobody the story has not named", () => {
-    for (const f of ["words.ts", "panel.ts", "stage.ts"]) expect(readFileSync(join(import.meta.dir, f), "utf8")).not.toMatch(/Munin|Muninn|Hugin|Odin/i);
+    for (const f of ["words.ts", "word.ts", "panel.ts", "stage.ts"]) expect(readFileSync(join(import.meta.dir, f), "utf8")).not.toMatch(/Munin|Muninn|Hugin|Odin/i);
   });
 });
 

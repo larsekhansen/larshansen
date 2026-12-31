@@ -384,6 +384,8 @@ export interface SkyLook {
 export interface Ravens {
   /** Where his feet are, in the level's pixels; or the index of the flag he sits on top of. */
   perches: readonly ({ flag?: undefined; x: number; y: number } & Perch | ({ flag: number } & Perch))[];
+  /** The flag he calls from when it goes up: the level's first. */
+  call?: number;
 }
 interface Perch {
   /** He has flown in from ahead when the viking comes: he was not sitting there. */

@@ -18,7 +18,7 @@ type Company = {
   drawn(): void;
   step(p: Play): void;
   draw(p: Play, alpha: number): void;
-  /** He talks: nobody else has the words. */
+  /** He calls, listens or talks: nobody else has the words. */
   speaks(): boolean;
   /** The flag he sits on the top of, or null. */
   onFlag(): number | null;
@@ -30,7 +30,7 @@ type Company = {
   atEnd(then: () => void): void;
 };
 
-export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; }): Company {
+export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void }): Company {
   const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
   const alone = q.has("debug") && q.has("alone");
   let play: Play | null = null;
@@ -53,6 +53,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     const scene = play?.def.id ?? "";
     raven = r.createRaven({
       sound: o.sound,
+      hush: o.hush,
       says: {
         get due() {
           return !!talk?.due || (!talk && wants);

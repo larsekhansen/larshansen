@@ -9,7 +9,7 @@ import { BUILT, loadLevel } from "../levels/index";
 import * as R from "../levels/routes";
 import type { LevelDef } from "../levels/types";
 import { ALL, FEET, SIT } from "./frames";
-import { BY, STANDS, createRaven } from "./raven";
+import { BY, CALL, STANDS, createRaven } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
 
@@ -28,9 +28,10 @@ const kept = (p: Play) => JSON.stringify([p.t, p.body, p.enemies, p.shots, p.run
 /** A raven with something to say or not, and what is heard of him. */
 function company(due: boolean) {
   const heard: { n: number; x: number }[] = [];
+  let hushed = 0;
   const says = { due, ready: true, open: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
-  const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), says });
-  return { raven, says, heard };
+  const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), hush: () => void hushed++, says });
+  return { raven, says, heard, hushes: () => hushed };
 }
 /** The level by its route, with what is asked of him each step. */
 function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => void) {
@@ -57,6 +58,7 @@ describe("his places", () => {
     expect(xs.length).toBeGreaterThanOrEqual(5);
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
+    expect(def.ravens!.perches[def.ravens!.call!].flag ?? def.ravens!.call).toBe(0);
   });
 
   test("none where he can stand, and none that hides an edge, something to take, or an enemy's ground", () => {
@@ -91,7 +93,7 @@ describe("he comes along", () => {
       const s = raven.state;
       if (s.mode === "sit") seen.add(s.i);
       const back = p.body.x + PLAYER.w / 2 - s.x;
-      behind = s.mode === "sit" && back > 8 && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
+      behind = s.mode === "sit" && back > 8 && s.i !== def.ravens!.call! + 1 && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
       if (behind > most) (most = behind), (where = `place ${s.i} at step ${p.t}, ${Math.round(back)} px`);
     });
     expect(p.runeAt).not.toBeNull();
@@ -192,6 +194,30 @@ describe("he has something to say", () => {
   });
   test("with nothing to say he does not hold the card", () => {
     expect(company(false).raven.atEnd(() => {})).toBe(false);
+  });
+});
+
+describe("he calls from the first flag", () => {
+  test("once it is up; then a second and a half in which nothing of his is heard, the sounds stay down, and he does not move", () => {
+    const calls: number[] = [];
+    let up = -1;
+    let after = 0;
+    let frames = new Set<string>();
+    along(false, (p, { raven, heard }) => {
+      const s = raven.state;
+      if (up < 0 && p.raisedAt[0] !== null) up = p.t;
+      if (s.called >= 0 && !calls.includes(s.called)) calls.push(s.called);
+      if (s.called >= 0) {
+        expect(s.i).toBe(def.ravens!.call!  + 1);
+        const a = p.t - s.called;
+        expect(raven.speaks).toBe(a < CALL.gives + 12);
+        if (a >= CALL.hears && a < CALL.gives) (after++, expect(heard.length).toBe(1), frames.add(`${s.x},${s.y},${s.act}`));
+      }
+    });
+    expect(calls.length).toBe(1);
+    expect(calls[0] - up).toBeGreaterThan(30);
+    expect(after).toBe(90);
+    expect(frames.size).toBe(1);
   });
 });
 
