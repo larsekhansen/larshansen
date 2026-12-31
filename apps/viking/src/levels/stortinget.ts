@@ -698,9 +698,9 @@ function board(c: number, y: number, until: number, line: number, t: number) {
 }
 
 // --- The loudspeakers (order 152) ---------------------------------------------------------------------------------------------------------
-// Two grey horns back to back on a bracket, on the first platform and over the track after it. Nobody has heard them say anything, till somebody calls a name
+// Two grey horns back to back on a bracket: on the first platform and over the track after it, and wherever the raven can say what he thinks of it. Nobody has heard them say anything, till somebody calls a name
 // on the platform and what is in them answers. The word is his, as his name is on the board over it: in his colours, with his heart for a point.
-const SPEAKERS = [{ x: 1446, y: 195, from: 190 }, { x: 1644, y: 178, from: 160 }, { x: 1836, y: 178, from: 160 }] as const;
+const SPEAKERS = [{ x: 1446, y: 195, from: 190 }, { x: 1644, y: 178, from: 160 }, { x: 1836, y: 178, from: 160 }, { x: 2284, y: 195, from: 190 }, { x: 2542, y: 178, from: 162 }, { x: 2760, y: 178, from: 162 }, { x: 3904, y: 195, from: 190 }, { x: 4286, y: 178, from: 162 }] as const;
 const HORNS = frame("two loudspeakers", { s: METRO.steelDark, S: METRO.steel, l: METRO.trainShade, d: METRO.concreteDark, k: METRO.vault }, [
   [
     "Sl...........lS",

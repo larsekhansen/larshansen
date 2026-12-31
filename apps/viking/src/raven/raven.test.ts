@@ -599,19 +599,34 @@ describe("what he finds (order 151)", () => {
   });
   test("Stortinget: whoever runs on hears the call, the answer and the wings, and has him ahead again; and what is said at the rune is said only to one who heard it", () => {
     let modes = "";
-    const { c } = along(true, (_, { raven }) => { if (!modes.endsWith(raven.state.mode)) modes += ` ${raven.state.mode}`; }, "stortinget");
+    let [last, late, n] = [0, -1, 0];
+    const { c } = along(true, (p, { raven, heard, says }) => {
+      if (!modes.endsWith(raven.state.mode)) modes += ` ${raven.state.mode}`;
+      if (heard.length > n && !says.begun.length) last = p.t;
+      n = heard.length;
+      if (late < 0 && says.begun.length) late = p.t - last;
+    }, "stortinget");
     expect(modes).toContain("fooled fly sit");
     expect(c.heard.length).toBeGreaterThan(6);
     // He is told where one waits for the train, on the ledge by the board.
     expect(c.says.begun.map((b) => b.i)).toEqual([3]);
+    // It is a good while since the word was heard by then, and a line that answers nothing is no answer: it is heard once more, and then he says it.
+    expect(late).toBeGreaterThanOrEqual(FOOLED.again);
+    expect(late).toBeLessThan(FOOLED.again + 4);
     // A newcomer had heard the answer from the roof of the train and got nothing at the rune: the raven had gone from his last place while it flew.
     const { p: q, c: e } = along(true, (_, c) => void (c.says.ready = false), "stortinget");
     expect(q.runeAt).not.toBeNull();
     for (let k = 0; k < 200; k++) (stepPlay(q, STILL), e.raven.step(q));
     expect(e.raven.state).toMatchObject({ mode: "sit", i: defs.get("stortinget")!.ravens!.perches.length - 1 });
     e.says.ready = true;
-    expect(e.raven.atEnd(() => {})).toBe(true);
+    let map = 0;
+    expect(e.raven.atEnd(() => void map++)).toBe(true);
+    // At the rune too the word comes first, and nobody else has the words meanwhile.
+    expect(e.says.begun.length).toBe(0);
+    for (let k = 0; k < FOOLED.again; k++) (stepPlay(q, STILL), expect(e.raven.speaks).toBe(true), e.raven.step(q));
+    expect([e.says.begun.length, map]).toEqual([1, 0]);
     e.says.begun[0].atEnd!();
+    expect(map).toBe(1);
     expect(e.raven.state.mode).toBe("gone");
     const { c: d } = at("stortinget", 4320, 256, true);
     expect(d.raven.atEnd(() => {})).toBe(false);
