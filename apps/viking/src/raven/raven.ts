@@ -90,8 +90,8 @@ export interface Says {
 type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair" | "fooled";
 type Act = "still" | "tilt" | "preen" | "hop" | "down" | "front" | "coin" | "back" | "flat" | "after" | "huff" | "shake" | "stare" | "off" | "crow" | "gaze" | "bath" | "caught";
 const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 108, gaze: 1e9, bath: 1e9, caught: 1e9 };
-/** His bath (order 152): how long one dip and splash takes, how near the viking is when he is seen at it, how long he is wet and caught, and how long he then has never been in the water. */
-export const BATH = { round: 64, dips: 18, near: 46, caught: 34, never: 96 } as const;
+/** His bath (order 152): a round of it, till when in it his face is in the water, he splashes, he shakes himself, and then he sits up and can be seen to be who he is; how near the viking is when he is seen at it, how long he is wet and caught, and how long he then has never been in the water. */
+export const BATH = { round: 114, dips: 18, splashes: 54, shakes: 64, near: 46, caught: 34, never: 96 } as const;
 /** Water off him: small, and not at every splash. */
 const SPLASH: readonly Voice[] = [["n", 2600, 1400, 0.05, 0.012], ["n", 3400, 2200, 0.04, 0.008, 0.06]];
 const ROUND: readonly Act[] = ["tilt", "preen", "hop", "down", "front", "back"];
@@ -415,7 +415,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     if (b.act !== "bath") begin("bath");
     const k = (t - b.actAt) % BATH.round;
     if (pass > -BATH.near && Math.abs(him.y - b.y) < 90) return void (begin("caught"), (b.dir = pass < 0 ? -1 : 1));
-    if (seen(b.x) && k > BATH.dips && k % 23 === 0) o.sound(SPLASH, b.x);
+    if (seen(b.x) && k > BATH.dips && k < BATH.splashes && k % 23 === 0) o.sound(SPLASH, b.x);
   };
   const done = new Set<number>();
   const go = (p: Play) => {
@@ -523,7 +523,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
           return blink ? "shut" : "down";
         case "bath": {
           const k = age % BATH.round;
-          return k < BATH.dips || view.reduced ? "dips" : k > BATH.round - 8 ? "huffshut" : Math.floor(k / 4) % 2 ? "splash" : "splash2";
+          if (k >= BATH.shakes) return blink ? "tallshut" : "tall";
+          return k < BATH.dips || view.reduced ? "dips" : k >= BATH.splashes ? "huffshut" : Math.floor(k / 4) % 2 ? "splash" : "splash2";
         }
         case "caught":
           // Seen. And he has never been in the water, and looks at something else.

@@ -13,7 +13,8 @@ The station (go right to the flag, and stand still):
 https://larshansen.dev/viking/?debug&new&level=stortinget&x=1320&y=274
 On top of the jump (look at the snow, then go down):
 https://larshansen.dev/viking/?debug&new&level=holmenkollen&x=3340&y=242
-The last pool of the river (stand there and look right):
+The last pool of the river (go right to the flag, look at the
+water, and go on over the rafts):
 https://larshansen.dev/viking/?debug&new&level=akerselva&x=3428&y=434
 
 ## What he finds on the way (151, #503)

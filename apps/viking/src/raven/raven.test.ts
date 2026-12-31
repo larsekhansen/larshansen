@@ -554,6 +554,8 @@ describe("what he finds (order 151)", () => {
     }, "akerselva");
     expect(acts.filter((a) => a !== "still")).toEqual(["bath", "caught"]);
     expect(flew - near).toBe(BATH.never);
+    // A newcomer could not tell what it was in the water while his head was always under it: he sits up, his head clear, a good part of each round.
+    expect((BATH.round - BATH.shakes) / BATH.round).toBeGreaterThan(0.4);
   });
 
   test("Stortinget: something answers, and he is in the air before it is over; then he stops there, goes back, and says what it was", () => {
