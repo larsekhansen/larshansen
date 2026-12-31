@@ -3,7 +3,8 @@ import { frame } from "../page/frame";
 import { Pen, Plate, hex, mix, rnd, wander, type Ink } from "../page/ink";
 import { OURS, front, head, type Face } from "../page/ravens";
 import { MIENS, hisHead, hisShoulders, type Lit, type Mien } from "../page/viking";
-import { balloon } from "../page/words";
+import { balloon, lines } from "../page/words";
+import { width } from "../render/letters";
 import type { Set } from "./set";
 
 // The two faces of a talk in a level (order 150, ADR 0137): what each of them does while a line stands, and how a face is painted. Nothing here knows
@@ -179,6 +180,8 @@ export interface Balloon {
   plate: Plate;
   x: number;
   y: number;
+  /** Where there is room in it for a small mark: under the end of its last line. */
+  mark: Two;
 }
 /** The balloon of a line, cut to what it covers. `turned`: the two have changed sides, as they stand in the street. */
 export function paintWords(set: Set, who: "raven" | "viking", text: string, turned: boolean): Balloon {
@@ -189,5 +192,7 @@ export function paintWords(set: Set, who: "raven" | "viking", text: string, turn
   for (let y = 0; y < set.h; y++) for (let x = 0; x < set.w; x++) if (whole.px[y * set.w + x]) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x + 1), Math.max(y1, y + 1)];
   const plate = new Plate(Math.max(1, x1 - x0), Math.max(1, y1 - y0));
   for (let y = 0; y < plate.h; y++) plate.px.set(whole.px.subarray((y + y0) * set.w + x0, (y + y0) * set.w + x0 + plate.w), y * plate.w);
-  return { plate, x: x0, y: y0 };
+  const { cell, most } = set.words;
+  const rows = lines(text, most / cell);
+  return { plate, x: x0, y: y0, mark: [set.words.x + (Math.max(...rows.map(width)) / 2 - 3) * cell, set.words.y + (rows.length * 6 - 0.5) * cell] };
 }

@@ -58,6 +58,16 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       }
       was = { raven, viking, words: said };
     },
+    more() {
+      const p = was.words;
+      if (!root || p?.kind !== "words") return;
+      // It points on, as a page's corner does.
+      const g = words.getContext("2d")!;
+      const u = s.words.cell;
+      const [x, y] = p.mark.map(Math.round);
+      g.fillStyle = "#141018";
+      for (let i = 0; i < 3; i++) g.fillRect(x + i * u, y + i * u, (5 - 2 * i) * u, u);
+    },
     close() {
       const r = root;
       root = null;

@@ -962,8 +962,8 @@ export function createFeel(host: Host) {
   const company = createCompany({
     sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
     hush: hushed,
-    // A sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
-    taken: () => !!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines)
+    // The place's name has gone first; a sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
+    taken: () => telling.named || (!!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines))
   });
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
@@ -1013,7 +1013,7 @@ export function createFeel(host: Host) {
    * A sign's words as he plays (order 135, `render/read.ts`): whose turn it is, the room they stand in, and what is drawn of them (`up`,
    * since when; `gone`, the step their time ran out, for the moment they take to go).
    */
-  const telling = { by: reader(), at: 0, by0: -1, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
+  const telling = { by: reader(), at: 0, by0: -1, named: false, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
   /** A sign's words drawn (`read`): they come up the last few pixels to their place, once, and go in a blink; with reduced motion they are simply there. */
   const telltale = () => {
     const { up, r, place } = telling;
@@ -2359,6 +2359,7 @@ export function createFeel(host: Host) {
       t.by0 = s?.i ?? -1;
       const lines = words && ((touch && words.touch) || words.lines)[lang];
       const wait = !!name && bannerAlpha(steps - name.since) > 0;
+      t.named = wait;
       if (name && wait && by.next && steps - name.since >= NAME.least) name.since = Math.min(name.since, steps - 135) - went;
       // The pad's controls as last shown: it is put away for a moment now and then, and the words stay where they were.
       if (pad.length || !touch) t.pad = pad.map(edges);

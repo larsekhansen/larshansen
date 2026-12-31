@@ -6,7 +6,7 @@ import { LANGKAIA, celAt, celsOf } from "./acts";
 import { RAVEN, VIKING, lookOf } from "./cast";
 import { paintTalk, type Painted } from "./painter";
 import { setFor } from "./set";
-import { GRACE, createTalk, jobOf, type Panel } from "./talk";
+import { GRACE, WAITS, createTalk, jobOf, type Panel } from "./talk";
 import { FIRST } from "./words";
 
 // The first talk (order 150, ADR 0137): its words to the letter, and how it is turned and left.
@@ -25,7 +25,7 @@ function stood(over: { calm?: boolean } = {}) {
   const log: string[] = [];
   const said: string[] = [];
   let touch = false;
-  const panel: Panel = { open: () => void log.push("open"), show: () => void log.push("show"), close: () => void log.push("close"), touched: () => { const t = touch; touch = false; return t; } };
+  const panel: Panel = { open: () => void log.push("open"), show: () => void log.push("show"), more: () => void log.push("more"), close: () => void log.push("close"), touched: () => { const t = touch; touch = false; return t; } };
   const talk = createTalk({ lines: FIRST, acts: LANGKAIA, lang: () => "nb", calm: () => !!over.calm, panel, say: (t) => void said.push(t), told: () => void log.push("told") });
   LANGKAIA.forEach((act, n) => {
     talk.take(painted("words", { n, turned: true }));
@@ -96,8 +96,12 @@ describe("how it is turned and left", () => {
   test("nothing turns by itself, and it stands as long as he likes", () => {
     const s = stood();
     s.talk.begin({ left: true });
+    expect(s.run(WAITS - 1)).toBe("holds");
+    expect(s.log).not.toContain("more");
     expect(s.run(60 * 60)).toBe("holds");
     expect(s.talk.at.n).toBe(0);
+    // It says once that there is more.
+    expect(s.log.filter((l) => l === "more").length).toBe(1);
   });
 
   test("a jump, up, enter or a touch turns a line; the last one says it is told and the game goes on, and what turned it does nothing else", () => {
@@ -166,7 +170,7 @@ describe("how it is turned and left", () => {
     s.talk.anew();
     let last: unknown[] = [];
     const input = createInput();
-    const talk = createTalk({ lines: FIRST, acts: LANGKAIA, lang: () => "en", calm: () => false, say: () => {}, told: () => {}, panel: { open() {}, close() {}, touched: () => false, show: (...a) => void (last = a) } });
+    const talk = createTalk({ lines: FIRST, acts: LANGKAIA, lang: () => "en", calm: () => false, say: () => {}, told: () => {}, panel: { open() {}, more() {}, close() {}, touched: () => false, show: (...a) => void (last = a) } });
     for (const who of ["raven", "viking"] as const) talk.take(painted("cel", { who, cel: LANGKAIA[0][who][0][1] }));
     talk.take(painted("words", { n: 0, turned: true }));
     talk.take(painted("line", { n: 0 }));

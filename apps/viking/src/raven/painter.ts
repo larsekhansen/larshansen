@@ -16,7 +16,7 @@ export interface Job {
 /** One thing painted: a face by its cel's name, or a line's words (`turned`: for the two on each other's side). */
 export type Painted =
   | { kind: "cel"; who: "raven" | "viking"; cel: string; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
-  | { kind: "words"; n: number; turned: boolean; x: number; y: number; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
+  | { kind: "words"; n: number; turned: boolean; mark: readonly [number, number]; x: number; y: number; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
   /** Everything line `n` begins with is there. */
   | { kind: "line"; n: number };
 
@@ -30,7 +30,7 @@ export function* paintTalk(job: Job): Generator<Painted> {
     const { who, text } = job.lines[n];
     for (const turned of [true, false]) {
       const b = paintWords(set, who, text, turned);
-      yield { kind: "words", n, turned, x: b.x, y: b.y, w: b.plate.w, h: b.plate.h, px: px(b.plate) };
+      yield { kind: "words", n, turned, mark: b.mark, x: b.x, y: b.y, w: b.plate.w, h: b.plate.h, px: px(b.plate) };
     }
     let k = 0;
     for (const { who: one, cel } of celsOf(job.acts[n], job.calm)) {

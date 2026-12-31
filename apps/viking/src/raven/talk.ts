@@ -15,11 +15,16 @@ import { WHO, type Line } from "./words";
 /** So long after it has come up a jump is still a jump. */
 export const GRACE = 15;
 
+/** A line that has stood this long, three seconds, says with a small mark that there is more: somebody who has never met a talk may wait for it. */
+export const WAITS = 180;
+
 /** What a talk is shown on (`panel.ts`; the tests have one of their own). */
 export interface Panel {
   open(turned: boolean): void;
   /** Lay down what has changed: the two cels and the line's words. */
   show(raven: Painted | null, viking: Painted | null, words: Painted | null): void;
+  /** A small mark at the foot of the balloon: there is more. */
+  more(): void;
   close(): void;
   /** A touch on it since the last asking. */
   touched(): boolean;
@@ -137,7 +142,10 @@ export function createTalk(o: {
         n++;
         t = 0;
         line();
-      } else lay();
+      } else {
+        lay();
+        if (t === WAITS) o.panel.more();
+      }
       return "holds";
     },
     /** Out of the picture at once, unsaid (another level, a restart). */
