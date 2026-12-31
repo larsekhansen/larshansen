@@ -2406,6 +2406,8 @@ export function createFeel(host: Host) {
     },
     /** The flag the raven sits on the top of (order 150): the tick there waits until he has gone. */
     perched: () => company.onFlag(),
+    /** Where the raven sits on the bench, its label stands over him, and not at all while he speaks (order 151): it lay on top of him. */
+    clears: (x: number, y: number) => company.lifts(x, y),
 
     /** Where a sign's words are drawn now, CSS pixels: for the pad's note, and `?debug`. */
     words: () => telling.box,

@@ -21,6 +21,8 @@ type Company = {
   speaks(): boolean;
   /** The flag he sits on the top of, or null. */
   onFlag(): number | null;
+  /** How much higher the bench's label goes, over a viking whose head is at (x, y), to be clear of him; null while nobody else has the words. */
+  lifts(x: number, y: number): number | null;
   /**
    * How far back the view looks for him, in pixels (order 151): while he calls and listens, and the viking stands a little past him, so that he is
    * in the picture; `x`, the middle of the view without it. Nothing for one who runs.
@@ -133,6 +135,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     draw: (p, alpha) => raven?.draw(p, alpha),
     speaks: () => !!raven?.speaks || (!!play && play.t < after),
     onFlag: () => raven?.onFlag ?? null,
+    lifts(x, y) {
+      return this.speaks() ? null : raven?.lifts(x, y) ?? 0;
+    },
     leans(x, w, ms, snap) {
       const at = raven?.looked ?? null;
       const to = at === null ? 0 : Math.max(0, Math.min(60, x - w / 2 + 20 - at));

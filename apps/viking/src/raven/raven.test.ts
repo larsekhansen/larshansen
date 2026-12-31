@@ -581,6 +581,23 @@ describe("what he finds (order 151)", () => {
   });
 });
 
+describe("what stands over the viking", () => {
+  test("the bench's label goes over him while he sits on it, and nowhere else is it moved", () => {
+    let on = 0;
+    along(true, (p, c) => {
+      const [x, y] = [p.body.x + PLAYER.w / 2, p.body.y];
+      const up = c.raven.lifts(x, y);
+      const { mode, x: hx, y: hy } = c.raven.state;
+      const beside = mode === "sit" && Math.abs(hx - x) < 44 && Math.abs(hy - y) < 24;
+      if (!beside) return expect(up).toBe(0);
+      on++;
+      // The label's foot is four pixels over what it is given, and he is some twenty-six high.
+      expect(y - up).toBeLessThanOrEqual(hy - 26);
+    }, "slottet");
+    expect(on).toBeGreaterThan(20);
+  });
+});
+
 describe("his drawings", () => {
   test("all stand on the same feet, and are larger than a crow", () => {
     for (const f of Object.values(SIT)) (expect(f.y1).toBe(FEET), expect(f.x0).toBeGreaterThanOrEqual(-2), expect(f.x1).toBeLessThanOrEqual(21));

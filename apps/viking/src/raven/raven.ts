@@ -529,6 +529,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     get onFlag(): number | null {
       return def && b.mode === "sit" ? def.perches[b.i].flag ?? null : null;
     },
+    /** How much higher a label over the viking's head goes, whose top is at (x, y), so that it is not on top of him. */
+    lifts: (x: number, y: number) => (def && b.mode === "sit" && Math.abs(b.x - x) < 44 && Math.abs(b.y - y) < 24 ? Math.max(0, Math.round(y - b.y + 28)) : 0),
     draw(p: Play, alpha: number) {
       if (!def) return;
       const c = def.chair;
