@@ -91,6 +91,11 @@ export interface SignDef {
   touch?: { nb: string[]; en: string[] };
   /** It warns (order 137): it names what takes a heart or a life just ahead, or says how to keep clear of it. It may go before a sign that only tells (`render/read.ts`). */
   warns?: true;
+  /**
+   * It keeps quiet (order 150, ADR 0138): its words come when he stands by it for half a second, or is carried past it standing on something, and not
+   * when he runs by. A small mark over its board says that there is something to read. What it says is for whoever wants it, never what he needs.
+   */
+  quiet?: true;
 }
 
 export interface DoorDef {

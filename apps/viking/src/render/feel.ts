@@ -913,6 +913,17 @@ function interfaceSounds(sfx: Host["sfx"]) {
   new MutationObserver(() => up() !== was && ((was = !was), sound("press"))).observe(card, { attributes: true, attributeFilter: ["class", "hidden"] });
 }
 
+/** There is something to read here, for whoever stops: a scrap of a bubble with three dots in it, standing on the middle of a board's top. */
+function toRead(x: number, y: number) {
+  R(x - 6, y - 8, 13, 6, INK);
+  R(x - 5, y - 9, 11, 8, INK);
+  R(x - 1, y - 1, 3, 1, INK);
+  R(x - 5, y - 7, 11, 4, PALETTE.wool);
+  R(x - 4, y - 8, 9, 6, PALETTE.wool);
+  R(x, y - 2, 1, 1, PALETTE.wool);
+  for (const dx of [-3, 0, 3]) R(x + dx, y - 5, 1, 1, INK);
+}
+
 export function createFeel(host: Host) {
   /** Where he stands on the screen, for all that is far away (order 138). */
   const footing: Stand = { row: null, top: 0, street: NaN, floor: NaN };
@@ -2272,9 +2283,13 @@ export function createFeel(host: Host) {
           const s = p.benches[i];
           corners(s.x - 12, s.bottom - 15, 24, 15);
         }
-      for (let i = 0; i < boards.length; i++) {
+      for (let i = 0, n = 0; i < boards.length; i++) {
         const b = boards[i];
-        if (b.post !== undefined) corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, (b.h ?? 10) + 2);
+        if (b.post === undefined) continue;
+        corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, (b.h ?? 10) + 2);
+        // A sign that keeps quiet (order 150): three dots over its board, still, until it speaks. (The posts' boards are the signs, in their order.)
+        if (p.def.signs[n]?.quiet && telling.up?.sign.i !== n) toRead(Math.round(b.cx), b.y);
+        n++;
       }
     },
 
@@ -2348,7 +2363,7 @@ export function createFeel(host: Host) {
       const home = homeOf(r, type);
       const was = t.up;
       const up = by.step({
-        at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns } : null,
+        at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns, quiet: words?.quiet } : null,
         steps,
         cut: cut || moments.quiet(),
         wait,

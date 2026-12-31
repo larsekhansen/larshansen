@@ -4,7 +4,7 @@ import { LETTERS, NONE, notched, shotOf, buttons } from "../game/framewalk";
 import { newPlay } from "../game/play";
 import { loadLevel } from "../levels/index";
 import { READ_AT, standing, type Told } from "../game/readwalk";
-import { NAME, TIME, blockAt, homeOf, reader, stayOf, wholeOf, type Ask, type Place, type Room, type Sign } from "./read";
+import { NAME, LINGERS, TIME, blockAt, homeOf, reader, stayOf, wholeOf, type Ask, type Place, type Room, type Sign } from "./read";
 import { typeAt } from "./readtype";
 import { workerPool } from "./workers";
 
@@ -48,7 +48,7 @@ const SHORT: Record<string, string> = {
       })
 };
 /** Signs that only tell, and are cut short by one that warns of what comes next (order 137), on some screen. A new one is a decision. */
-const WARNED = new Set(["langkaia 1", "stortinget 0", "bygdoy 1"]);
+const WARNED = new Set(["stortinget 0", "bygdoy 1"]);
 /** Where a ledge he lands on within a jump's time lay behind them for a few steps: the pole throws him further than any rule here knows. */
 const LANDS: Record<string, number> = { "slottet 2": 6 };
 /** Coins more than six tiles from him that may have lain behind one sign's words, at most, along a route. */
@@ -61,13 +61,16 @@ describe("a sign's words are read as he runs, and lie over nothing he needs", ()
       async () => {
         const told = (await walked()).get(st.id)!;
         const name = (t: Told) => `${t.level} ${t.sign}, ${t.screen}, ${t.lang}`;
-        const signs = (await loadLevel(st.id)).signs.length;
+        const all = (await loadLevel(st.id)).signs;
+        const signs = all.length;
         expect(new Set(told.map((t) => t.sign)).size).toBe(signs);
         const over: string[] = [];
         const short: string[] = [];
         for (const t of told) {
           const key = `${t.level} ${t.sign}`;
           for (const [what, n] of Object.entries(t.over)) if (!(what === "his next landing" && n <= (LANDS[key] ?? 0))) over.push(`${name(t)}: over ${what}, ${n} steps`);
+          // One that keeps quiet (order 150) says nothing to somebody who runs by, and if the route stops at it all it has to say.
+          if (all[t.sign].quiet && t.from < 0) continue;
           // Cut by a sign that warns (order 137): up as long as any must be, and only one that tells.
           if (t.end === "warning" && t.up >= TIME.least && WARNED.has(key)) continue;
           if ((t.from < 0 || t.up < t.whole) && !SHORT[key]) short.push(`${name(t)}: ${t.up} of ${t.whole} steps (${t.end})`);
@@ -174,6 +177,40 @@ describe("whose words are up", () => {
     for (const st of BUILT) (await loadLevel(st.id)).signs.forEach((s, i) => (n++, s.warns && all.push(`${st.id} ${i} ${s.label.en}`)));
     expect(all).toEqual(["langkaia 2 The saunas", "akershus 1 The moat", "akershus 2 The saluting battery", "radhuset 0 The roof", "nordmarka 2 The clearing", "stortinget 1 Live rail", "ekeberg 1 The wind", "bygdoy 2 Kon-Tiki", "korketrekkeren 1 The sledge"]);
     expect(n).toBe(58);
+  });
+
+  test("a quiet sign says nothing to whoever runs by; it speaks to one who stands by it half a second, or is carried past it standing, and has done once he goes", () => {
+    const quiet = (i: number): Sign => ({ ...sign(i, 60), quiet: true });
+    const a = asked();
+    expect(a.run(200, { at: quiet(0) })).toBeNull();
+    expect(a.run(200, { at: null })).toBeNull();
+    // Stopping for a breath is not reading either.
+    expect(a.run(LINGERS - 4, { at: quiet(0), still: true })).toBeNull();
+    expect(a.run(200, { still: false })).toBeNull();
+    // Half a second is.
+    expect(a.run(LINGERS + 1, { still: true })?.sign.i).toBe(0);
+    // It stands while he stands there; and when he goes, not much longer than any must.
+    expect(a.run(600)?.sign.i).toBe(0);
+    expect(a.run(1, { at: null, still: false })).toBeNull();
+    a.run(LINGERS + 2, { at: quiet(0), still: true });
+    expect(a.run(TIME.least - 6, { at: null, still: false })?.sign.i).toBe(0);
+    expect(a.run(6)).toBeNull();
+    // Another sign neither waits for one that has said nothing nor is pushed out by it.
+    const b = asked();
+    b.run(20, { at: quiet(0) });
+    expect(b.run(1, { at: sign(1) })?.sign.i).toBe(1);
+    expect(b.run(20, { at: quiet(2) })?.sign.i).toBe(1);
+    expect(b.by.next).toBeNull();
+  });
+
+  test("the signs that keep quiet, of all there are: none that warns, and none a level cannot do without", async () => {
+    const all: string[] = [];
+    for (const st of BUILT)
+      (await loadLevel(st.id)).signs.forEach((s, i) => {
+        if (s.quiet) all.push(`${st.id} ${i} ${s.label.en}`);
+        expect(s.quiet && s.warns).toBeFalsy();
+      });
+    expect(all).toEqual(["langkaia 0 The Opera", "langkaia 1 The quay", "langkaia 3 The longship"]);
   });
 
   test("standing still a second at the next one brings its words at once", () => {
