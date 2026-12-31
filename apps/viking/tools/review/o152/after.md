@@ -77,9 +77,35 @@ Two, Sonnet at low effort, one after the other: Langkaia to Stortinget in turn a
 | The dent | **Not thought of.** At Akershus they had climbed past the raven beside it and written nothing of a wall |
 | The footprints | Not seen. They jumped from the hut's roof for the bench, landed on the inrun and slid |
 | The bath | Seen in four pictures, and not known: "The black shape in the water near the end. I couldn't tell if it was the raven, a fish or something dangerous." *His head was under in all four. He sits up between two dips now, nearly half the time* |
-| The station | **Missed.** They stepped on to the train before he had called, and the word came while they rode away. Their own presses played again on the page showed why nothing came after it either: the ledge where one waits for the next train was six pixels too far from him, and at the rune he had flown off before he could say it. *Both are put right. The same presses give the talk on the ledge, and again at the rune* |
+| The station | **Missed.** They stepped on to the train, and the word came while they rode away (and between two of their pictures, see below). Their own presses played again on the page showed why nothing came after it either: the ledge where one waits for the next train was six pixels too far from him, and at the rune he had flown off before he could say it. *Both are put right. The same presses give the talk on the ledge, and again at the rune* |
 
-SECOND
+**The second** played the build with the bath and the ledge put right. They came to the end of six of the eight (at Rådhuset the session ran out on the bells; at Akerselva the lives ran out, on the plank after the flag where he bathes). Their answers whole:
+
+> **The two brothers** are the raven and his brother. In level 1 the raven said his brother hadn't come home last night: "It happens. But Loki's in town. My brother can't resist. We have to fetch him."
+>
+> By the fire in level 7 he told me more: "My brother sees ten moves ahead. The eleventh is usually a wall." The brother had said "Keep up," flown straight into Akershus Fortress and laughed all the way home, while the raven carried him. A silent picture of the two followed.
+>
+> I saw no names for them. My guess is Odin's ravens, Huginn and Muninn, but that's my own inference. The brother still hadn't turned up by the end of level 8.
+>
+> **In the forest (level 7)** it was dark under the spruces, and I had a lamp and blue marks to follow. I rode a swimming moose across a lake. At the Ullevålseter bench the pink faces vanished and the northern lights came out. The raven told the story above by a fire. Then I lured a stone troll with a pink mullet into the light and waited for its club to stick, and the sunrise turned it to stone. I took the N rune standing on it. I didn't see the brother there.
+>
+> **At the metro station (level 8)**, as far as I could see, it was the raven. His close-up was beside my viking's, and he said, "No. Only giants say that." I don't know what he was answering. The exchange opened while I was waiting for a train, I saw only that line, and one press of Jump closed it.
+>
+> It might connect to level 4, where the raven said "Vindr!", then "And he answers 'Váfuðr'. Same wind. Posher word." I didn't see the start of that either, so I can't say who "he" was or whether the two are linked.
+
+| What | |
+|---|---|
+| The fire | They sat down for the hearts. "'The eleventh is usually a wall.' Ha, I like this raven." "That made me grin." And at the last: **"'I was carrying him.' Oh, that's sweet and sad at once."** |
+| The quiet after it | "A wordless pause between them. Nicely done." Then: "fireflies and an owl's eyes; that was a lovely rest" |
+| In the report | "This is the best writing I've met in the game" |
+| The dent | **Not thought of**, by this one either |
+| The footprints | They were in every picture from the bench to the lip, and **not mentioned**. "Long slope, no lip in sight yet." |
+| The bath | Known this time: "The raven, flying ahead, waiting at flags, and splashing in the river near the end" |
+| The station | They ran on past the flag, and said nothing of the word. By the next flag, some twenty seconds of play later, he said his line, and it answered nothing they knew of. *Changed after this: where it is more than five seconds since the word was heard, it is heard once more, from a loudspeaker in the same picture, and then he answers. No newcomer has played that* |
+
+**The fire is understood and felt by both. The station is understood by neither, and it was not a fair test of it.** A newcomer sees a picture every ninety steps or so, and the word stands for 78. It came and went between two pictures for both of them (steps 2658 to 2736, pictures at 2648 and 2750; steps 2709 to 2787, pictures at 2710, one step after it was heard and before it is drawn, and 2802), and they hear nothing. What they show is only what is left for one who did not notice the word.
+
+After the last change both newcomers' own presses were played again. For the first the word is heard again on the ledge, where they walked off before he spoke, and word and line come at the rune; for the second word and line come at the flag. And one untold reader was shown the word and then the line, in two pictures from the ledge. **They did not connect them.** The word was "pink graffiti-style text", read as "FEPIR!", and the line was a no to "something the helmeted man … just said or asked". They had neither heard the word, nor seen the raven call before it.
 
 ## 5. The numbers
 
@@ -121,15 +147,18 @@ CLOCKS
 - **He answers the loudspeaker for one who runs on, too.** He would otherwise never have heard it on the proved way.
 - **At Holmenkollen he has no place after the lip.** The prints end there, and so does he.
 - **The flag's tick waits at the station** while he is out and back.
+- **At the station he speaks from the left end of the departure board** (it was the middle), a little further off than elsewhere (`reach`), and he waits by the rune if he has not been heard.
+- **The wrong word can be heard more than once**, and five more loudspeakers hang where he can say what he thinks of it. The order has it once, by the first flag.
 - **What counts as a trap:** fewer than half of those without a plan out in twenty seconds. The number is mine.
 
 ## 8. Found and not mended, worst first
 
 - **On the way back to the map the lives' helmet and its number are drawn enormous**, over the whole screen, for a moment after a level. It is so on main too: a newcomer on main wrote about it in order 150, and others in 150 and 151. This one, asked what they would change first, said "Fix the giant lives counter". Seen in stepped pages only; whether it shows in a page that runs by itself I have not looked into. Nothing of this round touches it.
-- **At the station the word comes just where the train goes.** Whoever steps on at once hears «Æpir!» from the roof and does not see the raven fall for it. What he says about it they then hear a good while later, on the ledge or at the rune, and there it is a line about something that has been and gone.
+- **It is not shown that anybody understands the station.** Neither newcomer had a picture of the word, and the one reader who was shown it together with the answer took it for graffiti. It also comes just where the train goes, and whoever steps on at once does not see the raven fall for it. If it fails for a person too, the next thing I would try is that he calls again before the word is heard again. It is the scene of this round I am least sure of.
+- **The footprints were mentioned by neither newcomer.** One landed past half of them, the other had them in four pictures and looked for the lip. The two readers who were asked what they saw there did see a bird's tracks.
 - **Whoever runs past the fire hears nothing**, and nothing tells them that something was there. So it is ordered (`here`). It is the heaviest scene in the first half, forty pixels before the troll wakes.
-- **At the top of the jump one can land on the inrun by a mistake**, from the hut's roof, on the way to the bench. The prints go by in two seconds then, and the first newcomer did not see them. The landing is as it was.
-- **Akerselva's last pool took the first newcomer's last lives.** The rafts are as they were, and the raven has nothing to do with it (their presses are in `looks.jsonl`).
+- **At the top of the jump one can land on the inrun by a mistake**, from the hut's roof, on the way to the bench. The prints go by in two seconds then. The landing is as it was.
+- **Akerselva's last pool took both newcomers' last lives.** The rafts are as they were, and the raven has nothing to do with it.
 - **Only Holmenkollen of the four has crows**, so the shaken head is seen there alone.
 - **The dent has still been thought of by nobody.** The fire now says in words what it is.
 

@@ -12,6 +12,7 @@ The scene by the fire is the heaviest in line 1 until the last one, and it is ov
 - **The fire's light is in the faces.** One drawing, lit twice: the painter paints each look once, and what the fire touches is laid over it in two strengths, taken turn about as the fire burns. It costs two small copies a frame.
 - **It is told by the fire or not at all** (`here`). Not at the rune: there is no fire there, and a card and its jokes would be next. Whoever runs past has it to come another time, and nothing says that something was missed.
 - **What is quiet round it:** the music is down while they talk and a good while longer; the fire is heard, and nothing else, while the last line stands. No sign speaks for seven seconds after, or for two when he has walked on: the next one warns of the troll.
+- **A reply takes its question along.** At the station what he says answers a word heard some seconds before. Where that is more than five seconds ago (`FOOLED.fresh`), because the viking has run on, the loudspeakers say it once more first, in the same picture. A newcomer had been given the reply alone. That it helps is not shown: no newcomer has played it, and one reader of two stills did not connect them.
 - **He does not look at the viking.** In the level the raven looks into the fire all through the last line, and flies on only when the viking has gone (`stays`).
 
 ## Consequences
