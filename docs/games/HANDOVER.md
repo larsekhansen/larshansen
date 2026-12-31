@@ -3787,7 +3787,7 @@ Before: `tools/review/o149/before.md`; after, with every number: `after.md`; sco
 - **Sound on an iPhone** (#204): with "effects only" the page is `ambient` and the player's own music goes on; else `playback`. Opt-in in the kit (`mixes` in `SfxOptions`). Nobody has heard it on an iPhone.
 - **Bjørvika's riveters** stand in baskets (#508, 1). The four other false floors of #508, 2 are left.
 - **Tests:** `game/answer.test.ts`, `game/trollTree.test.ts`, `game/ploughBank.test.ts`, `render/ambient.test.ts`.
-- **Next:** which looks and levels should follow, and what each takes: `after.md`, section 8.
+- **Next:** which looks and levels should follow, and what each takes: `after.md`, section 8. What it left: #515.
 
 ## Order 148: a jump keeps its speed, and Rådhuset waits for him
 
