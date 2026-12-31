@@ -147,7 +147,7 @@ export function onBalcony() {
   const breath = (t: number) => (view.reduced ? 0 : Math.sin(t * 0.045) * 0.8);
 
   return {
-    ahead: [() => wave(0), () => wave(1), () => wave(2), () => sees(), () => back(0), () => back(1), ...[0, 1, 2, 3].map((k) => () => wigIn(k)), ...[0, 30, 60, 90].map((d) => () => glasses(d))],
+    ahead: [() => wave(0), () => wave(1), () => wave(2), () => sees(), () => back(0), () => back(1), ...[0, 1, 2, 3].map((k) => () => wigIn(k)), ...[0, 15, 30, -15, -30].map((d) => () => glasses(d))],
     /** `x`, `y` the balcony's left and its floor; `age` the rune's ring's; `rail` puts the balusters back before him; true as his wig goes in, once. */
     draw(x: number, y: number, age: number, t: number, me: Seen, rail: () => void): boolean {
       const hx = x + HE;
@@ -160,11 +160,11 @@ export function onBalcony() {
       corner.x = hx - MID;
       corner.y = y + 4 - FOOT;
       const railShades = (fall: number) => {
-        // Over the rail by one arm; they swing a little, and hang.
+        // Over the rail by both arms, so that both glasses look at whoever comes (order 152: on their edge they were taken for somebody); they rock a little.
         const k = a - AT.yank;
         const q = clamp(k / 16);
-        const deg = view.reduced || k > 60 ? 60 : k < 16 ? 0 : Math.round((60 + 34 * Math.cos((k - 16) / 4) * Math.exp(-(k - 16) / 12)) / 30) * 30;
-        stamp(glasses(clamp(deg, 0, 90)), Math.round(hx + 1 + (view.reduced ? 0 : (1 - q) * 3)) - 15, Math.round(y - 10 - (view.reduced ? 0 : Math.sin(q * Math.PI) * 15 + (1 - q) * 13) + fall) - 15);
+        const deg = view.reduced || k < 16 ? 0 : Math.round((44 * Math.sin((k - 12) / 4) * Math.exp(-(k - 16) / 14)) / 15) * 15;
+        stamp(glasses(clamp(deg, -30, 30)), Math.round(hx - 7 + (view.reduced ? 0 : (1 - q) * 3)) - 15, Math.round(y - 10 - (view.reduced ? 0 : Math.sin(q * Math.PI) * 15 + (1 - q) * 13) + fall) - 15);
       };
       if (age >= 0) {
         // The rune's ring: the rail lets go, and curtain, shades and all go down behind the balcony.
