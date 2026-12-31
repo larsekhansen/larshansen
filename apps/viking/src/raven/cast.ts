@@ -46,7 +46,18 @@ export const RAVEN = {
   never: { face: f(OURS.dry, { open: 0.44, low: 0.2, brow: -0.25, tilt: -0.3, look: [-0.6, -0.3], throat: 0.2 }), turn: -0.16, at: [-2, -2] },
   // «Vi må hente ham.»: at last straight at him.
   asks: { face: f(OURS.empty, { open: 0.98, low: 0, brow: 0.5, tilt: 0.42, pupil: 0.62, look: [0, 0.05], white: 0, glint: true, throat: 0, crown: 0 }), both: true },
-  asked: { face: f(OURS.empty, { open: 0.9, low: 0.06, brow: 0.25, tilt: 0.15, pupil: 0.56, look: [0, 0.12], white: 0, glint: true, throat: 0, crown: 0.1 }), both: true }
+  asked: { face: f(OURS.empty, { open: 0.9, low: 0.06, brow: 0.25, tilt: 0.15, pupil: 0.56, look: [0, 0.12], white: 0, glint: true, throat: 0, crown: 0.1 }), both: true },
+  // Slottet (order 151). «Vindr!», said again for one who ran past it: out over the town, and then he listens, a little too long.
+  calls: { face: f(OURS.loud, { open: 0.9, low: 0, brow: 0.3, tilt: 0.2, pupil: 0.4, look: [0.3, -0.5], gape: 0.62, throat: 0.9, crown: 0.2 }), turn: -0.26, at: [2, -8] },
+  listens: { face: f(OURS.far, { open: 1.08, low: 0, brow: 0.45, tilt: 0.3, pupil: 0.6, look: [0.6, -0.3], throat: -0.5, crown: -0.5 }), turn: 0.12, at: [4, -4] },
+  // «Da skal han svare»: that is how it is done. He says it as one says when the tram goes; and looks where the answer should have come from.
+  rule: { face: f(OURS.dry, { open: 0.66, brow: 0.1, tilt: 0.05, look: [0.62, 0.06], gape: 0.24, throat: 0.3 }), turn: -0.02, at: [1, 0] },
+  due: { face: f(OURS.far, { open: 0.84, brow: 0.3, tilt: 0.25, look: [-0.5, -0.32], throat: -0.1 }), turn: -0.14, at: [-1, -3] },
+  // «Samme vind.» flat; «Finere ord.» with his brother's own bill in the air.
+  same: { face: f(OURS.dry, { open: 0.4, low: 0.16, brow: -0.15, tilt: -0.1, look: [0.6, 0.1], gape: 0.1, throat: 0.1 }), turn: 0.05, at: [0, 2] },
+  posher: { face: f(OURS.annoyed, { open: 0.3, low: 0.05, brow: 0.75, tilt: 0.15, pupil: 0.44, look: [0.3, 0.55], gape: 0.2, throat: 1, crown: 0.9 }), turn: -0.32, at: [-2, -7] },
+  // And when nobody looks: out there, for as long as it lasts.
+  misses: { face: f(OURS.quiet, { open: 0.86, low: 0.08, brow: 0.75, tilt: 0.7, pupil: 0.76, look: [-0.42, -0.16], throat: -0.7, crown: -0.55 }), turn: 0.1, at: [-3, 6] }
 } as const satisfies Record<string, RavenLook>;
 
 export const VIKING = {
@@ -65,7 +76,12 @@ export const VIKING = {
   smiles: m(MIENS.coming, { open: 0.8, brow: 0.45, tilt: 0.45, curve: 0.75, look: [0.5, 0.05] }),
   looked: m(MIENS.sees, { open: 1.12, brow: 0.65, tilt: 0.5, curve: -0.05, look: [0.5, 0.05] }),
   nods: m(MIENS.set, { open: 0.7, brow: 0, tilt: -0.3, curve: 0.1, nod: 0.12 }),
-  comes: m(MIENS.coming, { open: 0.94, brow: 0.15, tilt: -0.1, curve: 0.3, nod: 0 })
+  comes: m(MIENS.coming, { open: 0.94, brow: 0.15, tilt: -0.1, curve: 0.3, nod: 0 }),
+  // Slottet (order 151). He tries the word without a sound, and it does not go in. Then he looks out for it too.
+  tries: m(MIENS.hm, { open: 1.05, brow: 0.6, tilt: -0.1, one: 0.35, look: [-0.25, -0.7], curve: -0.1, gape: 0.3, wide: 0.4, nod: -0.04 }),
+  tried: m(MIENS.hm, { open: 0.9, brow: 0.3, tilt: -0.2, one: 0.7, look: [-0.1, -0.6], curve: -0.35, gape: 0.06, wide: 0.72, nod: -0.02 }),
+  out: m(MIENS.aside, { open: 1.02, brow: 0.6, tilt: 0.3, one: 0, look: [-0.8, -0.25], curve: 0.1, wide: 0.74 }),
+  sees: m(MIENS.sees, { open: 1.02, brow: 0.6, tilt: 0.7, curve: 0.05, look: [0.5, 0.1] })
 } as const satisfies Record<string, Mien>;
 
 const ease = [0.36, 0.78] as const;
@@ -131,12 +147,33 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
     }
 }
 
+/** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them. */
+export type Place = "fjord" | "street";
+const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
+function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
+  const x0 = side < 0 ? 0 : w;
+  const far = (c: Ink) => mix(c, a.over, 0.3 + a.much);
+  for (let x = 0; x < w; x++) {
+    const X = x + x0;
+    const n = Math.floor((X + 14) / 58);
+    const u = (X + 14) % 58;
+    const roof = h * (0.3 + 0.13 * rnd(n, 3)) + (u < 7 ? 7 - u : u > 51 ? u - 51 : 0);
+    const wall = far(FRONTS[Math.floor(rnd(n, 11) * 4)]);
+    const tree = h * (0.74 - 0.1 * wander(X * 0.045, 7));
+    for (let y = 0; y < h; y++) {
+      const v = y - h * 0.46;
+      const pane = u > 6 && u < 52 && (u - 6) % 12 > 5 && v > 0 && v % 24 < 13;
+      plate.set(x, y, y >= tree ? (rnd(Math.floor(X / 3), Math.floor(y / 3)) < 0.2 ? far(hex("#9cbc84")) : far(hex("#7fa572"))) : y >= roof + 9 ? (pane ? mix(wall, LINE, 0.22) : wall) : y >= roof ? mix(wall, LINE, 0.4) : mix(a.top, a.low, Math.min(1, Math.floor((y / (h * 0.6)) * 7) / 5)));
+    }
+  }
+}
+
 /** One face in its frame, `w` by `h` pixels; `speaks` is in the light. */
-export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: number, h: number, a: Air): Plate {
+export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: number, h: number, a: Air, place: Place = "fjord"): Plate {
   const plate = new Plate(w, h);
   // The hand-cut frame, with a dark line round it, the same for every face of his.
   frame(plate, { x: 3, y: 3, w: w - 6, h: h - 6 }, who === "raven" ? 21 : 22, () => {
-    behind(plate, w, h, who === "raven" ? -1 : 1, a);
+    (place === "street" ? street : behind)(plate, w, h, who === "raven" ? -1 : 1, a);
     if (who === "raven") raven(plate, w, h, look as RavenLook, a);
     else viking(plate, w, h, look as Mien, a);
   });

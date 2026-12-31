@@ -90,6 +90,32 @@ const WINGOUT: Piece = [[
   "k.....cc.cc......."
 ], 0, 5];
 
+/** Leaned out over his own feet to see what somebody is, or what a wall has in it. */
+const LEANED: Piece = [[
+  "......kkkkkk......",
+  "....kkSssskkkk....",
+  "..kkSsssssskkkk...",
+  ".kkSsssssdkkkkkk..",
+  "kkkssssddkkdkkk...",
+  "kkkkkkkkkkkkkk....",
+  "kk..kkkkkkkk......",
+  "k....kkkkk........",
+  ".....ck.ck........",
+  "......c..c........",
+  "......cc.cc......."
+], -1, 6];
+/** As small as he can be made: in a chair that is too large, with nobody to look at him. */
+const SMALL: Piece = [[
+  "....kkSskkk.......",
+  "...kSssskkkkk.....",
+  "..kSssssdkkkkk....",
+  "..kssssddkkdkk....",
+  "..kkssddkkkkkk....",
+  ".kkkkkdkkkkkk.....",
+  ".kkkkkkkkkkkk.....",
+  "kkk.kcckcck......."
+], 0, 9];
+
 // --- His heads laid at the shoulders -----------------------------------------------------------------------------------------
 const HEADS = {
   level: [
@@ -202,6 +228,38 @@ const HEADS = {
     "g..cckkkkdkkk",
     "......kkkdkk."
   ],
+  /** Up at something, and his bill a little open: that may be somebody. */
+  hopes: [
+    "..........gg.",
+    "..kkkk..ggGg.",
+    ".kSkkkggggGg.",
+    "kSskWWgggcm..",
+    "kskWWekgcmc..",
+    "kskkWWkkcc...",
+    "kkkkkkkk.....",
+    "kkkkkkk......"
+  ],
+  /** Turned to one side and to the other: no. */
+  no: [
+    "...kkkk....",
+    "..kSsskkk..",
+    ".kkkkkkkkk.",
+    ".kkkkgkSSk.",
+    ".kkkgGgkek.",
+    ".kkkgGggkk.",
+    "..kkcgGgk..",
+    "...kkcgg..."
+  ],
+  no2: [
+    "....kkkk...",
+    "..kkkssSk..",
+    ".kkkkkkkkk.",
+    ".kSSkgkkkk.",
+    ".kekgGgkkk.",
+    ".kkggGgkkk.",
+    "..kgGgckk..",
+    "...ggckk..."
+  ],
   /** Down in his own wing. */
   preen: [
     "...kkkkk...",
@@ -242,6 +300,15 @@ export const SIT = {
   huffshut: make("his feathers out, a blink", HUFFED, head("shut", 7, 1)),
   huffback: make("his feathers out, looking back", HUFFED, head("backdry", -1, 1)),
   huffaway: make("his feathers out, looking away", HUFFED, head("dry", 8, 1)),
+  /** Order 151: leaned out; no; listening up; in the chair. */
+  lean: make("leaned out to see", LEANED, head("level", 8, 6)),
+  leanshut: make("leaned out, a blink", LEANED, head("shut", 8, 6)),
+  no: make("no", BODY, head("no", 4, -1)),
+  no2: make("no, the other way", BODY, head("no2", 5, -1)),
+  hopes: make("drawn up, his bill up and open", TALL, head("hopes", 6, -3)),
+  small: make("small", SMALL, head("dry", 6, 5)),
+  smallshut: make("small, his eyes shut", SMALL, head("shut", 6, 5)),
+  smallup: make("small, looking up", SMALL, head("level", 6, 4)),
   /** Flat, for something over him. */
   flat: make("flat on his perch", FLAT, head("level", 8, 7)),
   flatup: make("flat on his perch, one eye up", FLAT, head("up", 8, 5))

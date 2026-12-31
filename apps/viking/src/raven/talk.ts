@@ -41,6 +41,8 @@ export type Goes = "holds" | "over" | "moves";
 export function createTalk(o: {
   lines: readonly Line[];
   acts: readonly Acted[];
+  /** The line that is wanted first: the second where the first is his call. Until its faces are painted he does not begin. */
+  first?: number;
   lang: () => Lang;
   calm: () => boolean;
   panel: Panel;
@@ -107,7 +109,7 @@ export function createTalk(o: {
       return !done;
     },
     get ready() {
-      return begun.has(0);
+      return begun.has(0) && begun.has(o.first ?? 0);
     },
     get open() {
       return open;
@@ -116,13 +118,14 @@ export function createTalk(o: {
     get left() {
       return left;
     },
-    /** `left`: the viking stands to the left of the raven, as he mostly does: then so does his face. */
-    begin(at: { left: boolean; atEnd?: () => void }) {
+    /** `left`: the viking stands to the left of the raven, as he mostly does: then so does his face. `from`: the line it begins with. */
+    begin(at: { left: boolean; from?: number; atEnd?: () => void }) {
       if (open || done) return;
       open = true;
       turned = at.left;
       atEnd = at.atEnd;
-      n = t = age = 0;
+      n = at.from ?? 0;
+      t = age = 0;
       left = false;
       o.panel.open(turned);
       o.panel.touched();
@@ -167,4 +170,4 @@ export function createTalk(o: {
 export type Talk = ReturnType<typeof createTalk>;
 
 /** The job for the painter. */
-export const jobOf = (lines: readonly Line[], acts: readonly Acted[], lang: Lang, set: Set, night: boolean, calm: boolean): Job => ({ set, acts, night, calm, lines: lines.map(({ who, said }) => ({ who, text: said[lang] })) });
+export const jobOf = (lines: readonly Line[], acts: readonly Acted[], lang: Lang, set: Set, night: boolean, calm: boolean, place?: Job["place"]): Job => ({ set, acts, night, calm, place, lines: lines.map(({ who, said }) => ({ who, text: said[lang] })) });

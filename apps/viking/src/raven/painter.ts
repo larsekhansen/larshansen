@@ -1,5 +1,5 @@
 import { celsOf, type Acted } from "./acts";
-import { DARK_AIR, DAY, lookOf, paintFace, paintWords } from "./cast";
+import { DARK_AIR, DAY, lookOf, paintFace, paintWords, type Place } from "./cast";
 import type { Set } from "./set";
 
 // The painter of a talk (order 150, ADR 0137), in a worker: a face takes some tens of milliseconds on a small machine, and a talk has a hundred or so
@@ -12,6 +12,8 @@ export interface Job {
   lines: readonly { who: "raven" | "viking"; text: string }[];
   night: boolean;
   calm: boolean;
+  /** What stands behind the two of them; the fjord where nothing is said. */
+  place?: Place;
 }
 /** One thing painted: a face by its cel's name, or a line's words (`turned`: for the two on each other's side). */
 export type Painted =
@@ -38,7 +40,7 @@ export function* paintTalk(job: Job): Generator<Painted> {
       if (!there.has(name)) {
         there.add(name);
         const { w, h } = set[one];
-        yield { kind: "cel", who: one, cel, w, h, px: px(paintFace(one, lookOf(one, cel), w, h, air)) };
+        yield { kind: "cel", who: one, cel, w, h, px: px(paintFace(one, lookOf(one, cel), w, h, air, job.place)) };
       }
       if (++k === 2) yield { kind: "line", n };
     }

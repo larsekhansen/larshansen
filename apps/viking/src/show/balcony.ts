@@ -50,10 +50,13 @@ export interface Seen {
   x: number;
   y: number;
 }
-/** The show as it stands: its clock (less than nought, he has not seen him), how long he has been in view, and the last step it was asked for. */
-export const state = { t: -1, a: -1, vis: 0, x: 0, v: 0 };
+/**
+ * The show as it stands: its clock (less than nought, he has not seen him), how long he has been in view, and the last step it was asked for; and the
+ * steps till somebody else is on him (order 151): the raven, who is quicker than the viking.
+ */
+export const state = { t: -1, a: -1, vis: 0, x: 0, v: 0, soon: Infinity };
 export function begin() {
-  Object.assign(state, { t: -1, a: -1, vis: 0, x: 0, v: 0 });
+  Object.assign(state, { t: -1, a: -1, vis: 0, x: 0, v: 0, soon: Infinity });
 }
 
 /** On to step `t`: `inView`, his face is in the picture; `me`, who is coming; `x`, `y`, where he stands. */
@@ -75,7 +78,7 @@ export function step(t: number, inView: boolean, me: Seen, x: number, y: number)
     if (s.vis >= (x - me.x < NEAR ? WAVES : PATIENCE)) s.a = 0;
     return;
   }
-  s.a += dt * (view.reduced ? 1 : s.a < AT.gone ? paceOf(s.a, left, s.v) : 1);
+  s.a += dt * (view.reduced ? 1 : s.a < AT.gone ? Math.max(paceOf(s.a, left, s.v), Math.min(5, (AT.gone - s.a) / Math.max(1, s.soon))) : 1);
 }
 
 export function onBalcony() {

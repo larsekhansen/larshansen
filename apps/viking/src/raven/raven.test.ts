@@ -29,7 +29,8 @@ const kept = (p: Play) => JSON.stringify([p.t, p.body, p.enemies, p.shots, p.run
 function company(due: boolean) {
   const heard: { n: number; x: number }[] = [];
   let hushed = 0;
-  const says = { due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
+  const says = {
+    calls: false, due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
   const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), hush: () => void hushed++, says });
   return { raven, says, heard, hushes: () => hushed };
 }

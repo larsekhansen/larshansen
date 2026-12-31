@@ -30,6 +30,13 @@ export const LANGKAIA: readonly Acted[] = [
   { who: "raven", raven: [[0, "asks"], [90, "asked"], [150, "asks"]], viking: [[0, "smiles"], [16, "looked"], [92, "nods"], [116, "comes"]], back: 150, round: 330 }
 ];
 
+/** Slottet, at the first flag (order 151): the first line is his call, which whoever stands there has heard already. While the last one stands he misses him, but only as long as the viking looks the other way. */
+export const SLOTTET: readonly Acted[] = [
+  { who: "raven", raven: [[0, "calls"], [40, "listens"], [150, "checks"], [196, "listens"]], viking: [[0, "bird"], [44, "out"], [150, "hears"], [204, "out"]], back: 196, round: 420 },
+  { who: "raven", raven: [[0, "rule"], [58, "due"], [128, "checks"], [176, "due"]], viking: [[0, "hears"], [40, "tries"], [104, "tried"], [150, "hears"], [210, "tries"]], back: 176, round: 380 },
+  { who: "raven", raven: [[0, "same"], [48, "posher"], [104, "settles"], [146, "misses"], [246, "caught"], [262, "never"], [330, "misses"]], viking: [[0, "tried"], [52, "smiles"], [128, "out"], [238, "sees"], [316, "out"]], back: 330, round: 520 }
+];
+
 /** Steps from one face to the next: two pictures between them, three steps each. */
 export const TWEEN = 6;
 /** A blink: when in a track's life, and for how long. His white lid comes from the front, the viking's come down. */

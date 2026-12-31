@@ -1,11 +1,10 @@
 import type { Lang } from "../page/said";
-import { LANGKAIA } from "./acts";
 import { createPanel } from "./panel";
 import type { Job, Painted } from "./painter";
 import { setFor, type Set } from "./set";
-import { tell } from "./story";
+import { SCENES } from "./scenes";
+import { TALKS, tell } from "./story";
 import { createTalk, jobOf, type Talk } from "./talk";
-import { FIRST } from "./words";
 
 // The talk on the page (order 150, ADR 0137): fetched by a level that has something unsaid, after its first picture. It has its faces painted in a
 // worker, and is ready when the first line's are there; until then the raven waits with it.
@@ -15,7 +14,8 @@ export interface Where {
   (): { w: number; h: number; dpr: number; ground: number; bar: number; cell: number };
 }
 
-export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; calm: () => boolean; night: () => boolean; }): Talk & { look(): void } {
+export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; calm: () => boolean; night: () => boolean; }): Talk & { look(): void; leave(): void } {
+  const { lines, acts, place } = SCENES[scene];
   const stage = document.getElementById("stage")!;
   /** Painted for a street a little under the middle of the screen, wherever it is. */
   const usual = (): Set => {
@@ -27,8 +27,9 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
   let worker: Worker | null = null;
   let by = 0;
   const talk = createTalk({
-    lines: FIRST,
-    acts: LANGKAIA,
+    lines,
+    acts,
+    first: TALKS[scene] === "call" ? 1 : 0,
     lang: o.lang,
     calm: o.calm,
     // The street is where the camera has it as the raven speaks: the whole of it stands that much higher or lower than it was painted for.
@@ -64,7 +65,7 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
     stop();
     talk.anew();
     const mine = by;
-    const job = jobOf(FIRST, LANGKAIA, o.lang(), set, o.night(), o.calm());
+    const job = jobOf(lines, acts, o.lang(), set, o.night(), o.calm(), place);
     try {
       worker = new Worker(new URL("./painter.ts", import.meta.url), { type: "module" });
       worker.onmessage = (e: MessageEvent<Painted>) => mine === by && talk.take(e.data);
@@ -75,6 +76,11 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
     }
   };
   return Object.assign(talk, {
+    /** He has gone to another level: nothing more is painted. */
+    leave() {
+      talk.drop();
+      stop();
+    },
     /** Asked now and then while nothing is said: painted for the screen, the language and the hour as they are, and again when one of them changes. */
     look() {
       if (talk.open || !talk.due) return;
