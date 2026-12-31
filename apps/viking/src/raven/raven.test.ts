@@ -365,6 +365,26 @@ describe("what he finds (order 151)", () => {
     }
   });
 
+  test("he shakes himself where it rains and nowhere else, looked at or not, a short while and with seconds between", () => {
+    for (const [id, away] of [["radhuset", 40], ["radhuset", 170], ["akershus", 40]] as const) {
+      const p = newPlay(defs.get(id)!, { feel: SNAPPY });
+      const c = company(false);
+      const f = p.flags[0];
+      Object.assign(p.body, { x: f.x - away, y: f.bottom - PLAYER.h, onGround: true });
+      c.raven.visit(p);
+      let [times, steps, last] = [0, 0, "still"];
+      for (let n = 0; n < 1800; n++) {
+        p.t++;
+        c.raven.step(p);
+        const act = c.raven.state.act;
+        if (act === "shake") (steps++, (times += last === "shake" ? 0 : 1));
+        last = act;
+      }
+      if (id === "akershus") expect(times).toBe(0);
+      else (expect(times, `${away}`).toBeGreaterThan(1), expect(times, `${away}`).toBeLessThan(11), expect(steps / times).toBeLessThan(32));
+    }
+  });
+
   test("and what he does once a level is not spent where nobody sees it", () => {
     const p = newPlay(defs.get("akershus")!, { feel: SNAPPY });
     const c = company(false);

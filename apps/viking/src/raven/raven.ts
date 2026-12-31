@@ -150,6 +150,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   const coin = (p: Play) => p.skilling.find((s) => s.at === null && Math.abs(s.box.x - b.x) < 64 && s.box.y > b.y - 30 && s.box.y < b.y + 60);
   const next = (p: Play) => {
     if (b.act === "off") b.dir = b.dir > 0 ? -1 : 1;
+    // In the rain he shakes himself also where somebody stands and looks.
+    if (def!.wet && b.act === "back" && b.n++ % 3 === 0) return begin("shake");
     if (b.act !== "still") return begin("still");
     b.n++;
     if (def!.wet && b.n % 3 === 2) return begin("shake");
