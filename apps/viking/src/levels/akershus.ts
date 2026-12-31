@@ -74,9 +74,10 @@ b.ground(52, 56, GATE, "W");
 b.ground(57, 133, G);
 b.run(57, 58, GATE, "_").run(59, 61, GATE, "W").run(64, 68, GATE, "W").run(72, 84, GATE, "W");
 for (let r = GATE + 1; r < G; r += 2) b.run(57, 58, r, "_");
-// The well: a shaft down from the ward to a cellar, a ledge under the shaft to climb out by.
+// The well: a shaft down from the ward to a cellar, a ledge under the shaft to climb out by (order 152: a tile longer each way, so that a jump off its end
+// goes up the shaft; four in ten of those with no plan were out in twenty seconds, and it is six).
 b.fill(67, 68, G, G, ".").fill(62, 70, G + 1, G + 2, ".");
-b.run(67, 68, G + 2, "_");
+b.run(66, 69, G + 2, "_");
 // The wall-walk ends: down into the ward, and the second cannon on the ward's ground fires him up onto
 // the higher wall, which has ledges up its face from the ward; its wall-walk on pillars over the ward,
 // with two gaps; ledges up from the ward at its far end too.
@@ -136,7 +137,7 @@ const LOW: [number, number][] = [
 
   [63, 16], [65, 15], [67, 15], [69, 16], [70, 15], [71, 16],
   [58, 22], [58, 26],
-  [64, 33], [65, 33], [69, 33],
+  [64, 33], [65, 33], [70, 33],
   [76, 15], [77, 14], [78, 15], [81, 15], [82, 14],
   [105, 14], [106, 14], [109, 13], [110, 12], [111, 13], [113, 14], [115, 14],
   [118, 14], [119, 13], [120, 14],
