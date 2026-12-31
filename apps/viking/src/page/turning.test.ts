@@ -24,7 +24,7 @@ describe("the page over the level is turned", () => {
     }
     const t = createTurning(n);
     t.begin(0);
-    expect([t.press(100), t.press(300), t.press(300 + DEAF.pause)]).toEqual(["deaf", "deaf", "turned"]);
+    expect([t.press(100), t.press(DEAF.least - 20), t.press(DEAF.least - 20 + DEAF.pause)]).toEqual(["deaf", "deaf", "turned"]);
   });
   test("back, by the history: to the picture before, and at the first it stays there", () => {
     const t = createTurning(n);

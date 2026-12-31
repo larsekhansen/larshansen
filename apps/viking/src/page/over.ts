@@ -11,8 +11,10 @@ import { OVER_LEVEL, type OverId } from "./turns";
 /** The keys that turn it: those he jumps with, and those that press a button (`packages/pixelkit/src/input.ts`). */
 const TURNS = ["Space", "KeyZ", "KeyK", "ArrowUp", "KeyW", "Enter", "NumpadEnter"];
 const SWALLOWS = ["pointerdown", "pointerup", "pointermove", "touchstart", "touchend", "mousedown", "mouseup", "click", "contextmenu"];
-/** Steps the level is shown before it is his again: the page goes, and presses meant for it with it. */
-const LEAVES = 34;
+/** Steps the page has gone before the level is his again: a press too many was meant for the page. It is seen through the page for as long again (`FADES`, in milliseconds). */
+const LEAVES = 16;
+const FADES = 420;
+const WAYS: Record<string, "left" | "right"> = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
 
 export interface Over {
   /** Its first picture is painted, for the screen as it is. */
@@ -26,6 +28,8 @@ export interface Over {
   press(): void;
   /** One held step; false when the level is his again. */
   step(): boolean;
+  /** Which way he is held when it is: by a key he has pressed since the page went, or by a game pad. (What he held before that he has to let go of first; a thumb on the glass tells of itself.) */
+  held(): { left: boolean; right: boolean };
   /** Away, for another level: at once, and nothing more is painted. */
   leave(): void;
 }
@@ -148,16 +152,18 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
   // --- What is under it hears nothing ---
   /** Keys that are down: one still held when the page goes is not heard until it is let go. */
   const down = new Set<string>();
+  /** And those he has pressed since it began to go: he sees the level, and is on his way. */
+  const fresh = new Set<string>();
   const keys = (e: KeyboardEvent) => {
     if (!open) {
       // The page is gone; a key held through it goes on repeating.
-      if (e.type === "keyup") down.delete(e.code);
-      else if (down.has(e.code) && e.repeat) e.preventDefault(), e.stopImmediatePropagation();
+      if (e.type === "keyup") down.delete(e.code), fresh.delete(e.code);
+      else if (down.has(e.code) && !fresh.has(e.code) && e.repeat) e.preventDefault(), e.stopImmediatePropagation();
       if (!down.size) listen(false, "keys");
       return;
     }
-    if (e.type === "keydown") down.add(e.code);
-    else down.delete(e.code);
+    if (e.type === "keydown") down.add(e.code), goes >= 0 && !e.repeat && fresh.add(e.code);
+    else down.delete(e.code), fresh.delete(e.code);
     // Before anything else is asked of it.
     e.stopImmediatePropagation();
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -195,9 +201,25 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     window.removeEventListener("popstate", back);
     if (deep) history.go(-deep);
     deep = 0;
-    root.style.transition = o.calm() ? "" : "opacity .42s linear";
+    root.style.transition = o.calm() ? "" : `opacity ${FADES}ms linear`;
     root.style.opacity = "0";
+    // What is under it is touched again from now on; and is not heard before the page has gone (`wait` in `raven/once.ts`).
+    root.style.pointerEvents = "none";
+    under(true);
+    (document.activeElement as HTMLElement | null)?.blur?.();
     o.closing();
+  };
+  /** Everything under the page: there again, or neither read, reached nor touched. */
+  const under = (there: boolean) => {
+    if (!there) beneath = [...document.body.children].filter((e): e is HTMLElement => e instanceof HTMLElement && e !== root && !e.inert);
+    for (const e of beneath) e.inert = !there;
+    if (there) beneath = [];
+  };
+  let fades = 0;
+  const away = () => {
+    clearTimeout(fades);
+    root.remove();
+    root.style.opacity = root.style.transition = root.style.pointerEvents = "";
   };
   const gone = () => {
     open = false;
@@ -205,11 +227,8 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     listen(false, "rest");
     if (!down.size) listen(false, "keys");
     clearTimeout(settle);
-    for (const e of beneath) e.inert = false;
-    beneath = [];
-    root.remove();
-    root.style.opacity = root.style.transition = "";
-    (document.activeElement as HTMLElement | null)?.blur?.();
+    under(true);
+    fades = window.setTimeout(away, FADES);
   };
   return {
     get ready() {
@@ -224,17 +243,18 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     look: () => void (!open && look()),
     begin() {
       if (open) return;
+      away();
       open = true;
       goes = -1;
       const lang = o.lang();
       root.setAttribute("aria-label", TITLES.ekeberg[lang]);
       root.lang = lang;
       button.setAttribute("aria-label", TURN[lang]);
-      beneath = [...document.body.children].filter((e): e is HTMLElement => e instanceof HTMLElement && !e.inert);
       document.body.appendChild(root);
-      for (const e of beneath) e.inert = true;
+      under(false);
       button.focus({ preventScroll: true });
       down.clear();
+      fresh.clear();
       listen(true, "keys");
       listen(true, "rest");
       history.pushState({ picture: 0 }, "");
@@ -249,8 +269,14 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
       if (open && goes >= 0 && --goes < 0) gone();
       return open;
     },
+    held() {
+      const pad = navigator.getGamepads?.().find((p) => p?.connected);
+      const by = (way: "left" | "right", axis: number, n: number) => [...fresh].some((c) => WAYS[c] === way) || axis > 0.35 || !!pad?.buttons[n]?.pressed;
+      return { left: by("left", -(pad?.axes[0] ?? 0), 14), right: by("right", pad?.axes[0] ?? 0, 15) };
+    },
     leave() {
       if (open) gone();
+      away();
       stop();
       kept.clear();
       key = "";

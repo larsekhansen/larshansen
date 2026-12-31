@@ -336,7 +336,9 @@ export function createOnce(o: OnceKit) {
         if (k % 26 === 0) o.sound(PAGE_WIND[Math.floor(k / 26) % 4], him.x);
         if (k % 53 === 20 || k % 131 === 44 || k % 131 === 52) o.sound(FLAPS, him.x + 30);
       }
-      return o.over.step() ? 1 : 0;
+      if (o.over.step()) return 1;
+      if (input.held) Object.assign(input.held, o.over.held());
+      return 0;
     },
     /** A picture has come up: what is heard under it. At the hand everything stops, in the middle of a gust. */
     turned(id: (typeof OVER_LEVEL)[number]) {
@@ -380,6 +382,8 @@ export function createOnce(o: OnceKit) {
       const last = phase === "after";
       if (phase === "waits") return on(d.chair) ? seated(d) : undefined;
       if (last) {
+        // (Under the card too, where no step comes: nothing takes up again before he is on the map.)
+        o.hush(0.25);
         if (on(d.poster)) poster(d.poster, d.floor);
         if (on(d.second)) chair(d.second, d.floor, 1);
         if (on(d.chair)) chair(d.chair, d.floor, -1);

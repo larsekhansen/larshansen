@@ -29,7 +29,7 @@ function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}
     ready: o.ready ?? true,
     get open() { return at >= 0; },
     get id(): OverId { return OVER_LEVEL[Math.max(0, at)]; },
-    look() {}, begin() { at = 0; }, press() { if (++at >= OVER_LEVEL.length) { once.closing(); at = -1; } else once.turned(OVER_LEVEL[at]); }, step: () => at >= 0, leave() { at = -1; }
+    look() {}, begin() { at = 0; }, press() { if (++at >= OVER_LEVEL.length) { once.closing(); at = -1; } else once.turned(OVER_LEVEL[at]); }, step: () => at >= 0, held: () => ({ left: false, right: false }), leave() { at = -1; }
   };
   const once = createOnce({ sound: (parts) => void heard.push(parts.length), hush() {}, mute: (on) => void mutes.push(on), say: (t) => void said.push(t), lang: () => "en", over, told: () => void told++, still: o.still });
   once.visit(p);

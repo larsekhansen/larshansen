@@ -3,7 +3,7 @@
 // and stays so for as long as he goes on hammering, but not for ever.
 
 /** In milliseconds: deaf at the least; and on till there has been this long between two presses; and never longer than this. */
-export const DEAF = { least: 600, pause: 380, most: 2000 } as const;
+export const DEAF = { least: 900, pause: 450, most: 2200 } as const;
 
 export type Pressed = "deaf" | "turned" | "over";
 
