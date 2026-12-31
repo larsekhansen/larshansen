@@ -1495,6 +1495,7 @@ export const NORDMARKA: LevelDef = {
     },
     {
       label: { nb: "Ullevålseter", en: "Ullevålseter" },
+      quiet: true,
       lines: { nb: ["Vafler til alle, hver dag.", "Ikke nå. Det er natt."], en: ["Waffles for everyone, every day.", "Not now. It is night."] }
     },
     {

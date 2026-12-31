@@ -1145,6 +1145,7 @@ export const HOLMENKOLLEN: LevelDef = {
     },
     {
       label: { nb: "Trappene", en: "The steps" },
+      quiet: true,
       lines: { nb: ["Trappene ned til hoppet er islagt.", "Ingen har strødd. Ingen kommer til å strø."], en: ["The steps down to the jump are iced over.", "Nobody has gritted them. Nobody will."] }
     },
     {

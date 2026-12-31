@@ -1683,6 +1683,7 @@ export const STORTINGET: LevelDef = {
   signs: [
     {
       label: { nb: "Stortinget", en: "Stortinget" },
+      quiet: true,
       lines: { nb: ["Alle linjene i byen går gjennom denne stasjonen.", "Rulletrappene går ned. Én av dem går opp."], en: ["Every line in the city runs through this station.", "The escalators go down. One of them goes up."] }
     },
     {

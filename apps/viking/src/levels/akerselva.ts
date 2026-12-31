@@ -1729,6 +1729,7 @@ export const AKERSELVA: LevelDef = {
   signs: [
     {
       label: { nb: "Akerselva", en: "Akerselva" },
+      quiet: true,
       lines: { nb: ["Elva renner fra Maridalsvannet ned til fjorden.", "Tømmeret flyter samme vei. Det kan du også."], en: ["The river runs from Maridalsvannet down to the fjord.", "The timber floats the same way. So can you."] }
     },
     {
@@ -1742,6 +1743,7 @@ export const AKERSELVA: LevelDef = {
     },
     {
       label: { nb: "Aamodt bru", en: "Aamodt bru" },
+      quiet: true,
       lines: { nb: ["Denne bro bærer hundre mann.", "Men ikke i takt."], en: ["This bridge carries a hundred men.", "But not in step."] }
     }
   ],
