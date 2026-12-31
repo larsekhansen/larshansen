@@ -466,22 +466,20 @@ function chair(x: number, floor: number, faces: 1 | -1) {
 }
 const LIT = "#d99a78";
 
-/** One black feather on the boards, in front of everything there: his colours, and the thin light round it that he has. */
+/** One black feather on the boards: thin, a hand long, its bare quill out. (As long as he is, and with the light round it that he has, a newcomer took it for the dead bird himself.) */
 function feather(x: number, floor: number) {
-  const y = floor - 6;
   FEATHER.forEach((row, dy) => {
-    for (let k = 0; k < row.length; k++) if (row[k] !== ".") R(x - 8 + k, y + dy, 1, 1, QUILL[row[k]]);
+    for (let k = 0; k < row.length; k++) if (row[k] !== ".") R(x - 5 + k, floor - FEATHER.length + dy, 1, 1, QUILL[row[k]]);
   });
 }
 const FEATHER = [
-  ".......cc.cccc..",
-  "....cccSScSkkkc.",
-  "..cckSSSkkSkkkkc",
-  ".cksssskkkkkkkc.",
-  "qqkkkkkkkkkccc..",
-  "..cccccccccc...."
+  ".........S.",
+  "......SSkk.",
+  "...SSkkkk..",
+  "..Skkk.k...",
+  "qq........."
 ];
-const QUILL: Record<string, string> = { k: INK, s: "#454b74", S: "#8f97c4", q: "#e6e0ee", c: ROLES.calm };
+const QUILL: Record<string, string> = { k: INK, S: "#8f97c4", q: "#e6e0ee" };
 
 /** Loki's tour poster on the stand he brought: it hangs straight down. */
 function poster(x: number, floor: number) {
