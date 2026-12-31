@@ -210,6 +210,16 @@ describe("he has something to say", () => {
       }
     }
   });
+  test("heard out, he is not put out any more", () => {
+    const o = by(-30);
+    for (let n = 0; n < 120 && !o.c.says.begun.length; n++) (stepPlay(o.p, STILL), o.c.raven.step(o.p));
+    Object.assign(o.c.says, { due: true, left: true });
+    for (let n = 0; n < 200; n++) (stepPlay(o.p, STILL), o.c.raven.step(o.p));
+    expect(o.c.raven.state.snubs).toBe(1);
+    Object.assign(o.c.says, { due: false, left: false });
+    for (let n = 0; n < 5; n++) (stepPlay(o.p, STILL), o.c.raven.step(o.p));
+    expect(o.c.raven.state.snubs).toBe(0);
+  });
   test("with nothing to say he does not hold the card", () => {
     expect(company(false).raven.atEnd(() => {})).toBe(false);
   });

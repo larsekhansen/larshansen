@@ -121,7 +121,6 @@ The faces are painted in a worker beside the game, the first line's before the o
 ## 6. Found and not mended, worst first
 
 - **At the first flag he is half out of the picture** for whoever walks on to the end of the pier, for the view looks ahead. The call is heard and the word is seen; his tilted head only by one who stands nearer the flag.
-- **`viking.quay` is not among what "start over" clears**, so Loki's show does not come again for somebody who starts over, though the raven does. It was so before.
 - **The leopard tights at the pier are taken for an enemy** (three of the four newcomers, on both builds), and the rafts for lying still.
 - **He says the same six lines at every place.** Whoever leaves him at line three starts at line one again.
 
@@ -161,3 +160,11 @@ Looked at in stills by every flag and bench, upright. Nothing is built.
 - On a phone, with sound, by a person. An iPhone's Safari with a worker of modules (it falls back to painting on the page when there is none).
 - A real gamepad: its presses go through the same `pressed`, and the test presses those.
 - The talk with a screen reader's own voice; that each line reaches `#announce` with who says it is tested.
+
+## 12. Changed at the review (the lead)
+
+- **Heard out, he bears no grudge.** Run past twice, he sat with his feathers out for the rest of the level, also after he had been let speak. Now he is himself again once it is told.
+- **At his last place he stays awake.** Whoever stood to the right of him there, with the talk unsaid, had a raven who did not move at all.
+- **"Start over" brings Loki back to the quay too** (`viking.quay`), so that whoever begins again gets the whole beginning: Loki first, then the raven.
+- Looked at: the talk on a phone on its side and in English, and the talk at the rune for one who never stopped. All three stand.
+- The bench's key («↑ sett deg») lies over him only where there is a keyboard; on a phone there is none.

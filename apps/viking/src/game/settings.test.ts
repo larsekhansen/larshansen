@@ -77,6 +77,7 @@ describe("starting over", () => {
     "viking.progress": '{"v":2,"cleared":["langkaia"]}',
     "viking.run": "{}",
     "viking.told": "1",
+    "viking.quay": "1",
     "viking.gifts": "pole",
     "viking.ended": "1",
     "viking.crowned": "1",

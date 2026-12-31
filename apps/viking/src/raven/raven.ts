@@ -170,6 +170,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   const sitting = (p: Play) => {
     const q = def!.perches[b.i];
     const due = !!q.talk && !!o.says?.due;
+    // Heard out, he bears no grudge.
+    if (!o.says?.due) snubs = 0;
     const pass = him.x - b.x;
     if (called >= 0) {
       // Whoever has run on is not called back: he has called, and goes after.
@@ -200,7 +202,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       // Left while he spoke, he has his answer, and goes ahead to where he may be heard.
       const cut = o.says!.left && spoken !== b.i && spoke;
       if (cut) (spoken = b.i), (spoke = false);
-      if (pass > PAST || cut) {
+      if ((pass > PAST || cut) && b.i < def!.perches.length - 1) {
         snubs++;
         return go(p);
       }
