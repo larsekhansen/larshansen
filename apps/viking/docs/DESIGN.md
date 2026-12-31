@@ -1673,8 +1673,9 @@ something is not told.
 | `wet: true` | he shakes himself now and then |
 | `answers: (k, t) => ...` | something answers his call: the k-th stroke, what it sounds like and where. He looks up with his bill open, and then lets his head down. He stays for it also when the viking has run on |
 | `stays: 1` on a place | he looks that way (a fire, the last of the footprints) and does not fly on before the viking has gone 66 pixels past him |
-| `bathes: true` on a place | there is water round it: he bathes till the viking is near, is wet and caught (`BATH`), and then has never been in the water |
+| `bathes: true` on a place | there is water round it: he bathes, and sits up between two dips so that it can be seen who it is, till the viking is near; then he is wet and caught (`BATH`), and then has never been in the water |
 | `wrong: { x, y, hears }` | something answers his call with the wrong word: he is off toward it before it is over, stops in the air, turns round, goes back to where he sat, and his head is down for a moment before he says so (`FOOLED`). The flag's tick is away all that while. For one who runs on too |
+| `reach` on a place | one waits a little way off there (the ledge by a departure board), and is spoken to there too |
 | `here: true` | what he has to say is said in the level or not at all, never at the rune |
 | `chair: { x, y, faces, stage? }` | the chair with its cap, drawn by him (`alive/chair.ts`), before a stage of Loki's if there is one |
 | `loki: { x, y }` | when Loki steps back on the balcony (`CHASE.off`) he flies straight at him from wherever he is, comes too late, and sits down in the chair |
