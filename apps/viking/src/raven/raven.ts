@@ -283,8 +283,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     if (called >= 0) {
       // His call is a name, and whoever stands there gets the rest of it.
       if (due && o.says!.calls && t - called >= CALL.goes && o.says!.ready && by(p)) return (called = -1), speak();
-      // Whoever has run on is not called back: he has called, and goes after.
-      if (pass < 84 || t - called < CALL.hears) return calling();
+      // Whoever has run on is not called back: he has called, and goes after; where something answers, when it has, which is heard further on too.
+      if (pass < 84 || t - called < (def!.answers ? ANSWERS[2] + 10 : CALL.hears)) return calling();
       called = -1;
       if (due) snubs++;
       return go(p);

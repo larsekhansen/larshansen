@@ -422,6 +422,20 @@ describe("what he finds (order 151)", () => {
     expect(frames.at(-1)).toBe(SIT.down.name);
   });
 
+  test("Rådhuset: whoever runs on hears them too, near him, and he is by the next flag in time", () => {
+    const rung: { n: number; off: number }[] = [];
+    let [called, was, at4] = [-1, 0, null as number | null];
+    along(false, (p, c) => {
+      if (c.raven.state.called >= 0) called = c.raven.state.called;
+      if (called >= 0 && c.heard.length > was && p.t - called > CALL.open) rung.push({ n: p.t - called, off: Math.abs(c.heard.at(-1)!.x - p.body.x) });
+      was = c.heard.length;
+      if (p.raisedAt[4] === p.t) at4 = p.flags[4].x - c.raven.state.x;
+    }, "radhuset");
+    expect(rung.slice(0, 3).map((r) => r.n)).toEqual([...ANSWERS]);
+    for (const r of rung.slice(0, 3)) expect(r.off).toBeLessThan(120);
+    expect(at4).toBeLessThan(200);
+  });
+
   test("Slottet: his call is the first line; whoever stands by him gets the rest of it after a second, and elsewhere he gets all of it", () => {
     const f = newPlay(defs.get("slottet")!).flags[0];
     const from: (number | undefined)[] = [];
