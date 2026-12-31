@@ -3788,7 +3788,8 @@ Before: `tools/review/o151/before.md`; after, with every number, every reader's 
 - **The view looks back at him** (`company.leans`) while he calls, for a viking who has gone a little past and stopped.
 - **The last scene wants the same chair and the same way of sitting.** Both are there to be used, nothing more to draw.
 - **Addresses:** `?debug&new&level=akershus&x=440`, `...akershus&x=3560&y=300`, `...radhuset&x=2770&y=480`, `...slottet&x=1060&y=380`, `...slottet&x=3480&y=200`. None of them saves anything.
-- **Next:** Holmenkollen, Nordmarka and Stortinget; where he should sit is in `after.md`.
+- **At the review:** the chamber under Karl Johan has a grate over the whole of its ledge, so that one gets out again (`levels/out.test.ts`); the bench's label stands clear of the raven (`lifts` in `raven.ts`).
+- **Next:** Holmenkollen, Nordmarka and Stortinget; where he should sit is in `after.md`. What it left: #519.
 
 ## Order 150: the raven comes along
 

@@ -12,13 +12,15 @@ what it did, then what it left. The roadmap keeps only the round in flight and t
 
 ## Order 151: the trail
 
-Order 151 (`orders/151-the-trail.md`; branch `the-trail`; built on 31 December; ADR 0139, 0140). The next three stations of the story: a dent in the fortress wall where a bird flew straight in, a chair set out for one with a bottle cap on it, bells that answer when the raven calls, and at Slottet the word that would have been the right answer. Then he sees Loki on the balcony, flies at him, comes too late, and sits down in the chair for a moment.
+Order 151 (`orders/151-the-trail.md`; branch `the-trail`; built and reviewed on 31 December, PR #518; ADR 0139, 0140). The next three stations of the story: a dent in the fortress wall where a bird flew straight in, a chair set out for one with a bottle cap on it, bells that answer when the raven calls, and at Slottet the word that would have been the right answer. Then he sees Loki on the balcony, flies at him, comes too late, and sits down in the chair for a moment.
 
 There are three lines in it. The rest is to be found, and nobody says that something can be found.
 
 What was learned: **draw it until somebody who knows nothing says what it is.** The dent was a bat, then a splat, then a bird that had hit the wall. The raven's hope was a squint. Each was put right by one stranger's sentence. The bottle cap was not: nobody ever saw one, however it was drawn, and it lies there small.
 
-What it left, and where he should sit in Holmenkollen, Nordmarka and Stortinget: `apps/viking/tools/review/o151/after.md`.
+One of the two newcomers never finished Slottet: they fell into the chamber under Karl Johan, thought that Jump had stopped working, and stayed there. It had been so since the level was made, and was mended at the review (`levels/out.test.ts`). No proved way through a level goes where one falls in by mistake, so no test had asked. **Drop somebody without a plan into every hole.** At the review the lead also found that the bench's label lay on top of the raven while he spoke, for whoever plays with keys.
+
+What it left is in #519; where he should sit in Holmenkollen, Nordmarka and Stortinget: `apps/viking/tools/review/o151/after.md`, section 10.
 
 ## Order 150: the raven comes along
 
