@@ -3788,7 +3788,7 @@ Before: `tools/review/o150/before.md`; after, with every number and the newcomer
 - **Four files, each fetched only when wanted:** the raven (with the level), the talk, and the faces' painter (a worker with the drawings of order 147 in it), only where something is not told. `vite.config.ts` says what goes where; a talk never fetches the pages' pictures.
 - **Addresses:** `?debug&new&level=langkaia` (as somebody who has never been here), `?debug&talk&level=langkaia&x=840` (right before the talk), `&alone` (without him). None of them saves anything. Any other `?debug` page counts everything as told, so that no tool is held by a talk.
 - **Tests:** `raven/raven.test.ts` (his places, his ways, the call), `raven/talk.test.ts` (the words to the letter, every key at each of the first sixty steps), `render/read.test.ts` (the quiet signs).
-- **Next:** Akershus, Rådhuset and Slottet; where he should sit is in `after.md`.
+- **Next:** Akershus, Rådhuset and Slottet; where he should sit is in `after.md`. What it left: #517.
 
 ## Order 149: they answer him
 
