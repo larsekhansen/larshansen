@@ -1363,10 +1363,12 @@ export const EKEBERG: LevelDef = {
     },
     {
       label: { nb: "Skulpturparken", en: "Skulpturparken" },
+      quiet: true,
       lines: { nb: ["Ikke klatre på kunsten.", "Det står ingenting om å hoppe."], en: ["Do not climb on the art.", "It says nothing about jumping."] }
     },
     {
       label: { nb: "Utsikten", en: "The view" },
+      quiet: true,
       lines: { nb: ["Munch sto her. Himmelen var den samme.", "Lysene der nede er stedene du har vært."], en: ["Munch stood here. The sky was the same.", "The lights down there are the places you have been."] }
     }
   ],
