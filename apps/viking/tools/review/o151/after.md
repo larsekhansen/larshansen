@@ -143,9 +143,10 @@ Two, Sonnet at low effort, one after the other: Langkaia, Akershus, Rådhuset an
 | Pictures of the other fourteen levels and what is by address only, upright and undressed on its side | | 71 of 71 and 71 of 71 the same to the pixel, Langkaia's ten among them |
 | `?debug&page=ekeberg` and `again`, every turn in both languages | | 48 of 48 the same to the pixel |
 | The front page | | not a line of it or of `packages/` is touched |
-| First script, gzipped (limit: 300 bytes more, and never over 58,500) | 54,116 | **54,123** |
+| First script, gzipped (limit: 300 bytes more, and never over 58,500) | 54,116 | **54,126** |
+| The viking suite in one process, alone, on the last commit with code (22dfeb36) | | 1564 pass, 0 fail, 726 s |
 
-**Weight.** The first script is seven bytes larger than main's. The raven, the chair, the dent and the scenes come with the levels; where nothing is told, the talk and its painter as in order 150.
+**Weight.** The first script is ten bytes larger than main's. The raven, the chair, the dent and the scenes come with the levels; where nothing is told, the talk and its painter as in order 150.
 
 **Clocks**, turn about on this Pi, nothing else running, 360 x 780 at a ratio of three, four turns each, milliseconds a frame:
 
@@ -155,10 +156,12 @@ Two, Sonnet at low effort, one after the other: Langkaia, Akershus, Rådhuset an
 | Rådhuset | 23.9 (23.8 to 24.0) | 23.7 (23.2 to 24.2) | 34.2 and 34.0 |
 | Slottet | 24.6 (24.0 to 25.0) | 24.6 (24.3 to 24.8) | 34.4 and 34.3 |
 | Holmenkollen, to know the noise by | 32.4 (31.9 to 33.0) | 32.3 (31.4 to 33.2) | 47.1 and 47.5 |
+| Slottet again, on the last build | 24.3 (24.2 to 24.5) | 24.0 (23.2 to 24.9) | 34.7 and 33.4 |
+| Akershus again, on the last build | 27.1 (26.5 to 27.6) | 27.4 (27.2 to 27.6) | 35.6 and 35.8 |
 
 No frame is dearer that can be told from the noise. One frame against the same on main is up to 13 ms off either way, at Holmenkollen too, where nothing is changed.
 
-**Seen for the first time** (ADR 0103: over the frames beside it, the quickest of the four turns): Loki's poster at Rådhuset is the dearest thing of this order, 4.8 ms, and it is made long before it is seen. What is over 12 ms was so before and is not of this order: Akershus at step 3282 (12.2 before, 12.4 now), Slottet at 1612, 2672 and 2698 (14.7 to 15.6 before, 14.8 to 16.0 now), and Slottet at 154, the same pieces on both builds (8.7 before, 13.6 now; the single turns go from 8.7 to 19.1).
+**Seen for the first time** (ADR 0103: over the frames beside it, the quickest of the four turns): Loki's poster at Rådhuset is the dearest thing of this order, 4.8 ms, and it is made long before it is seen. What is over 12 ms was so before and is not of this order: Akershus at step 3282 (12.2 before, 12.4 now), Slottet at 1612, 2672 and 2698 (14.7 to 15.6 before, 14.8 to 16.0 now), and Slottet at 154, the same pieces on both builds (8.7 before, 13.6 now; the single turns go from 8.7 to 19.1). On the last build Slottet's step 1156 came out dearest of all, 20 ms over the frames beside it and 2 on main. It is a cloud, a strip of grass and a town house, the same nine pieces on both builds, and over all eight turns of each the middle one is 16 ms before and 20 now, from 2 to 35: a dear frame that was there already, and not to be told apart in this noise.
 
 **The talk at Slottet** (three turns): a step while it is open takes 0.2 ms, the step that opens it 2.9 to 4.4. A picture takes 21.2 to 22.2 while they talk, and 19.1 to 19.8 before and after.
 
@@ -228,3 +231,12 @@ Looked at in stills by every flag and bench, upright. Nothing is built.
 | The shaken head | take the four lines at "One of the loud ones" out of `raven/raven.ts` |
 | The view that looks back | take `focus.x += company.leans(...)` out of `render/feel.ts` |
 | The raven in a level | take `ravens` out of it |
+
+## 12. Not checked
+
+- **Rådhuset's clock, and what the talk itself costs,** were not taken again on the last build. The change after them is one question he asks before he begins, at most once in eight steps.
+- **On a telephone, by a person, or with the sound on.** Everything here is headless Firefox on the Pi, the rules alone, and readers of still pictures. No iPhone, no Safari, no real gamepad.
+- **The pictures of the other fourteen levels and of the story pages** were compared once, on an earlier build of this branch. After it only Akershus's and Slottet's own files, the width of the chair's stage and the raven's rules for when he begins to speak were changed. They were not made again.
+- **The front page's pictures** were not taken: nothing of it is touched.
+- **The newcomers and the films** saw the build before the last change (when he begins to speak at Slottet's first flag). The newcomers also saw the chair in the keep before it was moved, and the raven at the dent before he had a stone to stand on.
+- **Langkaia by hand.** The rule about banners is asked there too, and nothing moves by any of his places there; the tests say so, and nobody has played it again.
