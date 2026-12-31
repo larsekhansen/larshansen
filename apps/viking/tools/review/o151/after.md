@@ -240,3 +240,8 @@ Looked at in stills by every flag and bench, upright. Nothing is built.
 - **The front page's pictures** were not taken: nothing of it is touched.
 - **The newcomers and the films** saw the build before the last change (when he begins to speak at Slottet's first flag). The first newcomer also saw the chair in the keep before it was moved, and the raven at the dent before he had a stone to stand on.
 - **Langkaia by hand.** The rule about banners is asked there too, and nothing moves by any of his places there; the tests say so, and nobody has played it again.
+
+## 13. Put right at the lead's review
+
+- **The trap before the palace (8, first point) is mended.** The grate lies over the whole ledge now (columns 134 to 137, was 136 and 137), and the ledge is as long as the grate (was 134 and 135). Of 150 who ran and jumped about in the chamber without a plan for 20 seconds, 98 were there yet before and 1 is now; half of them are out in 4.3 seconds. A ledge one tile longer alone, as proposed in 8, left 49 there. The street over it carries as before: Slottet's three run files are the same to the byte. `levels/out.test.ts` holds it.
+- **The park's green stood under the street**, behind the manhole and the grate. The slab is seen cut through there now.

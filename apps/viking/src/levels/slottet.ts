@@ -67,11 +67,12 @@ const DIG1 = [95, 101] as const;
 const DIG2 = [116, 121] as const;
 b.fill(DIG1[0], DIG1[1], 23, ROWS - 1, ".");
 b.fill(DIG2[0], DIG2[1], 23, ROWS - 1, ".");
-// A manhole with its lid off, down to a chamber under the street, out by a grate.
+// A manhole with its lid off, down to a chamber under the street, out by a grate, which lies over the whole of the ledge down there (order 151): it lay
+// to the right of it, under the street's own slab every jump stopped after two pixels, and whoever fell in stayed there (`out.test.ts`).
 b.fill(131, 138, 24, 26, ".");
 b.put(133, 23, ".");
-b.run(136, 137, 23, "_");
-b.run(134, 135, 25, "_");
+b.run(134, 137, 23, "_");
+b.run(134, 137, 25, "_");
 // The Grand Hotel: its balcony, two window cornices and the roof.
 b.run(41, 45, 20, "=");
 b.run(38, 40, 18, "=");
@@ -1808,7 +1809,7 @@ function barriers(c0: number, c1: number) {
  * brick chamber in deep shade, its courses darker, the street's slab throwing its shadow along the top; the daylight down the manhole
  * and through the grate on its back wall; an iron pipe along it and rungs under the manhole. Rectangles, drawn only on the screen.
  */
-const CHAMBER = { c0: 131, c1: 138, r0: 24, r1: 26, hole: 133, grate: [136, 137] } as const;
+const CHAMBER = { c0: 131, c1: 138, r0: 24, r1: 26, hole: 133, grate: [134, 137] } as const;
 function chamber() {
   const x = CHAMBER.c0 * TILE;
   const w = (CHAMBER.c1 - CHAMBER.c0 + 1) * TILE;
@@ -1822,8 +1823,13 @@ function chamber() {
   for (let yy = y + 7; yy < y + h; yy += 5) R(x, yy, w, 1, joint);
   // The street's slab over it: its shadow along the chamber's top.
   R(x, y, w, 5, mix(INK, BRICK.red, 0.12));
-  // The daylight down the manhole, on the wall under it, and through the grate's bars.
   const hx = CHAMBER.hole * TILE;
+  // Where the street is open, the slab is seen cut through behind the hole and the grate (order 151: the park's green stood there, under the street).
+  const open = (CHAMBER.grate[1] + 1) * TILE - hx;
+  R(hx, y - TILE + 1, open, TILE - 1, mix(INK, BRICK.red, 0.12));
+  for (let k = 0; k < 3; k++) R(hx, y - TILE + 4 + k * 5, open, 1, joint);
+  R(hx + 1, y - TILE + 1, TILE - 2, TILE - 1, mix(BRICK.red, INK, 0.6));
+  // The daylight down the manhole, on the wall under it, and through the grate's bars.
   R(hx + 1, y, TILE - 2, 14, lit);
   R(hx + 3, y + 14, TILE - 6, 8, mix(BRICK.red, INK, 0.6));
   for (let gx = CHAMBER.grate[0] * TILE + 2; gx < (CHAMBER.grate[1] + 1) * TILE - 2; gx += 6) R(gx, y, 3, 12, mix(BRICK.red, INK, 0.58));
