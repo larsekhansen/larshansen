@@ -60,6 +60,8 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
   /** Its entries in the history now. */
   let deep = 0;
   let beneath: HTMLElement[] = [];
+  /** The small mark is on the first picture: a press turns it. */
+  let marked = false;
 
   /** The screen as the page will have it: measured in its own box, out of sight. */
   const measured = () => {
@@ -124,10 +126,19 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
       if (picture.width !== size.w || picture.height !== size.h) (picture.width = size.w), (picture.height = size.h);
       picture.style.width = `${(size.w * size.k) / size.dpr}px`;
       picture.style.height = `${(size.h * size.k) / size.dpr}px`;
-      picture.getContext("2d")!.putImageData(image, 0, 0);
+      const g = picture.getContext("2d")!;
+      g.putImageData(image, 0, 0);
+      if (marked) mark(g);
     }
     const text = EKEBERG_HEARD[id][lang];
     if (heard.textContent !== text) heard.textContent = text;
+  };
+  /** The talk's own mark, which points on as a page's corner does, down in the picture's corner, where the boards are dark. */
+  const mark = (g: CanvasRenderingContext2D) => {
+    const u = Math.max(1, Math.round(Math.min(size.w, size.h) / 150));
+    const [x, y] = [size.w - 13 * u, size.h - 12 * u];
+    g.fillStyle = "#e9d9cf";
+    for (let i = 0; i < 3; i++) g.fillRect(x + i * u, y + i * u, (5 - 2 * i) * u, u);
   };
   const on = () => {
     if (!open || goes >= 0) return;
@@ -136,6 +147,7 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     if (did === "deaf") return;
     history.pushState({ picture: turning.at }, "");
     deep++;
+    marked = false;
     draw();
     o.turned(OVER_LEVEL[turning.at]);
   };
@@ -246,6 +258,7 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
       away();
       open = true;
       goes = -1;
+      marked = false;
       const lang = o.lang();
       root.setAttribute("aria-label", TITLES.ekeberg[lang]);
       root.lang = lang;
@@ -266,6 +279,7 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     },
     press: on,
     step() {
+      if (open && goes < 0 && turning.tells() !== marked) (marked = !marked), draw();
       if (open && goes >= 0 && --goes < 0) gone();
       return open;
     },

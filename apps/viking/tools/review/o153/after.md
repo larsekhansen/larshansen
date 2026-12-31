@@ -250,3 +250,12 @@ Two, one after the other, Sonnet at low effort, who play from the screen alone: 
 - Safari and Chrome.
 - The whole of it in Norwegian, but for the page's words, which the tests hold.
 - A newcomer on the build as it is now.
+
+## 13. The lead's mends before the review (1 January 2027)
+
+- **A small mark on the first picture after four seconds**, the talk's own, for one who does not know that a press turns it (section 8, the second point). Gone with the first press, and not there when he turns back. Tried in Firefox upright and on its side; held by a test in `page/turning.test.ts`.
+- **The sleeve in the glove picture has small spots** (section 8, the third point): one large spot, cut off by the frame, was the "5". Now there are several in the corner, and it is fur.
+- **Whoever jumps clean over the last flag** never sent Loki off, and on its side he stood on his roof and waved when the pictures were over. He is gone from it now when the page closes, whichever way one came (`after` in `raven/once.ts`, with a test).
+- **The test that hung on its neighbours** (section 8, the snow behind the lane): `game/making.test.ts` left its pieces painted on canvases, and a test after it in the same process has none, so its snow was nothing. It lets go of them now when it is done (`into` in `alive/shelf.ts`). It was the tests, not the snow.
+
+Not mended, and in the issue: the rest of section 8.

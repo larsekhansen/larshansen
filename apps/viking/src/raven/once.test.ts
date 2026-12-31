@@ -179,6 +179,14 @@ describe("and it is only laid over the level", () => {
     s.till(() => s.p.runeAt !== null, { ...RUNS, jumpHeld: true }, 0);
     expect(ONCE.still).not.toBeNull();
   });
+  test("whoever jumped clean over the flag: Loki is gone from his roof all the same when the pictures are over", () => {
+    const s = laid({ x: 3700 });
+    s.till(() => s.over.open, RUNS);
+    expect(s.p.raisedAt[ONCE.flag]).toBe(null);
+    for (let i = 0; i < OVER_LEVEL.length; i++) s.over.press();
+    expect(s.once.state.phase).toBe("after");
+    expect(s.p.t - s.p.raisedAt[ONCE.flag]!).toBeGreaterThan(ONCE.after);
+  });
   test("it is told when he takes the rune, and not before; and the level begun again has it from the beginning", () => {
     const s = laid({ still: true });
     expect([s.told(), s.once.still]).toEqual([0, true]);

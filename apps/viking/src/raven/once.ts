@@ -259,6 +259,8 @@ export function createOnce(o: OnceKit) {
   };
   const after = (p: Play) => {
     phase = "after";
+    // The way here is behind him, and Loki long gone from his roof: also for one who jumped clean over the flag and never sent him off.
+    p.raisedAt.forEach((up, k) => up === null && k <= def!.flag && (p.raisedAt[k] = p.t - 1000));
     since = p.t;
     b.how = "gone";
     word = again = -1;
@@ -285,8 +287,6 @@ export function createOnce(o: OnceKit) {
       him.v = 0;
       bare(p);
       if (o.still) {
-        // (The way here is behind him, and Loki long gone.)
-        p.raisedAt.forEach((up, k) => up === null && k <= d.flag && (p.raisedAt[k] = p.t - 1000));
         stand(p);
         after(p);
       }

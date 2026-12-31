@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEAF, createTurning } from "./turning";
+import { DEAF, TELLS, createTurning } from "./turning";
 import { OVER_LEVEL } from "./turns";
 
 // How the page over the level is turned (order 153, ADR 0144): the first moment is his run's, not the page's.
@@ -25,6 +25,18 @@ describe("the page over the level is turned", () => {
     const t = createTurning(n);
     t.begin(0);
     expect([t.press(100), t.press(DEAF.least - 20), t.press(DEAF.least - 20 + DEAF.pause)]).toEqual(["deaf", "deaf", "turned"]);
+  });
+  test("with a small mark on the first picture for one who waits, till it is turned, and never again", () => {
+    const t = createTurning(n);
+    t.begin(0);
+    for (let k = 1; k < TELLS; k++) expect(t.tells()).toBe(false);
+    expect([t.tells(), t.tells(), t.tells()]).toEqual([true, true, true]);
+    expect(t.press(5000)).toBe("turned");
+    expect(t.tells()).toBe(false);
+    t.back(null);
+    expect([t.at, t.tells()]).toEqual([0, false]);
+    t.begin(9000);
+    expect(t.tells()).toBe(false);
   });
   test("back, by the history: to the picture before, and at the first it stays there", () => {
     const t = createTurning(n);

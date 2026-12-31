@@ -5,6 +5,7 @@ import { STONE, type Stone } from "@larshansen/pixelkit/palette";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import { plane } from "../alive/depth";
 import { DRESS, MADE, custom, drawProp, hash, stones } from "../alive/ground";
+import { into } from "../alive/shelf";
 import { dress, fallen } from "../alive/falling";
 import { passesAt, routeAt } from "../alive/speedcount";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
@@ -183,6 +184,8 @@ beforeAll(async () => {
   }
 });
 afterAll(() => {
+  // What was painted here lies on kept canvases, which a test after this in the same process has none of: two places on, and it is all let go (`alive/shelf.ts`).
+  for (const nowhere of ["-", "--"]) into(nowhere);
   if (was.document === undefined) delete g.document;
   else g.document = was.document;
   Object.assign(view, was.view);
