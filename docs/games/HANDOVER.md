@@ -3774,6 +3774,22 @@ Before: `tools/review/o146/before.md`; after, with every number: `after.md`; sco
 - **Holmenkollen's kid under the jump throws** (#129): a slope stops a shot only where the shot comes down on it from over it. `game/faults.test.ts` is gone, for it held nothing else.
 - **Issues**: #508 (what is left). #129, #130 and #142 are done; #133 stays open for its other half.
 
+## Order 151: the trail
+
+Order 151 (`orders/151-the-trail.md`; [ADR 0139](../adr/0139-the-trail-is-found-not-shown.md), [ADR 0140](../adr/0140-what-gives-way-to-the-raven.md), which amends 0136, 0137 and 0138 at a point each).
+Before: `tools/review/o151/before.md`; after, with every number, every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "The raven who comes along".
+
+- **The raven is in Akershus, Rådhuset and Slottet too.** Seven places each (`ravens` in the level). He reads the play and never writes to it.
+- **Akershus:** a dent in the wall in the shape of a bird (`alive/dent.ts`), beside the first place, which he looks at too long. In the keep, before a narrow curtain of Loki's, one chair with a bottle cap on it (`alive/chair.ts`). Nothing points at either.
+- **Rådhuset:** he calls from the fourth flag, under the towers, and the bells answer: three soft strokes (`answer` in `levels/radhuset.ts`). Loki's poster hangs under the last ledge, and its words are in `PAID`, to the letter.
+- **Slottet:** his call at the first flag is the first line of a talk (`TALKS` in `raven/story.ts`; the lines and faces in `raven/scenes.ts`). On the balcony he flies at Loki, too late, and sits down in the chair (`chase`, `chasing` and `chaired` in `raven.ts`; Loki hurries by `state.soon` in `show/balcony.ts`, in the picture alone).
+- **A stomped crow:** he leans out, looks, and shakes his head, once a level and only in the picture. Of the levels that have him, Akershus is so far the only one with crows.
+- **Quiet signs:** the gate and the keep; the carillon and the lift; Spikersuppa and the palace. `render/read.test.ts` lists them.
+- **The view looks back at him** (`company.leans`) while he calls, for a viking who has gone a little past and stopped.
+- **The last scene wants the same chair and the same way of sitting.** Both are there to be used, nothing more to draw.
+- **Addresses:** `?debug&new&level=akershus&x=440`, `...akershus&x=3560&y=300`, `...radhuset&x=2770&y=480`, `...slottet&x=700&y=380`, `...slottet&x=3480&y=200`. None of them saves anything.
+- **Next:** Holmenkollen, Nordmarka and Stortinget; where he should sit is in `after.md`.
+
 ## Order 150: the raven comes along
 
 Order 150 (`orders/150-the-raven-comes-along.md`; [ADR 0136](../adr/0136-the-raven-comes-along.md), [ADR 0137](../adr/0137-how-a-talk-is-turned-and-left.md), [ADR 0138](../adr/0138-signs-that-keep-quiet.md); W1, W3, I1; #135, #503).

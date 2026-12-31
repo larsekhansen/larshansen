@@ -510,7 +510,7 @@ is beside what it is about, stays there.
 |---|---|---|---|---|
 | **A boss's name, a gift's plate** (`render/moments.ts`) | its own plate, the game held | as its moment is staged | the world | nothing: everything below waits |
 | **The raven's talk** (`raven/talk.ts`, order 150) | two faces and a balloon over the street, the two of them still seen in it; under the pad's buttons | until it is turned or left; the game stands | the ground, the sky | a sign he stands at that is not read yet, a boss's entrance, a lost life: then it does not open |
-| **The raven's call** (`raven/raven.ts`, order 150) | «Vindr!», small, by his bill on the first flag | a second; then a second and a half in which nobody has the words | the sky | nothing: a sign's words are away till he flies on, and come back if they were not read |
+| **The raven's call** (`raven/raven.ts`, order 150) | «Vindr!», small, by his bill on the first flag | a second; then a second and a half in which nobody has the words | the sky | nothing: a sign's words are away till he flies on, and come back only if they had stood less than a second and a half (order 151, [ADR 0140](../../../docs/adr/0140-what-gives-way-to-the-raven.md)). For two seconds after a talk no sign speaks |
 | **A boss's lines, Loki's** (`bossBubbleAt`, the talk panel) | beside its head, on the side away from him; the panel clear of him, the bar and the pad | as `game/story.ts` says | the world, never him or its head | the two above |
 | **His own bubble** (the shield, the feather), **the mound's and a shut station's** (on the map) | over him, over the door | 5 s; while he stands there; 3 s | the world | the above |
 | **The place's name** (`render/banner.ts`) | under the bar | 2.75 s; from 1.25 s it gives way to a sign that waits, in a quarter of a second | the sky; gone if it would cover him or what he needs | a bubble beside it |
@@ -1627,7 +1627,8 @@ lies it is calm, and what can be stood on has its edge (`standTop`, "gives" wher
 
 ## The raven who comes along
 
-Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 0137](../../../docs/adr/0137-how-a-talk-is-turned-and-left.md)). At Langkaia, live. The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
+Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 0137](../../../docs/adr/0137-how-a-talk-is-turned-and-left.md)) and order 151 ([ADR 0139](../../../docs/adr/0139-the-trail-is-found-not-shown.md), [ADR 0140](../../../docs/adr/0140-what-gives-way-to-the-raven.md)).
+At Langkaia, Akershus, Rådhuset and Slottet. The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
 
 | File in `src/raven/` | What it has |
 |---|---|
@@ -1636,9 +1637,10 @@ Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 013
 | `acts.ts` | **What each of the two faces does while a line stands**: a track of looks and steps, one entry a line |
 | `cast.ts`, `painter.ts` | The faces behind the names, how they are painted, and the worker that paints them. The drawing is the pages' own (`page/ravens.ts`, `page/viking.ts`) |
 | `words.ts` | The lines, held to `docs/games/story/script.json` by the test |
+| `scenes.ts` | Which lines and which tracks a level's scene has, and what is behind the faces (`place`: the fjord or the street) |
 | `talk.ts` | How a talk is turned and left. No page in it, so the tests press every key |
 | `panel.ts`, `set.ts`, `stage.ts` | The two canvases, where the faces and the words stand on a screen, and the page's side of it |
-| `story.ts` | What has been told in this browser (`viking.story`) |
+| `story.ts` | What has been told in this browser (`viking.story`), and **`TALKS`: which levels have something to say, and how it begins** (`stands`: whoever stands by him; `call`: his call is the first line) |
 
 What the page asks of him is `alive/company.ts`, in feel's file. He is a file of his own (5 kB), asked for after the third picture of a level that has places for him; the talk is another (4 kB), and the painter a third (36 kB), asked for only where
 something is not told.
@@ -1648,9 +1650,9 @@ something is not told.
 1. Look at the level in wide strips and pick **five to seven places**, each a thing that stands there: a flag's top, a bench's back, a mast, a gable, a cannon. The first a little way in (`lands: true`: he flies in as the viking comes), one on the first flag, the last by the rune.
 2. Write them in the level as `ravens: { perches: [...], call: 0 }` (`Ravens` in `levels/types.ts`): `{ x, y }` is where his feet are in the level's pixels, `{ flag: n }` the top of a flag. `room: true` where he can hop to the side.
 3. Mark `talk: true` where he may speak: ground that stands still, where a player is likely to stop anyway. Three to five of them, and the last always.
-4. `bun test src/raven`: the test of places fails when one hides a skilling, an enemy's ground or an edge, or stands where he can stand. (It names Langkaia as the only level that has him: add the level.)
+4. `bun test src/raven`: the test of places fails when one hides a skilling, an enemy's ground or an edge, or stands where he can stand. (It names the levels that have him: add the level.)
 5. `?debug&level=<id>&x=<a little before a place>`: does he fly up *ahead*, or across what the player looks at? `&sky=night` too.
-6. For a talk of the level's own: its lines in `words.ts` by the script's scene, its tracks in `acts.ts` (looks that are missing: `cast.ts`), and which scene the level has in `company.ts`. That is still written for one scene; the second one makes it a table.
+6. For a talk of the level's own: its lines in `words.ts` by the script's scene, its tracks in `acts.ts` (looks that are missing: `cast.ts`), the two of them together in `scenes.ts`, and one word in `TALKS` (`story.ts`). Nothing in `company.ts`.
 7. Draw the faces first and look at them large, a row a line. Each line should be understood with the words taken out.
 
 **Keep in mind**
@@ -1658,6 +1660,23 @@ something is not told.
 - He never says what to do or which way to go.
 - In the second and a half after the call nothing else happens. If the level has something that comes loose at its first flag, look at the two together.
 - One croak before he speaks. Otherwise he is quiet.
+- Whatever he does once a level he does only where it is in the picture (`seen`): it is not spent on nobody.
+- With the view that is ahead of a runner he is seldom in it for more than a second. What must be seen belongs where the player stops, or in front of him.
+
+**What a level can give him besides places** (`Ravens` in `levels/types.ts`, order 151)
+
+| Word | What it does |
+|---|---|
+| `stares: 1` on a place | he leans out and looks that way, a little too long; when somebody comes near he looks away |
+| `waits: true` on a place | he does not fly on from there while Loki is still on his way out on the balcony |
+| `wet: true` | he shakes himself now and then |
+| `answers: (k, t) => ...` | something answers his call: the k-th stroke, what it sounds like and where. He looks up with his bill open, and then lets his head down. He stays for it also when the viking has run on |
+| `chair: { x, y, faces, stage? }` | the chair with its cap, drawn by him (`alive/chair.ts`), before a stage of Loki's if there is one |
+| `loki: { x, y }` | when Loki steps back on the balcony (`CHASE.off`) he flies straight at him from wherever he is, comes too late, and sits down in the chair |
+
+**The chair is for the last scene too.** Mode `chair` and the poses `small`, `smalldry`, `smallshut` and `smallup` are how he sits in it; `CHASE.sits` how long. The last scene wants the same drawing and the same poses, and no new ones.
+
+**What is found on the way** (`alive/dent.ts`, `alive/chair.ts`): drawn over the level's own wall, under him and the viking, with no edge, no outline and no movement. A dark mark on stone wants the wall's shade, not its sunlit side. A small thing wants its face to us and its rim in a middle tone, or it goes into one of the two grounds it stands before.
 
 ## Something to play with
 

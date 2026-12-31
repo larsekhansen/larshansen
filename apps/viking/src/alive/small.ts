@@ -22,3 +22,14 @@ export function small(p: Pix, text: string, x: number, y: number, c: string) {
     x += wide(ch) + 1;
   }
 }
+
+/** `s` in lines no wider than `w`. */
+export function inLines(s: string, w: number) {
+  const lines = [""];
+  for (const word of s.split(" ")) {
+    const on = lines[lines.length - 1];
+    if (on && smallWidth(`${on} ${word}`) > w) lines.push(word);
+    else lines[lines.length - 1] = on ? `${on} ${word}` : word;
+  }
+  return lines;
+}

@@ -18,7 +18,7 @@ import { mapBuilder } from "./build";
 import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
 import { SPARROW, answers, drawAnswers, flock } from "../alive/answers";
-import { small, smallWidth } from "../alive/small";
+import { inLines, small, smallWidth } from "../alive/small";
 import type { LevelDef, Ravens, View } from "./types";
 // What he may play with on the way (order 134): registers itself.
 import { puffs } from "./radhusetChimes";
@@ -1319,10 +1319,7 @@ function tallShip(his: His) {
  * His poster: his hair, his shades, his grin, larger than life; and under them, small, who has paid. The words are Lars's, to the letter
  * (`docs/games/orders/151-the-trail.md`); nobody is named and nobody is drawn but himself.
  */
-export const PAID = {
-  nb: ["Betalt av en", "president som", "ikke fikk prisen."],
-  en: ["Paid for by", "a president who", "did not get", "the prize."]
-} as const;
+export const PAID = { nb: "Betalt av en president som ikke fikk prisen.", en: "Paid for by a president who did not get the prize." } as const;
 const POSTER = { w: 64, h: 78, picture: 42 } as const;
 function poster(his: His) {
   const lang = typeof document !== "undefined" && document.documentElement.lang.startsWith("en") ? "en" : "nb";
@@ -1337,7 +1334,7 @@ function poster(his: His) {
     for (let y = 22; y < 40; y++) for (let x = 23; x < 41; x++) if ((x - 31.5) ** 2 / 81 + (y - 27) ** 2 / 150 < 1) his.put(p, x, y, "#f0b090");
     on(his.shades(25, 9), 20, 21, picture);
     on(his.lips("grin"), 26, 31, picture);
-    const lines = PAID[lang];
+    const lines = inLines(PAID[lang], w - 8);
     lines.forEach((s, i) => small(p, s, Math.round((w - smallWidth(s)) / 2), picture + (lines.length === 3 ? 5 : 2) + i * (lines.length === 3 ? 10 : 8.4), INK));
     return p;
   }, null);
