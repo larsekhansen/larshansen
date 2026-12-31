@@ -132,7 +132,7 @@ export function showErrors(help: HTMLElement) {
  */
 const staged: string[] = [];
 
-/** `?debug&cleared=langkaia,akershus&gold=langkaia` pretends progress, without storing it; `all` is every station; `&seen` the encore seen (order 29: its best time). */
+/** `?debug&cleared=langkaia,akershus&gold=langkaia` pretends progress, without storing it; `all` is every station, `before` those before the `level` of the address (order 153); `&seen` the encore seen (order 29: its best time). */
 export function debugProgress(params: URLSearchParams): Progress | null {
   // `?debug&untold` (order 59): the story's way in as on the first arrival on the map, in a browser that has been told it before (Lars's
   // phone); since order 108 its beats in the game's own hand (`render/wayin.ts`; `&beat=N` a beat, read there). Showing it marks it told
@@ -154,7 +154,8 @@ export function debugProgress(params: URLSearchParams): Progress | null {
   // `?debug&new` (order 150): as to somebody who has never been here: nothing cleared, Loki on the quay (`alive/quay.ts`), the raven's story untold
   // (`raven/story.ts`; `&talk` that alone); pretended, so nothing of it is kept.
   if (!params.has("cleared") && !params.has("gold") && !params.has("clean") && !params.has("new") && !params.has("talk")) return null;
-  const list = (k: string) => (params.get(k) === "all" ? [...ORDER] : (params.get(k) ?? "").split(",").filter((id) => ORDER.includes(id)));
+  const before = Math.max(0, ORDER.indexOf(params.get("level") ?? ""));
+  const list = (k: string) => (params.get(k) === "all" ? [...ORDER] : params.get(k) === "before" ? ORDER.slice(0, before) : (params.get(k) ?? "").split(",").filter((id) => ORDER.includes(id)));
   // The same pretended times for both bodies (order 71: kept by body, the snappy one's as `snappy:<id>`, `timeKey` in
   // game/progress.ts, written out here so the first script need not hand it to this file), so a picture shows them whichever is on;
   // and with help (order 106, ADR 0088: "help:" before them), so a picture with `&help` shows them too, marked.
