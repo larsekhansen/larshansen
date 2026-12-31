@@ -251,8 +251,11 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (k < stops && k % 6 === 4) o.sound(WINGS, b.x);
       b.x += (dx / d) * b.v;
       b.y += (dy / d) * b.v;
-    } else if (k < stops + FOOLED.hangs) b.y += 0.05;
-    else {
+    } else if (k < stops + FOOLED.hangs) {
+      b.y += 0.05;
+      // He has turned round before he goes, so that it is seen that he goes back.
+      if (k === stops + FOOLED.hangs - 16 && him.x - b.from.x <= FOOLED.far) b.dir = b.from.x < b.x ? -1 : 1;
+    } else {
       const on = him.x - b.from.x > FOOLED.far && b.i < def!.perches.length - 1;
       fly(p, on ? ahead(p, b.i + 1) : b.i);
       b.since -= 8;
