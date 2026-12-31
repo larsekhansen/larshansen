@@ -165,7 +165,7 @@ No frame is dearer that can be told from the noise. One frame against the same o
 
 **The talk at Slottet** (three turns): a step while it is open takes 0.2 ms, the step that opens it 2.9 to 4.4. A picture takes 21.2 to 22.2 while they talk, and 19.1 to 19.8 before and after.
 
-**The five addresses in Lars's page:** each opened in a real page of the last build, untold, and none shows the opening card. Twenty seconds at each in the rules alone, standing: no hit. At Slottet's bench the talk opened a second and a half after he had stopped.
+**The five addresses in Lars's page:** each opened in a real page of the last build, untold, and asked step by step what the raven does there: he looks at the dent and away; he sits by the keep; he calls, listens and hops on; the talk opens; he flies at Loki and sits down in the chair. None shows the opening card. Twenty seconds at each in the rules alone, standing: no hit. At Slottet's bench the talk opened a second and a half after he had stopped.
 
 **The films** are looked at whole: the dent, the keep, the bells for one who stands there and for one who runs, the balcony. Nothing had to be taken away; Loki's boa is gone from the sky before the raven listens.
 
@@ -238,5 +238,5 @@ Looked at in stills by every flag and bench, upright. Nothing is built.
 - **On a telephone, by a person, or with the sound on.** Everything here is headless Firefox on the Pi, the rules alone, and readers of still pictures. No iPhone, no Safari, no real gamepad.
 - **The pictures of the other fourteen levels and of the story pages** were compared once, on an earlier build of this branch. After it only Akershus's and Slottet's own files, the width of the chair's stage and the raven's rules for when he begins to speak were changed. They were not made again.
 - **The front page's pictures** were not taken: nothing of it is touched.
-- **The newcomers and the films** saw the build before the last change (when he begins to speak at Slottet's first flag). The newcomers also saw the chair in the keep before it was moved, and the raven at the dent before he had a stone to stand on.
+- **The newcomers and the films** saw the build before the last change (when he begins to speak at Slottet's first flag). The first newcomer also saw the chair in the keep before it was moved, and the raven at the dent before he had a stone to stand on.
 - **Langkaia by hand.** The rule about banners is asked there too, and nothing moves by any of his places there; the tests say so, and nobody has played it again.
