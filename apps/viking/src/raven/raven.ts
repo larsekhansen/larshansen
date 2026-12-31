@@ -24,9 +24,17 @@ export const CALL = { open: 8, shut: 46, hears: 62, gives: 152, end: 196, /** Wh
 /** Where something else answers him (order 151): when, in the call's own steps; till when he hopes; and then he has seen what it was. */
 export const ANSWERS = [92, 116, 142] as const;
 export const HOPES = { from: 96, till: 186, gives: 236, end: 284 } as const;
+/**
+ * Where the wrong word answers him (order 152), in the call's own steps: when it is heard, and when he is off, which is before it is over; when it is over, and
+ * he stops, in the middle of the air; and how long he hangs there. `far`: a viking who is so far past by then is flown after, and not come back to.
+ */
+export const FOOLED = { hears: 92, off: 99, stops: 131, hangs: 54, v: 3, far: 130 } as const;
 /** How near the viking may come, in pixels, before he goes on ahead; and how far past him he lets him get while he has something to say. */
 export const NEAR = 46;
 export const PAST = 34;
+/** Where he stays till the viking has gone (order 152): how far past him that is; and how far behind the viking such a place may be when he begins again. */
+export const GONE = 66;
+const BACK_BY = 40;
 /** Steps the viking has stood still by him before he speaks: a breath before a jump is shorter. */
 export const STANDS = 40;
 /** Not where moving ground comes for him sooner than this, in steps: a short talk is over by then. */
@@ -36,6 +44,8 @@ export const BY = { x: 46, y: 44 } as const;
 /** How fast he flies, pixels a step; and when he has the viking to overtake. */
 const PACE = 3.2;
 const HASTE = 4.6;
+/** And when he has been made a fool of. */
+const SLOW = 1.7;
 /**
  * Loki on the balcony (order 151): he stands stiff till Loki's clock says `off`, and then he flies as fast as he can, `v` a step at the most; before the
  * curtain he has nowhere to go for `stops` steps; in the chair he sits `sits`.
@@ -72,12 +82,14 @@ export interface Says {
   readonly left: boolean;
   /** Its first line is his call. */
   readonly calls: boolean;
+  /** Its last line stands, where it is let be quiet after it: he looks at nobody. */
+  readonly rests?: boolean;
   begin(at: { left: boolean; from?: number; atEnd?: () => void }): void;
 }
 
-type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair";
-type Act = "still" | "tilt" | "preen" | "hop" | "down" | "front" | "coin" | "back" | "flat" | "after" | "huff" | "shake" | "stare" | "off" | "crow";
-const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 108 };
+type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair" | "fooled";
+type Act = "still" | "tilt" | "preen" | "hop" | "down" | "front" | "coin" | "back" | "flat" | "after" | "huff" | "shake" | "stare" | "off" | "crow" | "gaze";
+const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 108, gaze: 1e9 };
 const ROUND: readonly Act[] = ["tilt", "preen", "hop", "down", "front", "back"];
 
 /** Two steps each. */
@@ -92,14 +104,14 @@ const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null }) {
   let def: Ravens | null = null;
   const him = { x: 0, y: 0, still: 0, was: 0 };
-  const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, stop: -1, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
+  const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, stop: -1, slow: false, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
   /** The step the call began, or -1; how often he has been run past with it unsaid. */
   let called = -1;
   let snubs = 0;
   /** The place he called from: whoever is spoken to there has heard it. */
   let heard = -1;
   /** Once a level each: what is in the wall; a crow that was landed on; Loki. */
-  const once = { stared: false, crow: false, chased: false };
+  const once = { stared: false, crow: false, chased: false, fooled: false };
   /** The place where he was left talking: he does not begin again there while the viking is about. */
   let spoken = -1;
   let spoke = false;
@@ -115,7 +127,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   /** The first place that is still ahead of him. */
   const ahead = (p: Play, from = 0) => {
     const n = def!.perches.length;
-    for (let i = from; i < n; i++) if (perch(p, i).x > him.x - 12) return i;
+    for (let i = from; i < n; i++) if (perch(p, i).x > him.x - (def!.perches[i].stays ? BACK_BY : 12)) return i;
     return n - 1;
   };
   const sit = (p: Play, i: number) => {
@@ -125,6 +137,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   /** What there is to look at where he has come. */
   const settle = () => {
+    if (def!.perches[b.i].stays) return begin("gaze");
     const s = def!.perches[b.i].stares;
     if (!s || once.stared) return;
     once.stared = true;
@@ -138,8 +151,10 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     sit(p, i);
     if (def!.perches[i].lands && him.x < b.x - 130) b.mode = "away";
   };
+  /** It is to be said here, and what it is about has been heard: at the station, the wrong word. */
+  const has = () => !!o.says?.due && (!def!.wrong || once.fooled);
   const fly = (p: Play, i: number) => {
-    Object.assign(b, { mode: "fly", i, since: t, v: 0, from: { x: b.x, y: b.y } });
+    Object.assign(b, { mode: "fly", i, since: t, v: 0, slow: false, from: { x: b.x, y: b.y } });
     b.dir = perch(p, i).x < b.x ? -1 : 1;
   };
   const begin = (act: Act) => {
@@ -200,6 +215,15 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const { parts, x } = def!.answers!(k, t);
       o.sound(parts, x);
     }
+    if (def!.wrong && a === FOOLED.hears) {
+      const { parts, x } = def!.wrong.hears(t, him.x);
+      o.sound(parts, x);
+      once.fooled = true;
+    }
+    if (def!.wrong && a >= FOOLED.off) {
+      called = -1;
+      return void Object.assign(b, { mode: "fooled", since: t, v: 0, dir: def!.wrong.x < b.x ? -1 : 1, from: { x: b.x, y: b.y } });
+    }
     if (a === CALL.open) o.sound(CRY, b.x);
     // The music and the place's own sounds go down with the call, and stay down while he listens.
     if (a >= CALL.open && a < gives) o.hush(0.25);
@@ -209,6 +233,28 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     }
   };
 
+  /** Off, before he has heard it out; and then he has. He stops where he is, in the air, and then he goes back to where he sat. */
+  const fooled = (p: Play) => {
+    const k = t - b.since;
+    const stops = FOOLED.stops - FOOLED.off;
+    if (k < stops + FOOLED.hangs) o.hush(0.25);
+    if (k < 3) return;
+    if (k < stops + 6) {
+      const to = def!.wrong!;
+      const [dx, dy] = [to.x - b.x, to.y - b.y];
+      const d = Math.hypot(dx, dy) || 1;
+      b.v = k < stops ? Math.min(FOOLED.v, b.v + 0.6) : b.v * 0.55;
+      if (k < stops && k % 6 === 4) o.sound(WINGS, b.x);
+      b.x += (dx / d) * b.v;
+      b.y += (dy / d) * b.v;
+    } else if (k < stops + FOOLED.hangs) b.y += 0.05;
+    else {
+      const on = him.x - b.from.x > FOOLED.far && b.i < def!.perches.length - 1;
+      fly(p, on ? ahead(p, b.i + 1) : b.i);
+      b.since -= 8;
+      b.slow = !on;
+    }
+  };
   const landed = (p: Play) => {
     const at = perch(p, b.i);
     Object.assign(b, { mode: "sit", x: at.x, y: at.y, since: t, dir: him.x < at.x ? -1 : 1 });
@@ -270,7 +316,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const k = t - b.since;
     if (k < 8) return;
     const to = perch(p, b.i);
-    b.v = Math.min(him.x > b.x - 30 ? HASTE : PACE, b.v + 0.5);
+    b.v = Math.min(b.slow ? SLOW : him.x > b.x - 30 ? HASTE : PACE, b.v + 0.5);
     const left = to.x - b.x;
     const wide = Math.max(view.w, 200);
     // Out of sight the rest of the way takes no time.
@@ -287,7 +333,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   const sitting = (p: Play) => {
     const q = def!.perches[b.i];
-    const due = !!q.talk && !!o.says?.due;
+    const due = !!q.talk && has();
     // Heard out, he bears no grudge.
     if (!o.says?.due) snubs = 0;
     const pass = him.x - b.x;
@@ -302,7 +348,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       // His call is a name, and whoever stands there gets the rest of it.
       if (due && o.says!.calls && t - called >= CALL.goes && o.says!.ready && by(p)) return (called = -1), speak();
       // Whoever has run on is not called back: he has called, and goes after; where something answers, when it has, which is heard further on too.
-      if (pass < 84 || t - called < (def!.answers ? ANSWERS[2] + 10 : CALL.hears)) return calling();
+      if (def!.wrong || pass < 84 || t - called < (def!.answers ? ANSWERS[2] + 10 : CALL.hears)) return calling();
       called = -1;
       if (due) snubs++;
       return go(p);
@@ -341,14 +387,14 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       // Left while he spoke, he has his answer, and goes ahead to where he may be heard.
       const cut = o.says!.left && spoken !== b.i && spoke;
       if (cut) (spoken = b.i), (spoke = false);
-      if ((pass > PAST || cut) && b.i < def!.perches.length - 1) {
+      if ((pass > (q.stays ? GONE : PAST) || cut) && b.i < def!.perches.length - 1) {
         snubs++;
         return go(p);
       }
       if (o.says!.ready && by(p) && t - b.since > 20) return speak();
       return ways(p, true);
     }
-    if (b.i < def!.perches.length - 1 && pass > -NEAR && t - b.since > 24) return go(p);
+    if (b.i < def!.perches.length - 1 && pass > (q.stays ? GONE : -NEAR) && t - b.since > 24) return go(p);
     ways(p, false);
   };
   const done = new Set<number>();
@@ -375,6 +421,14 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     }
     const near = Math.abs(him.x - b.x) < 90 && Math.abs(him.y - b.y) < 80;
     const age = t - b.actAt;
+    // By a fire he looks into it, and at nobody but while he has something to say.
+    const into = def!.perches[b.i].stays;
+    if (into) {
+      const to = due && near ? "still" : "gaze";
+      if (b.act !== to) begin(to);
+      b.dir = to === "gaze" ? into : him.x < b.x ? -1 : 1;
+      return;
+    }
     if (b.act === "stare") {
       // Whoever comes near sees that he looks at something, and then that he does not.
       if ((age > 40 && Math.abs(him.x - b.x) < 44) || (him.still > 70 && near)) begin("off");
@@ -416,7 +470,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         return a < CALL.open ? "tall" : a < CALL.shut ? "call" : a < CALL.hears ? "tall" : a < CALL.gives ? "talltilt" : a < CALL.gives + 20 ? "tallfront" : blink ? "shut" : "level";
       }
       const near = Math.abs(him.x - b.x) < 100;
-      const due = !!def!.perches[b.i].talk && !!o.says?.due;
+      const due = !!def!.perches[b.i].talk && has();
       switch (b.act) {
         case "still":
           if (due && near) return him.still > 14 ? (blink ? "tallshut" : him.still > 26 ? "talltilt" : "tall") : snubs > 1 ? "huff" : blink ? "shut" : snubs ? "dry" : "level";
@@ -444,6 +498,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
           return Math.floor(age / 3) % 2 ? "huff" : "huffshut";
         case "stare":
           return blink ? "leanshut" : "lean";
+        case "gaze":
+          return blink ? "shut" : "down";
         case "off":
           return age < 34 ? "backdry" : "back";
         case "crow":
@@ -465,7 +521,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       spoken = -1;
       spoke = false;
       heard = -1;
-      Object.assign(once, { stared: false, crow: false, chased: false });
+      Object.assign(once, { stared: false, crow: false, chased: false, fooled: false });
       if (!def) return;
       t = p.t;
       lives = p.lives;
@@ -501,6 +557,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         }
       } else if (b.mode === "chase") chasing(o.loki?.() ?? null);
       else if (b.mode === "chair") chaired(p);
+      else if (b.mode === "fooled") fooled(p);
       else if (b.mode === "fly") flying(p);
       else if (b.mode === "gone") {
         b.v = Math.min(3.4, b.v + 0.15);
@@ -510,7 +567,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     },
     /** The rune is his and its flight is over: what has not been said is said now, and then `then` is run. False when there is nothing to say. */
     atEnd(then: () => void): boolean {
-      if (!def || (b.mode !== "sit" && b.mode !== "chair") || !o.says?.due || !o.says.ready) return false;
+      if (!def || def.here || (b.mode !== "sit" && b.mode !== "chair") || !has() || !o.says!.ready) return false;
       speak(() => {
         leave();
         then();
@@ -519,11 +576,11 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     },
     /** From his call till he flies on, and while they talk, nobody else has the words. */
     get speaks() {
-      return !!def && (called >= 0 || !!o.says?.open || b.mode === "chase" || b.mode === "chair");
+      return !!def && (called >= 0 || !!o.says?.open || b.mode === "chase" || b.mode === "chair" || b.mode === "fooled");
     },
     /** Where he is while he calls and listens, for a viking who has gone a little past him and stopped: the view looks back that far (order 151). */
     get looked(): number | null {
-      return def && called >= 0 && him.still > 6 && him.x > b.x && him.x - b.x < 96 ? b.x : null;
+      return def && (called >= 0 || b.mode === "fooled") && him.still > 6 && him.x > b.x && him.x - b.x < 96 ? b.x : null;
     },
     /** The flag whose top he sits on: its tick waits for him to go. */
     get onFlag(): number | null {
@@ -541,7 +598,10 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const y = Math.round(b.py + (b.y - b.py) * f);
       if (x < view.camX - 40 || x > view.camX + view.w + 40) return;
       if (b.mode === "sit" || b.mode === "chair") {
-        b.pose = posed();
+        // «Jeg bar ham.»: he looks into the fire here too.
+        const into = o.says?.rests ? def.perches[b.i].stays : undefined;
+        if (into) b.dir = into;
+        b.pose = into ? SIT.down : posed();
         const shakes = b.act === "shake" && b.mode === "sit" && called < 0 && !view.reduced ? t - b.actAt : -1;
         outlined(() => paint(b.pose, x - MID, y - FEET, shakes >= 0 && Math.floor(shakes / 3) % 2 ? (-b.dir as 1 | -1) : b.dir, WIDE), b, ROLES.calm);
         if (shakes > 2) for (let i = 0; i < 6; i++) {
@@ -559,6 +619,12 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         return void outlined(() => (k < 4 ? paint(f, x - MID, y - FEET, 1, WIDE) : paint(f, x - AIR_MID[0], y - 6 - AIR_MID[1], 1, 2 * AIR_MID[0] + 1)), b, ROLES.calm);
       }
       const k = t - b.since;
+      if (b.mode === "fooled") {
+        // Beating all he can; then his wings are out, his feet before him, and he hangs there.
+        const hangs = k >= FOOLED.stops - FOOLED.off;
+        const f = k < 3 ? CROUCH : !hangs ? FLY[Math.floor(k / 3) % 4] : view.reduced || Math.floor(k / 7) % 3 ? LAND : FLY[0];
+        return void outlined(() => (k < 3 || f === LAND ? paint(f, x - MID, y - FEET, b.dir, WIDE) : paint(f, x - AIR_MID[0], y - 6 - AIR_MID[1], b.dir, 2 * AIR_MID[0] + 1)), b, ROLES.calm);
+      }
       const rest = Math.abs(perch(p, b.i).x - b.x);
       if (b.mode === "fly" && k < 8) return void outlined(() => paint(CROUCH, x - MID, y - FEET, b.dir, WIDE), b, ROLES.calm);
       if (b.mode === "fly" && rest < 16) return void outlined(() => paint(LAND, x - MID, y - FEET, b.dir, WIDE), b, ROLES.calm);

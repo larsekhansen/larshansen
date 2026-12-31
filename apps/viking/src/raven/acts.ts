@@ -37,6 +37,16 @@ export const SLOTTET: readonly Acted[] = [
   { who: "raven", raven: [[0, "same"], [48, "posher"], [104, "settles"], [146, "misses"], [232, "caught"], [252, "never"], [330, "misses"]], viking: [[0, "tried"], [52, "smiles"], [128, "out"], [238, "sees"], [316, "out"]], back: 330, round: 520 }
 ];
 
+/** Nordmarka, by the fire (order 152): five lines of a story he is good at, and one that he is not telling anybody. While that one stands nobody looks at anybody. */
+export const NORDMARKA: readonly Acted[] = [
+  { who: "raven", raven: [[0, "boasts"], [64, "heeds"], [120, "embers"], [214, "heeds"]], viking: [[0, "warm"], [16, "heeds"], [84, "counts"], [150, "heeds"]], back: 120, round: 330 },
+  { who: "raven", raven: [[0, "flat"], [54, "flatter"], [138, "embers"], [230, "flatter"]], viking: [[0, "heeds"], [52, "wall"], [128, "counts"], [176, "wall"]], back: 138, round: 330 },
+  { who: "viking", raven: [[0, "flatter"], [20, "keen"], [110, "heeds"], [150, "keen"]], viking: [[0, "hm"], [40, "heeds"]], back: 110, round: 260 },
+  { who: "raven", raven: [[0, "brother"], [56, "flies"], [92, "thud"], [150, "holds"], [162, "held"], [174, "holds"], [186, "held"], [230, "flatter"]], viking: [[0, "heeds"], [28, "follows"], [98, "ouch"], [140, "peeks"], [176, "grins"]], back: 186, round: 380 },
+  { who: "raven", raven: [[0, "laughs"], [40, "laughed"], [52, "laughs"], [70, "laughed"], [82, "holds"], [94, "held"], [130, "still"]], viking: [[0, "grins"], [14, "laughs"], [66, "grins"]], back: 130, round: 320 },
+  { who: "raven", raven: [[0, "bore"], [46, "carried"]], viking: [[0, "grins"], [18, "stays"], [76, "goes"], [128, "starts"], [160, "leaves"], [204, "there"]], back: 204, round: 420 }
+];
+
 /** Steps from one face to the next: two pictures between them, three steps each. */
 export const TWEEN = 6;
 /** A blink: when in a track's life, and for how long. His white lid comes from the front, the viking's come down. */

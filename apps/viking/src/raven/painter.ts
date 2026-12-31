@@ -1,5 +1,5 @@
 import { celsOf, type Acted } from "./acts";
-import { DARK_AIR, DAY, lookOf, paintFace, paintWords, type Place } from "./cast";
+import { DARK_AIR, DAY, lookOf, paintByFire, paintFace, paintWords, type Place } from "./cast";
 import type { Set } from "./set";
 
 // The painter of a talk (order 150, ADR 0137), in a worker: a face takes some tens of milliseconds on a small machine, and a talk has a hundred or so
@@ -17,7 +17,7 @@ export interface Job {
 }
 /** One thing painted: a face by its cel's name, or a line's words (`turned`: for the two on each other's side). */
 export type Painted =
-  | { kind: "cel"; who: "raven" | "viking"; cel: string; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
+  | { kind: "cel"; who: "raven" | "viking"; cel: string; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer>; /** By a fire: what is another colour when it burns lower, and higher (`BURNS`): where, and which. */ burns?: readonly Uint32Array<ArrayBuffer>[] }
   | { kind: "words"; n: number; turned: boolean; mark: readonly [number, number]; x: number; y: number; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
   /** Everything line `n` begins with is there. */
   | { kind: "line"; n: number };
@@ -40,7 +40,11 @@ export function* paintTalk(job: Job): Generator<Painted> {
       if (!there.has(name)) {
         there.add(name);
         const { w, h } = set[one];
-        yield { kind: "cel", who: one, cel, w, h, px: px(paintFace(one, lookOf(one, cel), w, h, air, job.place)) };
+        const look = lookOf(one, cel);
+        if (job.place === "fire") {
+          const { plate, burns } = paintByFire(one, look, w, h);
+          yield { kind: "cel", who: one, cel, w, h, px: px(plate), burns };
+        } else yield { kind: "cel", who: one, cel, w, h, px: px(paintFace(one, look, w, h, air, job.place)) };
       }
       if (++k === 2) yield { kind: "line", n };
     }
@@ -51,5 +55,5 @@ export function* paintTalk(job: Job): Generator<Painted> {
 const me = globalThis as unknown as { document?: unknown; WorkerGlobalScope?: unknown; onmessage: unknown; postMessage(m: unknown, move?: Transferable[]): void };
 if (typeof me.document === "undefined" && typeof me.WorkerGlobalScope !== "undefined")
   me.onmessage = (e: MessageEvent<Job>) => {
-    for (const p of paintTalk(e.data)) me.postMessage(p, "px" in p ? [p.px.buffer] : []);
+    for (const p of paintTalk(e.data)) me.postMessage(p, "px" in p ? [p.px.buffer, ...((p.kind === "cel" && p.burns) || []).map((b) => b.buffer)] : []);
   };

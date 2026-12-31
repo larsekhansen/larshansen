@@ -20,7 +20,7 @@ import { soundsFor } from "./notes";
 //   a train is a carrier's arrival (the tunnel's sound is far down the tunnel, long and soft). Where a gull is an enemy (Langkaia,
 //   Rådhuset) the cries are placed more than a reach away from it.
 
-export type PlaceKind = "gull" | "eider" | "sparrow" | "flag" | "crowd" | "fall" | "loon" | "train" | "horn" | "tram" | "creak" | "fountain" | "brook" | "tit" | "reeds" | "torch";
+export type PlaceKind = "gull" | "eider" | "sparrow" | "flag" | "crowd" | "fall" | "loon" | "train" | "horn" | "tram" | "creak" | "fountain" | "brook" | "tit" | "reeds" | "torch" | "fire";
 
 /**
  * A thing in a level that is heard: its kind and its x in the world (pixels), and since order 93 its height (`y`, world pixels down
@@ -52,6 +52,10 @@ export const CAP = 2;
 export const NEAR = 2;
 
 const k = (r: number, spread = 0.06) => 1 + (r * 2 - 1) * spread;
+
+/** A small fire (order 152): two or three dry ticks, and now and then a stick that gives. */
+type Tick = Extract<Part, readonly ["n", ...unknown[]]>;
+export const crackle = (r: number): Tick[] => [0, 0.09 + r * 0.2, 0.42 + r * 0.3].map((d, i): Tick => ["n", 4200 - i * 700, 2300, 0.01, 0.022 - i * 0.004, d]).concat(r > 0.6 ? [["n", 900, 300, 0.05, 0.03, 0.8]] : []);
 
 export const SOUNDS: Readonly<Record<PlaceKind, PlaceSound>> = {
   gull: {
@@ -190,7 +194,8 @@ export const SOUNDS: Readonly<Record<PlaceKind, PlaceSound>> = {
     every: [4, 9],
     reach: 360,
     make: (r) => [0, 0.13, 0.31, 0.38, 0.62, 0.8].filter((_, i) => i < 4 + Math.floor(r * 3)).map((d) => ["n", 5000, 2500, 0.012, 0.03, d + r * 0.05] as Part)
-  }
+  },
+  fire: { words: { nb: "Et lite bål", en: "A small fire" }, every: [2, 4], reach: 320, make: (r) => crackle(r) }
 };
 
 /**

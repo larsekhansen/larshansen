@@ -7,7 +7,7 @@ export const STORY_KEY = "viking.story";
  * The levels where he has something to say, by the scene's name in the script, which is the level's own (order 151). `call`: it grows out of his
  * call at the first flag, and its first line is the call. A new one: its lines (`words.ts`), its faces (`acts.ts`), both in `scenes.ts`, and here.
  */
-export const TALKS: Readonly<Record<string, "stands" | "call">> = { langkaia: "stands", slottet: "call" };
+export const TALKS: Readonly<Record<string, "stands" | "call">> = { langkaia: "stands", slottet: "call", nordmarka: "stands" };
 
 /** Told on this page, where nothing can be kept, and under `?debug`, where nothing is. */
 const here = new Set<string>();

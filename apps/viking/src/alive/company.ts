@@ -3,8 +3,10 @@ import { view } from "@larshansen/pixelkit/paint";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import { sy } from "@larshansen/pixelkit/text";
 import type { Play } from "../game/play";
+import { crackle } from "../game/score/places";
 import type { Loki, Raven } from "../raven/raven";
 import type { Talk } from "../raven/talk";
+import { clock } from "./parts";
 import { cellNow } from "../render/lettering";
 
 // The raven's place in feel's file (order 150, ADR 0136): what the page asks of him, and nothing of him himself. He is a file of his own (`raven/`),
@@ -38,6 +40,9 @@ type Company = {
 
 /** Steps after a talk in which no sign says anything: what was said is let stand (order 151). */
 const QUIET = 120;
+/** The same where it is let be quiet after the last line (order 152); and the steps the music is still away. */
+const LONG_QUIET = 420;
+const HUSHED = 200;
 
 export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; taken(): boolean; /** After dark. */ night(): boolean }): Company {
   const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
@@ -52,6 +57,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   let drawn = 0;
   /** Till when nobody else has the words, after they have talked. */
   let after = 0;
+  /** Till when the music is away, after such a last line. */
+  let still = 0;
   let lean = 0;
   const lang = () => (document.documentElement.lang.startsWith("en") ? "en" : "nb") as "nb" | "en";
   const where = () => ({
@@ -102,6 +109,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
         get calls() {
           return story!.TALKS[scene] === "call";
         },
+        get rests() {
+          return !!talk?.rests;
+        },
         begin: (at) => talk?.begin(at)
       }
     });
@@ -115,7 +125,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   return {
     visit(p) {
       play = p;
-      drawn = after = 0;
+      drawn = after = still = clock.held = 0;
       talk?.drop();
       raven?.visit(p);
       if (!raven) return;
@@ -131,7 +141,10 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
         void fetchAll().catch(() => void (asked = false));
       } else if (drawn % 30 === 4) talk?.look();
     },
-    step: (p) => raven?.step(p),
+    step(p) {
+      raven?.step(p);
+      if (p.t < still) o.hush(0.25);
+    },
     draw: (p, alpha) => raven?.draw(p, alpha),
     speaks: () => !!raven?.speaks || (!!play && play.t < after),
     onFlag: () => raven?.onFlag ?? null,
@@ -149,8 +162,16 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     hold: () => (talk?.open ? 1 : 0),
     wait(input) {
       if (!talk?.open) return null;
+      clock.held++;
+      const rests = talk.rests;
+      if (rests) {
+        // Only the fire.
+        o.hush(0.25);
+        const k = talk.at.age;
+        if (k % 79 === 30 || k % 131 === 90) o.sound(crackle((k % 10) / 10), raven!.state.x + 30);
+      }
       const goes = talk.step(input as Input);
-      if (goes === "over") after = play!.t + QUIET;
+      if (goes === "over") (after = play!.t + (rests ? LONG_QUIET : QUIET)), rests && (still = play!.t + HUSHED);
       return goes === "holds" ? 1 : goes === "over" ? 0 : -1;
     },
     atEnd(then) {

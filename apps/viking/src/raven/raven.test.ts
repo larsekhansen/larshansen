@@ -12,7 +12,7 @@ import type { LevelDef } from "../levels/types";
 import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
-import { ANSWERS, BY, CALL, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
+import { ANSWERS, BY, CALL, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
 
@@ -20,7 +20,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet"] as const;
+const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka"] as const;
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -43,11 +43,11 @@ function company(due: boolean, calls = false, loki: (() => Loki | null) | undefi
 }
 /** The level by its route, with what is asked of him each step. */
 function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => void, id = "langkaia") {
-  const p = newPlay(defs.get(id)!, { feel: SNAPPY });
+  const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true });
   const c = company(due, id === "slottet");
   c.raven.visit(p);
   const go = pilot(id);
-  for (let n = 0; n < 6000 && p.runeAt === null && p.run.state !== "over"; n++) {
+  for (let n = 0; n < 12000 && p.runeAt === null && p.run.state !== "over"; n++) {
     stepPlay(p, go(p) ?? STILL);
     c.raven.step(p);
     each(p, c);
@@ -56,7 +56,7 @@ function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => v
 }
 
 describe("his places", () => {
-  test("the four levels that have him, and no other", async () => {
+  test("the levels that have him, and no other", async () => {
     const has: string[] = [];
     for (const st of BUILT) if ((await loadLevel(st.id)).ravens) has.push(st.id);
     expect(has.sort()).toEqual([...HAUNTS].sort());
@@ -509,6 +509,35 @@ describe("what he finds (order 151)", () => {
         expect([def.id, x, lanes.length]).toEqual([def.id, x, 0]);
       }
     }
+  });
+
+  test("Nordmarka: by the fire he looks into it, and at the viking only while he has something to say; he is not the first to go, and it is not said at the rune", () => {
+    const def = defs.get("nordmarka")!;
+    const i = def.ravens!.perches.findIndex((q) => q.stays);
+    const q = def.ravens!.perches[i] as { x: number; y: number; stays: 1 };
+    for (const dx of [-34, 11, 30]) {
+      const { p, c, run } = at("nordmarka", q.x + dx, 288, true);
+      expect(c.raven.state).toMatchObject({ i, act: "gaze" });
+      const acts = new Set<string>();
+      run(STANDS - 2, (k) => k > 1 && acts.add(c.raven.state.act));
+      expect([...acts]).toEqual(["still"]);
+      run(8);
+      expect(c.says.begun.map((b) => b.i)).toEqual([i]);
+      // Told. He sits, and looks where he looked, however long; also while the viking gets up and stands about.
+      acts.clear();
+      run(1500, (k) => (k > 1 && acts.add(`${c.raven.state.mode} ${c.raven.state.i} ${c.raven.state.act} ${c.raven.state.dir}`), k === 700 && (p.body.x = q.x + 40)));
+      expect([...acts]).toEqual([`sit ${i} gaze 1`]);
+      expect(c.heard.length).toBe(1);
+      p.body.x = q.x + GONE + 2;
+      run(4);
+      expect(c.raven.state.i).toBe(i + 1);
+    }
+    // Run past, he keeps it: at the rune there is no fire.
+    const { c } = along(true, () => {}, "nordmarka");
+    if (!c.says.begun.length) (expect(c.raven.atEnd(() => {})).toBe(false), expect(c.says.due).toBe(true));
+    // Begun again at the bench there after a lost life, he is by the fire, and not past the troll.
+    const b = newPlay(def).benches.at(-1)!;
+    expect(at("nordmarka", b.x, b.bottom).c.raven.state.i).toBe(i);
   });
 
   /** To the balcony by the route, the show's clock run as the level draws it. */

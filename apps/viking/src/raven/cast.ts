@@ -5,6 +5,7 @@ import { OURS, front, head, type Face } from "../page/ravens";
 import { MIENS, hisHead, hisShoulders, type Lit, type Mien } from "../page/viking";
 import { balloon, lines } from "../page/words";
 import { width } from "../render/letters";
+import { Sitter, UNLIT, byFire, unlit, wood } from "./firelight";
 import type { Set } from "./set";
 
 // The two faces of a talk in a level (order 150, ADR 0137): what each of them does while a line stands, and how a face is painted. Nothing here knows
@@ -57,7 +58,29 @@ export const RAVEN = {
   same: { face: f(OURS.dry, { open: 0.4, low: 0.16, brow: -0.15, tilt: -0.1, look: [0.6, 0.1], gape: 0.1, throat: 0.1 }), turn: 0.05, at: [0, 2] },
   posher: { face: f(OURS.annoyed, { open: 0.3, low: 0.05, brow: 0.75, tilt: 0.15, pupil: 0.44, look: [0.3, 0.55], gape: 0.2, throat: 1, crown: 0.9 }), turn: -0.32, at: [-2, -7] },
   // And when nobody looks: out there, for as long as it lasts.
-  misses: { face: f(OURS.quiet, { open: 0.86, low: 0.08, brow: 0.75, tilt: 0.7, pupil: 0.76, look: [-0.42, -0.16], throat: -0.7, crown: -0.55 }), turn: 0.1, at: [-3, 6] }
+  misses: { face: f(OURS.quiet, { open: 0.86, low: 0.08, brow: 0.75, tilt: 0.7, pupil: 0.76, look: [-0.42, -0.16], throat: -0.7, crown: -0.55 }), turn: 0.1, at: [-3, 6] },
+  // Nordmarka, by the fire (order 152). He is warm, he has somebody to tell it to, and it is his best story. All of him goes with it but at the end.
+  embers: { face: f(OURS.dry, { open: 0.6, low: 0.1, brow: 0.05, tilt: 0, pupil: 0.6, look: [0.5, 0.52], throat: 0, crown: 0 }), turn: 0.07, at: [1, 3] },
+  boasts: { face: f(OURS.dry, { open: 0.76, brow: 0.2, tilt: 0.05, pupil: 0.52, look: [0.45, -0.2], gape: 0.22, throat: 0.5, crown: 0.2 }), turn: -0.12, at: [0, -2] },
+  heeds: { face: f(OURS.dry, { open: 0.68, low: 0.16, brow: 0.15, tilt: 0.1, pupil: 0.54, look: [0.74, 0], throat: 0.15, crown: 0.1 }), turn: -0.03, at: [1, 0] },
+  // «som regel en vegg»: with the lid down and not a feather moving; and then whether it got there.
+  flat: { face: f(OURS.dry, { open: 0.38, low: 0.18, brow: -0.1, tilt: -0.05, pupil: 0.54, look: [0.6, 0.12], gape: 0.14, throat: 0.1, crown: -0.1 }), turn: 0.05, at: [1, 3] },
+  flatter: { face: f(OURS.dry, { open: 0.36, low: 0.2, brow: -0.1, tilt: -0.05, pupil: 0.54, look: [0.74, 0.05], throat: 0, crown: -0.1 }), turn: 0.05, at: [1, 3] },
+  // «Hm?»: that is what he was waiting for.
+  keen: { face: f(OURS.dry, { open: 0.9, low: 0.28, brow: 0.45, tilt: 0.05, pupil: 0.5, look: [0.72, -0.02], throat: 0.45, crown: 0.6 }), turn: -0.12, at: [4, -4] },
+  // «Følg med», as his brother says it: everything up, and an eye like a needle. Off he goes. And there is the wall.
+  brother: { face: f(OURS.dry, { open: 1.12, low: 0.25, brow: 0.5, tilt: -0.15, pupil: 0.38, look: [0.4, -0.62], gape: 0.24, throat: 0.1, crown: 1.25 }), turn: -0.34, at: [3, -9] },
+  flies: { face: f(OURS.dry, { open: 1.1, low: 0.12, brow: 0.3, tilt: -0.05, pupil: 0.36, look: [0.95, -0.1], gape: 0.36, throat: 0.6, crown: 0.8 }), turn: -0.08, at: [8, -2] },
+  thud: { face: f(OURS.dry, { open: 0.24, low: 0.55, brow: -0.35, tilt: -0.1, pupil: 0.5, look: [0.5, 0.2], throat: -0.4, crown: -0.7 }), turn: 0.15, at: [-6, 5] },
+  // He laughs as ravens do: with his throat, and nothing comes out.
+  holds: { face: f(OURS.dry, { open: 0.44, low: 0.6, brow: 0.35, tilt: 0.12, pupil: 0.5, look: [0.72, 0], gape: 0.05, throat: 0.95, crown: 0.55 }), turn: -0.05, at: [0, -2] },
+  held: { face: f(OURS.dry, { open: 0.44, low: 0.6, brow: 0.35, tilt: 0.12, pupil: 0.5, look: [0.72, 0], gape: 0.05, throat: 0.6, crown: 0.4 }), turn: -0.03, at: [0, 1] },
+  laughs: { face: f(OURS.dry, { open: 0.4, low: 0.68, brow: 0.5, tilt: 0.15, pupil: 0.5, look: [0.4, -0.2], gape: 0.46, throat: 1, crown: 0.9 }), turn: -0.24, at: [0, -6] },
+  laughed: { face: f(OURS.dry, { open: 0.46, low: 0.6, brow: 0.4, tilt: 0.15, pupil: 0.52, look: [0.5, 0], gape: 0.16, throat: 0.75, crown: 0.6 }), turn: -0.12, at: [0, -2] },
+  still: { face: f(OURS.dry, { open: 0.58, low: 0.38, brow: 0.2, tilt: 0.1, pupil: 0.58, look: [0.5, 0.45], throat: 0.2, crown: 0.2 }), turn: 0.05, at: [1, 2] },
+  // «Jeg bar ham.» Into the fire, and not to anybody. Nothing of him is raised and nothing hangs: he has only stopped doing the rest.
+  bore: { face: f(OURS.dry, { open: 0.64, low: 0, brow: 0.12, tilt: 0.14, pupil: 0.68, look: [0.42, 0.55], gape: 0.1, throat: -0.1, crown: -0.2 }), turn: 0.09, at: [0, 4] },
+  carried: { face: f(OURS.dry, { open: 0.62, low: 0, brow: 0.12, tilt: 0.16, pupil: 0.7, look: [0.42, 0.58], throat: -0.15, crown: -0.25 }), turn: 0.1, at: [0, 5] }
 } as const satisfies Record<string, RavenLook>;
 
 export const VIKING = {
@@ -81,7 +104,23 @@ export const VIKING = {
   tries: m(MIENS.hm, { open: 1.05, brow: 0.6, tilt: -0.1, one: 0.35, look: [-0.25, -0.7], curve: -0.1, gape: 0.3, wide: 0.4, nod: -0.04 }),
   tried: m(MIENS.hm, { open: 0.9, brow: 0.3, tilt: -0.2, one: 0.7, look: [-0.1, -0.6], curve: -0.35, gape: 0.06, wide: 0.72, nod: -0.02 }),
   out: m(MIENS.aside, { open: 1.02, brow: 0.6, tilt: 0.3, one: 0, look: [-0.8, -0.25], curve: 0.1, wide: 0.74 }),
-  sees: m(MIENS.sees, { open: 1.02, brow: 0.6, tilt: 0.7, curve: 0.05, look: [0.5, 0.1] })
+  sees: m(MIENS.sees, { open: 1.02, brow: 0.6, tilt: 0.7, curve: 0.05, look: [0.5, 0.1] }),
+  // Nordmarka, by the fire (order 152). He sits warm, and likes to be told things.
+  warm: m(MIENS.hm, { open: 0.78, brow: 0.3, tilt: 0.15, one: 0, look: [0.5, 0.62], curve: 0.25, gape: 0, wide: 0.74, nod: 0.04 }),
+  heeds: m(MIENS.hm, { open: 1, brow: 0.45, tilt: 0.15, one: 0.1, look: [0.5, 0.02], curve: 0.2, gape: 0, wide: 0.7, nod: 0 }),
+  counts: m(MIENS.hm, { open: 1.02, brow: 0.5, tilt: -0.05, one: 0.4, look: [0.05, -0.62], curve: 0, gape: 0, wide: 0.6, nod: -0.04 }),
+  wall: m(MIENS.blank, { open: 1.14, brow: 0.75, tilt: 0.15, look: [0.5, 0], curve: -0.05, gape: 0.05, wide: 0.58, nod: 0 }),
+  follows: m(MIENS.blank, { open: 1.2, brow: 0.9, tilt: 0.1, look: [0.62, -0.62], curve: 0.25, gape: 0.14, wide: 0.6, nod: -0.05 }),
+  ouch: m(MIENS.set, { open: 0.2, brow: -0.45, tilt: 0.25, look: [0.5, 0], curve: -0.75, gape: 0, wide: 1.15, nod: 0.07 }),
+  peeks: m(MIENS.set, { open: 0.66, brow: 0.35, tilt: 0.35, one: 0.5, look: [0.5, 0], curve: 0.1, gape: 0, wide: 1, nod: 0.03 }),
+  grins: m(MIENS.coming, { open: 0.68, brow: 0.45, tilt: 0.25, look: [0.5, 0], curve: 0.95, gape: 0, wide: 1.06, nod: -0.02 }),
+  laughs: m(MIENS.coming, { open: 0.34, brow: 0.6, tilt: 0.25, look: [0.5, 0], curve: 1, gape: 0.3, wide: 1.06, nod: -0.07 }),
+  // «Jeg bar ham.» His smile is still there, and nobody has told it. Then he would say something; and then he looks where the raven looks.
+  stays: m(MIENS.coming, { open: 0.92, brow: 0.45, tilt: 0.35, look: [0.5, 0], curve: 0.72, gape: 0, wide: 0.98, nod: 0 }),
+  goes: m(MIENS.sees, { open: 1, brow: 0.5, tilt: 0.5, look: [0.5, 0.04], curve: 0.22, gape: 0, wide: 0.84, nod: 0 }),
+  starts: m(MIENS.sees, { open: 0.98, brow: 0.5, tilt: 0.55, look: [0.5, 0.05], curve: 0, gape: 0.12, wide: 0.62, nod: 0 }),
+  leaves: m(MIENS.sees, { open: 0.9, brow: 0.42, tilt: 0.5, look: [0.35, 0.3], curve: -0.06, gape: 0, wide: 0.7, nod: 0.02 }),
+  there: m(MIENS.sees, { open: 0.76, brow: 0.3, tilt: 0.36, look: [0.5, 0.62], curve: -0.04, gape: 0, wide: 0.7, nod: 0.05 })
 } as const satisfies Record<string, Mien>;
 
 const ease = [0.36, 0.78] as const;
@@ -147,8 +186,8 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
     }
 }
 
-/** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them. */
-export type Place = "fjord" | "street";
+/** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them. */
+export type Place = "fjord" | "street" | "fire";
 const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
 function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   const x0 = side < 0 ? 0 : w;
@@ -170,6 +209,7 @@ function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
 
 /** One face in its frame, `w` by `h` pixels; `speaks` is in the light. */
 export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: number, h: number, a: Air, place: Place = "fjord"): Plate {
+  if (place === "fire") return paintByFire(who, look, w, h).plate;
   const plate = new Plate(w, h);
   // The hand-cut frame, with a dark line round it, the same for every face of his.
   frame(plate, { x: 3, y: 3, w: w - 6, h: h - 6 }, who === "raven" ? 21 : 22, () => {
@@ -179,6 +219,34 @@ export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: nu
   });
   edge(plate);
   return plate;
+}
+/** How the fire burns: a little lower than it mostly does, and a little higher. */
+export const BURNS = [-1, 1] as const;
+/** The same face by a small fire in the dark (`firelight.ts`), as it mostly burns; and for each of `BURNS` what is then another colour: where, and which. */
+export function paintByFire(who: "raven" | "viking", look: RavenLook | Mien, w: number, h: number): { plate: Plate; burns: Uint32Array<ArrayBuffer>[] } {
+  const side = who === "raven" ? -1 : 1;
+  const fire = [side < 0 ? w * 1.02 : -w * 0.02, h * 1.12, 62] as const;
+  const sitter = new Sitter(w, h);
+  const pen = side < 0 ? raven(sitter, w, h, look as RavenLook, DARK_AIR, unlit(plumage(0, [0.6, -1]))) : viking(sitter, w, h, look as Mien, DARK_AIR, UNLIT);
+  const him = byFire(sitter, { who, pen, gape: side < 0 ? (look as RavenLook).face.gape : (look as Mien).gape, fire });
+  const trees = wood(w, h, side, fire);
+  const at = (burns: number) => {
+    const plate = new Plate(w, h);
+    const [front, back] = [him(burns), trees(burns)];
+    frame(plate, { x: 3, y: 3, w: w - 6, h: h - 6 }, side < 0 ? 21 : 22, () => {
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) plate.set(x, y, front[i] || back[i]);
+    });
+    edge(plate);
+    return plate;
+  };
+  const plate = at(0);
+  const burns = BURNS.map((b) => {
+    const { px } = at(b);
+    const out: number[] = [];
+    for (let i = 0; i < px.length; i++) if (px[i] !== plate.px[i]) out.push(i, px[i]);
+    return new Uint32Array(out);
+  });
+  return { plate, burns };
 }
 /** A line of near-black round what has been painted. */
 function edge(p: Plate) {
@@ -191,11 +259,14 @@ function edge(p: Plate) {
 /** How large the faces are for a frame: 1 is a frame of 166 by 170. */
 const sizeOf = (w: number, h: number) => Math.min(w / 166, h / 158);
 
-function raven(plate: Plate, w: number, h: number, o: RavenLook, a: Air) {
+function raven(plate: Plate, w: number, h: number, o: RavenLook, a: Air, p = plumage(a.rim, [0.6, -1], a.much > 0.1 ? a.over : undefined, 0.25)): Pen {
   const u = sizeOf(w, h);
-  const p = plumage(a.rim, [0.6, -1], a.much > 0.1 ? a.over : undefined, 0.25);
   const [x, y] = o.at ?? [0, 0];
-  if (o.both) return void front(new Pen(plate, w / 2 + 2 * u, h * 0.44, 1.5 * u), "ours", o.face, o.face, p, { bill: true, shoulders: 110 });
+  if (o.both) {
+    const ahead = new Pen(plate, w / 2 + 2 * u, h * 0.44, 1.5 * u);
+    front(ahead, "ours", o.face, o.face, p, { bill: true, shoulders: 110 });
+    return ahead;
+  }
   // His breast and his back, still while the head moves.
   const s = 1.5 * u;
   const low = new Pen(plate, w * 0.36 + x * u * 0.4, h * 0.46, s);
@@ -203,14 +274,16 @@ function raven(plate: Plate, w: number, h: number, o: RavenLook, a: Air) {
   plate.fill(breast, p.black);
   for (let j = 0; j < 3; j++) for (let k = 0; k < 9; k++) low.stroke([[-56 + k * 11 + (j % 2) * 5, 52 + j * 15], [-54 + k * 11 + (j % 2) * 5, 59 + j * 15], [-58 + k * 11 + (j % 2) * 5, 66 + j * 15]], [0, 1.9, 0], (j + k) % 3 ? p.dim : p.sheen, breast);
   plate.edge(breast, p.light[0], p.light[1], Math.max(1, low.s), p.rim);
-  head(new Pen(plate, w * 0.36 + x * u, h * 0.46 + y * u, s, o.turn ?? 0), "ours", o.face, p);
+  const pen = new Pen(plate, w * 0.36 + x * u, h * 0.46 + y * u, s, o.turn ?? 0);
+  head(pen, "ours", o.face, p);
+  return pen;
 }
-function viking(plate: Plate, w: number, h: number, mien: Mien, a: Air) {
+function viking(plate: Plate, w: number, h: number, mien: Mien, a: Air, l: Lit = { over: a.over, much: a.much, rim: a.rim, light: [-1, -0.5] }): Pen {
   const u = sizeOf(w, h);
-  const l: Lit = { over: a.over, much: a.much, rim: a.rim, light: [-1, -0.5] };
   const pen = new Pen(plate, w * 0.5, h * 0.53, 1.18 * u, 0, true);
   hisShoulders(pen, l, 150);
   hisHead(pen, mien, l);
+  return pen;
 }
 
 export interface Balloon {

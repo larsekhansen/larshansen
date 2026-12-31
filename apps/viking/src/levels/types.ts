@@ -209,6 +209,8 @@ export interface Art {
   flourish?(age: number, v: View): void;
   /** Draws flag `i` its own way (a blue-painted trunk) and says so; false leaves it to the kit's flagpole. */
   flag?(i: number, f: Flag, raisedAt: number | null, v: View): boolean;
+  /** Draws a bench its own way (a log by a fire, order 152) and says so; false leaves it to the page's. */
+  bench?(x: number, bottom: number): boolean;
   /** In a dark level: what shows through the dark besides his headlamp (lit windows, painted trunks), in world pixels. */
   lights?(v: View): Light[];
   /** In a dark level: what is drawn over the dark, so it shines (eyes, a lamp's own flame). */
@@ -389,8 +391,15 @@ export interface Ravens {
   call?: number;
   /** It rains on him: now and then he shakes himself. */
   wet?: true;
+  /** What he has to say belongs where he says it, and is not said at the rune instead: it waits for another time (order 152). */
+  here?: true;
   /** What answers his call here, and is not who he called for: rung at each of `ANSWERS` in `raven.ts`; gives what is heard, and where. */
   answers?: (k: number, t: number) => { parts: readonly Voice[]; x: number };
+  /**
+   * What answers him here with the wrong word (order 152): heard when he has called and listened, from the loudspeaker nearest `him`; and where the one is
+   * that he makes for before he has heard it out.
+   */
+  wrong?: { x: number; y: number; hears: (t: number, him: number) => { parts: readonly Voice[]; x: number } };
   /** Somebody has set out a chair here, with a bottle cap on it (order 151, `alive/chair.ts`): the middle of its feet, and the way one in it looks; `stage`, the middle of the curtain it is set out before. */
   chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
   /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */
@@ -405,6 +414,8 @@ interface Perch {
   room?: true;
   /** There is something to his left or right he looks at a little too long, once (order 151). */
   stares?: -1 | 1;
+  /** He looks into what is on this side of him (a fire), and does not go on from here before the viking has, also when he has said what he had to say (order 152). */
+  stays?: -1 | 1;
   /** From here the balcony is seen: he does not go on before Loki has been there, or is not. */
   waits?: true;
 }

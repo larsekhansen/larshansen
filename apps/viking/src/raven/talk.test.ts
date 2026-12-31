@@ -208,6 +208,74 @@ describe("how it is turned and left", () => {
   });
 });
 
+describe("by the fire (order 152)", () => {
+  const { lines, acts, rests } = SCENES.nordmarka;
+  const sat = () => {
+    const input = createInput();
+    const log: string[] = [];
+    let shown: (Painted | null)[] = [];
+    let burns = 0;
+    const talk = createTalk({ lines, acts, rests, fire: true, lang: () => "nb", calm: () => false, say: () => {}, told: () => void log.push("told"), panel: { open() {}, show: (...a) => void (shown = a), more: () => void log.push("more"), close: (slowly) => void log.push(slowly ? "fades" : "close"), touched: () => false, burn: () => void burns++ } });
+    acts.forEach((act, n) => {
+      talk.take(painted("words", { n, turned: true }));
+      for (const { who, cel } of celsOf(act, false)) talk.take(painted("cel", { who, cel }));
+      talk.take(painted("line", { n }));
+    });
+    const press = () => (input.hold("jump", true), input.hold("jump", false), talk.step(input));
+    const run = (n: number) => { let [g, k] = ["holds" as ReturnType<typeof talk.step>, 0]; while (k < n && g === "holds") (g = talk.step(input)), k++; return { g, k }; };
+    talk.begin({ left: true });
+    run(GRACE + 1);
+    for (let i = 0; i < lines.length - 1; i++) (press(), run(20));
+    expect(talk.at.n).toBe(lines.length - 1);
+    return { talk, input, log, press, run, words: () => shown[2], faces: () => shown.slice(0, 2), burns: () => burns };
+  };
+  test("he looks at nobody while «Jeg bar ham.» stands, and nobody has the last look: they come to rest on the fire, both of them", () => {
+    const last = acts.at(-1)!;
+    for (const [, look] of last.raven) expect(RAVEN[look as "bore"].face.look[1]).toBeGreaterThan(0.4);
+    expect(VIKING[last.viking.at(-1)![1] as "there"].look[1]).toBeGreaterThan(0.4);
+    // And in the five before it he does look at him.
+    for (const act of acts.slice(0, -1)) expect(act.raven.some(([, look]) => RAVEN[look as "bore"].face.look[0] >= 0.6 && Math.abs(RAVEN[look as "bore"].face.look[1]) < 0.2)).toBe(true);
+  });
+  test("«Akershus festning» stands till it is turned, as every line; the last one is let be quiet: its words go, they sit there, and then it fades", () => {
+    const s = sat();
+    expect(s.run(4000).g).toBe("holds");
+    expect(s.press()).toBe("holds");
+    expect(s.log).toEqual(["more", "told"]);
+    expect(s.words()).toBeNull();
+    expect(s.faces().every(Boolean)).toBe(true);
+    const { g, k } = s.run(4000);
+    expect([g, k]).toEqual(["over", rests!.quiet]);
+    expect(s.log.at(-1)).toBe("fades");
+    expect(s.burns()).toBeGreaterThan(100);
+  });
+  test("turned sooner than it is read, it stands its time; pressed once more, or with a step to the side, it is over at once", () => {
+    const early = sat();
+    early.press();
+    expect(early.words()).not.toBeNull();
+    expect(early.run(4000)).toEqual({ g: "over", k: rests!.least + rests!.quiet - 21 });
+    const twice = sat();
+    twice.press();
+    twice.run(3);
+    expect(twice.press()).toBe("over");
+    const goes = sat();
+    goes.press();
+    goes.input.hold("right", true);
+    expect(goes.talk.step(goes.input)).toBe("moves");
+    for (const s of [early, twice, goes]) (expect(s.log.filter((l) => l === "told").length).toBe(1), expect(s.talk.due).toBe(false));
+  });
+  test("both faces are painted by the fire, with what is another colour when it burns lower and higher; less than a third of them", () => {
+    const set = setFor({ w: 360, h: 780, dpr: 3, ground: 468, bar: 60, cell: 6 });
+    let n = 0;
+    for (const p of paintTalk({ ...jobOf(lines, acts, "nb", set, false, true, "fire"), acts: acts.slice(0, 1) })) {
+      if (p.kind !== "cel") continue;
+      n++;
+      expect(p.burns!.length).toBe(2);
+      for (const b of p.burns!) (expect(b.length / 2).toBeGreaterThan(200), expect(b.length / 2).toBeLessThan((p.w * p.h) / 3));
+    }
+    expect(n).toBeGreaterThan(3);
+  });
+});
+
 describe("where it stands", () => {
   const SCREENS = [
     ["Galaxy S25", 360, 780, 3], ["iPhone", 390, 844, 3], ["small", 320, 568, 2], ["S25, side", 780, 360, 3], ["iPhone, side", 844, 390, 3], ["small, side", 568, 320, 2], ["tablet", 820, 1180, 2], ["desktop", 1280, 720, 1], ["wide", 2560, 1080, 1]

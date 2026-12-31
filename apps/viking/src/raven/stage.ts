@@ -15,7 +15,7 @@ export interface Where {
 }
 
 export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; calm: () => boolean; night: () => boolean; }): Talk & { look(): void; leave(): void } {
-  const { lines, acts, place } = SCENES[scene];
+  const { lines, acts, place, rests } = SCENES[scene];
   const stage = document.getElementById("stage")!;
   /** Painted for a street a little under the middle of the screen, wherever it is. */
   const usual = (): Set => {
@@ -30,6 +30,8 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
     lines,
     acts,
     first: TALKS[scene] === "call" ? 1 : 0,
+    rests,
+    fire: place === "fire",
     lang: o.lang,
     calm: o.calm,
     // The street is where the camera has it as the raven speaks: the whole of it stands that much higher or lower than it was painted for.
@@ -40,7 +42,8 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
     },
     told: () => {
       tell(scene);
-      stop();
+      // Where they sit on a while without a word, their faces for it may still be on their way.
+      if (!rests) stop();
     }
   });
   const stop = () => {

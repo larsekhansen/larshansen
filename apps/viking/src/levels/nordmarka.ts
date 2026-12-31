@@ -34,6 +34,7 @@ import { BLOW99, blowFrame, flashing, knock } from "../alive/blow";
 import { skyBand } from "../alive/upright";
 import { quiet, step } from "../alive/ramp";
 import { across, fallOf, farAt, farRow, glow, lay, litNow, motes, pane, paneLeft, rgba, rnd, shafts, sheet, soon, stepsOf, tops, treeShade, wash, waters, wave, whole, cover } from "../alive/falling";
+import { hearth, hearthBurns, hearthGlow, hearthLights, log, type Hearth } from "../alive/hearth";
 import { LAMPLIGHT, drawDarkWood, facing as litSide, halo, inLamp, lampMist, lampOnGround, lampOnTrees, type Woods } from "../alive/dark";
 
 // Level 7, rune N: Nordmarka. A summer night in the forest north of the city, from the end of line
@@ -273,6 +274,7 @@ const blazeY = (f: { bottom: number }) => f.bottom - 22;
 const SIGN_BOARDS = signBoards("nordmarka");
 function lights(v: View): Light[] {
   const out: Light[] = [];
+  if (seen(FIRE_BY.x - 80, FIRE_BY.x + 80)) out.push(...hearthLights(FIRE_BY, v.t));
   for (const f of v.flags) out.push({ x: f.x, y: blazeY(f), rings: f.raisedAt === null ? [[7, 0.45], [4, 0]] : [[18, 0.55], [13, 0.3], [8, 0]] });
   // The trail's other blue marks, and the water of the bogs catching what light there is.
   for (const m of MARKS_ON_TRUNKS) out.push({ x: m.x + 1, y: m.y + 2, rings: [[5, 0.5], [3, 0.1]] });
@@ -332,6 +334,8 @@ const GORGE_MARK = { x: 163 * TILE + 10, y: G * TILE - 26 };
 export const MARKS_ON_TRUNKS = [...TREES.filter((tr) => tr.i % 3 === 1 && tr.c > 24).map((tr) => ({ x: tr.x - 1, y: tr.foot - 26 })), GORGE_MARK];
 /** The bog's surface tiles, which catch the light. */
 const BOG_TOPS = Array.from({ length: COLS }, (_, c) => c).filter((c) => at(c, G) === "w");
+/** The fire somebody has left in the clearing (order 152), between the bench's log and the rock before the troll: his light once Loki's lamps are out. The raven's branch is on the last of the blue trunks. */
+const FIRE_BY: Hearth = { x: 3129, y: G * TILE - 1, branch: { x: 3083, to: 3107, y: 256 }, sides: [{ x: 3136, y0: 256, y1: G * TILE }, { x: 3082, y0: 232, y1: G * TILE }] };
 /** Ullevålseter's hut: its left end and the ground it stands on. */
 const HUT = { x: 124 * TILE, g: G * TILE, w: 8 * TILE };
 
@@ -579,6 +583,8 @@ function clearing(v: View) {
   if (d) R(d[0], G * TILE - 1, d[1] - d[0], 2, FOREST.dawnPale);
   // Old spruce round the clearing.
   for (const [c, h] of [[197, 150], [207.5, 170], [215.5, 160], [227, 180]] as const) spruce(c * TILE, G * TILE, h, Math.floor(c));
+  // A dead branch out of the last of them (order 152): the raven's, past the troll.
+  if (seen(3600, 3640)) R(3614, 204, 18, 2, FOREST.trunk), R(3621, 206, 11, 1, FOREST.trunkDark), R(3613, 203, 1, 2, FOREST.trunk);
   // A young one at each end, for the troll's last round (order 149).
   if (t && ANSWERED.on) standing(t);
 }
@@ -1123,6 +1129,7 @@ function overDark(v: View) {
     dawnShaft(v);
     sunrise(v);
   }
+  hearthBurns(FIRE_BY, v.t, v.him.x + 5);
   // The invaders' neon glows through the dark (order 27): neon is the one thing that looks better at night. What hurts keeps
   // its red outline over the dark (order 31), as clear as by day: the ring alone, on its own pixels, so the dark round it is as
   // dark as before (`render/palette.test.ts` measures it against the forest under the dark).
@@ -1299,6 +1306,7 @@ function forestNight(v: View, him: { x: number; y: number }, boards: readonly { 
   const k = morning(v);
   const t = l?.t ?? 0;
   const d = v.troll ? dawnNow(v.troll) : null;
+  hearthGlow(FIRE_BY, v.t, 1 - k * 0.8);
   drawDarkWood({
     woods: WOODS,
     him: { x, y, facing: v.facing },
@@ -1442,7 +1450,14 @@ export const NORDMARKA: LevelDef = {
   sky: "twilight",
   bed: "forest",
   fight: "troll",
-  places: [{ kind: "loon", x: 144, y: 288 }],
+  places: [{ kind: "loon", x: 144, y: 288 }, { kind: "fire", x: FIRE_BY.x, y: G * TILE }],
+  // The raven's places (order 152): the trail's blue trunks, the ends of what stands by it, and the branch over the fire, where he has something to say and
+  // says it nowhere else; and he does not go on from there before the viking does.
+  ravens: {
+    perches: [{ flag: 0 }, { flag: 2 }, { flag: 3 }, { flag: 4 }, { x: 3101, y: 256, talk: true, stays: 1 }, { x: 3621, y: 204 }],
+    call: 0,
+    here: true
+  },
   map: MAP,
   legend: { solid: "#K", oneWay: "_-", water: "w" },
   ramps: [],
@@ -1528,7 +1543,9 @@ export const NORDMARKA: LevelDef = {
       // The big spruce at Ullevålseter whose branches go up out of the trees.
       spruce(136 * TILE + 8, G * TILE, 170, 4);
       clearing(v);
+      hearth(FIRE_BY, v.t);
     },
+    bench: (x, bottom) => x > 190 * TILE && (log(x, bottom), true),
     edge: ["#f0f1ec", "#0b1018"],
     ground: () => ({ top: FOREST.moss, dot: FOREST.mossLight, fill: P.earth }),
     tile(t, c, r, x, y, m, sky) {

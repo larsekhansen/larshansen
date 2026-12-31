@@ -163,7 +163,7 @@ Object.assign(LOOKS, {
   enemy: drawFoeLook,
   skilling,
   cheese,
-  bench,
+  bench: (x: number, bottom: number, sitting: boolean) => void (ground.p?.def.art.bench?.(x, bottom) || bench(x, bottom, sitting)),
   bracteate,
   bracteateOutline,
   rune: runeStone,
