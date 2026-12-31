@@ -1125,7 +1125,7 @@ export const AKERSHUS: LevelDef = {
     ],
     call: 0,
     // In the keep, in the corner past the last of the light.
-    chair: { x: 3654, y: KEEP_FLOOR * TILE, faces: 1, stage: 3682 }
+    chair: { x: 3660, y: KEEP_FLOOR * TILE, faces: 1, stage: 3685 }
   },
   signs: [
     {

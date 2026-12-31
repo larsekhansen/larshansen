@@ -85,8 +85,8 @@ const turned = (rows: readonly string[]) => rows.map((r) => [...r].reverse().joi
 const chair = { left: framed("the chair", ROWS), right: framed("the chair, turned", turned(ROWS)) };
 const cap = framed("a bottle cap", CAP);
 
-/** A stage no wider than he is: Loki's curtain, the balcony's own (`show/balcony.ts`), drawn, with its middle at `x` and its hem on `y`. */
-export const STAGE = { w: 26, h: 46 } as const;
+/** A stage no wider than the chair: Loki's curtain, the balcony's own (`show/balcony.ts`), drawn, with its middle at `x` and its hem on `y`. */
+export const STAGE = { w: 20, h: 46 } as const;
 const FOLDS = ["#1c0f2a", E.plumDark, E.plum, E.plumLight] as const;
 export function drawStage(x: number, y: number) {
   const { w, h } = STAGE;
