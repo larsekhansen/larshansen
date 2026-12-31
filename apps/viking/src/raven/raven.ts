@@ -1,4 +1,5 @@
 import { PLAYER } from "@larshansen/pixelkit/config";
+import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { POLE, HOIST_STEPS } from "@larshansen/pixelkit/checkpoint";
 import type { Frame } from "@larshansen/pixelkit/frames";
 import { paint } from "@larshansen/pixelkit/frames";
@@ -28,6 +29,8 @@ export const NEAR = 46;
 export const PAST = 34;
 /** Steps the viking has stood still by him before he speaks: a breath before a jump is shorter. */
 export const STANDS = 40;
+/** Not where moving ground comes for him sooner than this, in steps: a short talk is over by then. */
+export const PEACE = 240;
 /** How near, across and up or down, is by him. */
 export const BY = { x: 46, y: 44 } as const;
 /** How fast he flies, pixels a step; and when he has the viking to overtake. */
@@ -160,6 +163,21 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     begin(snubs && b.n % 2 ? "huff" : list[Math.floor(hash(b.n, b.i + 3) * list.length)]);
   };
 
+  /** Whether something comes to carry him off from where he stands before a short talk is over: at Slottet's first flag, the parade's banners. */
+  let asked = -1;
+  let comes = false;
+  const fetched = (p: Play) => {
+    if (asked >= 0 && t >= asked && t - asked < 8) return comes;
+    asked = t;
+    comes = p.def.carriers.some((d) => {
+      for (let k = 0; k < PEACE; k += 6) {
+        const c = carrierAt(d, p.t + k);
+        if (him.x + 5 > c.x && him.x - 5 < c.x + d.w && c.y <= him.y + 1 && c.y > him.y - 20) return true;
+      }
+      return false;
+    });
+    return comes;
+  };
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
   const by = (p: Play) => {
     if (o.taken?.() || spoken === b.i || him.still < STANDS || Math.abs(him.x - b.x) > BY.x || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
@@ -170,7 +188,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const comes = e.act && (e.act.as === "dive" || e.act.as === "cross" || e.act.as === "bolt" || e.act.as === "climb");
       if (dx < (comes ? 150 : 52) && dy < (comes ? 150 : 52)) return false;
     }
-    return !p.shots.some((s) => s.spent === undefined && Math.abs(s.x - him.x) < 130);
+    return !p.shots.some((s) => s.spent === undefined && Math.abs(s.x - him.x) < 130) && !fetched(p);
   };
 
   /** The call: only the raven, the word, and then nothing. */
@@ -299,6 +317,11 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         return;
       }
       if (up === null || !done.has(up)) {
+        // Who came over the flag, thrown by the drum, and stands by him all the same, has not been called to: he is told from the first line.
+        if (due && up === null && pass > 8) {
+          if (o.says!.left && spoke) (spoken = b.i), (spoke = false);
+          else if (o.says!.ready && by(p)) return speak();
+        }
         if (pass > 90) go(p);
         return ways(p, due);
       }

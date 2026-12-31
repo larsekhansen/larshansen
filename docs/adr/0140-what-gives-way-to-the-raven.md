@@ -12,6 +12,7 @@ At Slottet his call is the first line of a talk, and the level has more signs th
 - **A sign the raven cuts does not come back** if it has stood as long as any sign must (90 steps) (0138). For two seconds after a talk no sign says anything.
 - **The view looks back at him** (0136). While he calls and listens, for a viking who has gone up to 96 pixels past him *and stopped*, the picture leans back until the raven is in it, 60 pixels at most, and glides home again. Never for one who runs.
 - **Where something answers he stays till it has** (0136), also when the viking has run on.
+- **He does not begin where the listener is about to be fetched** (0137). Where moving ground comes for the viking within four seconds he calls, and that is all; the rest is said in the next place, from the first line. It is so at one place today: Slottet's first flag, where a banner lifts whoever stands within twelve pixels of it every three seconds. And whoever came over that flag, thrown by the drum, and stands by the raven all the same, is told from the first line although he was never called to.
 
 ## Consequences
 

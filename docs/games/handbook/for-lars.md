@@ -13,8 +13,8 @@ Down in the keep (go right a little):
 https://larshansen.dev/viking/?debug&new&level=akershus&x=3560&y=300
 Under the towers (go right to the flag, and stand still):
 https://larshansen.dev/viking/?debug&new&level=radhuset&x=2770&y=480
-At Slottet (go right to the flag, stop by the pond, and stand still):
-https://larshansen.dev/viking/?debug&new&level=slottet&x=700&y=380
+At Slottet (go right to the bench, and stand still):
+https://larshansen.dev/viking/?debug&new&level=slottet&x=1060&y=380
 Before the balcony (just go right):
 https://larshansen.dev/viking/?debug&new&level=slottet&x=3480&y=200
 

@@ -128,7 +128,43 @@ Two, Sonnet at low effort, one after the other: Langkaia, Akershus, Rådhuset an
 
 **What it comes to.** Both know what they are doing there and for whom, both say that the brother is lured and not caught, and both like the raven. Both have the word that is the right answer, from him, at Slottet, and nothing tells them that it is one. Neither has read a single thing on the trail as having to do with the brother: not the mark, not the chairs. What carries this order is therefore carried by whoever stops, and these two did not. They play to get on, and they see stills and not movement; how it is for a person I do not know.
 
-@@NUMBERS@@
+## 5. The numbers
+
+**What is not met comes first:** the bottle cap is recognised by nobody (3), and of the two newcomers neither speaks of the dent, nor ties a chair to the brother (4). Of what can be measured nothing is over its limit.
+
+| | Before | After |
+|---|---|---|
+| Steps with words up, by the proved way, English, upright: Akershus | 37.0 % | **20.3 %** (626 of signs, 54 of the call, of 3349) |
+| Rådhuset | 42.4 % | **21.1 %** (548 of signs, 54 of the call, of 2856) |
+| Slottet, the talk read | 41.1 % | **33.1 %** (802 of signs, 330 of the talk, 54 of the call, of 3583) |
+| Slottet, once it is told | 41.1 % | **26.3 %** |
+| Langkaia, once it is told (nothing of its own is changed; ADR 0140 is) | 18.6 % | 18.6 %, the same steps |
+| Run files, seventeen levels, three bodies, two slips, sixty seeds each | | 51 of 51 the same to the byte; the three levels' nine made again on the last commit that touches a level, the same |
+| Pictures of the other fourteen levels and what is by address only, upright and undressed on its side | | 71 of 71 and 71 of 71 the same to the pixel, Langkaia's ten among them |
+| `?debug&page=ekeberg` and `again`, every turn in both languages | | 48 of 48 the same to the pixel |
+| The front page | | not a line of it or of `packages/` is touched |
+| First script, gzipped (limit: 300 bytes more, and never over 58,500) | 54,116 | **54,123** |
+
+**Weight.** The first script is seven bytes larger than main's. The raven, the chair, the dent and the scenes come with the levels; where nothing is told, the talk and its painter as in order 150.
+
+**Clocks**, turn about on this Pi, nothing else running, 360 x 780 at a ratio of three, four turns each, milliseconds a frame:
+
+| | Before | After | The slowest twentieth |
+|---|---|---|---|
+| Akershus, mean | 27.5 (26.7 to 28.1) | 27.5 (27.3 to 27.8) | 36.0 and 36.1 |
+| Rådhuset | 23.9 (23.8 to 24.0) | 23.7 (23.2 to 24.2) | 34.2 and 34.0 |
+| Slottet | 24.6 (24.0 to 25.0) | 24.6 (24.3 to 24.8) | 34.4 and 34.3 |
+| Holmenkollen, to know the noise by | 32.4 (31.9 to 33.0) | 32.3 (31.4 to 33.2) | 47.1 and 47.5 |
+
+No frame is dearer that can be told from the noise. One frame against the same on main is up to 13 ms off either way, at Holmenkollen too, where nothing is changed.
+
+**Seen for the first time** (ADR 0103: over the frames beside it, the quickest of the four turns): Loki's poster at Rådhuset is the dearest thing of this order, 4.8 ms, and it is made long before it is seen. What is over 12 ms was so before and is not of this order: Akershus at step 3282 (12.2 before, 12.4 now), Slottet at 1612, 2672 and 2698 (14.7 to 15.6 before, 14.8 to 16.0 now), and Slottet at 154, the same pieces on both builds (8.7 before, 13.6 now; the single turns go from 8.7 to 19.1).
+
+**The talk at Slottet** (three turns): a step while it is open takes 0.2 ms, the step that opens it 2.9 to 4.4. A picture takes 21.2 to 22.2 while they talk, and 19.1 to 19.8 before and after.
+
+**The five addresses in Lars's page:** each opened in a real page of the last build, untold, and none shows the opening card. Twenty seconds at each in the rules alone, standing: no hit. At Slottet's bench the talk opened a second and a half after he had stopped.
+
+**The films** are looked at whole: the dent, the keep, the bells for one who stands there and for one who runs, the balcony. Nothing had to be taken away; Loki's boa is gone from the sky before the raven listens.
 
 ## 6. What was tried and dropped
 
@@ -146,6 +182,7 @@ Two, Sonnet at low effort, one after the other: Langkaia, Akershus, Rådhuset an
 - **The cap is not recognised** (3). It is as the order says, small, on the seat; it is not *understood by one who stops*.
 - **A narrow curtain of Loki's stands before the chair in the keep.** The order says "turned toward his stage", and there was none there.
 - **The poster hangs under the bells' last ledge**, and not among the first ones he meets: there he would run past it in half a second. On the proved way it is in the picture twice.
+- **He keeps his lines to himself where a banner is about to come** (ADR 0140), found late, when I opened Lars's address a second time and he sat silent: the address set him on the drum, he was thrown over the flag, and the flag never went up. Who comes that way is told now as well, and the address is by the bench.
 - **The second line at Slottet comes two seconds after the call** for whoever stands there, not in the same breath: the silence is his, there too.
 - **A sign the raven cuts does not come back** when it has stood a second and a half (ADR 0140). It was needed to have fewer words than before with the talk counted in.
 
@@ -156,7 +193,7 @@ Two, Sonnet at low effort, one after the other: Langkaia, Akershus, Rådhuset an
 - **Loki's shades on the balcony's rail are taken for somebody.** They hang on their edge there (order 131), two dark blots at the curtain's foot. The first newcomer thought that "the small dark figure by the balcony curtain" could be the brother, and a reader could not make it out. Now that somebody black is missed it matters. Turned with both glasses to us they would be shades; not done, it is Loki's own piece.
 - **The chair on the balcony is climbed.** The first newcomer wanted the bracteate over it and jumped at the chair twice "for height". It carries nobody. Nothing yellow says that it does.
 - **The dent is seen by whoever stops, and by no one who is on their way.** It stood before the first newcomer in five pictures, and was not mentioned. It is as the order wants it (nobody points at it), but it is the first thing on the trail, and most will miss it.
-- **A banner may carry him off at Slottet's first flag** (it comes to the flag every 23 seconds, and waits two). Then he gets the talk further on.
+- **At Slottet's first flag hardly anybody gets more than the call.** A banner of the parade lifts whoever stands within twelve pixels of the flag, every three seconds and a bit. The talk is said there only to whoever stops between the flag and the pond (some thirty pixels). The others are carried over the water and get it at the bench on the other side, or by the roadworks: so did both newcomers, and it did them no harm. The order's "the call becomes the talk" is therefore seldom seen as one thing.
 - **Only Akershus has crows** among the levels that have the raven, so the shaken head is seen there alone.
 - **At his last place at Rådhuset he is at the edge of the picture**, upright, while one climbs the clock. He is seen, half or whole.
 

@@ -1640,7 +1640,7 @@ At Langkaia, Akershus, Rådhuset and Slottet. The story he is in: [`STORY.md`](.
 | `scenes.ts` | Which lines and which tracks a level's scene has, and what is behind the faces (`place`: the fjord or the street) |
 | `talk.ts` | How a talk is turned and left. No page in it, so the tests press every key |
 | `panel.ts`, `set.ts`, `stage.ts` | The two canvases, where the faces and the words stand on a screen, and the page's side of it |
-| `story.ts` | What has been told in this browser (`viking.story`), and **`TALKS`: which levels have something to say, and how it begins** (`stands`: whoever stands by him; `call`: his call is the first line) |
+| `story.ts` | What has been told in this browser (`viking.story`), and **`TALKS`: which levels have something to say, and how it begins** (`stands`: whoever stands by him; `call`: his call is the first line). He begins only where nothing comes to carry the listener off within `PEACE` steps (`raven.ts`, ADR 0140) |
 
 What the page asks of him is `alive/company.ts`, in feel's file. He is a file of his own (5 kB), asked for after the third picture of a level that has places for him; the talk is another (4 kB), and the painter a third (36 kB), asked for only where
 something is not told.

@@ -1,3 +1,4 @@
+import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { POLE } from "@larshansen/pixelkit/checkpoint";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
@@ -464,6 +465,50 @@ describe("what he finds (order 151)", () => {
     listen(b);
     b.run(200);
     expect(from).toEqual([1, 0]);
+    // Thrown over the flag by the drum, and standing by him: the flag is not up, and he is told all the same. One who has not come to it yet is not.
+    for (const [dx, told] of [[26, true], [-24, false]] as const) {
+      const c = at("slottet", f.x - 24, f.bottom, true);
+      c.p.body.x += dx + 24;
+      from.length = 0;
+      listen(c);
+      c.run(300);
+      expect(c.p.raisedAt[0]).toBeNull();
+      expect(from).toEqual(told ? [0] : []);
+    }
+  });
+
+  test("Slottet: nobody is spoken to where a banner comes for him before it is said, and a step aside he is; no other place of his has any such", () => {
+    const f = newPlay(defs.get("slottet")!).flags[0];
+    for (const [dx, told] of [[-6, false], [0, false], [8, false], [20, true], [36, true]] as const) {
+      const c = at("slottet", f.x - 24, f.bottom, true);
+      c.p.body.x += dx + 24;
+      c.p.raisedAt[0] = c.p.t + 1;
+      let began = 0;
+      const was = c.c.says.begin;
+      c.c.says.begin = function (a: { left: boolean; from?: number }) {
+        began++;
+        was.call(this, a);
+      };
+      let called = false;
+      c.run(700, () => (called ||= c.c.raven.state.called >= 0));
+      expect(called).toBe(true);
+      expect([dx, began > 0]).toEqual([dx, told]);
+    }
+    for (const def of defs.values()) {
+      const p = newPlay(def);
+      for (const q of def.ravens?.perches ?? []) {
+        if (!q.talk || (def.id === "slottet" && q.flag === 0)) continue;
+        const [x, y] = q.flag !== undefined ? [p.flags[q.flag].x, p.flags[q.flag].bottom] : [q.x, q.y];
+        const lanes = def.carriers.filter((d) => {
+          for (let k = 0; k < 4000; k += 4) {
+            const c = carrierAt(d, k);
+            if (x + 5 > c.x && x - 5 < c.x + d.w && c.y <= y + 41 && c.y > y - 20) return true;
+          }
+          return false;
+        });
+        expect([def.id, x, lanes.length]).toEqual([def.id, x, 0]);
+      }
+    }
   });
 
   /** To the balcony by the route, the show's clock run as the level draws it. */
