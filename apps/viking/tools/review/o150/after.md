@@ -68,7 +68,36 @@ What they said of the level itself, on both builds alike: the rafts are read as 
 
 ## 3. The numbers
 
-NUMBERS
+**What is not met comes first.** **Nothing measured is over its limit.** What could not be measured is in section 7 and 10.
+
+| | Before | After |
+|---|---|---|
+| Steps with words up at Langkaia, by the proved way, the first time (the talk read at a second and four steps a letter) | 1284 of 3407, 37.7 % | 1091 of 4201, **26.0 %** (signs 243, talk 794, the call 54) |
+| the same, in the first sixty seconds | 37.7 % (the way takes 57) | 30.3 % |
+| the same, once he has been told | 37.7 % | 632 of 3407, **18.6 %** |
+| Run files, seventeen levels, three bodies, two slips, sixty seeds each | | 51 of 51 the same to the byte |
+| Pictures of the other sixteen levels, 81 places, dressed upright and undressed on its side | | the same to the pixel, 79 and 79; two are blank on both builds and prove nothing (#513) |
+| `?debug&page=ekeberg` and `again`, every turn in both languages | | 48 of 48 the same to the pixel |
+| The front page | | not a line of it or of `packages/` is touched |
+| First script, gzipped | 54,116 | **54,123** |
+
+**Weight**, gzipped: the raven 5.7 kB, with the level; where something is not told, the talk 4.0 kB and the painter 15.9 kB (a worker). The pages' pictures (108 kB) are not fetched by any of them. All of them are in the list for playing without a net.
+
+**Never held.** Each key at each of the first sixty steps does what it should (`raven/talk.test.ts`). Three runs of somebody in a hurry, with real key events, right held, jumps by lot and breaths of ten to thirty-four steps: with the raven and his talk, and without him, he was in the same place at every one of 2400 ticks, and the talk never opened.
+
+**Clocks**, turn about on this Pi, nothing else running, 360 x 780 at a ratio of three, milliseconds a frame:
+
+| | Before | After | |
+|---|---|---|---|
+| Langkaia, mean | 22.4 (21.8 to 22.9) | 22.2 (21.8 to 22.5) | six turns each |
+| Langkaia, the slowest twentieth | 31.3 | 30.6 | |
+| Akershus, mean, to know the noise by | 27.1 (26.6 to 27.5) | 27.4 (27.2 to 27.6) | four turns each; nothing of it is changed |
+
+No frame is dearer that can be told from the noise. While they talk a picture takes 18.4 to 19.9 and just before it 17.7 to 19.8 (median, three turns).
+Seen for the first time (ADR 0103, 12 ms over the frames beside it, the quickest of the turns): nothing of the raven or the talk is over 9. The dearest step of a talk is the one that opens it, 2 to 4 ms.
+The faces are painted in a worker beside the game, the first line's before the others. If they are not there when he arrives, the raven waits.
+
+**The two addresses, stood on for twenty seconds in the rules alone:** no hit at either.
 
 ## 4. What was tried and dropped
 
