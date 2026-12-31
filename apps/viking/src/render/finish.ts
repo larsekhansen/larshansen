@@ -100,12 +100,19 @@ export interface CardResult {
 
 const el = (id: string) => document.getElementById(id)!;
 
+/** The card that only says where he was (order 153): no time, no count, no praise. What there was is kept as ever, and stands on the map. */
+export function quietCard(def: LevelDef, toMap: string): string {
+  for (const id of ["finish-line", "finish-gold", "finish-coins", "finish-clean", "finish-more"]) (el(id).textContent = ""), (el(id).hidden = true);
+  return `${def.name}. ${toMap}.`;
+}
+
 /**
  * Fills the card at a level's end under its title (the time, the best, the bracteate if the level has one, the skilling, a clean run, the
  * last line); returns what a screen reader is told, and whether a line's glamour was lifted with it (its sting is feel's to play).
  */
 export function fillFinish(r: CardResult, def: LevelDef, progress: Progress, lang: Lang, touch: boolean, bracteate: boolean, toMap: string, key = def.id): { say: string; lifted: boolean } {
   const t = FINISH_WORDS[lang];
+  el("finish-line").hidden = false;
   el("finish-line").textContent = `${formatTime(r.ms)} · ${r.newBest ? t.finishNew : t.finishBest(formatTime(progress.best[key] ?? r.ms))}`;
   const gold = el("finish-gold");
   gold.hidden = !bracteate;

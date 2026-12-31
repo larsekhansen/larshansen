@@ -1,0 +1,171 @@
+import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { PLAYER } from "@larshansen/pixelkit/config";
+import { view } from "@larshansen/pixelkit/paint";
+import { SNAPPY } from "@larshansen/pixelkit/snappy";
+import { newPlay, stepPlay, type Play } from "../game/play";
+import { EKEBERG, ONCE } from "../levels/ekeberg";
+import { EKEBERG as PAGE } from "../page/page";
+import { OVER_LEVEL, type OverId } from "../page/turns";
+import { CALLS, createOnce } from "./once";
+
+// The right word comes back, once (order 153, ADR 0143): he calls, is answered and is gone, whether the viking runs or stands; and it is only laid over the level.
+
+const HANDS = { left: false, right: false, jumpHeld: false, jumpPressed: false } as Parameters<typeof stepPlay>[1];
+const RUNS = { ...HANDS, right: true };
+const was = { ...view };
+beforeEach(() => void Object.assign(view, { w: 181, h: 391, reduced: false }));
+afterAll(() => (ONCE.stop(null), void Object.assign(view, was)));
+
+/** The scene over the level, with a page that only counts, from where he stands at `x`. */
+function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}) {
+  ONCE.stop(null);
+  const p = o.p ?? newPlay(EKEBERG, { feel: SNAPPY });
+  if (!o.p) Object.assign(p.body, { x: (o.x ?? 3150) - PLAYER.w / 2, y: ONCE.floor - PLAYER.h, vx: 0, vy: 0, onGround: true }), Object.assign(p.lastGround, { x: o.x ?? 3150, bottom: ONCE.floor });
+  const said: string[] = [];
+  const heard: number[] = [];
+  const mutes: boolean[] = [];
+  let [at, told] = [-1, 0];
+  const over = {
+    ready: o.ready ?? true,
+    get open() { return at >= 0; },
+    get id(): OverId { return OVER_LEVEL[Math.max(0, at)]; },
+    look() {}, begin() { at = 0; }, press() { if (++at >= OVER_LEVEL.length) { once.closing(); at = -1; } else once.turned(OVER_LEVEL[at]); }, step: () => at >= 0, leave() { at = -1; }
+  };
+  const once = createOnce({ sound: (parts) => void heard.push(parts.length), hush() {}, mute: (on) => void mutes.push(on), say: (t) => void said.push(t), lang: () => "en", over, told: () => void told++, still: o.still });
+  once.visit(p);
+  const step = (hands = HANDS) => {
+    if (over.open) return;
+    stepPlay(p, hands);
+    once.step(p, () => ({ x: p.flags[ONCE.flag].x + 1, y: p.flags[ONCE.flag].bottom - 32 }));
+    view.camX = p.body.x - 18;
+  };
+  /** Till it is so, or `most` steps have gone: how many went. */
+  const till = (f: () => boolean, hands = HANDS, most = 1200) => {
+    let n = 0;
+    while (n < most && !f()) (step(hands), n++);
+    return n;
+  };
+  return { p, once, over, step, till, said, heard, mutes, told: () => told, him: () => p.body.x + PLAYER.w / 2 };
+}
+
+describe("he calls, and is answered", () => {
+  test("one who runs on: ahead of him, in the picture, after Loki; the word; and he is off before it is over, past him, to the chair", () => {
+    const s = laid();
+    s.till(() => s.once.state.phase === "calls", RUNS);
+    expect(s.p.t - s.p.raisedAt[ONCE.flag]!).toBeGreaterThanOrEqual(ONCE.after);
+    const ahead = s.once.state.bird.x - s.him();
+    expect(ahead).toBeGreaterThan(50);
+    expect(ahead).toBeLessThan(130);
+    s.till(() => s.once.state.word >= 0, RUNS);
+    expect(s.said).toEqual(["The raven: Vindr.", "From far out, in the wind, somebody answers: Váfuðr."]);
+    s.till(() => s.once.state.phase === "out", RUNS);
+    expect(s.p.t - s.once.state.word).toBe(CALLS.off - CALLS.hears);
+    s.till(() => s.once.state.bird.how === "down", RUNS);
+    // The chair is before him two thirds of a second at least, upright and at a run, before the page is.
+    let seen = 0;
+    s.till(() => (s.over.open || void (view.camX + view.w > ONCE.chair + 12 && seen++), s.over.open), RUNS);
+    expect(seen).toBeGreaterThanOrEqual(40);
+    expect(s.over.open).toBe(true);
+    expect(s.p.hearts).toBe(3);
+  });
+  test("one who stands: from the flag, and past him", () => {
+    const s = laid();
+    s.till(() => s.p.raisedAt[ONCE.flag] !== null, RUNS);
+    s.till(() => s.once.state.phase === "calls");
+    expect(Math.abs(s.once.state.bird.x - s.p.flags[ONCE.flag].x)).toBeLessThan(4);
+    s.till(() => s.once.state.phase === "out");
+    s.till(() => s.once.state.bird.x > s.him() + 60);
+    expect(s.once.state.bird.how).toBe("off");
+    // He goes when he will: nothing happens till then, and nothing is lost.
+    s.till(() => false, HANDS, 900);
+    expect(s.over.open).toBe(false);
+    s.till(() => s.over.open, RUNS);
+    expect(s.over.open).toBe(true);
+    expect(s.once.state.again).toBeGreaterThan(0);
+  });
+  test("a lost life, or a run kept past the flag: he calls again, whole", () => {
+    const s = laid();
+    s.till(() => s.once.state.phase === "out", RUNS);
+    s.p.lives--;
+    Object.assign(s.p.body, { x: s.p.flags[ONCE.flag].x, vx: 0, vy: 0 });
+    s.step();
+    expect(s.once.state.phase).toBe("flag");
+    s.till(() => s.once.state.word >= 0);
+    expect(s.said.length).toBe(4);
+    const kept = newPlay(EKEBERG, { feel: SNAPPY });
+    Object.assign(kept.body, { x: 3520, y: ONCE.floor - PLAYER.h, onGround: true });
+    kept.raisedAt.fill(-1);
+    const k = laid({ p: kept });
+    expect(k.till(() => k.once.state.word >= 0)).toBeLessThan(140);
+  });
+  test("whoever dashes and jumps the whole way out gets the page all the same, and does not get past it", () => {
+    const s = laid({ x: 3200 });
+    let n = 0;
+    while (n < 900 && !s.over.open) (s.step({ ...RUNS, jumpHeld: n % 30 < 18, jumpPressed: n % 30 === 0, dashPressed: n % 45 === 0 } as typeof RUNS), n++);
+    expect(s.over.open).toBe(true);
+    expect(s.p.runeAt).toBeNull();
+  });
+});
+
+describe("and it is only laid over the level", () => {
+  test("nobody to meet and nothing to take out there, and every count and list as it was", () => {
+    const plain = newPlay(EKEBERG, { feel: SNAPPY });
+    const s = laid({ x: 100 });
+    expect([s.p.skilling.length, s.p.enemies.length, s.p.enemies.map((e) => e.alive)]).toEqual([plain.skilling.length, plain.enemies.length, plain.enemies.map((e) => e.alive)]);
+    expect(s.p.skilling.map((q) => q.at)).toEqual(plain.skilling.map((q) => q.at));
+    // Before it: to the pixel.
+    s.p.skilling.forEach((q, i) => plain.skilling[i].box.x < ONCE.bare && expect(q.box).toEqual(plain.skilling[i].box));
+    s.p.enemies.forEach((e, i) => plain.enemies[i].home < ONCE.bare && expect([e.x, e.home]).toEqual([plain.enemies[i].x, plain.enemies[i].home]));
+    const r = laid();
+    r.till(() => r.over.open, RUNS);
+    expect(r.p.skilling.filter((q) => q.at !== null && q.box.x > ONCE.bare)).toEqual([]);
+  });
+  test("the page never came: all of it back where it was, the level as ever, and it is still to be told", () => {
+    const plain = newPlay(EKEBERG, { feel: SNAPPY });
+    const s = laid({ ready: false });
+    s.till(() => s.once.state.phase === "none", RUNS);
+    expect(s.once.state.phase).toBe("none");
+    expect(s.p.skilling.filter((q) => q.at === null).every((q) => plain.skilling.some((r) => r.box.x === q.box.x && r.box.y === q.box.y))).toBe(true);
+    expect(s.p.enemies.map((e) => e.home)).toEqual(plain.enemies.map((e) => e.home));
+    expect([s.told(), s.said.length, ONCE.still]).toEqual([0, 0, null]);
+  });
+  test("nothing sounds from the hand on; he stands where the last picture leaves him, and the clock stood", () => {
+    const s = laid();
+    s.till(() => s.over.open, RUNS);
+    const t = s.p.t;
+    const hand = OVER_LEVEL.indexOf("hand");
+    const input = { pressed: () => false, clear() {} };
+    for (let k = 0; k < 200; k++) s.once.wait(input);
+    expect(s.heard.length).toBeGreaterThan(10);
+    for (let k = 0; k < hand; k++) s.over.press();
+    expect(s.mutes).toEqual([true]);
+    const n = s.heard.length;
+    for (let k = 0; k < 400; k++) s.once.wait(input);
+    for (let k = hand; k < OVER_LEVEL.length; k++) s.over.press();
+    expect(s.over.open).toBe(false);
+    expect([s.him(), s.p.body.y + PLAYER.h, s.p.body.vx, s.p.body.vy, s.p.body.facing, s.p.t]).toEqual([ONCE.stands, ONCE.floor, 0, 0, 1, t]);
+    expect(s.once.still).toBe(true);
+    s.till(() => false, HANDS, 1200);
+    expect(s.heard.length).toBe(n);
+    expect(s.him()).toBe(ONCE.stands);
+    expect(s.mutes).toEqual([true, false]);
+    // No wind comes, though its leaves do.
+    s.till(() => s.p.runeAt !== null, { ...RUNS, jumpHeld: true }, 0);
+    expect(ONCE.still).not.toBeNull();
+  });
+  test("it is told when he takes the rune, and not before; and the level begun again has it from the beginning", () => {
+    const s = laid({ still: true });
+    expect([s.told(), s.once.still]).toEqual([0, true]);
+    s.p.runeAt = s.p.t;
+    s.step();
+    s.step();
+    expect(s.told()).toBe(1);
+    const again = laid();
+    expect(ONCE.still).toBeNull();
+    expect(again.once.still).toBe(false);
+  });
+  test("its pictures are the page's, but the first, which is another place, and the last", () => {
+    const all = PAGE.map((q) => q.id);
+    expect(OVER_LEVEL as readonly string[]).toEqual(all.slice(all.indexOf(OVER_LEVEL[0]), all.indexOf(OVER_LEVEL.at(-1)!) + 1));
+  });
+});

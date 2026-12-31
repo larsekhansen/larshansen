@@ -55,7 +55,7 @@ import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
 import { ENCORE, STORY } from "../game/story";
 import type { Progress } from "../game/progress";
-import { fillFinish, keptAs, type CardResult } from "./finish";
+import { fillFinish, quietCard, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { into, tidy } from "../alive/shelf";
@@ -962,6 +962,8 @@ export function createFeel(host: Host) {
   const company = createCompany({
     sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
     hush: hushed,
+    mute: (on) => made?.volume?.("effects", on ? 0 : gainOf(steps.effects)),
+    holdSound: (on) => made?.hold?.(on),
     night: () => hourOf() !== "day",
     // The place's name has gone first; a sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
     taken: () => telling.named || (!!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines))
@@ -1558,7 +1560,8 @@ export function createFeel(host: Host) {
         burst(p.bracteate.x + 6, p.bracteate.y + 6, 10, 0.9, 22, COIN.gold, WHITE);
         pop.gold = t;
       }
-      if (ev.rune && p.rune) {
+      // (Where the wind has stopped, order 153, nothing shines and nothing lifts: ADR 0143.)
+      if (ev.rune && p.rune && !company.still) {
         ring(p.rune.x + 8, p.rune.y + 8, 4, 20, 18, COIN.gold, t);
         // The glamour lifts (order 27): a ring of plain daylight runs out from the stone, and every invader it passes is itself again.
         lift.at = t;
@@ -2009,6 +2012,8 @@ export function createFeel(host: Host) {
       // Low on an upright screen where the sky over him is what he won (order 137).
       document.getElementById("finish")?.classList.toggle("low", !!def.skyEnd);
       const p = ground.p;
+      // The one time the rune does not help (order 153): the place, the rune, and the button on. Nothing is counted out, and nothing sounds.
+      if (company.still) return quietCard(def, toMap);
       // The ski pole's line is the moment's, if it had one (order 109): the card does not say it again.
       const f = fillFinish(moments.told === "pole" ? { ...r, pole: false } : r, def, progress, lang, touch, bracteate, toMap, p ? keptAs(def.id, feelOf(p.body).name, p.help) : def.id);
       // The card's sound (the kit's `clear`), the page's until order 107, which moved it here for the first script's room.
@@ -2066,7 +2071,7 @@ export function createFeel(host: Host) {
      */
     wait(left: number, input: Pick<Input, "pressed"> & Partial<Pick<Input, "endStep" | "pollPad">>): number {
       // Start pauses while the game is held too (a life's beat, a boss's entrance, a gift), as Escape does (order 113).
-      if (padHand && stepped) padHand.step(stepped, !!wayIn());
+      if (padHand && stepped && !company.page) padHand.step(stepped, !!wayIn());
       return company.wait(input) ?? moments.wait(left, input);
     },
     /**
@@ -2108,7 +2113,7 @@ export function createFeel(host: Host) {
      */
     framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, touch?: readonly Rect[], bar = 0): boolean {
       const pad = touch && view.w > view.h ? padSides(touch, view.cssW, view.k / view.dpr) : undefined;
-      const jump = moments.jumps();
+      const jump = moments.jumps() || company.jumps();
       focus.lookUp = (focus.lookUp ?? 0) + lookUp(p.def.above, p.body.x + PLAYER.w / 2, focus.y, view.h, bar);
       const moved = movedBy(lead, p.body.vx, p.body.x - was.x, elapsedMs, snap || jump);
       // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes.
