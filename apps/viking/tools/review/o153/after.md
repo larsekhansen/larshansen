@@ -231,7 +231,7 @@ Two, one after the other, Sonnet at low effort, who play from the screen alone: 
 | The town moved | `nearer` in `levels/ekeberg.ts` to `[0, 0]` |
 | The lights one by one | `LIT_BY` in `levels/ekeberg.ts` to 0 |
 | The quiet card | take the line with `quietCard` out of `render/feel.ts` |
-| The dark paper | take the three calls of `paper` out of `page/page.ts` |
+| The dark paper | `git revert a25fc1b4` (six calls in `page/page.ts`, one plain dark each before) |
 
 ## 11. What only a person can judge
 
