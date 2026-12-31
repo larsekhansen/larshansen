@@ -958,7 +958,7 @@ export function createFeel(host: Host) {
   // Loki seen from afar at Langkaia, once (order 128, ADR 0106): the calm quay and the show's clock; the show's drawing is a file of its own.
   const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
   quayReady = quay.ready;
-  // The raven who comes along (order 150, ADR 0136).
+  // The raven who comes along (order 150, ADR 0136), and what he says.
   const company = createCompany({ sound: (parts, x) => host.sfx.voice(parts, true, at(x)) });
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
@@ -2049,7 +2049,7 @@ export function createFeel(host: Host) {
 
     /** The steps the page should now stop the game for, after a stomp or a hit in this step's answers; asked once, then nought. */
     stop() {
-      const n = Math.max(stopFor, moments.hold());
+      const n = Math.max(stopFor, moments.hold(), company.hold());
       stopFor = 0;
       return n;
     },
@@ -2060,7 +2060,7 @@ export function createFeel(host: Host) {
     wait(left: number, input: Pick<Input, "pressed"> & Partial<Pick<Input, "endStep" | "pollPad">>): number {
       // Start pauses while the game is held too (a life's beat, a boss's entrance, a gift), as Escape does (order 113).
       if (padHand && stepped) padHand.step(stepped, !!wayIn());
-      return moments.wait(left, input);
+      return company.wait(input) ?? moments.wait(left, input);
     },
     /**
      * The rune's flight over (order 109): the ski pole's moment where this rune gave it, the first time in this browser, then the card
@@ -2068,7 +2068,7 @@ export function createFeel(host: Host) {
      */
     toCard<R extends { pole: boolean }>(r: R, show: (r: R) => void): true {
       if (r.pole) moments.gift("pole");
-      return moments.after(() => show(r));
+      return moments.after(() => company.atEnd(() => show(r)));
     },
     /** The moments of this page (order 83): what is going on, for the tests and `?debug`. */
     moments,
@@ -2371,7 +2371,7 @@ export function createFeel(host: Host) {
       const up = by.step({
         at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns, quiet: words?.quiet } : null,
         steps,
-        cut: cut || moments.quiet(),
+        cut: (cut ||= company.speaks()) || moments.quiet(),
         wait,
         still: Math.abs(p.body.vx) < 0.1 && p.body.onGround,
         home,

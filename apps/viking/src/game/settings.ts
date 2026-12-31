@@ -177,6 +177,7 @@ export const PROGRESS_KEYS = [
   "viking.ended",
   "viking.crowned",
   "viking.feather",
+  "viking.story",
   "viking.featherGold",
   "maze.records",
   "maze.reached"

@@ -82,8 +82,11 @@ export default defineConfig({
           if (/\/src\/debug\.ts$/.test(id) || /\/packages\/pixelkit\/src\/(safe|harness)\.ts$/.test(id)) return "debug";
           // A page of the story (order 147, ADR 0133): its two ravens, its pictures and its turning, fetched by `?debug&page=` alone.
           if (/\/src\/page\//.test(id)) return "page";
-          // The raven in a level (order 150, ADR 0136): with the levels that have places for him.
-          if (/\/src\/raven\/(raven|frames)\.ts$/.test(id)) return "raven";
+          // The raven in a level (order 150, ADR 0136): himself, with the levels that have places for him; and what he says with its faces' clock, only
+          // where it is not said. Who paints the faces (`painter`, `cast`) is a worker's file of its own, and is named here for a page without workers.
+          if (/\/src\/raven\/(raven|frames|story)\.ts$/.test(id)) return "raven";
+          if (/\/src\/raven\/(painter|cast)\.ts$/.test(id)) return "painter";
+          if (/\/src\/raven\//.test(id)) return "telling";
           // The grain study (order 22, part B): only under `?debug&grain`.
           if (/\/src\/grain\//.test(id)) return "grain";
           // Walking carefully to a clicked spot in a level (order 22), and since order 90 the kit's walk to a click itself: fetched as

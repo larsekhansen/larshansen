@@ -1,9 +1,15 @@
+import type { Input } from "@larshansen/pixelkit/input";
+import { view } from "@larshansen/pixelkit/paint";
 import type { Voice } from "@larshansen/pixelkit/sfx";
+import { sy } from "@larshansen/pixelkit/text";
 import type { Play } from "../game/play";
 import type { Raven } from "../raven/raven";
+import type { Talk } from "../raven/talk";
+import { hourOf } from "./dressed";
+import { cellNow } from "../render/lettering";
 
 // The raven's place in feel's file (order 150, ADR 0136): what the page asks of him, and nothing of him himself. He is a file of his own (`raven/`),
-// asked for after the first picture of a level that has places for him. Take the
+// asked for after the first picture of a level that has places for him; what he has to say is another, asked for only where it is not said. Take the
 // line `createCompany` out of `render/feel.ts` and he is gone.
 
 type Company = {
@@ -12,8 +18,16 @@ type Company = {
   drawn(): void;
   step(p: Play): void;
   draw(p: Play, alpha: number): void;
+  /** He talks: nobody else has the words. */
+  speaks(): boolean;
   /** The flag he sits on the top of, or null. */
   onFlag(): number | null;
+  /** Steps to hold the game: 1 while they talk. */
+  hold(): number;
+  /** One held step; null when it is not they who hold it. Under nought: the game takes this very step. */
+  wait(input: Pick<Input, "pressed"> & Partial<Input>): number | null;
+  /** The rune's flight is over: `then` at once, or when he has said it. */
+  atEnd(then: () => void): void;
 };
 
 export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; }): Company {
@@ -21,20 +35,51 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   const alone = q.has("debug") && q.has("alone");
   let play: Play | null = null;
   let raven: Raven | null = null;
+  let talk: (Talk & { look(): void }) | null = null;
   let asked = false;
   let drawn = 0;
+  const lang = () => (document.documentElement.lang.startsWith("en") ? "en" : "nb") as "nb" | "en";
+  const where = () => ({
+    w: view.cssW,
+    h: view.cssH,
+    dpr: view.dpr,
+    ground: play ? sy(play.lastGround.bottom) : view.cssH * 0.6,
+    bar: Math.max(0, (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) - (document.getElementById("stage")?.getBoundingClientRect().top ?? 0)),
+    cell: cellNow()
+  });
   const fetchAll = async () => {
     const r = await import("../raven/raven");
-    raven = r.createRaven({ sound: o.sound });
+    const { told } = await import("../raven/story");
+    const scene = play?.def.id ?? "";
+    raven = r.createRaven({
+      sound: o.sound,
+      says: {
+        get due() {
+          return !!talk?.due || (!talk && wants);
+        },
+        get ready() {
+          return !!talk?.ready;
+        },
+        get open() {
+          return !!talk?.open;
+        },
+        begin: (at) => talk?.begin(at)
+      }
+    });
+    const wants = scene === "langkaia" && !told(scene);
     if (play) raven.visit(play);
+    if (!wants) return;
+    const s = await import("../raven/stage");
+    talk = s.stageTalk(scene, { where, lang, calm: () => view.reduced, night: () => hourOf() !== "day" });
   };
   // For `?debug` and the tools: where he is and what he is at (`document.getElementById("stage").company()`, on a stepped page alone).
-  const state = () => ({ raven: raven?.state ?? null });
+  const state = () => ({ raven: raven?.state ?? null, talk: talk ? { ...talk.at, open: talk.open, ready: talk.ready, due: talk.due } : null });
   if (q.has("debug") && typeof document !== "undefined") Object.assign(document.getElementById?.("stage") ?? {}, { company: state });
   return {
     visit(p) {
       play = p;
       drawn = 0;
+      talk?.drop();
       raven?.visit(p);
     },
     drawn() {
@@ -42,10 +87,20 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (!asked) {
         asked = true;
         void fetchAll().catch(() => void (asked = false));
-      }
+      } else if (drawn % 30 === 4) talk?.look();
     },
     step: (p) => raven?.step(p),
     draw: (p, alpha) => raven?.draw(p, alpha),
-    onFlag: () => raven?.onFlag ?? null
+    speaks: () => !!raven?.speaks,
+    onFlag: () => raven?.onFlag ?? null,
+    hold: () => (talk?.open ? 1 : 0),
+    wait(input) {
+      if (!talk?.open) return null;
+      const goes = talk.step(input as Input);
+      return goes === "holds" ? 1 : goes === "over" ? 0 : -1;
+    },
+    atEnd(then) {
+      if (!raven?.atEnd(then)) then();
+    },
   };
 }

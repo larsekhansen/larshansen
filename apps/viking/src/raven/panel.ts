@@ -1,0 +1,76 @@
+import type { Painted } from "./painter";
+import type { Set } from "./set";
+import type { Panel } from "./talk";
+
+// What a talk is seen on (order 150, ADR 0137): two canvases over the street, one for the faces and one for the words, laid down only when something
+// has changed. They take every touch that the pad, which lies over them, does not: so a touch turns the line and never sends him walking.
+
+export function createPanel(stage: HTMLElement, set: () => Set, down: () => number, calm: () => boolean): Panel {
+  let root: HTMLElement | null = null;
+  let faces: HTMLCanvasElement;
+  let words: HTMLCanvasElement;
+  let was: { raven: Painted | null; viking: Painted | null; words: Painted | null };
+  let s: Set;
+  let hit = false;
+  let top = 0;
+  const canvas = () => {
+    const c = document.createElement("canvas");
+    c.width = s.w;
+    c.height = s.h;
+    const css = s.scale / (window.devicePixelRatio || 1);
+    c.style.cssText = `position:absolute;left:0;top:${top * css}px;width:${s.w * css}px;height:${s.h * css}px;image-rendering:pixelated;pointer-events:none`;
+    c.setAttribute("aria-hidden", "true");
+    return c;
+  };
+  const lay = (c: HTMLCanvasElement, p: Painted | null, x: number, y: number) => {
+    if (p && "px" in p) c.getContext("2d")!.putImageData(new ImageData(p.px, p.w, p.h), x, y);
+  };
+  return {
+    open(turned) {
+      s = set();
+      top = down();
+      root?.remove();
+      root = document.createElement("div");
+      root.className = "ravens-talk";
+      // Over the picture's canvases and under the pad.
+      root.style.cssText = "position:absolute;inset:0;overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent";
+      [faces, words] = [canvas(), canvas()];
+      if (turned) faces.style.transform = "scaleX(-1)";
+      root.append(faces, words);
+      root.addEventListener("pointerdown", (e) => {
+        if (e.button) return;
+        hit = true;
+        e.preventDefault();
+      });
+      // Nothing of it reaches the street: he does not walk to where the words were.
+      root.addEventListener("click", (e) => e.stopPropagation());
+      was = { raven: null, viking: null, words: null };
+      stage.append(root);
+      if (!calm() && root.animate) root.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 130, easing: "ease-out" });
+    },
+    show(raven, viking, said) {
+      if (!root) return;
+      if (raven !== was.raven) lay(faces, raven, s.raven.x, s.raven.y);
+      if (viking !== was.viking) lay(faces, viking, s.viking.x, s.viking.y);
+      if (said !== was.words) {
+        words.getContext("2d")!.clearRect(0, 0, s.w, s.h);
+        if (said?.kind === "words") lay(words, said, said.x, said.y);
+      }
+      was = { raven, viking, words: said };
+    },
+    close() {
+      const r = root;
+      root = null;
+      if (!r) return;
+      // It takes no more touches from here on, and is gone before he has landed from the jump that closed it.
+      r.style.pointerEvents = "none";
+      if (calm() || !r.animate) r.remove();
+      else r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: "forwards" }).onfinish = () => r.remove();
+    },
+    touched() {
+      const h = hit;
+      hit = false;
+      return h;
+    }
+  };
+}

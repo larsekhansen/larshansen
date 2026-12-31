@@ -1,0 +1,53 @@
+import { celsOf, type Acted } from "./acts";
+import { DARK_AIR, DAY, lookOf, paintFace, paintWords } from "./cast";
+import type { Set } from "./set";
+
+// The painter of a talk (order 150, ADR 0137), in a worker: a face takes some tens of milliseconds on a small machine, and a talk has a hundred or so
+// with everything between them. Here they are painted while he plays on, the ones a talk begins with first, and the page only ever lays them down.
+
+/** What is to be painted. */
+export interface Job {
+  set: Set;
+  acts: readonly Acted[];
+  lines: readonly { who: "raven" | "viking"; text: string }[];
+  night: boolean;
+  calm: boolean;
+}
+/** One thing painted: a face by its cel's name, or a line's words (`turned`: for the two on each other's side). */
+export type Painted =
+  | { kind: "cel"; who: "raven" | "viking"; cel: string; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
+  | { kind: "words"; n: number; turned: boolean; x: number; y: number; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
+  /** Everything line `n` begins with is there. */
+  | { kind: "line"; n: number };
+
+/** Every piece of a talk in the order it is wanted: a generator, so that a page without workers can take one at a time. */
+export function* paintTalk(job: Job): Generator<Painted> {
+  const { set } = job;
+  const air = job.night ? DARK_AIR : DAY;
+  const px = (p: { px: Uint32Array }) => new Uint8ClampedArray(p.px.buffer as ArrayBuffer);
+  const there = new globalThis.Set<string>();
+  for (let n = 0; n < job.acts.length; n++) {
+    const { who, text } = job.lines[n];
+    for (const turned of [true, false]) {
+      const b = paintWords(set, who, text, turned);
+      yield { kind: "words", n, turned, x: b.x, y: b.y, w: b.plate.w, h: b.plate.h, px: px(b.plate) };
+    }
+    let k = 0;
+    for (const { who: one, cel } of celsOf(job.acts[n], job.calm)) {
+      const name = `${one}/${cel}`;
+      if (!there.has(name)) {
+        there.add(name);
+        const { w, h } = set[one];
+        yield { kind: "cel", who: one, cel, w, h, px: px(paintFace(one, lookOf(one, cel), w, h, air)) };
+      }
+      if (++k === 2) yield { kind: "line", n };
+    }
+  }
+}
+
+// In a worker: a job comes in, and what is painted goes out as it is done.
+const me = globalThis as unknown as { document?: unknown; WorkerGlobalScope?: unknown; onmessage: unknown; postMessage(m: unknown, move?: Transferable[]): void };
+if (typeof me.document === "undefined" && typeof me.WorkerGlobalScope !== "undefined")
+  me.onmessage = (e: MessageEvent<Job>) => {
+    for (const p of paintTalk(e.data)) me.postMessage(p, "px" in p ? [p.px.buffer] : []);
+  };

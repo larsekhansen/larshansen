@@ -1870,7 +1870,8 @@ let lit: Light | null = null;
 const tick = () => {
   if (!halting.go()) return;
   // Held: a stop's steps count down; a moment's go by its own clock, and a press cuts it short (order 83, feel's file).
-  if (stopped > 0) return void (stopped = feel?.wait(stopped, input) ?? stopped - 1);
+  // Under nought (order 150): a talk was left with a move, and this step is the game's.
+  if (stopped > 0 && (stopped = feel?.wait(stopped, input) ?? stopped - 1) >= 0) return;
   given++;
   if (mode === "maze" && maze) {
     input.pollPad(0.35);
