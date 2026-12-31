@@ -17,15 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 151, the trail** (`orders/151-the-trail.md`, branch `the-trail`): the raven at Akershus, Rådhuset and Slottet, and what his brother left there: a dent in the wall, a chair with a bottle cap on it. The bells answer him, and at Slottet he says what the right answer is and flies at Loki on the balcony, too late (#503).
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene goes into the level when he has answered; how is in `apps/viking/tools/review/o147/after.md`, section 8, and what the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). And whether he wants to help the raven (#503).
 
-Written and waiting their turn:
-
-1. **Order 151, the trail:** the raven at Akershus, Rådhuset and Slottet, and what his brother left there.
-
-Next in line, not written: the raven along the rest of line 1; the page into Ekeberg, when Lars has answered; animals that answer him in more levels (#515).
+Next in line, not written: the raven along the rest of line 1 (Holmenkollen, Nordmarka, Stortinget); the page into Ekeberg, when Lars has answered; animals that answer him in more levels (#515).
 
 ## Next
 
