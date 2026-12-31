@@ -157,7 +157,7 @@ export function createOnce(o: OnceKit) {
     if ((runs && b.x < him.x) || passed) {
       if (k < LEAVES_FLAG && !fast) return;
       // So far ahead that he sits there when Loki has gone and the viking comes.
-      const v = Math.max(goes, Math.min(him.v, 2.1));
+      const v = Math.max(fast ? goes : 0, Math.min(him.v, 2.1));
       const pace = fast ? DASHES.flies : 5.2;
       const least = Math.max(20, due - k);
       const n = Math.max(least, (him.x + AHEAD - b.x) / Math.max(1.6, pace - v));
@@ -165,7 +165,15 @@ export function createOnce(o: OnceKit) {
       if (x > b.x + 30) return void fly(x, def!.rail.y, Math.min(n, 150));
     }
     const quiet = k - due >= (runs ? QUIET.runs : QUIET.stands) && t - b.since >= QUIET.sat;
-    if (!quiet || !o.over.ready || !(seen(b.x) || him.x > def!.rail.x1)) return;
+    if (!quiet || !o.over.ready) return;
+    if (!seen(b.x) && him.x <= def!.rail.x1) {
+      // Out of the picture ahead of one who ran and has stopped: he comes back to where he is seen.
+      if (runs && Math.abs(him.v) < 0.4 && t - b.since > 30) {
+        const x = Math.max(def!.rail.x0, Math.min(def!.rail.x1, him.x + AHEAD - 24));
+        if (Math.abs(x - b.x) > 24) fly(x, def!.rail.y, 40);
+      }
+      return;
+    }
     phase = "calls";
     calls = t;
     b.dir = 1;
@@ -378,6 +386,10 @@ export function createOnce(o: OnceKit) {
       const was = snaps;
       snaps = false;
       return was;
+    },
+    /** Where he sits, for a viking who has stopped where he is just out of the picture (by the view's sign he is): the view looks that way for as long as he calls. */
+    get looked() {
+      return def && b.how === "sit" && Math.abs(him.v) < 0.4 && (phase === "calls" || (phase === "flag" && t - from > def.after - 10)) ? b.x : null;
     },
     /** He calls, or is answered: nobody else has the words. */
     get speaks() {

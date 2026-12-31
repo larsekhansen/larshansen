@@ -83,6 +83,22 @@ describe("he calls, and is answered", () => {
     expect(s.over.open).toBe(true);
     expect(s.once.state.again).toBeGreaterThan(0);
   });
+  test("one who stops, wherever it is: he is called within six seconds, for the view looks to where the raven sits", () => {
+    const flag = newPlay(EKEBERG).flags[ONCE.flag].x;
+    for (const w of [181, 216, 433])
+      for (let x = flag; x < ONCE.chair - 80; x += 13) {
+        const s = laid();
+        Object.assign(view, { w });
+        const looks = () => {
+          const [left, at] = [s.him() - w * 0.23, s.once.looked];
+          view.camX = left - (at === null ? 0 : at < s.him() ? Math.max(0, Math.min(60, left + 20 - at)) : -Math.max(0, Math.min(60, at + 20 - left - w)));
+        };
+        while (s.him() < x) (s.step(RUNS), looks());
+        let n = 0;
+        while (n < 500 && s.once.state.calls < 0) (s.step(), looks(), n++);
+        expect([x, s.once.state.calls >= 0 && n < 360]).toEqual([x, true]);
+      }
+  });
   test("a lost life, or a run kept past the flag: he calls again, whole", () => {
     const s = laid();
     s.till(() => s.once.state.phase === "out", RUNS);

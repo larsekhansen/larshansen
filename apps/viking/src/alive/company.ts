@@ -28,7 +28,7 @@ type Company = {
   lifts(x: number, y: number): number | null;
   /**
    * How far back the view looks for him, in pixels (order 151): while he calls and listens, and the viking stands a little past him, so that he is
-   * in the picture; `x`, the middle of the view without it. Nothing for one who runs.
+   * in the picture (order 153: or a little before him, and it looks on); `x`, the middle of the view without it. Nothing for one who runs.
    */
   leans(x: number, w: number, ms: number, snap: boolean): number;
   /** Steps to hold the game: 1 while they talk. */
@@ -182,8 +182,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       return this.speaks() ? null : raven?.lifts(x, y) ?? 0;
     },
     leans(x, w, ms, snap) {
-      const at = raven?.looked ?? null;
-      const to = at === null ? 0 : Math.max(0, Math.min(60, x - w / 2 + 20 - at));
+      const at = raven?.looked ?? once?.looked ?? null;
+      const to = at === null ? 0 : at < x ? Math.max(0, Math.min(60, x - w / 2 + 20 - at)) : -Math.max(0, Math.min(60, at + 20 - x - w / 2));
       if (!to && !lean) return 0;
       lean = snap ? 0 : lean + (to - lean) * (1 - Math.exp(-ms / (to > lean ? 260 : 420)));
       if (Math.abs(to - lean) < 0.05) lean = to;
