@@ -23,13 +23,22 @@ export function small(p: Pix, text: string, x: number, y: number, c: string) {
   }
 }
 
-/** `s` in lines no wider than `w`. */
-export function inLines(s: string, w: number) {
+const broken = (s: string, w: number) => {
   const lines = [""];
   for (const word of s.split(" ")) {
     const on = lines[lines.length - 1];
     if (on && smallWidth(`${on} ${word}`) > w) lines.push(word);
     else lines[lines.length - 1] = on ? `${on} ${word}` : word;
+  }
+  return lines;
+};
+/** `s` in as few lines as fit in `w`, and those as even as they come. */
+export function inLines(s: string, w: number) {
+  let lines = broken(s, w);
+  for (let v = w - 1; v > 0; v--) {
+    const next = broken(s, v);
+    if (next.length > lines.length || next.some((l) => smallWidth(l) > w)) break;
+    lines = next;
   }
   return lines;
 }
