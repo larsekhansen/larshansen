@@ -391,8 +391,8 @@ export interface Ravens {
   wet?: true;
   /** What answers his call here, and is not who he called for: rung at each of `ANSWERS` in `raven.ts`; gives what is heard, and where. */
   answers?: (k: number, t: number) => { parts: readonly Voice[]; x: number };
-  /** Somebody has set out a chair here, with a bottle cap on it (order 151, `alive/chair.ts`): the middle of its feet, and the way one in it looks. */
-  chair?: { x: number; y: number; faces: 1 | -1 };
+  /** Somebody has set out a chair here, with a bottle cap on it (order 151, `alive/chair.ts`): the middle of its feet, and the way one in it looks; `stage`, the middle of the curtain it is set out before. */
+  chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
   /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */
   loki?: { x: number; y: number };
 }

@@ -5,7 +5,7 @@ import { paint } from "@larshansen/pixelkit/frames";
 import { R, view } from "@larshansen/pixelkit/paint";
 import { ROLES } from "@larshansen/pixelkit/palette";
 import type { Voice } from "@larshansen/pixelkit/sfx";
-import { CHAIR, SEAT, drawChair } from "../alive/chair";
+import { CHAIR, SEAT, drawChair, drawStage } from "../alive/chair";
 import type { Play } from "../game/play";
 import type { Ravens } from "../levels/types";
 import { outlined } from "../render/sprite";
@@ -144,6 +144,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   /** The untaken skilling he can see from here. */
   const coin = (p: Play) => p.skilling.find((s) => s.at === null && Math.abs(s.box.x - b.x) < 64 && s.box.y > b.y - 30 && s.box.y < b.y + 60);
   const next = (p: Play) => {
+    if (b.act === "off") b.dir = b.dir > 0 ? -1 : 1;
     if (b.act !== "still") return begin("still");
     b.n++;
     if (def!.wet && b.n % 3 === 2) return begin("shake");
@@ -500,7 +501,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     draw(p: Play, alpha: number) {
       if (!def) return;
       const c = def.chair;
-      if (c && c.x + CHAIR.w > view.camX && c.x - CHAIR.w < view.camX + view.w) drawChair(c.x, c.y, c.faces);
+      if (c && Math.max(c.x, c.stage ?? 0) + CHAIR.w > view.camX && c.x - CHAIR.w < view.camX + view.w) (c.stage !== undefined && drawStage(c.stage, c.y), drawChair(c.x, c.y, c.faces));
       if (b.mode === "away") return;
       const f = view.reduced ? 1 : alpha;
       const x = Math.round(b.px + (b.x - b.px) * f);

@@ -2,11 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
-import { LANGKAIA, celAt, celsOf } from "./acts";
+import { LANGKAIA, SLOTTET, celAt, celsOf } from "./acts";
 import { RAVEN, VIKING, lookOf } from "./cast";
 import { paintTalk, type Painted } from "./painter";
+import { SCENES } from "./scenes";
 import { setFor } from "./set";
+import { TALKS } from "./story";
 import { GRACE, WAITS, createTalk, jobOf, type Panel } from "./talk";
+import { NAME } from "./word";
 import { FIRST } from "./words";
 
 // The first talk (order 150, ADR 0137): its words to the letter, and how it is turned and left.
@@ -43,26 +46,37 @@ function stood(over: { calm?: boolean } = {}) {
 describe("the words", () => {
   test("are the script's, to the letter, in both languages, and nobody else's", () => {
     const script = JSON.parse(readFileSync(join(import.meta.dir, "../../../../docs/games/story/script.json"), "utf8")) as { id: string; say: [string, string, string][] }[];
-    const scene = script.find((s) => s.id === "langkaia")!;
-    expect(FIRST.map((l) => [l.who, l.said.nb, l.said.en])).toEqual(scene.say.map(([who, nb, en]) => [who as "raven", nb, en]));
+    for (const [id, { lines }] of Object.entries(SCENES)) expect(lines.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === id)!.say.filter(([who]) => who).map(([who, nb, en]) => [who as "raven", nb, en]));
+  });
+  test("each scene there is a name for has its lines and its faces, and no other; the first line of one that begins with his call is the call", () => {
+    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).sort());
+    for (const [id, how] of Object.entries(TALKS)) if (how === "call") expect(SCENES[id].lines[0].said).toEqual({ nb: NAME, en: NAME });
+    expect(FIRST).toBe(SCENES.langkaia.lines);
   });
   test("name nobody the story has not named", () => {
-    for (const f of ["words.ts", "word.ts", "panel.ts", "stage.ts"]) expect(readFileSync(join(import.meta.dir, f), "utf8")).not.toMatch(/Munin|Muninn|Hugin|Odin/i);
+    for (const f of ["words.ts", "word.ts", "panel.ts", "stage.ts", "scenes.ts", "raven.ts", "../alive/chair.ts", "../alive/dent.ts"]) expect(readFileSync(join(import.meta.dir, f), "utf8")).not.toMatch(/Munin|Muninn|Hugin|Odin/i);
   });
 });
 
 describe("the faces", () => {
+  const EVERY = Object.values(SCENES).flatMap((s) => s.acts);
+  test("he misses him only while the viking looks somewhere else (order 151)", () => {
+    const last = SLOTTET[2];
+    let seen = 0;
+    for (let t = 0; t < 3000; t++) if (celAt(last, "raven", t, false).startsWith("misses")) (seen++, expect(celAt(last, "viking", t, false)).toMatch(/^out|>out/));
+    expect(seen).toBeGreaterThan(60);
+  });
   test("every look a line names there is, each line begins with one for each, and speaks from the first step", () => {
-    expect(LANGKAIA.length).toBe(FIRST.length);
-    LANGKAIA.forEach((act, n) => {
-      expect(act.who).toBe(FIRST[n].who);
+    for (const { lines, acts } of Object.values(SCENES)) expect(acts.length).toBe(lines.length);
+    for (const { lines, acts } of Object.values(SCENES)) acts.forEach((act, n) => {
+      expect(act.who).toBe(lines[n].who);
       for (const [step, look] of act.raven) (expect(RAVEN).toHaveProperty(look), expect(step).toBeLessThan(act.round));
       for (const [step, look] of act.viking) (expect(VIKING).toHaveProperty(look), expect(step).toBeLessThan(act.round));
       expect(act.raven[0][0] + act.viking[0][0]).toBe(0);
     });
   });
   test("they are alive: both faces change within every line, and blink while it stands", () => {
-    for (const act of LANGKAIA)
+    for (const act of EVERY)
       for (const who of ["raven", "viking"] as const) {
         const seen = new Set(Array.from({ length: 900 }, (_, t) => celAt(act, who, t, false)));
         expect([...seen].filter((c) => !/[~>]/.test(c)).length).toBeGreaterThan(1);
@@ -70,10 +84,10 @@ describe("the faces", () => {
       }
   });
   test("with less motion they still change, and nothing lies between two of them", () => {
-    for (const act of LANGKAIA) for (const { cel } of celsOf(act, true)) expect(cel).not.toContain(">");
+    for (const act of EVERY) for (const { cel } of celsOf(act, true)) expect(cel).not.toContain(">");
   });
   test("everything a line can show is among what is painted, and can be painted", () => {
-    for (const act of LANGKAIA) {
+    for (const act of EVERY) {
       const all = celsOf(act, false);
       for (let t = 0; t < 2000; t++) for (const who of ["raven", "viking"] as const) expect(all.some((c) => c.who === who && c.cel === celAt(act, who, t, false))).toBe(true);
       for (const { who, cel } of all) for (const v of Object.values(lookOf(who, cel))) expect(v).not.toBeNaN();
@@ -89,6 +103,18 @@ describe("the faces", () => {
       expect(p.px.length).toBe(p.w * p.h * 4);
     }
     expect(first).toEqual(["words", "words", "cel", "cel", "line"]);
+  });
+  test("one that goes on from his call is not ready before the second line is, and begins with it", () => {
+    const { lines, acts } = SCENES.slottet;
+    const said: string[] = [];
+    const talk = createTalk({ lines, acts, first: 1, lang: () => "nb", calm: () => false, say: (s) => void said.push(s), told: () => {}, panel: { open() {}, show() {}, more() {}, close() {}, touched: () => false } });
+    talk.take(painted("line", { n: 0 }));
+    expect(talk.ready).toBe(false);
+    talk.take(painted("line", { n: 1 }));
+    expect(talk.ready).toBe(true);
+    talk.begin({ left: false, from: 1 });
+    expect(talk.at.n).toBe(1);
+    expect(said).toEqual(["Ravnen: Da skal han svare «Váfuðr»."]);
   });
 });
 

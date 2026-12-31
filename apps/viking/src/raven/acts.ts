@@ -34,7 +34,7 @@ export const LANGKAIA: readonly Acted[] = [
 export const SLOTTET: readonly Acted[] = [
   { who: "raven", raven: [[0, "calls"], [40, "listens"], [150, "checks"], [196, "listens"]], viking: [[0, "bird"], [44, "out"], [150, "hears"], [204, "out"]], back: 196, round: 420 },
   { who: "raven", raven: [[0, "rule"], [58, "due"], [128, "checks"], [176, "due"]], viking: [[0, "hears"], [40, "tries"], [104, "tried"], [150, "hears"], [210, "tries"]], back: 176, round: 380 },
-  { who: "raven", raven: [[0, "same"], [48, "posher"], [104, "settles"], [146, "misses"], [246, "caught"], [262, "never"], [330, "misses"]], viking: [[0, "tried"], [52, "smiles"], [128, "out"], [238, "sees"], [316, "out"]], back: 330, round: 520 }
+  { who: "raven", raven: [[0, "same"], [48, "posher"], [104, "settles"], [146, "misses"], [232, "caught"], [252, "never"], [330, "misses"]], viking: [[0, "tried"], [52, "smiles"], [128, "out"], [238, "sees"], [316, "out"]], back: 330, round: 520 }
 ];
 
 /** Steps from one face to the next: two pictures between them, three steps each. */

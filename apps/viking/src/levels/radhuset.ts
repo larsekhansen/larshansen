@@ -1355,6 +1355,7 @@ function dressed(his: His) {
     { name: "lighthouse", flag: 4, at: 0.4, own: true, x: 2979, y: () => shore() - 12, half: 90, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse },
     // Hung among the bells, by two cords from the ledge under the clock (order 151): whoever waits there may read who has paid for it.
     { name: "poster", flag: 4, at: 1, late: true, x: 3120, y: 340, half: 34, ends: 60, ahead: [() => poster(his)], draw: (x: number, y: number, age: number, t: number) => {
+      if (age >= 60) return;
       const f = poster(his);
       // The ring lets go of its cords, and it goes down past them.
       const fall = age < 0 ? 0 : Math.round(age * age * 0.12);
@@ -1392,7 +1393,7 @@ export const RADHUSET: LevelDef = {
   chime: [0, 2, 4, 1, 3, 0, 2, 4],
   // The raven's places (order 151). He calls on the roof between the towers, not at the first flag: here something answers.
   ravens: {
-    perches: [{ x: 974, y: 739 }, { flag: 0 }, { flag: 1 }, { flag: 2 }, { flag: 3 }, { flag: 4 }, { x: 3304, y: 48 }],
+    perches: [{ x: 974, y: 739 }, { flag: 0 }, { flag: 1 }, { flag: 2 }, { flag: 3 }, { flag: 4 }, { x: 3338, y: 48 }],
     call: 3,
     wet: true,
     answers: answer
@@ -1410,10 +1411,12 @@ export const RADHUSET: LevelDef = {
     },
     {
       label: { nb: "Klokkespillet", en: "The carillon" },
+      quiet: true,
       lines: { nb: ["49 klokker i østtårnet. De spiller hver hele time,", "og nå også når du lander på dem."], en: ["49 bells in the east tower. They play on the hour,", "and now also when you land on them."] }
     },
     {
       label: { nb: "Heisen", en: "The lift" },
+      quiet: true,
       lines: { nb: ["Vinduspussernes heis.", "De er på lunsj."], en: ["The window cleaners' lift.", "They are at lunch."] }
     }
   ],

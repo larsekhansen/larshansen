@@ -1,5 +1,5 @@
-import { mix } from "@larshansen/pixelkit/paint";
-import { INK } from "@larshansen/pixelkit/palette";
+import { R, mix } from "@larshansen/pixelkit/paint";
+import { ENEMY as E, INK } from "@larshansen/pixelkit/palette";
 import type { Frame } from "@larshansen/pixelkit/frames";
 import { stamp } from "@larshansen/pixelkit/frames";
 
@@ -75,6 +75,24 @@ function framed(name: string, rows: readonly string[]): Frame {
 const turned = (rows: readonly string[]) => rows.map((r) => [...r].reverse().join(""));
 const chair = { left: framed("the chair", ROWS), right: framed("the chair, turned", turned(ROWS)) };
 const cap = framed("a bottle cap", CAP);
+
+/** A stage no wider than he is: Loki's curtain, the balcony's own (`show/balcony.ts`), drawn, with its middle at `x` and its hem on `y`. */
+export const STAGE = { w: 26, h: 46 } as const;
+const FOLDS = ["#1c0f2a", E.plumDark, E.plum, E.plumLight] as const;
+export function drawStage(x: number, y: number) {
+  const { w, h } = STAGE;
+  const [left, top] = [x - w / 2, y - h];
+  for (let i = 0; i < w; i++) {
+    const fold = [0, 1, 2, 3, 2, 1][(i < w / 2 ? i : w - 1 - i) % 6];
+    R(left + i, top, 1, h - 2, FOLDS[fold]);
+    R(left + i, y - 2, 1, 2, fold ? E.lime : E.poison);
+    const d = Math.round(Math.sin(((i % 10) / 9) * Math.PI) * 3);
+    R(left + i, top, 1, 4 + d, FOLDS[i % 10 === 0 ? 0 : i % 10 < 4 ? 2 : 1]);
+    R(left + i, top + 4 + d, 1, 1, E.lime);
+  }
+  R(left - 2, top - 2, w + 4, 2, "#c9a03c");
+  R(left - 3, top - 3, 2, 4, "#ecd28a"), R(left + w + 1, top - 3, 2, 4, "#c9a03c");
+}
 
 /** The chair with its middle at `x` and its feet on `y`; `faces` is the way one who sits in it looks. */
 export function drawChair(x: number, y: number, faces: 1 | -1 = -1, capped = true) {

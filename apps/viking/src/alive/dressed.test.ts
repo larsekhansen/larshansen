@@ -45,6 +45,8 @@ const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
 const RIDDEN: Record<string, { pace: number; screens: Record<string, { w: number; h: number; at: number }> }> = { korketrekkeren: { pace: 1.5, screens: { upright: { w: 235, h: 508, at: 36 }, side: { w: 423, h: 196, at: 78 } } } };
 /** What hangs on something he rides. */
 const RIDES = new Set(["sail with his face"]);
+/** What the story has hung up (order 151): it is to be read from the bells beside it, it hangs still, and its top is a tile under the ledge he comes to. */
+const READ = new Set(["poster"]);
 /** Pieces as wide as a building: their near side is where they begin, not beside their middle. */
 const DRAWN_WIDE = new Set(["himself in snow", "his name on a banner", "a row of him to bowl at", "his loudspeaker", "his hot tub", "his string of lamps", "the tape at his finish", "dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot", "two birches hand in hand", "string of lamps", "house full of lamps", "a tall one with an accordion", "a tree with recorders", "three horns"]);
 /**
@@ -174,7 +176,7 @@ describe("he has dressed the city up (order 129)", () => {
       const street = (x: number) => (id === "slottet" ? streetY(x) : id === "akerselva" ? T2 * TILE : id === "stortinget" ? (x < 3648 ? 288 : 256) : id === "nordmarka" ? (x > 736 && x < 928 ? 256 : 288) : id === "bygdoy" ? (x > 1424 && x < 1568 ? 176 : x > 2960 && x < 3200 ? 224 : 304) : id === "vigelandsparken" ? parkY(x) : -1e9);
       // (What rides is where the raft's own sail is, over the raft he rides: the order says so, 137.)
       // (Down Korketrekkeren nothing of his is on the run at all: it stands on the near slope, the whole of it under the run's edge, order 140.)
-      const high = (w: Worn) => (id === "korketrekkeren" ? reach(w).top > trackY(Math.min(w.x + w.half, RIDE.to - 1))! : false) || RIDES.has(w.name) || (id === "vigelandsparken" ? (w.y as number) <= street(w.x) - ON_ITS_STONE : reach(w).foot <= street(w.x) - 2 * TILE);
+      const high = (w: Worn) => (id === "korketrekkeren" ? reach(w).top > trackY(Math.min(w.x + w.half, RIDE.to - 1))! : false) || RIDES.has(w.name) || READ.has(w.name) || (id === "vigelandsparken" ? (w.y as number) <= street(w.x) - ON_ITS_STONE : reach(w).foot <= street(w.x) - 2 * TILE);
       const xs = [...pieces(def).filter((w) => w.at === 1 && !w.light && !high(w)).map((w) => ({ n: w.name, x: w.x })), ...PLACES[id].filter((p) => p.dressed).map((p) => ({ n: `${p.kind}, moved`, x: p.dressed!.c * TILE + TILE / 2 }))];
       // The flag itself is no jump: what it takes off stands by it.
       for (const p of xs) for (const n of near) if (Math.abs(n - p.x) < 3 * TILE && !decked(n) && !flags.some((f) => Math.abs(f + 4 - n) <= TILE)) bad.push(`${id}: the ${p.n} at ${p.x} is ${Math.round(Math.abs(n - p.x))} px from ${Math.round(n)}`);

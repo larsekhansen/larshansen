@@ -1,7 +1,7 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import { drawCannon } from "@larshansen/pixelkit/launcherart";
 import { R, layerX, light, mix, stoneWall, view } from "@larshansen/pixelkit/paint";
-import { BRICK, ENEMY as E, FACADE, FIRE, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, STONE_BACK, WHITE, type Stone } from "@larshansen/pixelkit/palette";
+import { BRICK, FACADE, FIRE, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, STONE_BACK, WHITE, type Stone } from "@larshansen/pixelkit/palette";
 import { STONE_LEDGE, type LedgeLook } from "@larshansen/pixelkit/props";
 import { bolts, stands } from "../game/answer";
 import { keepBoxes, type Enemy, type EnemyDef } from "../game/enemies";
@@ -986,23 +986,6 @@ function shadesAcross(his: His) {
     }
   };
 }
-/** His curtain, the balcony's own, drawn. */
-const STAGE = { x: 3682, y: KEEP_FLOOR * TILE } as const;
-function stage(x: number, y: number) {
-  const [w, h] = [26, 46];
-  const left = x - w / 2;
-  const top = y - h;
-  for (let i = 0; i < w; i++) {
-    const fold = [0, 1, 2, 3, 2, 1][(i < w / 2 ? i : w - 1 - i) % 6];
-    R(left + i, top, 1, h - 2, ["#1c0f2a", E.plumDark, E.plum, E.plumLight][fold]);
-    R(left + i, y - 2, 1, 2, fold ? E.lime : E.poison);
-    const d = Math.round(Math.sin(((i % 10) / 9) * Math.PI) * 3);
-    R(left + i, top, 1, 4 + d, i % 10 === 0 ? "#1c0f2a" : i % 10 < 4 ? E.plum : E.plumDark);
-    R(left + i, top + 4 + d, 1, 1, E.lime);
-  }
-  R(left - 2, top - 2, w + 4, 2, "#c9a03c");
-  R(left - 3, top - 3, 2, 4, "#ecd28a"), R(left + w + 1, top - 3, 2, 4, "#c9a03c");
-}
 function dressed(his: His) {
   const across = shadesAcross(his);
   // The near layer's own ground, as it climbs with the view.
@@ -1013,9 +996,7 @@ function dressed(his: His) {
     { name: "boots", flag: 2, at: 0.4, own: true, x: 2771, y: shore, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
     // High on a tall lamp down on the quay, over the wall's top and the guard who walks there.
     { name: "boa", flag: 3, at: 0.4, own: true, x: 3280, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 104, age, t, 62) },
-    { name: "towers", flag: 4, at: 0.4, x: 3900, y: shore, half: 80, ends: 170, ahead: across.ahead, draw: across.draw },
-    // In the keep, in the corner past the last of the light: a stage no wider than he is (order 151). The chair before it is the raven's to draw.
-    { name: "stage", flag: 4, at: 1, late: true, x: STAGE.x, y: STAGE.y, half: 24, ends: 1, draw: stage }
+    { name: "towers", flag: 4, at: 0.4, x: 3900, y: shore, half: 80, ends: 170, ahead: across.ahead, draw: across.draw }
   ] as const;
 }
 
@@ -1131,7 +1112,7 @@ export const AKERSHUS: LevelDef = {
   enemies: keepBoxes(ENEMIES),
   flourish: 140,
   flourishLook: 30,
-  // The raven's places (order 151): first beside what is in the wall. The chair stands in the keep.
+  // The raven's places (order 151): first beside what is in the wall.
   ravens: {
     perches: [
       { x: DENT.x - 40, y: DENT.y + 3, stares: 1 },
@@ -1143,11 +1124,13 @@ export const AKERSHUS: LevelDef = {
       { x: 4268, y: 90 }
     ],
     call: 0,
-    chair: { x: 3654, y: KEEP_FLOOR * TILE, faces: 1 }
+    // In the keep, in the corner past the last of the light.
+    chair: { x: 3654, y: KEEP_FLOOR * TILE, faces: 1, stage: 3682 }
   },
   signs: [
     {
       label: { nb: "Porten", en: "The gate" },
+      quiet: true,
       lines: { nb: ["Påbegynt i 1299. Aldri tatt ved beleiring.", "Du må gjerne prøve."], en: ["Begun in 1299. Never taken by siege.", "You are welcome to try."] }
     },
     {
@@ -1162,6 +1145,7 @@ export const AKERSHUS: LevelDef = {
     },
     {
       label: { nb: "Tårnet", en: "The keep" },
+      quiet: true,
       lines: { nb: ["Vaktskifte hver time.", "Han der inne har ikke fått beskjed."], en: ["The guard changes every hour.", "The one inside was not told."] }
     }
   ],
