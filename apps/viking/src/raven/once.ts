@@ -35,6 +35,8 @@ const QUIET = { stands: 26, runs: 8, sat: 8 } as const;
 const RUNS = 70;
 const LEAVES_FLAG = 74;
 const AHEAD = 134;
+/** One who dashes (faster than a run, in the mean since the flag) is at the chair before Loki has gone. So the raven is after him at once, and quicker, and calls as soon as the scream is over. */
+const DASHES = { over: 2.2, flies: 6.6, calls: 94 } as const;
 /** Steps after the word that it is heard once more, further off, by one who has not come far; and how much of it is left. */
 const AGAIN = { after: 210, much: 0.5 } as const;
 /** Steps after the page before the leaves come that come before the wind. */
@@ -97,6 +99,8 @@ export function createOnce(o: OnceKit) {
   let away: (() => void)[] = [];
   /** The step the flag was touched, or he came back to it; the step of the call; of the word; of its second time. */
   let from = 0;
+  /** Where the viking was as it began, and when: how fast he goes, dashes and all, is read off it. */
+  const met = { x: 0, t: 0 };
   let calls = -1;
   let word = -1;
   let again = -1;
@@ -136,6 +140,7 @@ export function createOnce(o: OnceKit) {
     sit(at.x, at.y);
     b.dir = 1;
     from = p.t;
+    Object.assign(met, { x: him.x, t: p.t });
   };
 
   const seen = (x: number, by = 6) => !view.w || (x > view.camX + by && x < view.camX + view.w - by);
@@ -144,19 +149,22 @@ export function createOnce(o: OnceKit) {
     const k = t - from;
     const runs = him.x > flagTop(play!).x + RUNS;
     if (b.how === "fly") return;
-    b.dir = b.how === "sit" && him.x < b.x - 8 && k > def!.after ? 1 : b.dir;
+    const goes = Math.max(0, (him.x - met.x) / Math.max(1, t - met.t));
+    const fast = runs && goes > DASHES.over;
+    const due = fast ? DASHES.calls : def!.after;
+    b.dir = b.how === "sit" && him.x < b.x - 8 && k > due ? 1 : b.dir;
     const passed = him.x > b.x + (runs ? 24 : 1e9);
     if ((runs && b.x < him.x) || passed) {
-      if (k < LEAVES_FLAG) return;
+      if (k < LEAVES_FLAG && !fast) return;
       // So far ahead that he sits there when Loki has gone and the viking comes.
-      const v = Math.max(0, him.v);
-      const pace = 5.2;
-      const least = Math.max(20, def!.after - k);
+      const v = Math.max(goes, Math.min(him.v, 2.1));
+      const pace = fast ? DASHES.flies : 5.2;
+      const least = Math.max(20, due - k);
       const n = Math.max(least, (him.x + AHEAD - b.x) / Math.max(1.6, pace - v));
       const x = Math.max(def!.rail.x0, Math.min(def!.rail.x1, him.x + v * n + AHEAD));
       if (x > b.x + 30) return void fly(x, def!.rail.y, Math.min(n, 150));
     }
-    const quiet = k - def!.after >= (runs ? QUIET.runs : QUIET.stands) && t - b.since >= QUIET.sat;
+    const quiet = k - due >= (runs ? QUIET.runs : QUIET.stands) && t - b.since >= QUIET.sat;
     if (!quiet || !o.over.ready || !(seen(b.x) || him.x > def!.rail.x1)) return;
     phase = "calls";
     calls = t;

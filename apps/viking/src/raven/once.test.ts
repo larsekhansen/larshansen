@@ -19,7 +19,7 @@ afterAll(() => (ONCE.stop(null), void Object.assign(view, was)));
 /** The scene over the level, with a page that only counts, from where he stands at `x`. */
 function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}) {
   ONCE.stop(null);
-  const p = o.p ?? newPlay(EKEBERG, { feel: SNAPPY });
+  const p = o.p ?? newPlay(EKEBERG, { feel: SNAPPY, pole: true });
   if (!o.p) Object.assign(p.body, { x: (o.x ?? 3150) - PLAYER.w / 2, y: ONCE.floor - PLAYER.h, vx: 0, vy: 0, onGround: true }), Object.assign(p.lastGround, { x: o.x ?? 3150, bottom: ONCE.floor });
   const said: string[] = [];
   const heard: number[] = [];
@@ -98,10 +98,20 @@ describe("he calls, and is answered", () => {
     const k = laid({ p: kept });
     expect(k.till(() => k.once.state.word >= 0)).toBeLessThan(140);
   });
+  test("whoever dashes out is called as soon as the scream is over, and has the word before he has the chair", () => {
+    for (const every of [50, 40, 30]) {
+      const s = laid({ x: 3150 });
+      let [n, up, dashed] = [0, 0, 0];
+      while (n < 900 && !s.over.open) (s.step({ ...RUNS, dash: n % every === 0 } as typeof RUNS), n++, s.p.dash && dashed++, s.once.state.word >= 0 && !s.over.open && up++, s.once.state.phase === "calls" && expect(s.p.t - s.p.raisedAt[ONCE.flag]!).toBeGreaterThanOrEqual(96));
+      expect(s.over.open).toBe(true);
+      expect(dashed).toBeGreaterThan(20);
+      expect(up).toBeGreaterThanOrEqual(30);
+    }
+  });
   test("whoever dashes and jumps the whole way out gets the page all the same, and does not get past it", () => {
     const s = laid({ x: 3200 });
     let n = 0;
-    while (n < 900 && !s.over.open) (s.step({ ...RUNS, jumpHeld: n % 30 < 18, jumpPressed: n % 30 === 0, dashPressed: n % 45 === 0 } as typeof RUNS), n++);
+    while (n < 900 && !s.over.open) (s.step({ ...RUNS, jumpHeld: n % 30 < 18, jumpPressed: n % 30 === 0, dash: n % 45 === 0 } as typeof RUNS), n++);
     expect(s.over.open).toBe(true);
     expect(s.p.runeAt).toBeNull();
   });
