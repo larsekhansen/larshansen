@@ -1703,8 +1703,11 @@ Order 153 ([ADR 0143](../../../docs/adr/0143-the-right-word-once.md), [ADR 0144]
 
 **The numbers one would want to turn** are at the top of `once.ts` and `turning.ts`: how long it is quiet before he calls (`QUIET`), when the answer comes and he goes (`CALLS`), how far ahead of a runner he sits (`AHEAD`), when the word comes once more (`AGAIN`), how long the first moment of the page is deaf (`DEAF`).
 
+**`?debug&talk&level=ekeberg&cleared=before&x=3226`** is right before the last flag with the story untold and every place before it cleared (`cleared=before`); **`&still`** beside `talk` begins where the page has just closed.
+
 **Keep in mind**
 
+- Four ways out there, and not two: run, stand, dash, and stop by the view's sign. The raven calls only where he is seen, so he has to be where he is seen: ahead of whoever runs (`AHEAD`), sooner and faster for one who dashes (`DASHES`), and for one who has stopped the view looks to him (`looked`) or he comes back.
 - Look at it with the page's bar on (`tools/player/page.ts` takes the whole phone). Out on the deck there is little sky under the bar: the word was half behind it in every film of the canvas alone, and nobody had seen that.
 - `stop(null)` belongs to every new visit. The level's own objects are changed while the wind stands, so nothing may be left of it.
 - What is out of reach is moved, never taken out of its list: a kept run and the count in the bar go by the lists.
