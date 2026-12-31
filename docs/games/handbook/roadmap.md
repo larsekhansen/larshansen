@@ -17,11 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 153, the right answer** (`orders/153-the-right-answer.md`, branch `the-right-answer`): the page goes into Ekeberg (#503). At the last flag the right word comes back, he runs after the raven to the chair, the page comes, and he gets the game back five steps from a rune that does not help.
 
-**Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene goes into the level when he has answered; how is in `apps/viking/tools/review/o147/after.md`, section 8, and what the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, what he thinks has happened at Akershus, Rådhuset and Slottet, and whether «Jeg bar ham.» hits (#503).
+**Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene goes into the level now all the same (order 153), on his word of 30 December to go ahead and rewrite afterwards; it can be taken out by one line. What the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, what he thinks has happened at Akershus, Rådhuset and Slottet, and whether «Jeg bar ham.» hits (#503).
 
-Next in line, not written: the page into Ekeberg, when Lars has answered; animals that answer him in more levels (#515).
+Next in line, not written: the lane in Gamle Oslo («Igjen.»), after Ekeberg; animals that answer him in more levels (#515).
 
 ## Next
 
