@@ -27,7 +27,7 @@ The story has short talks in the levels. Lars wants them only where he stands st
 - The words are the script's to the letter (`docs/games/story/script.json`); a test holds them there. Who does what with his face is in `raven/acts.ts`, one table.
 - `Loop`: a held step may give back less than nothing, and then the game takes that step itself (`tick` in `main.ts`).
 - Under `?debug` everything is told, so no tool is held by a talk. `?debug&new` is Langkaia as to somebody who has never been here; `?debug&talk` only the talk. Neither remembers anything.
-- To take the talks out: remove `talk` from the raven's places in the level.
+- To take the talk out: `const wants = false` in `alive/company.ts`. (Without `talk` on his places in the level he still says it at the rune.)
 
 ## Considered and not chosen
 

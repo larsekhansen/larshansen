@@ -148,7 +148,7 @@ Looked at in stills by every flag and bench, upright. Nothing is built.
 |---|---|
 | The quiet signs | take `quiet: true` off the three signs in `levels/langkaia.ts` |
 | The call | take `call: 0` out of `ravens` there |
-| The talk | take `talk: true` off his places there |
+| The talk | `const wants = false` in `alive/company.ts` (taking `talk: true` off his places is not enough: he would still say it at the rune) |
 | The raven, and with him all of it but the signs | take `ravens` out of the level |
 | Loki's hand | `git revert` the commit "the arm that fetches the wig" |
 
