@@ -16,7 +16,8 @@ const INKS: Readonly<Record<string, string>> = {
   // The cap: its crimped edge of steel, and blue enamel. Not a skilling's amber, nor a rune's gold, nor a warning's red.
   S: "#eef2f5",
   s: "#a9b4c0",
-  e: "#5f6b78",
+  // Its teeth, seen on the keep's dark and on the palace's cream.
+  t: "#8794a3",
   B: "#3b69ad",
   b: "#a8c8ee",
   D: "#274a80"
@@ -59,17 +60,17 @@ const ROWS = [
 const SEAT_ROW = 16;
 /** On its edge against the back, its face to whoever looks: flat on the seat it was a cup, a bowl or a hat to everybody who was asked. */
 const CAP = [
-  "...e.e.e...",
-  "..eSSSSSe..",
-  ".eSSbbBSSe.",
-  "eSSbBBBBsse",
+  "...t.t.t...",
+  "..tSSSSSt..",
+  ".tSSbbBSst.",
+  "tSSbBBBBsst",
   ".SbBBBBBBs.",
-  "eSbBBBBBBse",
+  "tSbBBBBBBst",
   ".SBBBBBBDs.",
-  "eSsBBBBDsse",
-  ".essDDDsse.",
-  "..essssse..",
-  "...e.e.e..."
+  "tSsBBBBDsst",
+  ".tssDDDsst.",
+  "..tssssst..",
+  "...t.t.t..."
 ];
 export const CHAIR = { w: ROWS[0].length, h: ROWS.length } as const;
 /** Where one who sits in it has his feet: from its middle, and over the floor. */
