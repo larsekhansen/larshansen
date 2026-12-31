@@ -121,6 +121,8 @@ export interface Ask {
   steps: number;
   /** Something else has the words (a boss, a talk panel, a gift, a card, a shut door): the signs' go at once. */
   cut: boolean;
+  /** Cut by the raven's call or his talk (order 151): words he has had time for do not come back after it, far from their sign. */
+  raven?: boolean;
   /** The place's name is up: a sign waits for it. */
   wait: boolean;
   /** He stands still. */
@@ -186,7 +188,7 @@ export function reader() {
         if (lingers < LINGERS && up?.sign.i !== at.i) at = null;
       } else by = -1;
       if (q.cut) {
-        if (up && !next && up.seen < wholeOf(up.sign.lines) && again !== up.sign.i) (next = up.sign), (again = next.i), (passed = steps);
+        if (up && !next && up.seen < (q.raven ? TIME.least : wholeOf(up.sign.lines)) && again !== up.sign.i) (next = up.sign), (again = next.i), (passed = steps);
         return (up = null);
       }
       if (at && at.i !== up?.sign.i && !(next?.warns && !at.warns && next.i !== at.i)) (next = at), (passed = steps);

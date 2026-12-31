@@ -2114,6 +2114,7 @@ export function createFeel(host: Host) {
       focus.x += seated(lead, p, vw, elapsedMs, snap || jump);
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
       if (less.w) focus.x = backCut(lead, focus.x, less.w, vw, p.map.width, p.def.closer?.opens);
+      focus.x += company.leans(focus.x, vw, elapsedMs, snap || jump);
       if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, less.short);
       focus.facing = 0;
       // `?debug&fight=0`: the order before (the arena, else the threats).
@@ -2380,6 +2381,7 @@ export function createFeel(host: Host) {
         at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns, quiet: words?.quiet } : null,
         steps,
         cut: (cut ||= company.speaks()) || moments.quiet(),
+        raven: company.speaks(),
         wait,
         still: Math.abs(p.body.vx) < 0.1 && p.body.onGround,
         home,
@@ -2404,6 +2406,8 @@ export function createFeel(host: Host) {
     },
     /** The flag the raven sits on the top of (order 150): the tick there waits until he has gone. */
     perched: () => company.onFlag(),
+    /** Where the raven sits on the bench, its label stands over him, and not at all while he speaks (order 151): it lay on top of him. */
+    clears: (x: number, y: number) => company.lifts(x, y),
 
     /** Where a sign's words are drawn now, CSS pixels: for the pad's note, and `?debug`. */
     words: () => telling.box,

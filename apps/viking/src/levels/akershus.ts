@@ -15,6 +15,7 @@ import { part, type Poses } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
 import { CAST, dot, prop, tone, type Grid, type Stuff } from "../alive/props";
+import { drawDent } from "../alive/dent";
 import { hash } from "../alive/ground";
 import { EIDER_DRAKE, EIDER_DUCK, JACKDAW, answers, drawAnswers, flock, grass, paddle, tufts } from "../alive/answers";
 import { tbaneDoor } from "../render/furniture";
@@ -547,7 +548,7 @@ const ANSWERS = answers("akershus", [
 /** Arrow slits, the old gate's arch in the outer wall, and ivy trailing down from its ledge. */
 function wallDetails() {
   for (const [x, y] of [
-    [33, 31],
+    [35, 27],
     [38, 32],
     [43, 31],
     [54, 25],
@@ -601,6 +602,7 @@ function wallDetails() {
  * a course of darker stone where it was raised later, damp and moss running down from the wall-walk,
  * iron ties holding it together, and a drainpipe from the wall-walk down to the quay.
  */
+const DENT = { x: 542, y: 504 } as const;
 function outerWall() {
   const x0 = 30 * TILE;
   const x1 = 46 * TILE;
@@ -631,6 +633,8 @@ function outerWall() {
     R(x - 1, y - 1, 3, 3, P.iron);
     R(x, y + 4, 1, 4, mix(STONE.dark, P.ironDark, 0.4));
   }
+  // And what flew into it, once (order 151).
+  drawDent(DENT.x, DENT.y);
   // The drainpipe: down from a hopper under the wall-walk to a spout over the quay, on its brackets.
   const px = 41 * TILE + 9;
   R(px - 2, top + 3, 6, 4, P.ironDark);
@@ -641,6 +645,21 @@ function outerWall() {
   R(px, WATER - 6, 5, 2, P.ironDark);
   R(px + 3, WATER - 4, 2, 1, P.ironDark);
   R(px - 1, WATER - 4, 4, 4, mix(STONE.dark, STONE.moss, 0.35));
+}
+
+/**
+ * The stone the raven sits on beside what is in the wall (order 151): one that stands out from its course, the sun on its top, its front in shade and
+ * what it throws under it. Drawn after the low light on the wall: under it nobody saw the stone, and the raven on it was in the air.
+ */
+const JUT = { x: DENT.x - 50, y: DENT.y + 4, w: 19 } as const;
+function jut() {
+  const { x, y, w } = JUT;
+  if (!seen(x, x + w + 6)) return;
+  for (let i = 0; i < 4; i++) R(x + 2 + i, y + 7 + i, w - 1 - i, 1, mix(STONE.dark, INK, 0.42 - i * 0.08));
+  R(x, y, w, 2, mix(STONE.light, "#fff3dc", 0.45));
+  R(x, y + 2, w, 4, STONE.dark);
+  R(x, y + 2, 1, 4, STONE.light), R(x + 10, y + 3, 1, 3, STONE.mortar);
+  R(x, y + 6, w, 1, mix(STONE.dark, INK, 0.6));
 }
 
 /**
@@ -1104,9 +1123,25 @@ export const AKERSHUS: LevelDef = {
   enemies: keepBoxes(ENEMIES),
   flourish: 140,
   flourishLook: 30,
+  // The raven's places (order 151): first beside what is in the wall.
+  ravens: {
+    perches: [
+      { x: DENT.x - 40, y: DENT.y + 3, stares: 1 },
+      { flag: 0 },
+      { x: 1126, y: 275 },
+      { flag: 1 },
+      { flag: 2 },
+      { flag: 3 },
+      { x: 4268, y: 90 }
+    ],
+    call: 0,
+    // In the keep, in the corner past the last of the light.
+    chair: { x: 3660, y: KEEP_FLOOR * TILE, faces: 1, stage: 3685 }
+  },
   signs: [
     {
       label: { nb: "Porten", en: "The gate" },
+      quiet: true,
       lines: { nb: ["Påbegynt i 1299. Aldri tatt ved beleiring.", "Du må gjerne prøve."], en: ["Begun in 1299. Never taken by siege.", "You are welcome to try."] }
     },
     {
@@ -1121,6 +1156,7 @@ export const AKERSHUS: LevelDef = {
     },
     {
       label: { nb: "Tårnet", en: "The keep" },
+      quiet: true,
       lines: { nb: ["Vaktskifte hver time.", "Han der inne har ikke fått beskjed."], en: ["The guard changes every hour.", "The one inside was not told."] }
     }
   ],
@@ -1181,12 +1217,15 @@ export const AKERSHUS: LevelDef = {
         [238, 239, TOP - 3],
         [250, 251, TOP - 3]
       ]);
+      // The last of them stands on the wall's corner and is as wide as that: the raven sits on it, clear of the rune (order 151).
+      R(4262, TOP * TILE - 6, 10, 6, STONE.base), R(4262, TOP * TILE - 6, 10, 1, STONE.light), R(4271, TOP * TILE - 5, 1, 5, STONE.dark);
       drawAnswers(ANSWERS, v, "back");
       tbaneDoor(v.doors.get("tbane"));
     },
     // By day its walls' details lie under the light on them, which draws them first (`FALLS`).
     front(v) {
       if (!falling.on || v.sky.phase !== "day") wallDetails();
+      jut();
     },
     edge: ["#f7ecd2", "#23212a"],
     ground: () => ({ top: P.grass, dot: P.grassDark, fill: P.earth }),

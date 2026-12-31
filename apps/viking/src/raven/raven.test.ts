@@ -1,7 +1,8 @@
+import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { POLE } from "@larshansen/pixelkit/checkpoint";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
-import { view } from "@larshansen/pixelkit/paint";
+import { WATCHED, view } from "@larshansen/pixelkit/paint";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { autopilot, type Move } from "../game/bot";
 import { newPlay, stepPlay, type Play } from "../game/play";
@@ -9,36 +10,43 @@ import { BUILT, loadLevel } from "../levels/index";
 import * as R from "../levels/routes";
 import type { LevelDef } from "../levels/types";
 import { ALL, FEET, SIT } from "./frames";
-import { BY, CALL, STANDS, createRaven } from "./raven";
+import { drawDent } from "../alive/dent";
+import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
+import { ANSWERS, BY, CALL, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
 
 const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false } as Parameters<typeof stepPlay>[1];
 const was = { ...view };
 let def: LevelDef;
+/** Where he is (order 151). */
+const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet"] as const;
+const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
-  def = await loadLevel("langkaia");
+  for (const id of HAUNTS) defs.set(id, await loadLevel(id));
+  def = defs.get("langkaia")!;
   Object.assign(view, { w: 181, h: 391, reduced: false });
 });
 afterAll(() => void Object.assign(view, was));
 
-const pilot = () => autopilot((R as unknown as { SNAPPY_OWN: Record<string, Move[]> }).SNAPPY_OWN.langkaia ?? (R as unknown as Record<string, Move[]>).LANGKAIA_ROUTE);
+const pilot = (id = "langkaia") => autopilot((R as unknown as { SNAPPY_OWN: Record<string, Move[]> }).SNAPPY_OWN[id] ?? (R as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
 const kept = (p: Play) => JSON.stringify([p.t, p.body, p.enemies, p.shots, p.run, p.hearts, p.raisedAt, p.skilling, p.safeUntil]);
 
 /** A raven with something to say or not, and what is heard of him. */
-function company(due: boolean) {
+function company(due: boolean, calls = false, loki: (() => Loki | null) | undefined = undefined) {
   const heard: { n: number; x: number }[] = [];
   let hushed = 0;
-  const says = { due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
-  const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), hush: () => void hushed++, says });
+  const says = {
+    calls, due, ready: true, open: false, left: false, begun: [] as { i: number; atEnd?: () => void }[], begin(at: { left: boolean; atEnd?: () => void }) { this.begun.push({ i: raven.state.i, atEnd: at.atEnd }); this.due = false; } };
+  const raven = createRaven({ sound: (parts, x) => void heard.push({ n: parts.length, x }), hush: () => void hushed++, says, loki });
   return { raven, says, heard, hushes: () => hushed };
 }
 /** The level by its route, with what is asked of him each step. */
-function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => void) {
-  const p = newPlay(def, { feel: SNAPPY });
-  const c = company(due);
+function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => void, id = "langkaia") {
+  const p = newPlay(defs.get(id)!, { feel: SNAPPY });
+  const c = company(due, id === "slottet");
   c.raven.visit(p);
-  const go = pilot();
+  const go = pilot(id);
   for (let n = 0; n < 6000 && p.runeAt === null && p.run.state !== "over"; n++) {
     stepPlay(p, go(p) ?? STILL);
     c.raven.step(p);
@@ -48,20 +56,27 @@ function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => v
 }
 
 describe("his places", () => {
-  test("five to seven, one after another, in the one level that has him", async () => {
-    for (const st of BUILT) {
-      const d = await loadLevel(st.id);
-      if (st.id !== "langkaia") expect(d.ravens).toBeUndefined();
-    }
+  test("the four levels that have him, and no other", async () => {
+    const has: string[] = [];
+    for (const st of BUILT) if ((await loadLevel(st.id)).ravens) has.push(st.id);
+    expect(has.sort()).toEqual([...HAUNTS].sort());
+  });
+  for (const id of HAUNTS) test(`${id}: five to seven, one after another`, () => {
+    const def = defs.get(id)!;
     const p = newPlay(def);
     const xs = def.ravens!.perches.map((q) => (q.flag === undefined ? q.x : p.flags[q.flag].x));
     expect(xs.length).toBeGreaterThanOrEqual(5);
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
-    expect(def.ravens!.perches[def.ravens!.call!].flag ?? def.ravens!.call).toBe(0);
+    // He calls from the first flag; at Rådhuset from the one under the towers, where something answers.
+    expect(def.ravens!.call).toBe(id === "radhuset" ? 3 : 0);
+    expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
+    // Never on a flag an enemy crow flies at.
+    for (const q of def.ravens!.perches) if (q.flag !== undefined) for (const e of p.enemies) if (e.def.look === "crow") expect(Math.abs(e.home - p.flags[q.flag].x)).toBeGreaterThan(80);
   });
 
-  test("none where he can stand, and none that hides an edge, something to take, or an enemy's ground", () => {
+  for (const id of HAUNTS) test(`${id}: none where he can stand, and none that hides an edge, something to take, or an enemy's ground`, () => {
+    const def = defs.get(id)!;
     const p = newPlay(def);
     const wrong: string[] = [];
     def.ravens!.perches.forEach((q, i) => {
@@ -72,16 +87,17 @@ describe("his places", () => {
       p.skilling.forEach((s) => meets(s.box.x, s.box.y, s.box.w, s.box.h) && wrong.push(`${i}: a skilling at ${s.box.x},${s.box.y}`));
       for (const b of [p.rune, p.bracteate, p.cheese?.box]) if (b && meets(b.x, b.y, b.w, b.h)) wrong.push(`${i}: the rune, the bracteate or the cheese`);
       for (const e of p.enemies) if (!e.def.kind.startsWith("fl") && meets(e.home - e.w / 2, e.y - e.h, e.w, e.h)) wrong.push(`${i}: an enemy`);
-      // Nothing to stand on in all of him: no top runs through him, and none begins or ends behind him.
+      // Nothing to stand on in all of him: no top runs through him, and none begins or ends behind him. (The middle of a wall is no top.)
       for (let c = Math.floor(box.x0 / TILE); c <= Math.floor(box.x1 / TILE); c++)
-        for (let r = Math.floor(box.y0 / TILE); r <= Math.floor((box.y1 - 1) / TILE); r++) if (p.map.isSolid(c, r) || p.map.isOneWay(c, r)) wrong.push(`${i}: ground at ${c},${r}`);
+        for (let r = Math.floor(box.y0 / TILE); r <= Math.floor((box.y1 - 1) / TILE); r++) if ((p.map.isSolid(c, r) && !p.map.isSolid(c, r - 1)) || p.map.isOneWay(c, r)) wrong.push(`${i}: ground at ${c},${r}`);
     });
     expect(wrong).toEqual([]);
   });
 });
 
 describe("he comes along", () => {
-  test("along the route he is never behind him for long, touches nothing of the play, and gets to the last place", () => {
+  for (const id of HAUNTS) test(`${id}: along the route he is never behind him for long, touches nothing of the play, and gets to the last place`, () => {
+    const def = defs.get(id)!;
     let behind = 0;
     let most = 0;
     let where = "";
@@ -93,17 +109,17 @@ describe("he comes along", () => {
       const s = raven.state;
       if (s.mode === "sit") seen.add(s.i);
       const back = p.body.x + PLAYER.w / 2 - s.x;
-      behind = s.mode === "sit" && back > 8 && s.i !== def.ravens!.call! + 1 && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
-      if (behind > most) (most = behind), (where = `place ${s.i} at step ${p.t}, ${Math.round(back)} px`);
-    });
+      behind = s.mode === "sit" && back > 8 && def.ravens!.perches[s.i].flag !== def.ravens!.call && s.i < def.ravens!.perches.length - 1 ? behind + 1 : 0;
+      if (behind > most) (most = behind), (where = `place ${s.i} at step ${p.t}, ${Math.round(back)} px, ${s.act}`);
+    }, id);
     expect(p.runeAt).not.toBeNull();
     expect([...seen].sort()).toContain(def.ravens!.perches.length - 1);
-    expect(seen.size).toBeGreaterThanOrEqual(6);
+    expect(seen.size).toBeGreaterThanOrEqual(id === "langkaia" ? 6 : 5);
     expect(most < 40 ? "" : `${most} steps, ${where}`).toBe("");
     // The rune is his: he is off, over the edge of the picture.
     for (let i = 0; i < 200; i++) (stepPlay(p, STILL), c.raven.step(p));
     expect(c.raven.state.mode).toBe("gone");
-    expect(c.raven.state.x).toBeGreaterThan(def.ravens!.perches.at(-1)!.flag === undefined ? 3500 : 0);
+    expect(c.raven.state.x).toBeGreaterThan((def.ravens!.perches.at(-1) as { x: number }).x + 100);
   });
 
   test("the same run has the same raven", () => {
@@ -274,6 +290,311 @@ describe("he calls from the first flag", () => {
     });
     expect(heard).toBe(1);
     expect(seen.slice(0, 3)).toEqual([0, 1, 2]);
+  });
+});
+
+describe("what he finds (order 151)", () => {
+  /** Stood in a level at (x, foot), with him there. */
+  const at = (id: string, x: number, foot: number, due = false, loki?: () => Loki | null) => {
+    const p = newPlay(defs.get(id)!, { feel: SNAPPY });
+    p.enemies.length = 0;
+    Object.assign(p.body, { x: x - PLAYER.w / 2, y: foot - PLAYER.h, vx: 0, vy: 0, onGround: true });
+    const c = company(due, id === "slottet", loki);
+    c.raven.visit(p);
+    const run = (n: number, each?: (k: number) => void, hold = true) => {
+      for (let k = 0; k < n; k++) {
+        const [x, y] = [p.body.x, p.body.y];
+        stepPlay(p, STILL);
+        if (hold) Object.assign(p.body, { x, y, vx: 0, vy: 0, onGround: true });
+        Object.assign(p.lastGround, { x: p.body.x + PLAYER.w / 2, bottom: p.body.y + PLAYER.h });
+        c.raven.step(p);
+        each?.(k);
+      }
+    };
+    return { p, c, run };
+  };
+
+  /** He is drawn, for the name of his drawing. */
+  const drawn = (p: Play, c: ReturnType<typeof company>) => {
+    Object.assign(view, { camX: Math.round(c.raven.state.x) - 90, camY: Math.round(c.raven.state.y) - 200 });
+    const fill = WATCHED.fill;
+    WATCHED.fill = () => true;
+    c.raven.draw(p, 1);
+    WATCHED.fill = fill;
+  };
+
+  test("Akershus: he looks at what is in the wall till somebody comes near, then somewhere else, and never at it again", () => {
+    const { p, c, run } = at("akershus", 300, 560);
+    const q = defs.get("akershus")!.ravens!.perches[0] as { x: number; stares: 1 };
+    run(120);
+    expect(c.raven.state).toMatchObject({ i: 0, act: "stare", dir: q.stares });
+    for (let x = p.body.x; x < q.x - 30; x += 2) (Object.assign(p.body, { x, y: 520 }), run(1));
+    expect(c.raven.state).toMatchObject({ act: "off", dir: q.stares });
+    const after = new Set<number>();
+    run(500, () => c.raven.state.act !== "off" && c.raven.state.mode === "sit" && c.raven.state.i === 0 && after.add(c.raven.state.dir));
+    expect([...after]).not.toContain(q.stares);
+    // Heard from: nothing.
+    expect(c.heard.length).toBe(0);
+    expect(drawDent.length).toBe(2);
+  });
+
+  test("Akershus: a crow that is landed on: he leans in, looks, and shakes his head, once a level; and at no pigeon", () => {
+    for (const look of ["crow", "pigeon"]) {
+      const p = newPlay(defs.get("akershus")!, { feel: SNAPPY });
+      const c = company(false);
+      const roof = defs.get("akershus")!.ravens!.perches[2] as { x: number; y: number };
+      Object.assign(p.body, { x: roof.x - 90, y: 352 - PLAYER.h, onGround: true });
+      c.raven.visit(p);
+      expect(c.raven.state.i).toBe(2);
+      Object.assign(view, { camX: roof.x - 120, camY: roof.y - 200 });
+      const two = p.enemies.filter((e) => e.def.look === "crow").slice(0, 2);
+      const poses = new Set<string>();
+      let times = 0;
+      for (let n = 1; n < 700; n++) {
+        const before = c.raven.state.act;
+        for (const [k, e] of two.entries()) if (n === 40 + k * 300) Object.assign(e, { def: { ...e.def, look }, alive: false, beatenAt: p.t, x: roof.x - 60, y: roof.y + 40 });
+        p.t++;
+        c.raven.step(p);
+        if (c.raven.state.act === "crow") {
+          if (before !== "crow") times++;
+          drawn(p, c);
+          poses.add(c.raven.state.frame);
+        }
+      }
+      expect(times).toBe(look === "crow" ? 1 : 0);
+      if (look === "crow") expect([...poses]).toEqual(expect.arrayContaining([SIT.lean.name, SIT.no.name, SIT.no2.name]));
+    }
+  });
+
+  test("he shakes himself where it rains and nowhere else, looked at or not, a short while and with seconds between", () => {
+    for (const [id, away] of [["radhuset", 40], ["radhuset", 170], ["akershus", 40]] as const) {
+      const p = newPlay(defs.get(id)!, { feel: SNAPPY });
+      const c = company(false);
+      const f = p.flags[0];
+      Object.assign(p.body, { x: f.x - away, y: f.bottom - PLAYER.h, onGround: true });
+      c.raven.visit(p);
+      let [times, steps, last] = [0, 0, "still"];
+      for (let n = 0; n < 1800; n++) {
+        p.t++;
+        c.raven.step(p);
+        const act = c.raven.state.act;
+        if (act === "shake") (steps++, (times += last === "shake" ? 0 : 1));
+        last = act;
+      }
+      if (id === "akershus") expect(times).toBe(0);
+      else (expect(times, `${away}`).toBeGreaterThan(1), expect(times, `${away}`).toBeLessThan(11), expect(steps / times).toBeLessThan(32));
+    }
+  });
+
+  test("and what he does once a level is not spent where nobody sees it", () => {
+    const p = newPlay(defs.get("akershus")!, { feel: SNAPPY });
+    const c = company(false);
+    const roof = defs.get("akershus")!.ravens!.perches[2] as { x: number; y: number };
+    Object.assign(p.body, { x: roof.x - 110, y: 352 - PLAYER.h, onGround: true });
+    c.raven.visit(p);
+    const e = p.enemies.find((q) => q.def.look === "crow")!;
+    for (const [camX, act] of [[roof.x - 192, false], [roof.x - 120, true]] as const) {
+      Object.assign(view, { camX, camY: roof.y - 200 });
+      Object.assign(e, { alive: false, beatenAt: p.t + 1, x: roof.x - 60, y: roof.y + 40 });
+      let did = false;
+      for (let n = 0; n < 60; n++) (p.t++, c.raven.step(p), (did ||= c.raven.state.act === "crow"));
+      expect(did).toBe(act);
+    }
+  });
+
+  test("Rådhuset: the bells answer, a few soft strokes; he looks up, and then he has seen what it was", () => {
+    const f = newPlay(defs.get("radhuset")!).flags[3];
+    const { p, c, run } = at("radhuset", f.x, f.bottom);
+    const heard: number[] = [];
+    const frames: string[] = [];
+    let called = -1;
+    run(420, () => {
+      if (c.raven.state.called >= 0) called = c.raven.state.called;
+      if (called < 0) return;
+      if (c.heard.length > heard.length) heard.push(p.t - called);
+      drawn(p, c);
+      if (frames.at(-1) !== c.raven.state.frame && c.raven.state.called >= 0) frames.push(c.raven.state.frame);
+    });
+    expect(heard).toEqual([CALL.open, ...ANSWERS]);
+    // The bells first, in the silence he has made; then he hopes.
+    expect(ANSWERS[0]).toBeGreaterThan(CALL.hears);
+    expect(HOPES.from).toBeGreaterThan(ANSWERS[0]);
+    expect(frames.indexOf(SIT.hopes.name)).toBeGreaterThan(0);
+    expect(frames.at(-1)).toBe(SIT.sunk.name);
+  });
+
+  test("Rådhuset: whoever runs on hears them too, near him, and he is by the next flag in time", () => {
+    const rung: { n: number; off: number }[] = [];
+    let [called, was, at4] = [-1, 0, null as number | null];
+    along(false, (p, c) => {
+      if (c.raven.state.called >= 0) called = c.raven.state.called;
+      if (called >= 0 && c.heard.length > was && p.t - called > CALL.open) rung.push({ n: p.t - called, off: Math.abs(c.heard.at(-1)!.x - p.body.x) });
+      was = c.heard.length;
+      if (p.raisedAt[4] === p.t) at4 = p.flags[4].x - c.raven.state.x;
+    }, "radhuset");
+    expect(rung.slice(0, 3).map((r) => r.n)).toEqual([...ANSWERS]);
+    for (const r of rung.slice(0, 3)) expect(r.off).toBeLessThan(120);
+    expect(at4).toBeLessThan(200);
+  });
+
+  test("Slottet: his call is the first line; whoever stands by him gets the rest of it after a second, and elsewhere he gets all of it", () => {
+    const f = newPlay(defs.get("slottet")!).flags[0];
+    const from: (number | undefined)[] = [];
+    const listen = (o: ReturnType<typeof at>) => {
+      const was = o.c.says.begin;
+      o.c.says.begin = function (a: { left: boolean; from?: number }) {
+        from.push(a.from);
+        was.call(this, a);
+      };
+    };
+    const a = at("slottet", f.x, f.bottom, true);
+    a.p.body.x += 26;
+    listen(a);
+    a.p.raisedAt[0] = a.p.t + 1;
+    let called = -1;
+    let began = -1;
+    a.run(400, () => {
+      if (a.c.raven.state.called >= 0) called = a.c.raven.state.called;
+      if (began < 0 && from.length) began = a.p.t;
+    });
+    expect(from).toEqual([1]);
+    expect(began - called).toBe(CALL.goes);
+    expect(CALL.goes - CALL.hears).toBeGreaterThanOrEqual(60);
+    const bench = defs.get("slottet")!.ravens!.perches[1] as { x: number };
+    const b = at("slottet", bench.x - 30, 400, true);
+    listen(b);
+    b.run(200);
+    expect(from).toEqual([1, 0]);
+    // Thrown over the flag by the drum, and standing by him: the flag is not up, and he is told all the same. One who has not come to it yet is not.
+    for (const [dx, told] of [[26, true], [-24, false]] as const) {
+      const c = at("slottet", f.x - 24, f.bottom, true);
+      c.p.body.x += dx + 24;
+      from.length = 0;
+      listen(c);
+      c.run(300);
+      expect(c.p.raisedAt[0]).toBeNull();
+      expect(from).toEqual(told ? [0] : []);
+    }
+  });
+
+  test("Slottet: nobody is spoken to where a banner comes for him before it is said, and a step aside he is; no other place of his has any such", () => {
+    const f = newPlay(defs.get("slottet")!).flags[0];
+    for (const [dx, told] of [[-6, false], [0, false], [8, false], [20, true], [36, true]] as const) {
+      const c = at("slottet", f.x - 24, f.bottom, true);
+      c.p.body.x += dx + 24;
+      c.p.raisedAt[0] = c.p.t + 1;
+      let began = 0;
+      const was = c.c.says.begin;
+      c.c.says.begin = function (a: { left: boolean; from?: number }) {
+        began++;
+        was.call(this, a);
+      };
+      let called = false;
+      c.run(700, () => (called ||= c.c.raven.state.called >= 0));
+      expect(called).toBe(true);
+      expect([dx, began > 0]).toEqual([dx, told]);
+    }
+    for (const def of defs.values()) {
+      const p = newPlay(def);
+      for (const q of def.ravens?.perches ?? []) {
+        if (!q.talk || (def.id === "slottet" && q.flag === 0)) continue;
+        const [x, y] = q.flag !== undefined ? [p.flags[q.flag].x, p.flags[q.flag].bottom] : [q.x, q.y];
+        const lanes = def.carriers.filter((d) => {
+          for (let k = 0; k < 4000; k += 4) {
+            const c = carrierAt(d, k);
+            if (x + 5 > c.x && x - 5 < c.x + d.w && c.y <= y + 41 && c.y > y - 20) return true;
+          }
+          return false;
+        });
+        expect([def.id, x, lanes.length]).toEqual([def.id, x, 0]);
+      }
+    }
+  });
+
+  /** To the balcony by the route, the show's clock run as the level draws it. */
+  const chased = (due: boolean, runs = true) => {
+    balconyAgain();
+    const l: Loki = { state: balcony, gone: AT.gone };
+    const p = newPlay(defs.get("slottet")!, { feel: SNAPPY });
+    const c = company(due, true, () => l);
+    c.raven.visit(p);
+    const go = pilot("slottet");
+    const film: { t: number; mode: string; x: number; y: number; a: number; me: number; my: number; rune: boolean }[] = [];
+    let after = 0;
+    for (let n = 0; n < 6000 && after < 420; n++) {
+      const waits = !runs && p.body.x > 3500 && c.raven.state.mode !== "sit" && balcony.a < AT.still;
+      stepPlay(p, waits ? STILL : go(p) ?? STILL);
+      c.raven.step(p);
+      // The camera runs ahead of him (`AHEAD` in the balcony's own test).
+      if (p.runeAt === null) onBalcony(p.t, 3651 < p.body.x + 160, { x: p.body.x + 5, y: p.body.y }, 3645, 192);
+      else after++;
+      const s = c.raven.state;
+      film.push({ t: p.t, mode: s.mode, x: s.x, y: s.y, a: balcony.a, me: p.body.x + 5, my: p.body.y + PLAYER.h, rune: p.runeAt !== null });
+    }
+    return { p, c, film };
+  };
+  test("Slottet: he flies at Loki, and Loki is gone when he comes; there is a chair, and he sits down in it; then he flies on", () => {
+    const { film } = chased(false);
+    const first = film.findIndex((f) => f.mode === "chase");
+    expect(first).toBeGreaterThan(0);
+    // Loki was seen, and stood there yet.
+    expect(film[first].a).toBeGreaterThanOrEqual(CHASE.off);
+    expect(film[first].a).toBeLessThan(AT.stuck);
+    const def = defs.get("slottet")!;
+    const there = film.findIndex((f) => f.mode === "chase" && Math.abs(f.x - def.ravens!.loki!.x) < 20);
+    expect(film[there].a).toBeGreaterThanOrEqual(AT.gone - 8);
+    const fast = Math.max(...film.slice(first, there).map((f, i, l) => (i ? Math.hypot(f.x - l[i - 1].x, f.y - l[i - 1].y) : 0)));
+    expect(fast).toBeGreaterThan(5);
+    const chair = film.filter((f) => f.mode === "chair");
+    expect(chair.length).toBeGreaterThanOrEqual(CHASE.sits);
+    expect(Math.abs(chair[0].x - def.ravens!.chair!.x)).toBeLessThan(4);
+    expect(film.at(-1)!.mode).toBe("gone");
+    // Once.
+    expect(film.filter((f, i) => f.mode === "chase" && film[i - 1].mode !== "chase").length).toBe(1);
+    // Never over the viking on the way there.
+    const over = film.filter((f) => f.mode === "chase" && Math.abs(f.x - f.me) < 12 && f.y > f.my - 26 && f.y - 14 < f.my);
+    expect(over.map((f) => `${f.t}: ${Math.round(f.x)},${Math.round(f.y)} on ${Math.round(f.me)},${Math.round(f.my)}`)).toEqual([]);
+  });
+  test("Slottet: what is not said by then is said at the rune, from the chair too; nobody is on the balcony, and he goes on as ever", () => {
+    const { c } = chased(true);
+    if (!c.says.begun.length) {
+      expect(["sit", "chair"]).toContain(c.raven.state.mode);
+      let card = 0;
+      expect(c.raven.atEnd(() => void card++)).toBe(true);
+      c.says.begun[0].atEnd!();
+      expect(card).toBe(1);
+      expect(c.raven.state.mode).toBe("gone");
+    }
+    const { film } = (() => {
+      balconyAgain();
+      balcony.a = AT.still;
+      const p = newPlay(defs.get("slottet")!, { feel: SNAPPY });
+      const c = company(false, true, () => ({ state: balcony, gone: AT.gone }));
+      c.raven.visit(p);
+      const go = pilot("slottet");
+      const film: string[] = [];
+      for (let n = 0; n < 6000 && p.runeAt === null; n++) (stepPlay(p, go(p) ?? STILL), c.raven.step(p), film.push(c.raven.state.mode));
+      return { film };
+    })();
+    expect(film).not.toContain("chase");
+    expect(film.at(-2)).toBe("sit");
+  });
+});
+
+describe("what stands over the viking", () => {
+  test("the bench's label goes over him while he sits on it, and nowhere else is it moved", () => {
+    let on = 0;
+    along(true, (p, c) => {
+      const [x, y] = [p.body.x + PLAYER.w / 2, p.body.y];
+      const up = c.raven.lifts(x, y);
+      const { mode, x: hx, y: hy } = c.raven.state;
+      const beside = mode === "sit" && Math.abs(hx - x) < 44 && Math.abs(hy - y) < 24;
+      if (!beside) return expect(up).toBe(0);
+      on++;
+      // The label's foot is four pixels over what it is given, and he is some twenty-six high.
+      expect(y - up).toBeLessThanOrEqual(hy - 26);
+    }, "slottet");
+    expect(on).toBeGreaterThan(20);
   });
 });
 

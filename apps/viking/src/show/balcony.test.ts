@@ -29,6 +29,15 @@ const WALKS: [string, (n: number) => number][] = [
 beforeEach(begin);
 
 describe("he waves from the balcony (order 131)", () => {
+  test("and before the raven is on him too, who is quicker than any of them, whoever stands and looks (order 151)", () => {
+    for (let n = 0; n < 60; n++) step(n, true, { x: 3540, y: 242 }, HIS.x, HIS.y);
+    expect(state.a).toBeGreaterThanOrEqual(AT.back);
+    let left = 28;
+    for (let n = 60; left > 0; n++) (state.soon = --left), step(n, true, { x: 3540, y: 242 }, HIS.x, HIS.y);
+    expect(state.a).toBeGreaterThanOrEqual(AT.gone - 5);
+    begin();
+    expect(state.soon).toBe(Infinity);
+  });
   for (const [name, speed] of WALKS)
     test(`${name}: he is seen waving, sees who it is, and is gone before anyone is near`, () => {
       const walk = comes(3372, speed);

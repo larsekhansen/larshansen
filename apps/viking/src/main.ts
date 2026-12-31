@@ -1718,11 +1718,12 @@ function render(alpha: number) {
   const seen = p.loaded || p.ducking ? 0 : state.alpha * (1 - state.fade);
   const seated = p.sitting || p.riding;
   const body = seated ? { ...shown, y: shown.y + 3 } : shown;
+  const lift = bench !== null && feel ? feel.clears(shown.x + PLAYER.w / 2, shown.y) : 0;
   const hint =
     door && !fingers() && !speaking && !frozen() && !state.bubble
       ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↑  ${door.soon && !scene.map ? t.locked : t.goIn}` }
-      : bench !== null && !fingers() && !bubble
-        ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↑  ${t.sit}` }
+      : bench !== null && !fingers() && !bubble && lift !== null
+        ? { x: shown.x + PLAYER.w / 2, y: shown.y - lift, text: `↑  ${t.sit}` }
         : lesson && !fingers() && !bubble
           ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↓  ${shieldKit?.SHIELD_WORDS[lang].shield}` }
           : null;

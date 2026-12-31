@@ -463,6 +463,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 31 December 2026 (the lead, after order 151, PR #518): 3.5.** The story goes on for three levels more, found and not told: he wants something, tries, and does not get it. Both newcomers could say what has become of the brother; neither saw that anything on the way had to do with him (`apps/viking/tools/review/o151/after.md`). Four levels of seventeen, and Lars has not met him: so the score stands.
+
 **Held on 31 December 2026 (the lead, after order 150, PR #516): 3.5.** There is somebody to follow, and something to do for him. Two of two newcomers with the raven said what the game is about, and none of two without him (`apps/viking/tools/review/o150/after.md`). It is one level of seventeen and six lines, the brother is only spoken of, and Lars has not met him: so the score stands, and 4 is near once line 1 is told.
 
 **Target 3 to 5 and weight 1 to 3 on 30 December 2026 (the lead).** Lars, 29 and 30 December 2026: the game is "missing... intent i think", he misses "a good story, and a motivating goal", and the story is to be "at the level of a great literary work" (#503, ADR 0132). What stands below was written when it was one of the lightest aspects there are.
@@ -533,6 +535,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 31 December 2026 (the lead, after order 151, PR #518): 3.** «Samme vind. Finere ord.», and a poster that says who has paid: both newcomers laughed at both (`apps/viking/tools/review/o151/after.md`). They are machines; the score moves when Lars or a player has said so.
 
 **Held on 31 December 2026 (the lead, after order 150, PR #516): 3.** «Det hender.» is funny without a joke, and now there is a face that says it (`apps/viking/tools/review/o150/after.md`). The newcomers liked his dry way best of all, unasked. They are machines; the score moves when Lars or a player has said so.
 
@@ -835,6 +839,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 31 December 2026 (the lead, after order 151, PR #518): 3.5.** About half the words are gone from Akershus and Rådhuset and a quarter from Slottet, the talk counted in (`apps/viking/tools/review/o151/after.md`). Thirteen levels are as they were.
 
 **Held on 31 December 2026 (the lead, after order 150, PR #516): 3.5.** At Langkaia words are up 26 % of the way the first time and 19 % after, where it was 38 %, and three signs wait to be asked (ADR 0138) (`apps/viking/tools/review/o150/after.md`). Sixteen levels are as they were.
 

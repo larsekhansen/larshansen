@@ -1,7 +1,7 @@
 import type { Lang } from "../page/said";
 
-// The lines of the talks in the levels (order 150), as `docs/games/story/script.json` has them, to the letter (`talk.test.ts` holds them there): scene
-// `langkaia`. Kept apart from the faces, so the page can read them out while the faces are painted.
+// The lines of the talks in the levels (order 150), as `docs/games/story/script.json` has them, to the letter (`talk.test.ts` holds them there).
+// Kept apart from the faces, so the page can read them out while the faces are painted.
 
 export interface Line {
   who: "raven" | "viking";
@@ -14,6 +14,12 @@ export const FIRST: readonly Line[] = [
   { who: "raven", said: { nb: "Men nå er Loke i byen.", en: "But Loki's in town." } },
   { who: "raven", said: { nb: "Broren min elsker sånt.", en: "My brother can't resist." } },
   { who: "raven", said: { nb: "Vi må hente ham.", en: "We have to fetch him." } }
+];
+/** At Slottet's first flag (order 151). The first line is the call itself: whoever stands by him then has heard it, and the talk goes on from the second. */
+export const WIND: readonly Line[] = [
+  { who: "raven", said: { nb: "Vindr!", en: "Vindr!" } },
+  { who: "raven", said: { nb: "Da skal han svare «Váfuðr».", en: "And he answers \"Váfuðr\"." } },
+  { who: "raven", said: { nb: "Samme vind. Finere ord.", en: "Same wind. Posher word." } }
 ];
 /** Who says it, for one who hears the page read out. The viking does not know the bird's name, so nor does the page. */
 export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" } } as const;

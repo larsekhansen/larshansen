@@ -1,3 +1,4 @@
+import type { Voice } from "@larshansen/pixelkit/sfx";
 import type { CarrierDef } from "@larshansen/pixelkit/carrier";
 import type { Flag } from "@larshansen/pixelkit/checkpoint";
 import type { Light } from "@larshansen/pixelkit/dark";
@@ -384,8 +385,16 @@ export interface SkyLook {
 export interface Ravens {
   /** Where his feet are, in the level's pixels; or the index of the flag he sits on top of. */
   perches: readonly ({ flag?: undefined; x: number; y: number } & Perch | ({ flag: number } & Perch))[];
-  /** The flag he calls from when it goes up: the level's first. */
+  /** The flag he calls from when it goes up: the level's first, but where something else is to answer (order 151). */
   call?: number;
+  /** It rains on him: now and then he shakes himself. */
+  wet?: true;
+  /** What answers his call here, and is not who he called for: rung at each of `ANSWERS` in `raven.ts`; gives what is heard, and where. */
+  answers?: (k: number, t: number) => { parts: readonly Voice[]; x: number };
+  /** Somebody has set out a chair here, with a bottle cap on it (order 151, `alive/chair.ts`): the middle of its feet, and the way one in it looks; `stage`, the middle of the curtain it is set out before. */
+  chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
+  /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */
+  loki?: { x: number; y: number };
 }
 interface Perch {
   /** He has flown in from ahead when the viking comes: he was not sitting there. */
@@ -394,6 +403,10 @@ interface Perch {
   talk?: true;
   /** It is broad enough for a hop to the side. */
   room?: true;
+  /** There is something to his left or right he looks at a little too long, once (order 151). */
+  stares?: -1 | 1;
+  /** From here the balcony is seen: he does not go on before Loki has been there, or is not. */
+  waits?: true;
 }
 
 export interface LevelDef {
