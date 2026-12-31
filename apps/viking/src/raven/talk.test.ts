@@ -46,7 +46,7 @@ function stood(over: { calm?: boolean } = {}) {
 describe("the words", () => {
   test("are the script's, to the letter, in both languages, and nobody else's", () => {
     const script = JSON.parse(readFileSync(join(import.meta.dir, "../../../../docs/games/story/script.json"), "utf8")) as { id: string; say: [string, string, string][] }[];
-    for (const [id, { lines }] of Object.entries(SCENES)) expect(lines.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === id)!.say.filter(([who]) => who).map(([who, nb, en]) => [who as "raven", nb, en]));
+    for (const [id, { lines, after }] of Object.entries(SCENES)) expect(lines.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === id)!.say.filter(([who]) => who).slice(after ?? 0).map(([who, nb, en]) => [who as "raven", nb, en]));
   });
   test("each scene there is a name for has its lines and its faces, and no other; the first line of one that begins with his call is the call", () => {
     expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).sort());

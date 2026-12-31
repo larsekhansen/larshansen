@@ -59,6 +59,11 @@ export const RAVEN = {
   posher: { face: f(OURS.annoyed, { open: 0.3, low: 0.05, brow: 0.75, tilt: 0.15, pupil: 0.44, look: [0.3, 0.55], gape: 0.2, throat: 1, crown: 0.9 }), turn: -0.32, at: [-2, -7] },
   // And when nobody looks: out there, for as long as it lasts.
   misses: { face: f(OURS.quiet, { open: 0.86, low: 0.08, brow: 0.75, tilt: 0.7, pupil: 0.76, look: [-0.42, -0.16], throat: -0.7, crown: -0.55 }), turn: 0.1, at: [-3, 6] },
+  // Stortinget (order 152): he has flown at it, and it was not. It is nobody's business that he did; and he does say what it was.
+  nei: { face: f(OURS.annoyed, { open: 0.62, low: 0.28, brow: -0.35, tilt: -0.2, pupil: 0.5, look: [0.1, -0.35], gape: 0.2, throat: 0.2, crown: 0.1 }), turn: -0.06, at: [-2, -1] },
+  shut: { face: f(OURS.annoyed, { open: 0.5, low: 0.3, brow: -0.4, tilt: -0.2, pupil: 0.52, look: [0.05, -0.2], throat: 0, crown: 0 }), turn: 0, at: [-2, 1] },
+  jotner: { face: f(OURS.dry, { open: 0.36, low: 0.22, brow: -0.2, tilt: -0.1, pupil: 0.52, look: [0.62, 0.1], gape: 0.26, throat: 0.35, crown: 0.2 }), turn: -0.1, at: [2, -2] },
+  sour: { face: f(OURS.dry, { open: 0.42, low: 0.24, brow: -0.25, tilt: -0.15, pupil: 0.54, look: [-0.35, 0.05], throat: -0.1, crown: -0.2 }), turn: 0.06, at: [-3, 3] },
   // Nordmarka, by the fire (order 152). He is warm, he has somebody to tell it to, and it is his best story. All of him goes with it but at the end.
   embers: { face: f(OURS.dry, { open: 0.6, low: 0.1, brow: 0.05, tilt: 0, pupil: 0.6, look: [0.5, 0.52], throat: 0, crown: 0 }), turn: 0.07, at: [1, 3] },
   boasts: { face: f(OURS.dry, { open: 0.76, brow: 0.2, tilt: 0.05, pupil: 0.52, look: [0.45, -0.2], gape: 0.22, throat: 0.5, crown: 0.2 }), turn: -0.12, at: [0, -2] },
@@ -105,6 +110,9 @@ export const VIKING = {
   tried: m(MIENS.hm, { open: 0.9, brow: 0.3, tilt: -0.2, one: 0.7, look: [-0.1, -0.6], curve: -0.35, gape: 0.06, wide: 0.72, nod: -0.02 }),
   out: m(MIENS.aside, { open: 1.02, brow: 0.6, tilt: 0.3, one: 0, look: [-0.8, -0.25], curve: 0.1, wide: 0.74 }),
   sees: m(MIENS.sees, { open: 1.02, brow: 0.6, tilt: 0.7, curve: 0.05, look: [0.5, 0.1] }),
+  // Stortinget (order 152): what does who say? He looks up at where it came from, and is no wiser.
+  blank: m(MIENS.blank, { open: 1.08, brow: 0.6, tilt: 0.1, look: [0.5, 0], curve: 0, gape: 0.03, wide: 0.56, nod: 0 }),
+  up: m(MIENS.blank, { open: 1.1, brow: 0.8, tilt: 0.05, one: 0.35, look: [0.35, -0.75], curve: -0.05, gape: 0, wide: 0.56, nod: -0.06 }),
   // Nordmarka, by the fire (order 152). He sits warm, and likes to be told things.
   warm: m(MIENS.hm, { open: 0.78, brow: 0.3, tilt: 0.15, one: 0, look: [0.5, 0.62], curve: 0.25, gape: 0, wide: 0.74, nod: 0.04 }),
   heeds: m(MIENS.hm, { open: 1, brow: 0.45, tilt: 0.15, one: 0.1, look: [0.5, 0.02], curve: 0.2, gape: 0, wide: 0.7, nod: 0 }),
@@ -186,8 +194,8 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
     }
 }
 
-/** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them. */
-export type Place = "fjord" | "street" | "fire";
+/** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them; or a station under the ground, its tiles and its lamps. */
+export type Place = "fjord" | "street" | "station" | "fire";
 const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
 function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   const x0 = side < 0 ? 0 : w;
@@ -207,13 +215,29 @@ function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   }
 }
 
+/** A platform's wall: the vault's dark, the tiles in their courses with the blue band along them, and the lamps' light down it in cones. */
+function station(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
+  const x0 = side < 0 ? 0 : w;
+  const far = (c: Ink) => mix(c, a.over, a.much);
+  const [dark, slab, tile, joint, band] = [hex("#1f1d29"), hex("#4f4b46"), hex("#a9a69c"), hex("#96938b"), hex("#5b7396")];
+  const top = Math.round(h * 0.17);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const X = x + x0;
+    const row = Math.floor((y - top) / 9);
+    const lamp = (X + 40) % 128 - 64;
+    const cone = y > top && Math.abs(lamp) < 9 + (y - top) * 0.3 ? 1 : 0;
+    const wall = y - top > 45 && y - top < 54 ? band : (y - top) % 9 === 0 || (X + (row % 2) * 9) % 18 === 0 ? joint : tile;
+    plate.set(x, y, far(y < top - 5 ? (Math.abs(lamp) < 14 && y > top - 9 ? hex("#ffedc4") : dark) : y < top ? slab : cone ? mix(wall, hex("#fff1cf"), 0.42) : y < top + 12 ? mix(wall, dark, 0.35) : wall));
+  }
+}
+
 /** One face in its frame, `w` by `h` pixels; `speaks` is in the light. */
 export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: number, h: number, a: Air, place: Place = "fjord"): Plate {
   if (place === "fire") return paintByFire(who, look, w, h).plate;
   const plate = new Plate(w, h);
   // The hand-cut frame, with a dark line round it, the same for every face of his.
   frame(plate, { x: 3, y: 3, w: w - 6, h: h - 6 }, who === "raven" ? 21 : 22, () => {
-    (place === "street" ? street : behind)(plate, w, h, who === "raven" ? -1 : 1, a);
+    (place === "street" ? street : place === "station" ? station : behind)(plate, w, h, who === "raven" ? -1 : 1, a);
     if (who === "raven") raven(plate, w, h, look as RavenLook, a);
     else viking(plate, w, h, look as Mien, a);
   });

@@ -37,6 +37,10 @@ export const SLOTTET: readonly Acted[] = [
   { who: "raven", raven: [[0, "same"], [48, "posher"], [104, "settles"], [146, "misses"], [232, "caught"], [252, "never"], [330, "misses"]], viking: [[0, "tried"], [52, "smiles"], [128, "out"], [238, "sees"], [316, "out"]], back: 330, round: 520 }
 ];
 
+/** Stortinget (order 152): he has heard it. He has flown at it, before somebody, and he would like that not to have been seen; and the viking has no idea what a giant says. */
+export const STORTINGET: readonly Acted[] = [
+  { who: "raven", raven: [[0, "nei"], [26, "shut"], [70, "jotner"], [112, "sour"], [176, "glances"], [206, "sour"]], viking: [[0, "sees"], [34, "blank"], [92, "up"], [150, "blank"]], back: 112, round: 300 }
+];
 /** Nordmarka, by the fire (order 152): five lines of a story he is good at, and one that he is not telling anybody. While that one stands nobody looks at anybody. */
 export const NORDMARKA: readonly Acted[] = [
   { who: "raven", raven: [[0, "boasts"], [64, "heeds"], [120, "embers"], [214, "heeds"]], viking: [[0, "warm"], [16, "heeds"], [84, "counts"], [150, "heeds"]], back: 120, round: 330 },
