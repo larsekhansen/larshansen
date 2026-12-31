@@ -17,11 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 152, the fire** (`orders/152-the-fire.md`, branch `the-fire`): the raven at Holmenkollen, Akerselva, Nordmarka and Stortinget. A bird's footprints down the inrun; six lines by a fire in the forest at night; and at Stortinget the wrong answer from a loudspeaker (#503). And no hole in any level that one cannot get out of.
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene goes into the level when he has answered; how is in `apps/viking/tools/review/o147/after.md`, section 8, and what the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, and what he thinks has happened at Akershus, Rådhuset and Slottet (#503).
 
-Next in line, not written: the raven along the rest of line 1 (Holmenkollen, Nordmarka, Stortinget); the page into Ekeberg, when Lars has answered; animals that answer him in more levels (#515).
+Next in line, not written: the page into Ekeberg, when Lars has answered; animals that answer him in more levels (#515).
 
 ## Next
 
