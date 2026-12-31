@@ -74,8 +74,11 @@ export interface Says {
 
 type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair";
 type Act = "still" | "tilt" | "preen" | "hop" | "down" | "front" | "coin" | "back" | "flat" | "after" | "huff" | "shake" | "stare" | "off" | "crow";
-const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 92 };
+const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 108 };
 const ROUND: readonly Act[] = ["tilt", "preen", "hop", "down", "front", "back"];
+
+/** Two steps each. */
+const NO: readonly Sit[] = ["no2", "backdry", "backdry", "backdry", "backdry", "no2", "no", "dry", "dry", "dry", "dry"];
 
 const hash = (n: number, k: number) => {
   const v = Math.sin(n * 127.1 + k * 311.7) * 43758.5453;
@@ -141,6 +144,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     b.act = act;
     b.actAt = t;
   };
+  /** In the picture: what he does once a level is not spent where nobody sees it. */
+  const seen = (x: number) => !view.w || (x > view.camX + 8 && x < view.camX + view.w - 8);
   /** The untaken skilling he can see from here. */
   const coin = (p: Play) => p.skilling.find((s) => s.at === null && Math.abs(s.box.x - b.x) < 64 && s.box.y > b.y - 30 && s.box.y < b.y + 60);
   const next = (p: Play) => {
@@ -267,7 +272,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     if (!o.says?.due) snubs = 0;
     const pass = him.x - b.x;
     // One of the loud ones, on its back: he looks at it, and thinks his own.
-    if (!once.crow && called < 0 && p.enemies.some((e) => e.def.look === "crow" && e.beatenAt !== null && t - e.beatenAt >= 0 && t - e.beatenAt < 3 && Math.abs(e.x - b.x) < 150 && ((b.dir = e.x < b.x ? -1 : 1), true))) {
+    if (!once.crow && called < 0 && seen(b.x) && p.enemies.some((e) => e.def.look === "crow" && e.beatenAt !== null && t - e.beatenAt >= 0 && t - e.beatenAt < 3 && Math.abs(e.x - b.x) < 150 && seen(e.x) && ((b.dir = e.x < b.x ? -1 : 1), true))) {
       once.crow = true;
       begin("crow");
     }
@@ -417,7 +422,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         case "off":
           return age < 34 ? "backdry" : "back";
         case "crow":
-          return age < 40 ? "lean" : age < 76 ? (Math.floor((age - 40) / 9) % 2 ? "no2" : "no") : "dry";
+          // His head from the one side to the other and back, twice, by the front.
+          return age < 40 ? "lean" : age < 84 ? NO[Math.floor(((age - 40) % 22) / 2)] : "dry";
         case "huff":
           return snubs > 1 ? (age < 50 ? "huffaway" : "huffback") : age < 50 ? "backdry" : "dry";
       }

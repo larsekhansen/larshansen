@@ -345,6 +345,7 @@ describe("what he finds (order 151)", () => {
       Object.assign(p.body, { x: roof.x - 90, y: 352 - PLAYER.h, onGround: true });
       c.raven.visit(p);
       expect(c.raven.state.i).toBe(2);
+      Object.assign(view, { camX: roof.x - 120, camY: roof.y - 200 });
       const two = p.enemies.filter((e) => e.def.look === "crow").slice(0, 2);
       const poses = new Set<string>();
       let times = 0;
@@ -361,6 +362,22 @@ describe("what he finds (order 151)", () => {
       }
       expect(times).toBe(look === "crow" ? 1 : 0);
       if (look === "crow") expect([...poses]).toEqual(expect.arrayContaining([SIT.lean.name, SIT.no.name, SIT.no2.name]));
+    }
+  });
+
+  test("and what he does once a level is not spent where nobody sees it", () => {
+    const p = newPlay(defs.get("akershus")!, { feel: SNAPPY });
+    const c = company(false);
+    const roof = defs.get("akershus")!.ravens!.perches[2] as { x: number; y: number };
+    Object.assign(p.body, { x: roof.x - 110, y: 352 - PLAYER.h, onGround: true });
+    c.raven.visit(p);
+    const e = p.enemies.find((q) => q.def.look === "crow")!;
+    for (const [camX, act] of [[roof.x - 192, false], [roof.x - 120, true]] as const) {
+      Object.assign(view, { camX, camY: roof.y - 200 });
+      Object.assign(e, { alive: false, beatenAt: p.t + 1, x: roof.x - 60, y: roof.y + 40 });
+      let did = false;
+      for (let n = 0; n < 60; n++) (p.t++, c.raven.step(p), (did ||= c.raven.state.act === "crow"));
+      expect(did).toBe(act);
     }
   });
 
