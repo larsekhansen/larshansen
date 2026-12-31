@@ -1,7 +1,7 @@
-import { DARK } from "./colours";
 import { lies, mouthful, myBrother, noAnswer, onlyTheWig, secondChair, theBow, theCall, theFeather, theHand, theScream, together, type Box, type Place } from "./ekeberg";
 import { frame } from "./frame";
 import type { Plate } from "./ink";
+import { paper } from "./paper";
 import { box } from "./place";
 import type { Lang } from "./said";
 
@@ -43,14 +43,14 @@ export const EKEBERG: readonly Turn[] = [
   {
     id: "together",
     paint(p) {
-      p.px.fill(DARK);
+      paper(p, 1, 0);
       frame(p, { x: M, y: M + 2, w: p.w - 2 * M, h: p.h - 2 * M - 4 }, 1, (b) => together(p, b, meet(p)));
     }
   },
   {
     id: "seat",
     paint(p, lang) {
-      p.px.fill(DARK);
+      paper(p, 2, 0.1);
       frame(p, two(p)[0], 2, (b) => secondChair(p, b, lang));
     }
   },
@@ -58,7 +58,7 @@ export const EKEBERG: readonly Turn[] = [
   {
     id: "mouthful",
     paint(p, lang) {
-      p.px.fill(DARK);
+      paper(p, 4, 0.25);
       const b = lies(p) ? { x: Math.round(p.w * 0.17), y: M, w: Math.round(p.w * 0.66), h: p.h - 2 * M } : { x: M, y: M, w: p.w - 2 * M, h: Math.round(p.h * 0.79) };
       frame(p, b, 4, (q) => mouthful(p, q, lang));
     }
@@ -66,7 +66,7 @@ export const EKEBERG: readonly Turn[] = [
   {
     id: "hand",
     paint(p) {
-      p.px.fill(DARK);
+      paper(p, 5, 0.5);
       const side = lies(p);
       const w = side ? Math.round(p.h * 0.84) : p.w - 60;
       const h = side ? p.h - 60 : Math.round(Math.min(w * 1.12, p.h * 0.6));
@@ -78,7 +78,7 @@ export const EKEBERG: readonly Turn[] = [
   {
     id: "stillness",
     paint(p, lang) {
-      p.px.fill(DARK);
+      paper(p, 6, 0.75);
       const at = meet(p);
       const b = lies(p) ? { x: at.cx - 215 * at.u, y: 34, w: 430 * at.u, h: p.h - 68 } : { x: M, y: at.cy - 186 * at.u, w: p.w - 2 * M, h: 384 * at.u };
       frame(p, b, 6, (q) => noAnswer(p, q, at, lang));
@@ -89,7 +89,7 @@ export const EKEBERG: readonly Turn[] = [
   {
     id: "bow",
     paint(p, lang) {
-      p.px.fill(DARK);
+      paper(p, 8, 0.95);
       const b = lies(p) ? { x: Math.round(p.w * 0.14), y: 20, w: Math.round(p.w * 0.72), h: p.h - 40 } : { x: M, y: Math.round(p.h * 0.1), w: p.w - 2 * M, h: Math.round(Math.min(p.h * 0.7, p.w * 1.5)) };
       frame(p, b, 8, (q) => theBow(p, q, lang));
     }
