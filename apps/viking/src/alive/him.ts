@@ -137,6 +137,11 @@ const STAND_LEGS = ["..dDDDDd..", "..qd..dD..", "..qd..dD..", "..kk..KL.."];
 const UP = ["....rSS...", "...iRSeS..", "..iIrsSSS.", "WjiIRsSeS.", "ww.jrssS..", "...zzsS..."];
 const lookingUp = (name: string, d: number) => make(name, at(TOP.slice(6), 0, 6), at(UP, 0, d), at(STAND_LEGS, 0, 10), [["S"], 8, 9]);
 
+// --- On the ground with his back against the end of a bench (order 155, `rests.ts`): his legs out along it, a hand on his knee. And his head turned
+// right round, to what is on the bench behind him.
+const OUT = ["..dDDDDDKL", "..qqqqqqkk"];
+const onGround = (name: string, d: number, head: readonly string[], dx = 0) => make(name, at(TOP.slice(6), 0, 9), at(head, dx, 3 + d), at(OUT, 0, 12), [["bS"], 7, 10]);
+
 /** His frames in motion, by name: the sheet, the tests and the page use this table (the kit's `HIM` has the rest). */
 export const MOTION = {
   /** The snappy body's run (order 94): eight frames, a frame every `LEAN_STRIDE` pixels. */
@@ -157,7 +162,10 @@ export const MOTION = {
   dashLow: make("dashing, low", ...DASH_LOW),
   crouch: make("crouched, riding the inrun", ...CROUCH),
   lookUp: lookingUp("looking up", 0),
-  lookUpBreath: lookingUp("looking up, breath", 1)
+  lookUpBreath: lookingUp("looking up, breath", 1),
+  ground: onGround("on the ground", 0, TOP.slice(0, 6)),
+  groundBreath: onGround("on the ground, breath", 1, TOP.slice(0, 6)),
+  groundGlance: onGround("on the ground, a look over his shoulder", 0, TOP.slice(0, 6).map((r) => [...r].reverse().join("")), -1)
 } satisfies Record<string, Frame | Frame[]>;
 
 /** Every frame of the table, with its name (for the sheet and the tests). */
@@ -279,7 +287,7 @@ export const belt = { feather: false };
 const QUILL: readonly (readonly [x: number, y: number, ink: keyof typeof QUILL_INK])[] = [[-6, -1, "q"], [-7, -2, "k"], [-8, -3, "k"], [-7, -3, "S"], [-8, -4, "k"]];
 /** Its vane, the light in it, and the bare quill: as on the boards of the deck (`raven/once.ts`). */
 export const QUILL_INK = { k: "#14121a", S: "#8f97c4", q: "#e6e0ee" } as const;
-const HID = new Map<Frame, readonly [number, number]>([[HIM.sit, [6, 13]], [HIM.sitBack, [6, 13]], [HIM.sitForward, [6, 13]], [MOTION.crouch, [5, 11]]]);
+const HID = new Map<Frame, readonly [number, number]>([[HIM.sit, [6, 13]], [HIM.sitBack, [6, 13]], [HIM.sitForward, [6, 13]], [MOTION.crouch, [5, 11]], ...[MOTION.ground, MOTION.groundBreath, MOTION.groundGlance].map((f) => [f, [6, 13]] as const)]);
 const quills = new Map<Frame, Frame>();
 export function quilled(f: Frame): Frame {
   let d = quills.get(f);

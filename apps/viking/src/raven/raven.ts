@@ -696,7 +696,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         // «Jeg bar ham.»: he looks into the fire here too.
         const into = says()?.rests ? def.perches[b.i].stays : undefined;
         if (into) b.dir = into;
-        b.pose = into ? SIT.down : bent && o.says?.open ? SIT.lean : posed();
+        // (Over the board on the bench he says it to the board: order 155.)
+        b.pose = into ? SIT.down : bent && o.says?.open ? SIT.lean : o.says?.open && typeof def!.perches[b.i].talk === "string" ? SIT.down : posed();
         const shakes = b.act === "shake" && b.mode === "sit" && called < 0 && !view.reduced ? t - b.actAt : -1;
         outlined(() => paint(b.pose, x - MID, y - FEET, shakes >= 0 && Math.floor(shakes / 3) % 2 ? (-b.dir as 1 | -1) : b.dir, WIDE), b, ROLES.calm);
         if (shakes > 2) for (let i = 0; i < 6; i++) {

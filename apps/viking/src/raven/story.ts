@@ -12,7 +12,7 @@ export const STORY_KEY = "viking.story";
  */
 export const TALKS: Readonly<Record<string, "stands" | "call" | "once">> = { langkaia: "stands", slottet: "call", nordmarka: "stands", stortinget: "stands", ekeberg: "once", nabolaget: "once", "bygdoy/bench": "stands", bygdoy: "stands" };
 /** What must have been told before there is anything of him in a level: till then it is as if nobody knew of it (order 154). */
-const AFTER: Readonly<Record<string, string>> = { nabolaget: "ekeberg", bygdoy: "nabolaget" };
+const AFTER: Readonly<Record<string, string>> = { nabolaget: "ekeberg", bygdoy: "nabolaget", vigelandsparken: "nabolaget", korketrekkeren: "nabolaget", ostensjovannet: "nabolaget", bjorvika: "nabolaget", gamlebyen: "nabolaget" };
 /** Where he calls for the last time (order 155, ADR 0149): told of that, he calls from no first flag. */
 const LAST_CALL = "bygdoy";
 const levelOf = (scene: string) => scene.split("/")[0];
@@ -43,6 +43,8 @@ export const happened = (scene: string) => here.has(scene) || (debugging() ? bef
 export const along = (level: string) => !AFTER[level] || (debugging() && !asNew()) || happened(AFTER[level]);
 /** The feather is in his belt: from Ekeberg on, wherever he is, till the wind comes back (order 154, ADR 0146). */
 export const feathered = () => happened("ekeberg");
+/** There is a game on the benches (order 155, `alive/rests.ts`): on line 2, which comes after Gamle Oslo. */
+export const boarded = (level: string) => AFTER[level] === "nabolaget" && happened("nabolaget");
 /** He has called into the feather, and got no answer. */
 export const calledOut = () => happened(LAST_CALL);
 
