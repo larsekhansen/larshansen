@@ -73,7 +73,8 @@ export const BOARD: readonly Acted[] = [
 const ALL = 1e9;
 /** How long he listens after he has called into the feather: two seconds and a half. He blinks once in it: a picture where nothing at all stirs was taken for one that had stuck. */
 export const LISTENS = 150;
-const SAID = 56;
+/** How long his word is up before that: one has to find it in a picture that has only just come. */
+const SAID = 76;
 /**
  * Bygdøy, by the ship that was dug out of a grave (order 155, ADR 0149). He calls into the feather, and listens, and nobody can hurry it. Then his face
  * again, and it is as if nothing had been; only that he looks once more.

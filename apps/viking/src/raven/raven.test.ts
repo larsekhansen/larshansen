@@ -711,6 +711,44 @@ describe("what he finds (order 151)", () => {
   });
 });
 
+describe("line 2 (order 155)", () => {
+  /** Somebody who comes to `from` and then stands at `x`, his feet on `y`: after how many steps the raven speaks; 0, if he has not in five seconds. */
+  const stands = (id: string, from: number, x: number, y: number) => {
+    const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });
+    const at = (to: number) => (Object.assign(p.body, { x: to - PLAYER.w / 2, y: y - PLAYER.h, vx: 0, vy: 0, onGround: true }), (p.lastGround = { x: p.body.x, bottom: y }));
+    const c = company(true);
+    at(from);
+    c.raven.visit(p);
+    const step = () => (stepPlay(p, STILL), c.raven.step(p));
+    for (let n = 0; n < 30; n++) (at(from + (n % 2)), step());
+    at(x);
+    for (let n = 1; n <= 300; n++) if ((step(), c.says.begun.length)) return n;
+    return 0;
+  };
+  test("by the ship whoever comes up on deck has hardly to stop, and a little past him is near enough; from the floor under it he is not heard", () => {
+    for (const x of [2762, 2800, 2850]) (expect(stands("bygdoy", 2760, x, 224)).toBeGreaterThan(18), expect(stands("bygdoy", 2760, x, 224)).toBeLessThan(STANDS));
+    expect(stands("bygdoy", 2700, 2748, 304)).toBe(0);
+  });
+  test("on the bridge he speaks from up there to whoever waits by the edge for the slab", () => {
+    for (const x of [880, 908]) expect(stands("vigelandsparken", 850, x, 320)).toBeGreaterThanOrEqual(STANDS - 2);
+  });
+  test("whoever comes running has the sledge to himself", () => {
+    const p = newPlay(defs.get("korketrekkeren")!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });
+    Object.assign(p.body, { x: 440, y: 192 - PLAYER.h, onGround: true });
+    const c = company(true);
+    c.raven.visit(p);
+    let on = 0;
+    for (let n = 0; n < 200; n++) {
+      stepPlay(p, { ...STILL, right: n > 20 });
+      c.raven.step(p);
+      const { mode, x, i } = c.raven.state;
+      if (i === 1 && mode === "sit") (on++, expect(Math.abs(p.body.x + PLAYER.w / 2 - x)).toBeGreaterThan(8));
+    }
+    expect(on).toBeGreaterThan(0);
+    expect(c.says.begun.length).toBe(0);
+  });
+});
+
 describe("what stands over the viking", () => {
   test("the bench's label goes over him while he sits on it, and nowhere else is it moved", () => {
     let on = 0;

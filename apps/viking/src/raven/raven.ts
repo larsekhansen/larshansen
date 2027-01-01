@@ -225,8 +225,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     return comes;
   };
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
-  const by = (p: Play, stands: number = STANDS) => {
-    if (o.taken?.() || spoken === b.i || him.still < stands || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? def!.perches[b.i].far ?? BY.x) || Math.abs(him.y - b.y) > BY.y + (def!.perches[b.i].far ? 40 : 20) || him.y < b.y - BY.y) return false;
+  const by = (p: Play, stands: number = def!.perches[b.i].soon ?? STANDS) => {
+    if (o.taken?.() || spoken === b.i || him.still < stands || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? def!.perches[b.i].far ?? BY.x) || Math.abs(him.y - b.y) > BY.y + (def!.perches[b.i].high ? 40 : 20) || him.y < b.y - BY.y) return false;
     if (Math.abs(p.lastGround.x - him.x) > 1 || Math.abs(p.lastGround.bottom - him.y) > 1 || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
     for (const e of p.enemies) {
       if (!e.alive || e.calm || e.shy) continue;

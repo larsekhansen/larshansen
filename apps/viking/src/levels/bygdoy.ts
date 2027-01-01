@@ -2023,7 +2023,7 @@ export const BYGDOY: LevelDef = {
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   // The raven (order 155): the first flag, where he says nothing; the back of the bench on Fram's foredeck, over the board; the flag by the
   // rafts; and then on the ship's own deck, as low as the viking's belt, by the stem he comes up at and once more before the prow; and the last flag.
-  ravens: { quiet: true, perches: [{ flag: 0 }, { x: 95 * TILE + 12, y: 11 * TILE - 13, talk: "bench" }, { flag: 3 }, { x: 2796, y: 14 * TILE, talk: true }, { x: 3064, y: 14 * TILE, talk: true }, { flag: 6 }, { x: 4082, y: 9 * TILE }] },
+  ravens: { quiet: true, perches: [{ flag: 0 }, { x: 95 * TILE + 12, y: 11 * TILE - 13, talk: "bench" }, { flag: 3 }, { x: 2796, y: 14 * TILE, talk: true, far: 60, soon: 20 }, { x: 3064, y: 14 * TILE, talk: true }, { flag: 6 }, { x: 4082, y: 9 * TILE }] },
   art: {
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the peninsula's villas and trees, a ship off the shore.
     midground: { kinds: ["tree", "house", "birch", "ship", "tree"], seed: 60 },
