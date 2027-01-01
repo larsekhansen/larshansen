@@ -21,7 +21,7 @@ The story ends where the raven opens his bill and nothing comes. Somebody else h
 
 ## Why
 
-**Where the answer comes from was wrong till somebody was asked.** It came up under the button to begin with, with its tail out of the picture. Six of six gave it to the viking or to themselves. With a hole in the floor, six of six: somebody under the stage whom we do not see, and in high spirits. One of them knew by themselves whose word it is.
+**Where the answer comes from was wrong till somebody was asked.** It came up under the button to begin with, with its tail out of the picture. Six of six gave it to the viking or to themselves. With a hole in the floor, and shown the call as well, six of six: somebody under the stage whom we do not see, and in high spirits. One of them knew by themselves whose word it is.
 
 **Four lengths were tried,** six, seven, eight and ten seconds of nothing, a picture a second, on eleven readers. All of them said «a bit too long», of each of them, and that the first half had too little in it. So it was the first half that was changed, and not only the number. They read pictures and did not wait. **How long it is in the hand only a person can say.**
 
