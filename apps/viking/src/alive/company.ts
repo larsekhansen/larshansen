@@ -59,6 +59,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   let talk: (Talk & { look(): void; leave(): void }) | null = null;
   /** What happens in this level once and never again, while it has not happened. */
   let once: Laid | null = null;
+  /** This visit is the one where something is to happen from the first picture on (order 154). */
+  let first = false;
   /** The level the talk is of; and Loki's show on the balcony, once it is here. */
   let scene = "";
   let loki: Loki | null = null;
@@ -157,7 +159,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       p.def.ravens?.once?.stop(null);
       // Where he is to be stopped and spoken to, the level is another from its first picture (order 154).
       const again = p.def.ravens?.again;
-      const first = !!again && !alone && untold(p.def.id);
+      first = !!again && !alone && untold(p.def.id);
       belt.feather = feathered();
       again?.begins(p, first);
       o.voices(first ? 1 : null);
@@ -181,6 +183,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     step(p) {
       raven?.step(p);
       once?.step(p, () => raven!.give());
+      // What was to happen here never came (no net), and he is past the place for it: the level as it always is.
+      if (first && !once && p.body.x > p.def.ravens!.again!.late) (first = false), o.voices(null), raven?.take(p);
       if (p.t < still) o.hush(0.25);
     },
     draw: (p, alpha) => (raven?.draw(p, alpha), once?.draw(p, alpha)),
