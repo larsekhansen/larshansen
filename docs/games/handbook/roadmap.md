@@ -17,11 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 157, was that important?** (`orders/157-was-that-important.md`, branch `was-that-important`): the last show in Middelalderparken and the way home, which ends the story (#503). Two chairs in front of the stage, Loki's question, and two presses: *Call* and *Sit*.
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene is in the level all the same since order 153, on his word of 30 December to go ahead and rewrite afterwards; one line takes it out. Whether it was quiet or broken when he had the game back, whether he smiled in the lane in Gamle Oslo, and at which line, whether he waited with the raven by the old ship or thought that the game had stopped, and whether he answered when the raven asked who would have fetched him (#503). What the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, what he thinks has happened at Akershus, Rådhuset and Slottet, and whether «Jeg bar ham.» hits (#503).
 
-Next in line, not written: the last show and the way home, which ends the story; then the opening page; animals that answer him in more levels (#515).
+Next in line, not written: the opening page, and what it is to play it all again; then animals that answer him in more levels (#515).
 
 ## Next
 
