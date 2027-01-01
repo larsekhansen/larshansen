@@ -434,8 +434,8 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
       }
       if (on(d.chair)) seated(d);
       if (phase === "calls" || phase === "out") drawLeaves(t, Math.min(1, (t - calls) / 90), d.floor, LEAF);
-      if (word >= 0) drawAnswer(t - word, view.camX + view.w - 12, foot);
-      if (again >= 0) drawAnswer(t - again, view.camX + view.w - 8, def!.floor - 74, AGAIN.much);
+      if (word >= 0) drawAnswer(t - word, view.camX + view.w, foot);
+      if (again >= 0) drawAnswer(t - again, view.camX + view.w, def!.floor - 74, AGAIN.much);
       if (b.how === "gone") return;
       const f = view.reduced ? 1 : alpha;
       const [x, y] = [Math.round(b.px + (b.x - b.px) * f), Math.round(b.py + (b.y - b.py) * f)];
@@ -462,7 +462,7 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
     const blink = t % 127 < 4;
     if (phase !== "calls") return blink ? SIT.shut : phase === "flag" && t - from > def!.after - 70 ? SIT.dry : SIT.level;
     const k = t - calls;
-    return k < CALLS.open ? SIT.tall : k < CALLS.shut ? SIT.call : k < CALLS.hears ? SIT.talldry : k < CALLS.hears + 4 ? SIT.tall : SIT.hopes;
+    return k < CALLS.open ? SIT.tall : k < CALLS.shut ? SIT.call : k < CALLS.hears ? SIT.backdry : k < CALLS.hears + 3 ? SIT.tall : SIT.hopes;
   }
   /** «Vindr.», small, by his bill. */
   function said(x: number, y: number) {
