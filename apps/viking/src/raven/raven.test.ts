@@ -726,7 +726,7 @@ describe("line 2 (order 155)", () => {
     return 0;
   };
   test("by the ship whoever comes up on deck has hardly to stop, and a little past him is near enough; from the floor under it he is not heard", () => {
-    for (const x of [2762, 2800, 2850]) (expect(stands("bygdoy", 2760, x, 224)).toBeGreaterThan(18), expect(stands("bygdoy", 2760, x, 224)).toBeLessThan(STANDS));
+    for (const x of [2748, 2762, 2800, 2850]) (expect(stands("bygdoy", 2760, x, 224)).toBeGreaterThan(10), expect(stands("bygdoy", 2760, x, 224)).toBeLessThan(20));
     expect(stands("bygdoy", 2700, 2748, 304)).toBe(0);
   });
   test("in Vigelandsparken he speaks from the bronze tree to whoever is by the bench, on either side of it", () => {

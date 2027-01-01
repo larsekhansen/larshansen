@@ -39,7 +39,7 @@ const BACK_BY = 40;
 /** Steps the viking has stood still by him before he speaks: a breath before a jump is shorter. */
 export const STANDS = 40;
 /** To the viking's belt (order 155): how long he has stood still first, a hop's steps, how far he comes in each of them, and how near. */
-export const HOPS = { after: 14, steps: 9, v: 1.4, to: 15 } as const;
+export const HOPS = { after: 10, steps: 9, v: 1.4, to: 15 } as const;
 /** Not where moving ground comes for him sooner than this, in steps: a short talk is over by then. */
 export const PEACE = 240;
 /** How near, across and up or down, is by him. */
@@ -227,7 +227,9 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
   const by = (p: Play, stands: number = def!.perches[b.i].soon ?? STANDS) => {
     if (o.taken?.() || spoken === b.i || him.still < stands || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? def!.perches[b.i].far ?? BY.x) || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
-    if (Math.abs(p.lastGround.x - him.x) > 1 || Math.abs(p.lastGround.bottom - him.y) > 1 || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
+    // Where he may be somewhat past him, he may also hang over the edge he came up by (what moves under him is asked for below).
+    const firm = (Math.abs(p.lastGround.x - him.x) <= 1 && Math.abs(p.lastGround.bottom - him.y) <= 1) || (def!.perches[b.i].far && p.body.onGround);
+    if (!firm || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
     for (const e of p.enemies) {
       if (!e.alive || e.calm || e.shy) continue;
       const [dx, dy] = [Math.abs(e.x - him.x), Math.abs(e.y - him.y)];
