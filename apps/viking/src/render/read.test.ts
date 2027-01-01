@@ -212,7 +212,7 @@ describe("whose words are up", () => {
         if (s.quiet) all.push(`${st.id} ${i} ${s.label.en}`);
         expect(s.quiet && s.warns).toBeFalsy();
       });
-    expect(all).toEqual(["langkaia 0 The Opera", "langkaia 1 The quay", "langkaia 3 The longship", "akershus 0 The gate", "akershus 3 The keep", "radhuset 2 The carillon", "radhuset 3 The lift", "slottet 1 Spikersuppa", "slottet 3 The palace", "holmenkollen 1 The steps", "akerselva 0 Akerselva", "akerselva 3 Aamodt bru", "nordmarka 1 Ullevålseter", "stortinget 0 Stortinget", "ekeberg 2 Skulpturparken", "ekeberg 3 The view", "nabolaget 1 Vålerenga kirke", "nabolaget 2 Kruttverket"]);
+    expect(all).toEqual(["langkaia 0 The Opera", "langkaia 1 The quay", "langkaia 3 The longship", "akershus 0 The gate", "akershus 3 The keep", "radhuset 2 The carillon", "radhuset 3 The lift", "slottet 1 Spikersuppa", "slottet 3 The palace", "holmenkollen 1 The steps", "akerselva 0 Akerselva", "akerselva 3 Aamodt bru", "nordmarka 1 Ullevålseter", "stortinget 0 Stortinget", "ekeberg 2 Skulpturparken", "ekeberg 3 The view", "nabolaget 1 Vålerenga kirke", "nabolaget 2 Kruttverket", "bygdoy 0 Bygdøy", "bygdoy 1 Fram", "vigelandsparken 0 Vigelandsparken", "vigelandsparken 1 The Angry Boy", "korketrekkeren 2 Midtstuen"]);
   });
 
   test("standing still a second at the next one brings its words at once", () => {

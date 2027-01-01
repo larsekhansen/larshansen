@@ -1359,6 +1359,7 @@ export const KORKETREKKEREN: LevelDef = {
     },
     {
       label: { nb: "Midtstuen", en: "Midtstuen" },
+      quiet: true,
       lines: { nb: ["Herfra går T-banen opp igjen.", "Kjelken må du dra selv."], en: ["The T-bane goes back up from here.", "The sledge you pull yourself."] }
     }
   ],

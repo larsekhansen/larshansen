@@ -1375,10 +1375,12 @@ export const VIGELANDSPARKEN: LevelDef = {
   signs: [
     {
       label: { nb: "Vigelandsparken", en: "Vigelandsparken" },
+      quiet: true,
       lines: { nb: ["Parken er stille i dag.", "Det er den alltid."], en: ["The park is quiet today.", "It always is."] }
     },
     {
       label: { nb: "Sinnataggen", en: "The Angry Boy" },
+      quiet: true,
       lines: { nb: ["Sinnataggen har stampet her siden 1940.", "Broen holder. Stort sett."], en: ["The Angry Boy has stamped here since 1940.", "The bridge holds. Mostly."] }
     },
     {

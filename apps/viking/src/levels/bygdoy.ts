@@ -2002,10 +2002,12 @@ export const BYGDOY: LevelDef = {
   signs: [
     {
       label: { nb: "Bygdøy", en: "Bygdøy" },
+      quiet: true,
       lines: { nb: ["Skip som har vært lenger enn de fleste.", "Ingen av dem skal noe sted nå."], en: ["Ships that have been further than most.", "None of them is going anywhere now."] }
     },
     {
       label: { nb: "Fram", en: "Fram" },
+      quiet: true,
       lines: { nb: ["Fram har vært lenger nord og lenger sør enn noe annet treskip.", "Dekket har ikke glemt det."], en: ["Fram has been further north and further south than any other wooden ship.", "The deck has not forgotten."] }
     },
     {
