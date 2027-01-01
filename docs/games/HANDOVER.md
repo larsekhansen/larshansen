@@ -3788,6 +3788,8 @@ Before: `tools/review/o153/before.md`; after, with every number and every reader
 - **Quiet signs:** Skulpturparken and the view.
 - **The page's pictures lie on dark paper** out to the edge of the screen now (`page/paper.ts`, #513).
 - **Addresses:** in `handbook/for-lars.md`. `&cleared=before` is new: every place before the level counts as cleared. `?debug&talk&still&level=ekeberg` begins where the page has just closed.
+- **At the review:** a small mark comes on the first picture after four seconds (`TELLS` in `page/turning.ts`), and Loki is gone from his roof when the page closes, whichever way one came.
+- **Next:** the lane in Gamle Oslo. What it needs from here is in `after.md`, section 9. What it left: #523.
 
 ## Order 152: the fire
 
