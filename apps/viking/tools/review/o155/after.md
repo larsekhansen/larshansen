@@ -324,3 +324,11 @@ The green bins stopped me dead, but I think they're just obstacles.
 5. **What I want to do now:** Get up on that yellow beam and reach the golden thing on the mast, then find out who the raven was talking about.
 
 6. **Anything broken?** Possibly the talking scene. Some presses seemed to do nothing, both Jump and Enter, and "It usually works." stayed up through several tries. I can't tell whether that's a fault, a deliberate delay or my mistake. The help box also still gives keyboard instructions on a phone. Nothing else looked broken.
+
+## 14. At the review (the lead)
+
+Everything was read, the films were looked at as sheets, and the ship and the bench played through on the branch's build, upright in Bokmål and on its side.
+
+- **A press in the silence is seen.** Two of three newcomers had pressed there, got nothing at all, and written that they were stuck. Now his bill stays by the feather and his eye goes to whoever pressed, for two thirds of a second, and back (`hushes` in `raven/near.ts`, `HUSH` in `raven/acts.ts`). The silence is as long as it was. Drawn three times: with a wide eye three of three readers said "he looks at you: your turn", which asks for one press more; with a scowl "I noticed that, and I'm not impressed", which is a joke in the one place where there is to be none. It is between the two now, and that one only the lead has looked at.
+- **Enter turns a line** in every talk (`raven/panel.ts`). ADR 0137 had it so from the first, and the key had never been tied to anything. On the card when a game is over it still does nothing (section 8, item 2).
+- **HANDOVER** had order 153's section twice and two of 154's lines astray: the lead's own script. Put right.

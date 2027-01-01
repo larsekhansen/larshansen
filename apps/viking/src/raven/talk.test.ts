@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
-import { LANGKAIA, SLOTTET, celAt, celsOf } from "./acts";
+import { HUSH, LANGKAIA, SLOTTET, celAt, celsOf } from "./acts";
 import { RAVEN, VIKING, lookOf, paintWords } from "./cast";
 import { paintTalk, type Painted } from "./painter";
 import { SCENES } from "./scenes";
@@ -351,6 +351,28 @@ describe("into the feather (order 155)", () => {
       expect(s.turns).toEqual([1]);
     }
   });
+  test("whoever presses in the silence is looked at, and then he is back at the feather; before it nobody is, and it lasts as long as ever", () => {
+    const s = bent();
+    s.run(gone! - 10);
+    s.press();
+    expect(s.near()!.cel).toBe("calls");
+    s.run(14);
+    expect(s.near()!.cel).toBe("listens");
+    s.press();
+    for (let k = 1; k < HUSH.looks; k++) {
+      expect([s.near()!.cel, s.words()]).toEqual(["hushes", null]);
+      // Nobody is stared at for pressing again and again.
+      s.press();
+    }
+    expect(s.near()!.cel).toBe("hushes");
+    for (let k = 0; k < HUSH.again; k++) s.press(), expect(s.near()!.cel).not.toBe("hushes");
+    s.press();
+    expect(s.near()!.cel).toBe("hushes");
+    s.run(goes! - s.talk.at.t - 1);
+    expect(s.talk.at.n).toBe(0);
+    s.run(1);
+    expect(s.talk.at).toMatchObject({ n: 1, t: 0 });
+  });
   test("it waits for the faces that come after it rather than show none", () => {
     const s = bent(false);
     s.run(goes! + 200);
@@ -410,7 +432,7 @@ describe("into the feather (order 155)", () => {
         const pieces: Painted[] = [];
         for (const p of paintTalk({ ...jobOf(lines, acts, "nb", set, night, false, "hall"), acts: acts.slice(0, 1) })) pieces.push(p);
         const cels = pieces.filter((p) => p.kind === "cel");
-        expect(cels.map((p) => p.who + "/" + p.cel)).toEqual(["near/calls", "near/listens", "near/shuts"]);
+        expect(cels.map((p) => p.who + "/" + p.cel)).toEqual(["near/calls", "near/listens", "near/shuts", "near/hushes"]);
         expect(Buffer.compare(Buffer.from(cels[0].px), Buffer.from(cels[1].px))).not.toBe(0);
         // It can begin when the two are there; the blink may come after.
         expect(pieces.findIndex((p) => p.kind === "line")).toBe(pieces.indexOf(cels[2]) - 1);

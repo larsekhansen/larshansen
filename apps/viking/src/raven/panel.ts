@@ -15,6 +15,12 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
   /** How the fire burns, where they sit by one: lower (0) or higher (1) than it mostly does, or as it mostly does. */
   let fire: 0 | 1 | null = null;
   let top = 0;
+  /** Enter turns a line too, as on the pages (the game itself has no use for it); a button that has the keyboard keeps it. */
+  const key = (e: KeyboardEvent) => {
+    if (e.key !== "Enter" || e.repeat || (e.target instanceof Element && e.target.closest("a, button"))) return;
+    hit = true;
+    e.preventDefault();
+  };
   const canvas = () => {
     const c = document.createElement("canvas");
     c.width = s.w;
@@ -61,6 +67,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       was = { raven: null, viking: null, words: null };
       fire = null;
       stage.append(root);
+      window.addEventListener("keydown", key);
       slot(false);
       if (!calm() && root.animate) root.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 130, easing: "ease-out" });
     },
@@ -94,6 +101,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
     close(slowly) {
       const r = root;
       root = null;
+      window.removeEventListener("keydown", key);
       if (!r) return;
       slot(true);
       // It takes no more touches from here on, and is gone before he has landed from the jump that closed it.

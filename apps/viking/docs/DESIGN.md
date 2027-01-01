@@ -1749,13 +1749,13 @@ Order 155 ([ADR 0149](../../../docs/adr/0149-the-last-call.md) to [0152](../../.
 | Where | What it has |
 |---|---|
 | `AFTER` in `raven/story.ts` | What must have been told before there is anything of him in a level. Line 2's six all wait for `nabolaget`. `boarded`: whether there is a game on the benches. `calledOut`: whether he has called for the last time |
-| `raven/near.ts` | The one picture in place of the two faces: the belt, the feather, his bill. Two looks, `calls` and `listens`. Behind the faces there too: `hall`, `deck`, `slope`, `park` |
+| `raven/near.ts` | The one picture in place of the two faces: the belt, the feather, his bill. Two looks, `calls` and `listens`, and `hushes` for whoever presses while he listens. Behind the faces there too: `hall`, `deck`, `slope`, `park` |
 | `SHIP`, `BOARD`, `SLEDGE`, `STONE` in `raven/acts.ts` | The four talks' faces. `LISTENS` is how long he listens; `near` on a line which look stands when; `goes` when the line goes on by itself; `gone` when its balloon is away; `hush: ALL` no music |
 | `alive/rests.ts` | The board, and the viking on the ground beside it. The rules have him on the bench |
 
 **Keep in mind**
 
-- **The silence is a line of its own,** the first of three, and it goes on by itself. A press in it does nothing and is not kept. Left and right leave it; but a press that began before its 24th step was on its way before anybody saw the picture, and is not heard (`UNSEEN` in `raven/talk.ts`).
+- **The silence is a line of its own,** the first of three, and it goes on by itself. A press in it shortens nothing and is not kept, but it is seen: his eye goes to whoever pressed, and back to the feather (`hushes` on the line, `HUSH`). Left and right leave it; but a press that began before its 24th step was on its way before anybody saw the picture, and is not heard (`UNSEEN` in `raven/talk.ts`).
 - **He is at the belt fast** (`HOPS` in `raven/raven.ts`): after six steps of standing still he is on his way, in long hops, and it is quiet from the first. Nobody stands by him for longer than they stand anywhere.
 - On a phone on its side the page's bar hangs over the sky at Ekeberg's last flag: the answer's height is asked of it (`bar` in `raven/once.ts`).
 - One thing at a time is big in the near picture: the eye. Where it looks is what he speaks to. With the balloon over the feather three of three said that he spoke to the viking.

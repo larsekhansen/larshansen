@@ -17,6 +17,8 @@ export interface Acted {
   gone?: number;
   /** And then nothing turns it, and at this step it goes on by itself. */
   goes?: number;
+  /** The look of its one picture for whoever presses in that silence, for `HUSH` steps: a press is seen, and shortens nothing. */
+  hushes?: string;
   /** A breath before its words: the step they come. */
   late?: number;
   /** So many of its steps are without music, and without the place's own sounds. */
@@ -73,6 +75,8 @@ export const BOARD: readonly Acted[] = [
 const ALL = 1e9;
 /** How long he listens after he has called into the feather: two seconds and a half. He blinks once in it: a picture where nothing at all stirs was taken for one that had stuck. */
 export const LISTENS = 150;
+/** How long he looks at whoever presses while he listens, and how long he leaves it at least before he does it again. */
+export const HUSH = { looks: 42, again: 40 } as const;
 /** How long his word is up before that: one has to find it in a picture that has only just come. */
 const SAID = 76;
 /**
@@ -80,7 +84,7 @@ const SAID = 76;
  * again, and it is as if nothing had been; only that he looks once more.
  */
 export const SHIP: readonly Acted[] = [
-  { who: "raven", raven: [[0, "usual"]], viking: [[0, "feather"]], near: [[0, "calls"], [SAID, "listens"], [SAID + 82, "shuts"], [SAID + 90, "listens"]], gone: SAID, goes: SAID + LISTENS, hush: ALL, back: 0, round: SAID + LISTENS },
+  { who: "raven", raven: [[0, "usual"]], viking: [[0, "feather"]], near: [[0, "calls"], [SAID, "listens"], [SAID + 82, "shuts"], [SAID + 90, "listens"]], hushes: "hushes", gone: SAID, goes: SAID + LISTENS, hush: ALL, back: 0, round: SAID + LISTENS },
   { who: "raven", raven: [[0, "usually"], [44, "usual"], [110, "notes"], [140, "usual"]], viking: [[0, "feather"], [34, "sees"], [124, "feather"], [176, "sees"]], back: 140, round: 320, hush: ALL },
   { who: "raven", raven: [[0, "usual"], [40, "deaf"], [82, "flat"], [150, "atfeather"], [210, "usual"]], viking: [[0, "sees"], [58, "wall"], [104, "crooked"], [176, "feather"]], back: 104, round: 340, late: 40, hush: 40 }
 ];
@@ -126,7 +130,7 @@ export function celAt(act: Acted, who: "raven" | "viking", t: number, calm: bool
 export const nearAt = (near: Track, t: number) => near.reduce((now, [from, look]) => (from <= t ? look : now), near[0][1]);
 /** Every cel a line can show, the ones it begins with first. */
 export function celsOf(act: Acted, calm: boolean): { who: "raven" | "viking" | "near"; cel: string }[] {
-  if (act.near) return [...new Set(act.near.map(([, look]) => look))].map((cel) => ({ who: "near", cel }));
+  if (act.near) return [...new Set([...act.near.map(([, look]) => look), ...(act.hushes ? [act.hushes] : [])])].map((cel) => ({ who: "near", cel }));
   const out: { who: "raven" | "viking"; cel: string }[] = [];
   const add = (who: "raven" | "viking", cel: string) => void (out.some((o) => o.who === who && o.cel === cel) || out.push({ who, cel }));
   for (const who of ["raven", "viking"] as const) add(who, act[who][0][1]);

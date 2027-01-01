@@ -1,6 +1,6 @@
 import type { Action } from "@larshansen/pixelkit/input";
 import type { Lang } from "../page/said";
-import { celAt, nearAt, type Acted } from "./acts";
+import { HUSH, celAt, nearAt, type Acted } from "./acts";
 import type { Job, Painted } from "./painter";
 import type { Set } from "./set";
 import { WHO, type Line } from "./words";
@@ -81,6 +81,8 @@ export function createTalk(o: {
   let age = 0;
   /** The step a press to the side began at that is not heard, or 0. */
   let early = 0;
+  /** The step of a silence somebody pressed in, and he looked at them; or -1. */
+  let asked = -1;
   let atEnd: (() => void) | undefined;
   /** The step of the last line at which its words go; -1 while nobody has turned it. */
   let goes = -1;
@@ -96,9 +98,10 @@ export function createTalk(o: {
     return got ?? last[who];
   };
   const lay = () => {
-    const { near, late = 0, gone = Infinity } = o.acts[n];
+    const { near, hushes, late = 0, gone = Infinity } = o.acts[n];
+    const look = near && (hushes && asked >= 0 && t - asked < HUSH.looks ? hushes : nearAt(near, t));
     const silent = (goes >= 0 && t >= goes) || t < late || t >= gone;
-    const now = { raven: near ? null : cel("raven"), viking: near ? null : cel("viking"), words: silent ? null : words.get(`${n}/${turned}`) ?? null, near: near ? cels.get(`near/${nearAt(near, t)}`) ?? last.near : null };
+    const now = { raven: near ? null : cel("raven"), viking: near ? null : cel("viking"), words: silent ? null : words.get(`${n}/${turned}`) ?? null, near: near ? cels.get(`near/${look}`) ?? last.near : null };
     if (now.raven === last.raven && now.viking === last.viking && now.words === last.words && now.near === last.near) return;
     Object.assign(last, now);
     o.panel.show(now.raven, now.viking, now.words, now.near);
@@ -114,6 +117,7 @@ export function createTalk(o: {
   const next = () => {
     n++;
     t = 0;
+    asked = -1;
     line();
     heard?.(n);
   };
@@ -162,6 +166,7 @@ export function createTalk(o: {
       heard = at.turns;
       n = at.from ?? 0;
       t = age = early = 0;
+      asked = -1;
       left = false;
       goes = -1;
       o.panel.open(turned);
@@ -184,9 +189,10 @@ export function createTalk(o: {
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
       // What turned a line does nothing else.
       hand.endStep?.();
-      const { goes: by, late = 0 } = o.acts[n];
+      const { goes: by, gone = 0, late = 0 } = o.acts[n];
       if (by !== undefined) {
-        // Nobody hurries this one; whoever does not want it can go.
+        // Nobody hurries this one; whoever does not want it can go. But whoever presses is looked at: it has not stuck, he listens.
+        if (turns && t >= gone && (asked < 0 || t - asked >= HUSH.looks + HUSH.again)) asked = t;
         if (t >= by && begun.has(n + 1)) next();
         else lay();
         return "holds";

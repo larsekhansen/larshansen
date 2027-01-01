@@ -8,14 +8,16 @@ import type { Air } from "./cast";
 // The one picture where he calls into the feather (order 155): the viking's belt, the feather that is stuck in it, and his bill close to it. In place of
 // the two faces, in the talk's own frame. He calls; and then he listens, and that is all there is.
 
-/** `shuts`: he listens, and blinks. */
-export type Near = "calls" | "listens" | "shuts";
+/** `shuts`: he listens, and blinks. `hushes`: somebody has pressed in the middle of it, and his eye goes to them. */
+export type Near = "calls" | "listens" | "shuts" | "hushes";
 
 const LOOKS: Readonly<Record<Exclude<Near, "shuts">, { face: Face; turn: number; at: readonly [number, number] }>> = {
   // Low, so that nobody else hears it: his bill hardly open and bent to it, and his eye on what he says it to.
   calls: { face: { ...OURS.dry, open: 0.84, low: 0.1, brow: 0.1, tilt: 0.1, pupil: 0.54, look: [0.9, 0.5], gape: 0.3, throat: 0.5, crown: 0.2 }, turn: 0.3, at: [100, 60] },
   // Nearer, his bill all but against it, his eye wide and on it, and everything of him still: as if it had been about to say something.
-  listens: { face: { ...OURS.dry, open: 1.02, low: 0, brow: 0.5, tilt: 0.3, pupil: 0.62, look: [0.8, 0.5], gape: 0, throat: -0.25, crown: -0.2 }, turn: 0.26, at: [122, 62] }
+  listens: { face: { ...OURS.dry, open: 1.02, low: 0, brow: 0.5, tilt: 0.3, pupil: 0.62, look: [0.8, 0.5], gape: 0, throat: -0.25, crown: -0.2 }, turn: 0.26, at: [122, 62] },
+  // He does not move from the feather. His eye alone, and the lid a little down: not now.
+  hushes: { face: { ...OURS.dry, open: 0.66, low: 0.06, brow: -0.25, tilt: -0.3, pupil: 0.5, look: [-0.06, 0.08], gape: 0, throat: -0.25, crown: -0.2 }, turn: 0.26, at: [122, 62] }
 };
 
 export function paintNear(look: Near, w: number, h: number, a: Air): Plate {

@@ -3791,27 +3791,6 @@ Before: `tools/review/o153/before.md`; after, with every number and every reader
 - **At the review:** a small mark comes on the first picture after four seconds (`TELLS` in `page/turning.ts`), and Loki is gone from his roof when the page closes, whichever way one came.
 - **Next:** the lane in Gamle Oslo. What it needs from here is in `after.md`, section 9. What it left: #523.
 
-
-- **At the review, on Ekeberg:** from the flag till the word has gone nobody else has the words, and a quiet sign shows no dots while the raven has them. The height of the view goes by where the viking is, not by how far it looks on for the raven (`floor` in `render/feel.ts`).
-- **Next:** Bygdøy. What it needs from here is in `after.md`, section 12. What it left: #525.
-
-## Order 153: the right answer
-
-Order 153 (`orders/153-the-right-answer.md`; [ADR 0143](../adr/0143-the-right-word-once.md), [ADR 0144](../adr/0144-how-a-page-is-come-to-and-left.md), [ADR 0145](../adr/0145-the-rune-that-does-not-help.md)).
-Before: `tools/review/o153/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "The right word, once".
-
-- **The page is in the game.** The first time somebody comes to the last flag on Ekeberg the raven calls «Vindr.», and «Váfuðr.» comes back out of the wind. He is off before it is over. At the end of the deck a chair stands with a small black bird in it, and there the page of still pictures opens over the level by itself.
-- **It happens once,** and is laid over the level: no tile, coin or count is another. The scene is `raven/once.ts`; the level's own places for it are `ONCE` in `levels/ekeberg.ts`. **Taking `ekeberg` out of `TALKS` in `raven/story.ts` takes all of it out.**
-- **It is told when the rune is taken.** Whoever goes before that has it to come, whole.
-- **The page over the level** (`page/over.ts`) is painted in a worker while he plays. A press turns, Back turns back, Escape leaves. From the hand on nothing is heard.
-- **Afterwards the wind has stopped,** in the rules too. The rune has its one note and no cheer, the lights of the places he has been come on one by one, and the card says the name of the place.
-- **The raven has seven places on the way there,** from the tram stop's sign to the last flag. At the fourth flag he looks out at the town a little too long. He does not call at the first flag here.
-- **Quiet signs:** Skulpturparken and the view.
-- **The page's pictures lie on dark paper** out to the edge of the screen now (`page/paper.ts`, #513).
-- **Addresses:** in `handbook/for-lars.md`. `&cleared=before` is new: every place before the level counts as cleared. `?debug&talk&still&level=ekeberg` begins where the page has just closed.
-- **At the review:** a small mark comes on the first picture after four seconds (`TELLS` in `page/turning.ts`), and Loki is gone from his roof when the page closes, whichever way one came.
-- **Next:** the lane in Gamle Oslo. What it needs from here is in `after.md`, section 9. What it left: #523.
-
 ## Order 154: again
 
 Order 154 (`orders/154-again.md`; [ADR 0146](../adr/0146-the-feather-in-his-belt.md), [ADR 0147](../adr/0147-the-talk-that-stops-him.md), [ADR 0148](../adr/0148-a-sky-without-a-mouth.md)).
@@ -3825,6 +3804,8 @@ Before: `tools/review/o154/before.md`; after, with every number and every reader
 - **Words:** the two endings in `game/story.ts` say that somebody is missing. The map's sign by Langkaia says so too to whoever has been told, in the four lines it had.
 - **Quiet signs:** the church and Kruttverket.
 - **Addresses:** in `handbook/for-lars.md`. `&talk&level=nabolaget` counts Ekeberg as told.
+- **At the review, on Ekeberg:** from the flag till the word has gone nobody else has the words, and a quiet sign shows no dots while the raven has them. The height of the view goes by where the viking is, not by how far it looks on for the raven (`floor` in `render/feel.ts`).
+- **Next:** Bygdøy. What it needs from here is in `after.md`, section 12. What it left: #525.
 
 ## Order 155: it usually works
 
