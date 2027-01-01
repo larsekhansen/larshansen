@@ -10,7 +10,7 @@ export const STORY_KEY = "viking.story";
  * (In Gamle Oslo, `nabolaget`, he is stopped and talked to, order 154: `again.ts`.)
  * A level may have more than one (order 155): `bygdoy/bench` is another talk in `bygdoy`, and each is told by itself. At the rune it is the level's own that is said.
  */
-export const TALKS: Readonly<Record<string, "stands" | "call" | "once">> = { langkaia: "stands", slottet: "call", nordmarka: "stands", stortinget: "stands", ekeberg: "once", nabolaget: "once", "bygdoy/bench": "stands", bygdoy: "stands", korketrekkeren: "stands" };
+export const TALKS: Readonly<Record<string, "stands" | "call" | "once">> = { langkaia: "stands", slottet: "call", nordmarka: "stands", stortinget: "stands", ekeberg: "once", nabolaget: "once", "bygdoy/bench": "stands", bygdoy: "stands", vigelandsparken: "stands", korketrekkeren: "stands" };
 /** What must have been told before there is anything of him in a level: till then it is as if nobody knew of it (order 154). */
 const AFTER: Readonly<Record<string, string>> = { nabolaget: "ekeberg", bygdoy: "nabolaget", vigelandsparken: "nabolaget", korketrekkeren: "nabolaget", ostensjovannet: "nabolaget", bjorvika: "nabolaget", gamlebyen: "nabolaget" };
 /** Where he calls for the last time (order 155, ADR 0149): told of that, he calls from no first flag. */

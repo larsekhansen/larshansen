@@ -13,7 +13,7 @@ afterEach(() => void Object.assign(globalThis, had));
 const lane = () => ({ now: untold("nabolaget"), there: along("nabolaget"), feather: feathered() });
 
 describe("line 2, after Gamle Oslo (order 155)", () => {
-  const LINE2 = ["bygdoy", "korketrekkeren"];
+  const LINE2 = ["bygdoy", "vigelandsparken", "korketrekkeren"];
   test("to whoever has not been told of Gamle Oslo there is nothing of him there; told of it there is, and each talk by itself", () => {
     for (const level of LINE2) {
       at("", ["langkaia", "ekeberg"]);
@@ -93,6 +93,6 @@ describe.skipIf(!TALKS.nabolaget)("Gamle Oslo after Ekeberg (order 154)", () => 
     expect([untold("ekeberg"), untold("nabolaget"), feathered()]).toEqual([false, true, true]);
     tell("nabolaget");
     expect(lane()).toEqual({ now: false, there: true, feather: true });
-    expect(Object.keys(TALKS).length).toBe(9);
+    expect(Object.keys(TALKS).length).toBe(10);
   });
 });

@@ -1387,6 +1387,9 @@ export const VIGELANDSPARKEN: LevelDef = {
     }
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
+  // The raven (order 155): the first flag, where he says nothing; on the last of the bronzes before the broken span, where whoever plays must stand and wait for
+  // the slab, with the Angry Boy on the other side; four of the flags; and the top of the Wheel of Life.
+  ravens: { quiet: true, perches: [{ flag: 0 }, { x: 864, y: FLOOR - 60, lifts: { flag: 1, by: 9 }, talk: true, far: 50 }, { flag: 2 }, { flag: 4 }, { flag: 5 }, { flag: 8 }, { x: 3848, y: 210 }] },
   art: {
     dressed: (his) => hisVigeland(his, HIS_PLACES),
     hangs: { 0.12: () => -climbed(ROWS * TILE, 9 * TILE) },
