@@ -2287,6 +2287,7 @@ export const GAMLEBYEN: LevelDef = {
   signs: [
     {
       label: { nb: "Gamlebyen", en: "Gamlebyen" },
+      quiet: true,
       lines: { nb: ["Her lå Oslo i seks hundre år.", "Så brant det, og byen flyttet."], en: ["Oslo stood here for six hundred years.", "Then it burned, and the town moved."] }
     },
     {
@@ -2295,6 +2296,7 @@ export const GAMLEBYEN: LevelDef = {
     },
     {
       label: { nb: "Vannspeilet", en: "The water mirror" },
+      quiet: true,
       lines: { nb: ["Her gikk strandkanten.", "Fjorden har flyttet seg siden."], en: ["The shore was here.", "The fjord has moved since."] }
     },
     {

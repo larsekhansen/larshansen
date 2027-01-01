@@ -1259,6 +1259,7 @@ export const OSTENSJOVANNET: LevelDef = {
   signs: [
     {
       label: { nb: "Østensjøvannet", en: "Østensjøvannet" },
+      quiet: true,
       lines: { nb: ["Et naturreservat midt i byen.", "Fuglene var her først."], en: ["A nature reserve in the middle of the city.", "The birds were here first."] }
     },
     {

@@ -996,6 +996,7 @@ export const BJORVIKA: LevelDef = {
   signs: [
     {
       label: { nb: "Bjørvika", en: "Bjørvika" },
+      quiet: true,
       lines: { nb: ["Operaen, biblioteket, Munch.", "Og kraner. Mest kraner."], en: ["The Opera, the library, Munch.", "And cranes. Mostly cranes."] }
     },
     {
