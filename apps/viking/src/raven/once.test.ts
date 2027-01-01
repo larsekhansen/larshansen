@@ -5,7 +5,7 @@ import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { newPlay, stepPlay, type Play } from "../game/play";
 import { EKEBERG, ONCE } from "../levels/ekeberg";
 import { EKEBERG as PAGE } from "../page/page";
-import { OVER_LEVEL, type OverId } from "../page/turns";
+import { OVER_LEVEL } from "../page/turns";
 import { CALLS, createOnce } from "./once";
 
 // The right word comes back, once (order 153, ADR 0143): he calls, is answered and is gone, whether the viking runs or stands; and it is only laid over the level.
@@ -28,8 +28,8 @@ function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}
   const over = {
     ready: o.ready ?? true,
     get open() { return at >= 0; },
-    get id(): OverId { return OVER_LEVEL[Math.max(0, at)]; },
-    look() {}, begin() { at = 0; }, press() { if (++at >= OVER_LEVEL.length) { once.closing(); at = -1; } else once.turned(OVER_LEVEL[at]); }, step: () => at >= 0, held: () => ({ left: false, right: false }), leave() { at = -1; }
+    get at() { return Math.max(0, at); },
+    look() {}, begin() { at = 0; }, press() { if (++at >= OVER_LEVEL.length) { once.closing(); at = -1; } else once.turned(at); }, step: () => at >= 0, held: () => ({ left: false, right: false }), leave() { at = -1; }
   };
   const once = createOnce({ sound: (parts) => void heard.push(parts.length), hush() {}, mute: (on) => void mutes.push(on), say: (t) => void said.push(t), lang: () => "en", over, told: () => void told++, still: o.still });
   once.visit(p);

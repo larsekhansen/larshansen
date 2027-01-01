@@ -406,6 +406,20 @@ export interface Ravens {
   loki?: { x: number; y: number };
   /** What happens here one time and never again (order 153, `raven/once.ts`): laid over the level, which knows nothing of it but how quiet it is afterwards. */
   once?: Once;
+  /** Here somebody stops him and talks to him, one time and never again (order 154, `raven/again.ts`): laid over the level, as `once`. */
+  again?: Again;
+}
+/** Where the raven stops him in the middle of a step, once (order 154, ADR 0147): the level's own places for it, in its pixels. */
+export interface Again {
+  /** What he sits on when the page goes: where his feet are. */
+  stone: { x: number; y: number };
+  /** From here on, on the ground, the viking is stopped; and here it is too late, and the level goes on as it always does. */
+  opens: number;
+  late: number;
+  /** The place, of `perches`, that he flies on to. */
+  to: number;
+  /** The level begins, for the first time or as ever: what there is of it in the sky and in the lane. */
+  begins(p: Play, first: boolean): void;
 }
 /**
  * Where the right word comes back (order 153, ADR 0143): the level's own places for it, in its pixels. All `x` are middles.

@@ -10,7 +10,8 @@ import { EKEBERG } from "./page";
 import { BROTHERS, OURS, bird } from "./ravens";
 import { PALE_EYE, plumage } from "./colours";
 import { SAID, TALK, type Lang } from "./said";
-import { QUIET, QUIETS, STANDS } from "./show";
+import { QUIET, STANDS } from "./lane";
+import { QUIETS } from "./show";
 
 // The page on Ekeberg and the talk after it (order 147, ADR 0133).
 

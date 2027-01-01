@@ -1,12 +1,14 @@
-import { EKEBERG_HEARD, TITLES, TURN } from "./heard";
+import { TURN } from "./heard";
+import type { Pages } from "./pages";
 import type { Job, Painted } from "./painter";
 import type { Lang } from "./said";
+import { snowfall } from "./snow";
 import { createTurning } from "./turning";
-import { OVER_LEVEL, type OverId } from "./turns";
 
 // The page over the level (order 153, ADR 0144): the same pictures as `?debug&page=ekeberg` (`show.ts`), come to at a run and left by the last of them. Its
 // pictures are painted in a worker while he plays, for the screen as it is, and laid down whole. While it is up nothing under it hears a key or a finger. Each
 // turn is an entry in the history, made while his finger is down, so Back turns back; when the page goes, so do they, and his own Back is what it was.
+// Which pictures is the scene's (`pages.ts`): Ekeberg's, or since order 154 the talk in the lane, which begins with nobody speaking and can be walked away from.
 
 /** The keys that turn it: those he jumps with, and those that press a button (`packages/pixelkit/src/input.ts`). */
 const TURNS = ["Space", "KeyZ", "KeyK", "ArrowUp", "KeyW", "Enter", "NumpadEnter"];
@@ -20,7 +22,8 @@ export interface Over {
   /** Its first picture is painted, for the screen as it is. */
   readonly ready: boolean;
   readonly open: boolean;
-  readonly id: OverId;
+  /** The picture that is up, by its number; -1 before anybody speaks. */
+  readonly at: number;
   /** Asked now and then before it opens: painted, and painted again when the screen or the language is another. */
   look(): void;
   begin(): void;
@@ -34,7 +37,7 @@ export interface Over {
   leave(): void;
 }
 
-export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId): void; closing(): void; /** The page is out of sight (true), or back. */ hidden(on: boolean): void }): Over {
+export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** Another picture has come up. */ turned(n: number): void; closing(): void; /** The page is out of sight (true), or back. */ hidden(on: boolean): void }): Over {
   const root = document.createElement("section");
   root.style.cssText = "position:fixed;inset:0;z-index:60;background:#0c0a10;overflow:hidden;touch-action:manipulation;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
   const button = root.appendChild(document.createElement("button"));
@@ -43,12 +46,14 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
   const picture = button.appendChild(document.createElement("canvas"));
   picture.setAttribute("aria-hidden", "true");
   picture.style.cssText = "position:absolute;left:0;top:0;image-rendering:pixelated";
+  // The snow in front of it, where there is any.
+  const flakes = o.of.snow ? button.appendChild(picture.cloneNode() as HTMLCanvasElement) : null;
   // Before the button, so it is read first and the button after it.
   const heard = root.insertBefore(document.createElement("p"), button);
   heard.setAttribute("role", "status");
   heard.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
 
-  const turning = createTurning(OVER_LEVEL.length);
+  const turning = createTurning(o.of.ids.length, o.of.opens);
   const kept = new Map<number, ImageData>();
   let key = "";
   let size = { w: 0, h: 0, k: 1, dpr: 1 };
@@ -81,10 +86,10 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
   const take = (p: Painted) => {
     kept.set(p.n, new ImageData(p.px, size.w, size.h));
     if (open && p.n === turning.at) draw();
-    if (kept.size === OVER_LEVEL.length) stop();
+    if (kept.size === o.of.ids.length + (o.of.opens ? 1 : 0)) stop();
   };
   const alone = (job: Job, mine: number) =>
-    void import("./painter").then(({ paintPage }) => {
+    void o.of.alone().then(({ paintPage }) => {
       const pieces = paintPage(job);
       const one = () => {
         if (mine !== by) return;
@@ -101,7 +106,7 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     const mine = by;
     const job: Job = { w: size.w, h: size.h, lang: o.lang() };
     try {
-      worker = new Worker(new URL("./painter.ts", import.meta.url), { type: "module" });
+      worker = o.of.worker();
       worker.onmessage = (e: MessageEvent<Painted>) => mine === by && take(e.data);
       worker.onerror = () => mine === by && (stop(), alone(job, by));
       worker.postMessage(job);
@@ -120,17 +125,20 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
 
   const draw = () => {
     const n = turning.at;
-    const [lang, id] = [o.lang(), OVER_LEVEL[n]];
+    const lang = o.lang();
     const image = kept.get(n);
     if (image) {
-      if (picture.width !== size.w || picture.height !== size.h) (picture.width = size.w), (picture.height = size.h);
-      picture.style.width = `${(size.w * size.k) / size.dpr}px`;
-      picture.style.height = `${(size.h * size.k) / size.dpr}px`;
+      for (const c of flakes ? [picture, flakes] : [picture]) {
+        if (c.width !== size.w || c.height !== size.h) (c.width = size.w), (c.height = size.h);
+        c.style.width = `${(size.w * size.k) / size.dpr}px`;
+        c.style.height = `${(size.h * size.k) / size.dpr}px`;
+      }
       const g = picture.getContext("2d")!;
       g.putImageData(image, 0, 0);
       if (marked) mark(g);
+      snows();
     }
-    const text = EKEBERG_HEARD[id][lang];
+    const text = o.of.heard(n)[lang];
     if (heard.textContent !== text) heard.textContent = text;
   };
   /** The talk's own mark, which points on as a page's corner does, down in the picture's corner, where the boards are dark. */
@@ -140,16 +148,30 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     g.fillStyle = "#e9d9cf";
     for (let i = 0; i < 3; i++) g.fillRect(x + i * u, y + i * u, (5 - 2 * i) * u, u);
   };
+  /** Held steps it has been up: the snow goes by them, twelve pictures a second. */
+  let held = 0;
+  const snows = () => flakes && snowfall(flakes.getContext("2d")!, size, o.of.snow!(size, turning.at), o.calm() ? 0 : held / 60);
   const on = () => {
-    if (!open || goes >= 0) return;
-    const did = turning.press(performance.now());
-    if (did === "over") return close();
-    if (did === "deaf") return;
+    if (open && goes < 0) did(turning.press(performance.now()));
+  };
+  const did = (what: ReturnType<typeof turning.step>) => {
+    if (what === "over") return close();
+    if (what === "speaks") return draw(), o.turned(turning.at);
+    if (what !== "turned") return;
     history.pushState({ picture: turning.at }, "");
     deep++;
     marked = false;
     draw();
-    o.turned(OVER_LEVEL[turning.at]);
+    o.turned(turning.at);
+  };
+  /** Whether the pad's stick has been let go since it came up: a way held as he came is not one pressed anew. */
+  let free = false;
+  const walked = () => {
+    if (!o.of.walks) return;
+    const way = ways();
+    if (!(way.left || way.right)) free = true;
+    else if (free && turning.may) close();
+    else free = false;
   };
   const back = (e: PopStateEvent) => {
     const to = (e.state as { picture?: number } | null)?.picture;
@@ -158,7 +180,7 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     // Behind the first picture there is the level: the page is still up, and stays till it is turned or left.
     if (!deep) history.pushState({ picture: 0 }, ""), (deep = 1);
     draw();
-    o.turned(OVER_LEVEL[turning.at]);
+    o.turned(turning.at);
   };
 
   // --- What is under it hears nothing ---
@@ -180,6 +202,12 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     e.stopImmediatePropagation();
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === "Escape") return e.preventDefault(), void (e.type === "keydown" && !e.repeat && goes < 0 && close());
+    // Somebody who wants on: he goes, in that step.
+    if (o.of.walks && WAYS[e.code] && goes < 0) {
+      e.preventDefault();
+      if (e.type === "keydown" && !e.repeat && turning.may) fresh.add(e.code), close();
+      return;
+    }
     if (!TURNS.includes(e.code)) return;
     e.preventDefault();
     if (e.type === "keydown" && !e.repeat) on();
@@ -242,15 +270,21 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
     under(true);
     fades = window.setTimeout(away, FADES);
   };
+  /** Which way he holds: a key pressed since the page began to go, or a game pad. */
+  const ways = () => {
+    const pad = navigator.getGamepads?.().find((p) => p?.connected);
+    const by = (way: "left" | "right", axis: number, n: number) => [...fresh].some((c) => WAYS[c] === way) || axis > 0.35 || !!pad?.buttons[n]?.pressed;
+    return { left: by("left", -(pad?.axes[0] ?? 0), 14), right: by("right", pad?.axes[0] ?? 0, 15) };
+  };
   return {
     get ready() {
-      return kept.has(0);
+      return kept.has(o.of.opens ? -1 : 0);
     },
     get open() {
       return open;
     },
-    get id() {
-      return OVER_LEVEL[turning.at];
+    get at() {
+      return turning.at;
     },
     look: () => void (!open && look()),
     begin() {
@@ -258,9 +292,10 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
       away();
       open = true;
       goes = -1;
-      marked = false;
+      marked = free = false;
+      held = 0;
       const lang = o.lang();
-      root.setAttribute("aria-label", TITLES.ekeberg[lang]);
+      root.setAttribute("aria-label", o.of.title[lang]);
       root.lang = lang;
       button.setAttribute("aria-label", TURN[lang]);
       document.body.appendChild(root);
@@ -275,19 +310,17 @@ export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId
       turning.begin(performance.now());
       look();
       draw();
-      o.turned(OVER_LEVEL[0]);
+      o.turned(turning.at);
     },
     press: on,
     step() {
+      if (open && goes < 0) did(turning.step()), walked();
       if (open && goes < 0 && turning.tells() !== marked) (marked = !marked), draw();
+      if (open && ++held % 5 === 0 && !o.calm()) snows();
       if (open && goes >= 0 && --goes < 0) gone();
       return open;
     },
-    held() {
-      const pad = navigator.getGamepads?.().find((p) => p?.connected);
-      const by = (way: "left" | "right", axis: number, n: number) => [...fresh].some((c) => WAYS[c] === way) || axis > 0.35 || !!pad?.buttons[n]?.pressed;
-      return { left: by("left", -(pad?.axes[0] ?? 0), 14), right: by("right", pad?.axes[0] ?? 0, 15) };
-    },
+    held: ways,
     leave() {
       if (open) gone();
       away();

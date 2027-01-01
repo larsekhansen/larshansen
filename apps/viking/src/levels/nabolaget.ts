@@ -26,7 +26,7 @@ import { eyes, glowing, outlined, plain } from "../render/sprite";
 import { tbaneDoor } from "../render/furniture";
 import { drawNightKept } from "../render/night";
 import { mapBuilder } from "./build";
-import type { LevelDef, View } from "./types";
+import type { Again, LevelDef, Ravens, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
@@ -251,6 +251,24 @@ export const ENEMIES: EnemyDef[] = [
   { kind: "flyer", look: "crow", c: 141, r: 8, range: 2, rise: 8, period: 150 },
   { kind: "walker", look: "cat", c: 104, r: S - 1, range: 1, w: 12 }
 ];
+
+/**
+ * The raven's places (order 154, ADR 0136): the flags. He calls from none of them, on no visit: after Ekeberg there is nobody to call. The first time he is on
+ * none of the first two either, and in the lane behind the church somebody stops the viking (`raven/again.ts`).
+ */
+const FLAG = { first: 0, block: 1, lane: 2, tower: 3, kruttverket: 4, yellow: 5 } as const;
+/** The lane that one time: from the last roof's eave to the flag nobody is about, by where they have their homes. */
+const BARE = [79 * TILE, 99 * TILE] as const;
+export const AGAIN: Again = {
+  stone: { x: 87 * TILE + 8, y: (S - 1) * TILE },
+  opens: 88 * TILE + 12,
+  late: 98 * TILE,
+  to: FLAG.lane,
+  begins(p, first) {
+    if (first) for (const e of p.enemies) if (e.home >= BARE[0] && e.home < BARE[1]) (e.x -= 1e5), (e.home -= 1e5);
+  }
+};
+const RAVENS: Ravens = { perches: Object.values(FLAG).map((flag) => ({ flag })), again: AGAIN };
 
 export const NABOLAGET_RULES = { COLS, ROWS, CARRIERS };
 
@@ -1879,6 +1897,7 @@ export const NABOLAGET: LevelDef = {
   rune: 9,
   // Shown as Gamle Oslo since order 34 (ADR 0055; Vålerenga, a neighbourhood in it, from order 18): "rename it Gamle Oslo".
   name: "Gamle Oslo",
+  ravens: RAVENS,
   landmark: { nb: "Vinternatt på østkanten", en: "A winter night on the east side" },
   place: { nb: "Fra trehusene på Vålerenga, over bakken", en: "From Vålerenga's wooden houses over the hill" },
   sky: "winter",

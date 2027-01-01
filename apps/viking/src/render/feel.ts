@@ -17,7 +17,7 @@ import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
 import { gainOf, keepVolume, readSettings, readVolume, type Part } from "../game/settings";
 import { mono, whereOf } from "../game/score/pan";
-import { hushed, musicHook, musicOff, stinging } from "../game/score/heard";
+import { hushed, musicHook, musicOff, stinging, voices } from "../game/score/heard";
 import { FONT, boardWidth, bubble, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -962,6 +962,7 @@ export function createFeel(host: Host) {
   const company = createCompany({
     sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
     hush: hushed,
+    voices,
     mute: (on) => made?.volume?.("effects", on ? 0 : gainOf(steps.effects)),
     holdSound: (on) => made?.hold?.(on),
     night: () => hourOf() !== "day",

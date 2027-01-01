@@ -4,6 +4,7 @@ import { Pen, clamp, dither, hex, mix, rnd, wander, type Ink, type Plate, type P
 import { frame } from "./frame";
 import { box, field, lampPost } from "./place";
 import { OURS, bird, feather, front, head, type Face } from "./ravens";
+import { panel } from "./lane";
 import { TALK, type Lang } from "./said";
 import { HIS, MIENS, hisBelt, hisHead, hisShoulders, stride, type Lit, type Mien } from "./viking";
 import { balloon } from "./words";
@@ -230,20 +231,6 @@ function vikingFace(plate: Plate, r: Box, m: Mien, speaks: boolean) {
   hisHead(pen, m, l);
 }
 
-/** Where the faces and the words stand on a screen of this size. */
-export function panel(plate: { w: number; h: number }): { raven: Box; viking: Box; words: Box; both: Box } {
-  const M = 10;
-  if (lies(plate)) {
-    const w = Math.round(Math.min(plate.w * 0.27, plate.h * 0.62));
-    const h = plate.h - 2 * M;
-    return { raven: { x: M, y: M, w, h }, viking: { x: plate.w - M - w, y: M, w, h }, words: { x: M + w + 8, y: Math.round(plate.h * 0.72), w: plate.w - 2 * (M + w + 8), h: Math.round(plate.h * 0.25) }, both: { x: Math.round(plate.w * 0.2), y: M, w: Math.round(plate.w * 0.6), h } };
-  }
-  const w = Math.round((plate.w - 2 * M - 8) / 2);
-  const h = Math.round(Math.min(plate.h * 0.305, w * 1.5));
-  const y = plate.h - M - h;
-  return { raven: { x: M, y, w, h }, viking: { x: M + w + 8, y, w, h }, words: { x: M, y: y - 90, w: plate.w - 2 * M, h: 80 }, both: { x: M, y: Math.round(plate.h * 0.44), w: plate.w - 2 * M, h: Math.round(plate.h * 0.56) - M } };
-}
-
 /**
  * The picture without words: he has hopped down, and pushes the feather in tighter under the belt, as if it were in the way. He has the quill in the
  * end of his bill and his whole neck behind it, and the feather gives. (Drawn with him only standing beside it, three readers saw him wait.)
@@ -291,11 +278,4 @@ export function line(plate: Plate, n: number, lang: Lang) {
   const side = lies(plate);
   const to: [number, number] = who === "viking" ? [f.x + f.w * 0.12, f.y + f.h * 0.68] : raven.both ? (side ? [f.x + f.w * 0.84, f.y + f.h * 0.5] : [f.x + f.w * 0.56, f.y + f.h * 0.1]) : side ? [f.x + f.w - 8, f.y + f.h * 0.58] : [f.x + f.w * 0.86, f.y + f.h * 0.33];
   balloon(plate, { text: said[lang], x: bx, y: by, cell, most: Math.min(w - 36, 300), to });
-}
-/** Where the snow falls in front of picture `n` (-1 the lane alone), for the page to keep it falling: what of the lane is not under a face or a word. */
-export function open(plate: { w: number; h: number }, n: number): Box {
-  if (n < 0) return { x: 0, y: 0, w: plate.w, h: plate.h };
-  const at = panel(plate);
-  if (!TALK[n].who) return lies(plate) ? { x: 0, y: 0, w: at.both.x - 4, h: plate.h } : { x: 0, y: 0, w: plate.w, h: at.both.y - 4 };
-  return lies(plate) ? { x: at.raven.x + at.raven.w + 4, y: 0, w: at.viking.x - at.raven.x - at.raven.w - 8, h: at.words.y - 14 } : { x: 0, y: 0, w: plate.w, h: at.words.y - 26 };
 }

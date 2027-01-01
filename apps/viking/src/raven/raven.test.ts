@@ -20,7 +20,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg"] as const;
+const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg"] as const;
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -69,8 +69,8 @@ describe("his places", () => {
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     // He calls from the first flag; at Rådhuset from the one under the towers, where something answers.
-    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody. Nor Ekeberg (order 153): there it is at the last flag, once (`once.ts`).
-    expect(def.ravens!.call).toBe(id === "holmenkollen" || id === "ekeberg" ? undefined : id === "radhuset" ? 3 : 0);
+    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody. Nor Ekeberg (order 153): there it is at the last flag, once (`once.ts`). Nor Gamle Oslo after it (order 154).
+    expect(def.ravens!.call).toBe(["holmenkollen", "ekeberg", "nabolaget"].includes(id) ? undefined : id === "radhuset" ? 3 : 0);
     if (def.ravens!.call !== undefined) expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
     // Never on a flag an enemy crow flies at.
     for (const q of def.ravens!.perches) if (q.flag !== undefined) for (const e of p.enemies) if (e.def.look === "crow") expect(Math.abs(e.home - p.flags[q.flag].x)).toBeGreaterThan(80);

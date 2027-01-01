@@ -253,7 +253,7 @@ export function schedule(p: Playing, now: number) {
   for (let k = Math.max(0, Math.floor(a / loop)); k * loop < b && !(p.once && k > 0); k++)
     for (const n of notes) {
       const t = k * loop + n.at;
-      if (t < a || t >= b) continue;
+      if (t < a || t >= b || (few && stemmed(p.loop.id as Scored) && !few.has(n.voice))) continue;
       const l = onto(p, n);
       if (l === p.layer || p.origin + t < (p.off ?? Infinity)) l.play(n.parts, p.origin + t);
     }
@@ -384,6 +384,13 @@ export function hushed(secs: number) {
   const now = given?.bus?.now;
   if (now != null) quietUntil = Math.max(quietUntil, now + secs);
 }
+
+/**
+ * Order 154: how many of the snow's own voices play, its ground first (the drone; its fill; its tune): null, all of them, in any piece; 0, none, and the music
+ * goes down as it does for a card. What a voice has begun it plays out, and it comes in again with its next note.
+ */
+let few: ReadonlySet<string> | null = null;
+export const voices = (n: number | null) => void (few = n === null ? null : new Set([...LINE1_MOODS.snow].reverse().slice(0, n)));
 
 const end = (p: Playing | Layer | null | undefined) => (p ? ("layer" in p ? (p.top?.end(), p.layer) : p).end() : undefined);
 function endAll(keepEnding = false) {
@@ -627,7 +634,7 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     fell = l ? { layer: l, ends: at + STING } : null;
   }
   if (falling === null || !music) (falling = null), (lost.dark = false);
-  const want = { music: away || ending || quiet ? 0 : now < dipUntil ? Math.min(UNDER, under.music) : under.music, bed: away || quiet ? 0 : under.bed };
+  const want = { music: away || ending || quiet || few?.size === 0 ? 0 : now < dipUntil ? Math.min(UNDER, under.music) : under.music, bed: away || quiet ? 0 : under.bed };
   /** How fast the layers go where they should: the score's own fade, or quickly as the sound falls away for a boss (order 83). */
   const fade = quiet ? FALL_AWAY : undefined;
   // The music: started where it should sound and is not, faded where it should change, ended where it should go. Into the mound it
