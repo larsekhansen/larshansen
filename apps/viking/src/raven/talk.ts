@@ -15,6 +15,9 @@ import { WHO, type Line } from "./words";
 /** So long after it has come up a jump is still a jump. */
 export const GRACE = 15;
 
+/** Into the feather (order 155): a press that came before this step was on its way before anybody had seen the picture, and is not heard; unless it is held for `long`. */
+export const UNSEEN = { till: 24, long: 45 } as const;
+
 /** A line that has stood this long, three seconds, says with a small mark that there is more: somebody who has never met a talk may wait for it. */
 export const WAITS = 180;
 
@@ -76,6 +79,8 @@ export function createTalk(o: {
   let n = 0;
   let t = 0;
   let age = 0;
+  /** The step a press to the side began at that is not heard, or 0. */
+  let early = 0;
   let atEnd: (() => void) | undefined;
   /** The step of the last line at which its words go; -1 while nobody has turned it. */
   let goes = -1;
@@ -156,7 +161,7 @@ export function createTalk(o: {
       atEnd = at.atEnd;
       heard = at.turns;
       n = at.from ?? 0;
-      t = age = 0;
+      t = age = early = 0;
       left = false;
       goes = -1;
       o.panel.open(turned);
@@ -171,7 +176,11 @@ export function createTalk(o: {
       t++;
       if (o.fire && !o.calm()) o.panel.burn?.(burning(age));
       const touched = o.panel.touched();
-      if (hand.held.left || hand.held.right || hand.pressed("left") || hand.pressed("right") || hand.pressed("dash") || ((hand.pressed("jump") || hand.pressed("up")) && age <= GRACE)) return (left = age > GRACE), shut(), "moves";
+      const on = hand.held.left || hand.held.right || hand.pressed("left") || hand.pressed("right") || hand.pressed("dash");
+      const unseen = !!o.acts[0].near && age <= UNSEEN.till;
+      if (!on) early = 0;
+      else if (unseen) early ||= age;
+      if ((on && (!early || age - early >= UNSEEN.long)) || ((hand.pressed("jump") || hand.pressed("up")) && age <= GRACE && !unseen)) return (left = age > GRACE), shut(), "moves";
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
       // What turned a line does nothing else.
       hand.endStep?.();

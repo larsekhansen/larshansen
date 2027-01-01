@@ -8,7 +8,7 @@ import { paintTalk, type Painted } from "./painter";
 import { SCENES } from "./scenes";
 import { setFor } from "./set";
 import { TALKS } from "./story";
-import { GRACE, WAITS, createTalk, jobOf, type Panel } from "./talk";
+import { GRACE, UNSEEN, WAITS, createTalk, jobOf, type Panel } from "./talk";
 import { NAME } from "./word";
 import { FIRST } from "./words";
 
@@ -360,13 +360,30 @@ describe("into the feather (order 155)", () => {
     expect(s.talk.at.n).toBe(1);
   });
   test("whoever wants on can go at any step of it, and has not heard it", () => {
-    for (const at of [3, gone!, goes! - 1]) {
+    for (const at of [UNSEEN.till, gone!, goes! - 1]) {
       const s = bent();
       s.run(at);
       s.input.hold("right", true);
       expect(s.talk.step(s.input)).toBe("moves");
       expect([s.talk.due, s.log.includes("told")]).toEqual([true, false]);
     }
+  });
+  test("a press that was on its way before the picture can have been seen is not heard: not a jump, and not a step to the side, till it is let go or has been held long", () => {
+    for (const key of ["jump", "right", "left", "dash"] as const) for (const at of [0, 9, UNSEEN.till - 1]) {
+      const s = bent();
+      s.run(at);
+      s.input.hold(key, true);
+      expect(s.run(UNSEEN.long - 5)).toBe("holds");
+      s.input.hold(key, false);
+      expect(s.run(20)).toBe("holds");
+      s.input.hold("right", true);
+      expect(s.talk.step(s.input)).toBe("moves");
+      expect(s.talk.left).toBe(true);
+    }
+    const s = bent();
+    s.input.hold("right", true);
+    expect(s.run(UNSEEN.long)).toBe("holds");
+    expect(s.run(1)).toBe("moves");
   });
   test("«Han hører dårlig når han er død.» comes after a breath, which no press shortens, and the music with it", () => {
     const s = bent();
