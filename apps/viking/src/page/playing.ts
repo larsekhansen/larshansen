@@ -56,7 +56,8 @@ export function createPlaying(o: Room) {
   /** Its word in the game's letters, as on the pad; and where there is no pad, the key that presses it, over the word. */
   const write = (text: string, key: boolean) => {
     const dpr = window.devicePixelRatio || 1;
-    const cell = Math.max(1, Math.round((text.length > 6 ? 2 : 3) * dpr));
+    // (As large as the pad's own, where that has room on the plate: «Videre» has not.)
+    const cell = Math.max(1, Math.round(((width(text) + 4) * 3 > (button.clientWidth || PLATE) ? 2 : 3) * dpr));
     const [top, end] = inkRows(text);
     const up = key ? 11 : 0;
     const w = Math.max(width(text), key ? 17 : 0) + 2;
