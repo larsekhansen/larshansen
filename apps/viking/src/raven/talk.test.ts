@@ -322,7 +322,7 @@ describe("into the feather (order 155)", () => {
     return { talk, input, log, said, turns, press, run, fill, near: () => shown[3] as { cel: string } | null, words: () => shown[2], faces: () => shown.slice(0, 2) };
   };
   const { gone, goes } = acts[0];
-  test("one picture stands in place of the two faces, in two looks: he calls, and then he listens", () => {
+  test("one picture stands in place of the two faces, in two looks: he calls, and then he listens, and blinks once, as anybody alive does", () => {
     const s = bent();
     const seen: string[] = [];
     for (let t = 0; t < goes!; t++) {
@@ -331,7 +331,7 @@ describe("into the feather (order 155)", () => {
       expect(!!s.words()).toBe(t < gone!);
       s.run(1);
     }
-    expect(seen).toEqual(["calls", "listens"]);
+    expect(seen).toEqual(["calls", "listens", "shuts", "listens"]);
   });
   test("then nothing for two seconds and more: nothing is said, no music, and no press shortens it or is kept; it goes on by itself", () => {
     for (const presses of [false, true]) {
@@ -393,9 +393,10 @@ describe("into the feather (order 155)", () => {
         const pieces: Painted[] = [];
         for (const p of paintTalk({ ...jobOf(lines, acts, "nb", set, night, false, "hall"), acts: acts.slice(0, 1) })) pieces.push(p);
         const cels = pieces.filter((p) => p.kind === "cel");
-        expect(cels.map((p) => p.who + "/" + p.cel)).toEqual(["near/calls", "near/listens"]);
+        expect(cels.map((p) => p.who + "/" + p.cel)).toEqual(["near/calls", "near/listens", "near/shuts"]);
         expect(Buffer.compare(Buffer.from(cels[0].px), Buffer.from(cels[1].px))).not.toBe(0);
-        expect(pieces.at(-1)).toEqual({ kind: "line", n: 0 });
+        // It can begin when the two are there; the blink may come after.
+        expect(pieces.findIndex((p) => p.kind === "line")).toBe(pieces.indexOf(cels[2]) - 1);
         for (const p of pieces) if (p.kind === "words") {
           const x0 = p.turned ? set.w - set.near.x - set.near.w : set.near.x;
           expect(p.x).toBeGreaterThanOrEqual(x0);

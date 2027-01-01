@@ -71,7 +71,7 @@ export const BOARD: readonly Acted[] = [
 ];
 /** Without the music, for as long as the line stands. */
 const ALL = 1e9;
-/** How long he listens after he has called into the feather: two seconds and a half. */
+/** How long he listens after he has called into the feather: two seconds and a half. He blinks once in it: a picture where nothing at all stirs was taken for one that had stuck. */
 export const LISTENS = 150;
 const SAID = 56;
 /**
@@ -79,7 +79,7 @@ const SAID = 56;
  * again, and it is as if nothing had been; only that he looks once more.
  */
 export const SHIP: readonly Acted[] = [
-  { who: "raven", raven: [[0, "usual"]], viking: [[0, "feather"]], near: [[0, "calls"], [SAID, "listens"]], gone: SAID, goes: SAID + LISTENS, hush: ALL, back: 0, round: SAID + LISTENS },
+  { who: "raven", raven: [[0, "usual"]], viking: [[0, "feather"]], near: [[0, "calls"], [SAID, "listens"], [SAID + 82, "shuts"], [SAID + 90, "listens"]], gone: SAID, goes: SAID + LISTENS, hush: ALL, back: 0, round: SAID + LISTENS },
   { who: "raven", raven: [[0, "usually"], [44, "usual"], [110, "notes"], [140, "usual"]], viking: [[0, "feather"], [34, "sees"], [124, "feather"], [176, "sees"]], back: 140, round: 320, hush: ALL },
   { who: "raven", raven: [[0, "usual"], [40, "deaf"], [82, "flat"], [150, "atfeather"], [210, "usual"]], viking: [[0, "sees"], [58, "wall"], [104, "crooked"], [176, "feather"]], back: 104, round: 340, late: 40, hush: 40 }
 ];

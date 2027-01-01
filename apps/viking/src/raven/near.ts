@@ -8,9 +8,10 @@ import type { Air } from "./cast";
 // The one picture where he calls into the feather (order 155): the viking's belt, the feather that is stuck in it, and his bill close to it. In place of
 // the two faces, in the talk's own frame. He calls; and then he listens, and that is all there is.
 
-export type Near = "calls" | "listens";
+/** `shuts`: he listens, and blinks. */
+export type Near = "calls" | "listens" | "shuts";
 
-const LOOKS: Readonly<Record<Near, { face: Face; turn: number; at: readonly [number, number] }>> = {
+const LOOKS: Readonly<Record<Exclude<Near, "shuts">, { face: Face; turn: number; at: readonly [number, number] }>> = {
   // Low, so that nobody else hears it: his bill hardly open and bent to it, and his eye on what he says it to.
   calls: { face: { ...OURS.dry, open: 0.84, low: 0.1, brow: 0.1, tilt: 0.1, pupil: 0.54, look: [0.9, 0.5], gape: 0.3, throat: 0.5, crown: 0.2 }, turn: 0.3, at: [100, 60] },
   // Nearer, his bill all but against it, his eye wide and on it, and everything of him still: as if it had been about to say something.
@@ -26,7 +27,8 @@ export function paintNear(look: Near, w: number, h: number, a: Air): Plate {
     hall(plate, w, h, -1, a);
     const l: Lit = { over: a.over, much: a.much, rim: a.rim, light: [-0.8, -0.7] };
     const his = plumage(a.rim, [0.5, -1], a.much > 0.1 ? a.over : undefined, 0.25);
-    const o = LOOKS[look];
+    const o = LOOKS[look === "shuts" ? "listens" : look];
+    const face = look === "shuts" ? { ...o.face, open: 0, low: 0.1, glint: false } : o.face;
     const s = 1.42 * u;
     const [hx, hy] = [X(o.at[0]), Y(o.at[1])];
     hisBelt(new Pen(plate, X(252), Y(118), 0.92 * u), l, (pen) => {
@@ -38,7 +40,7 @@ export function paintNear(look: Near, w: number, h: number, a: Air): Plate {
     plate.fill(breast, his.black);
     for (let j = 0; j < 3; j++) for (let k = 0; k < 8; k++) low.stroke([[-56 + k * 11 + (j % 2) * 5, 46 + j * 14], [-54 + k * 11 + (j % 2) * 5, 53 + j * 14], [-58 + k * 11 + (j % 2) * 5, 60 + j * 14]], [0, 1.9, 0], (j + k) % 3 ? his.dim : his.sheen, breast);
     plate.edge(breast, his.light[0], his.light[1], Math.max(1, low.s), his.rim);
-    head(new Pen(plate, hx, hy, s, o.turn), "ours", o.face, his);
+    head(new Pen(plate, hx, hy, s, o.turn), "ours", face, his);
   });
   edge(plate);
   return plate;
