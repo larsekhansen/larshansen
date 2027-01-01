@@ -14,12 +14,12 @@ const on = (r: Room) => {
   return { side, u, X: (x: number) => cx + (x - 180) * u, Y: (y: number) => (side ? r.y + y * u : cy + (y - 390) * u) };
 };
 
-/** From Loki's stage, out over the front row: where he looked. Upright, and on its side. */
+/** From Loki's stage, out over the front row: where he looked. Upright, and on its side. (`tail`: where the answer comes up between the boards. Not by the viking, and not by the button: both are somebody who is here.) */
 export function wide(r: Room) {
   const at = on(r);
   return at.side
     ? { ...at, horizon: 118, shore: 190, floor: 196, seat: 200, chair: 0.92, left: 112, right: 268, lamp: [470, 208, 0.72], him: [-88, 372, 1.34], stage: 318, truss: 20, curtains: [-170, 530], out: [34, 100], comes: [196, 262], tail: 286 } as const
-    : { ...at, horizon: 356, shore: 470, floor: 480, seat: 520, chair: 1.06, left: 108, right: 244, lamp: [318, 496, 0.92], him: [66, 716, 1.36], stage: 706, truss: 62, curtains: [13, 349], out: [178, 336], comes: [196, 606], tail: 286 } as const;
+    : { ...at, horizon: 356, shore: 470, floor: 480, seat: 520, chair: 1.06, left: 108, right: 244, lamp: [318, 496, 0.92], him: [66, 716, 1.36], stage: 706, truss: 62, curtains: [13, 349], out: [178, 336], comes: [196, 606], tail: 206 } as const;
 }
 export type Wide = ReturnType<typeof wide>;
 

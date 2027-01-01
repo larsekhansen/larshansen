@@ -10,7 +10,7 @@ export type BeatId = (typeof BEATS)[number];
 export const CELS = [
   "beak.shut", "beak.in", "beak.half", "beak.open", "beak.shake", "beak.swallow", "beak.blink", "beak.you",
   "call.breath", "call.out", "call.last",
-  "row.listens", "row.blinks", "row.tilts", "row.brother", "row.low", "row.away", "row.awayblinks", "row.hears", "row.down",
+  "row.listens", "row.blinks", "row.strains", "row.there", "row.tilts", "row.brother", "row.low", "row.away", "row.awayblinks", "row.hears", "row.down",
   "typisk.one", "typisk.both", "typisk.blinks",
   "hip.still", "hip.stirs", "hip.lifts", "hip.flies", "hip.crown", "hip.crowns", "hip.opens", "hip.wakes",
   "pair.worked", "pair.what", "pair.forget",
@@ -52,7 +52,7 @@ const tries = (t: number, n: number): Track => [
 ];
 
 /** Held steps of nothing, from the word being gone till somebody answers. */
-export const NOTHING = 480;
+export const NOTHING = 420;
 
 export const PLAYS: Readonly<Record<BeatId, Beat>> = {
   beak: {
@@ -68,8 +68,8 @@ export const PLAYS: Readonly<Record<BeatId, Beat>> = {
     by: "itself",
     lasts: 120 + NOTHING,
     plays: [
-      [0, "row.listens"], [130, "row.blinks"], [135, "row.listens"], [196, "row.tilts"], [262, "row.blinks"], [267, "row.listens"], [330, "row.blinks"], [335, "row.listens"],
-      [372, "row.brother"], [436, "row.low"], [500, "row.away"], [548, "row.awayblinks"], [553, "row.away"]
+      [0, "row.listens"], [110, "row.blinks"], [115, "row.listens"], [144, "row.strains"], [204, "row.there"], [272, "row.tilts"], [318, "row.blinks"], [323, "row.listens"],
+      [340, "row.brother"], [398, "row.low"], [452, "row.away"], [500, "row.awayblinks"], [505, "row.away"]
     ]
   },
   answer: { by: "itself", lasts: 178, plays: [[0, "row.away"], [16, "row.hears"], [84, "row.down"]], sounds: [[1, "answer"]] },

@@ -37,7 +37,9 @@ const BEAK: Readonly<Record<string, Sits>> = {
 const ROW: Readonly<Record<string, Sits>> = {
   listens: { face: { ...F.worried, open: 1.25, look: [0.6, -0.5] }, turn: -0.2, at: [0, -3] },
   blinks: { face: { ...F.worried, open: 0.06 }, turn: -0.2, at: [0, -3] },
-  tilts: { face: { ...F.worried, open: 1.2, look: [0.3, -0.6], crown: 0.3 }, turn: -0.34, at: [3, -4] },
+  strains: { face: { ...F.worried, open: 1.35, look: [0.7, -0.35], crown: 0.9 }, turn: -0.02, at: [-13, -15] },
+  there: { face: { ...F.worried, open: 1.3, look: [0.6, -0.5], crown: 0.5 }, turn: -0.3, at: [0, -6], away: true },
+  tilts: { face: { ...F.worried, open: 1.2, look: [0.3, -0.6], crown: 0.3 }, turn: -0.56, at: [6, -2] },
   brother: { face: { ...F.worried, open: 0.9, look: [0.7, 0.7] }, turn: 0.3, at: [-4, 6] },
   low: { face: { ...F.empty, white: 0, open: 0.5, look: [0.4, 0.9] }, turn: 0.5, at: [-6, 14] },
   away: { face: { ...F.empty, white: 0, open: 0.5, look: [0.4, 0.8] }, turn: 0.34, at: [-2, 12], away: true },

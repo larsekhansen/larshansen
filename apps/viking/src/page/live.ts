@@ -1,4 +1,4 @@
-import type { Homeward } from "./homeward";
+import { PLAYS, type Homeward } from "./homeward";
 import { wide } from "./where";
 
 // What moves over the pictures of the way home (order 157, ADR 0156), step by step: the word that goes out over the park and gets small, and the one that comes up
@@ -25,9 +25,13 @@ export const FLIES = 120;
 /** Draws what there is for this step; false, there is nothing (and the canvas is clean). `w` and `h` are the picture's pixels. */
 export function live(g: CanvasRenderingContext2D, size: { w: number; h: number }, home: Homeward, piece: Piece, calm: boolean): boolean {
   const { id, t } = home;
-  if (id === "silence" && t <= FLIES + 20) return word(g, size, t, piece, calm), true;
-  if (id === "silence" && t > FLIES + 60) return leaf(g, size, t - FLIES - 60, calm);
-  if (id === "answer") return answer(g, size, t, piece, calm), true;
+  if (id === "silence") {
+    moth(g, size, t, calm);
+    if (t <= FLIES + 20) word(g, size, t, piece, calm);
+    if (t > FLIES + 60) leaf(g, size, t - FLIES - 60, calm);
+    return true;
+  }
+  if (id === "answer") return moth(g, size, PLAYS.silence.lasts, calm, t), answer(g, size, t, piece, calm), true;
   if (home.blows > 0) return leaves(g, size, home.blows, calm);
   return false;
 }
@@ -56,6 +60,27 @@ function word(g: CanvasRenderingContext2D, { w, h }: { w: number; h: number }, t
   g.globalAlpha = 1;
 }
 
+/** A moth about the lamp: it is all that goes on, and it has nothing to do with any of them. When somebody answers (`off`, steps since) it is away, up out of the light. */
+function moth(g: CanvasRenderingContext2D, { w, h }: { w: number; h: number }, t: number, calm: boolean, off = 0) {
+  const at = wide({ x: 0, y: 0, w, h });
+  const [lx, ly] = [at.X(at.lamp[0]), at.Y(at.lamp[1] - 236 * at.lamp[2])];
+  const u = Math.max(1, Math.round(at.u));
+  const r = at.lamp[2] * at.u;
+  // (For one who asked for less to move it sits on the glass.)
+  const s = calm ? 0 : t + 6 * Math.sin(t * 0.031);
+  const near = calm ? 0 : 22 + 9 * Math.sin(s * 0.023) + 4 * Math.sin(s * 0.17);
+  const x = lx + (calm ? 7 * r : Math.cos(s * 0.075) * near * r + Math.sin(s * 0.21) * 3 * r) - off * 1.1 * at.u;
+  const y = ly + (calm ? 12 * r : Math.sin(s * 0.061 + 0.8) * near * 0.9 * r + Math.sin(s * 0.27) * 3 * r) - off ** 1.4 * 0.5 * at.u;
+  if (y < -4 || (calm && off)) return;
+  const flat = calm || Math.floor(t / 3) % 2 === 0;
+  g.fillStyle = "#f2e2bd";
+  g.fillRect(Math.round(x) - (flat ? 2 : 1) * u, Math.round(y), (flat ? 5 : 3) * u, u);
+  g.fillRect(Math.round(x) - (flat ? 1 : 2) * u, Math.round(y) - u, u, u);
+  g.fillRect(Math.round(x) + (flat ? 1 : 2) * u, Math.round(y) - u, u, u);
+  g.fillStyle = "#6a5238";
+  g.fillRect(Math.round(x), Math.round(y), u, 2 * u);
+}
+
 /** One leaf, straight down: there is no wind to take it. */
 function leaf(g: CanvasRenderingContext2D, { w, h }: { w: number; h: number }, t: number, calm: boolean): boolean {
   const at = wide({ x: 0, y: 0, w, h });
@@ -73,8 +98,21 @@ function leaf(g: CanvasRenderingContext2D, { w, h }: { w: number; h: number }, t
   return true;
 }
 
+/** What four corners have between them, in the picture's own pixels. */
+function four(g: CanvasRenderingContext2D, p: readonly (readonly [x: number, y: number])[], u: number, ink: string) {
+  g.fillStyle = ink;
+  const ys = p.map(([, y]) => y);
+  for (let y = Math.floor(Math.min(...ys) / u) * u; y <= Math.max(...ys); y += u) {
+    const xs = p.flatMap(([ax, ay], i) => {
+      const [bx, by] = p[(i + 1) % p.length];
+      return ay <= y !== by <= y ? [ax + ((bx - ax) * (y - ay)) / (by - ay)] : [];
+    });
+    if (xs.length > 1) g.fillRect(Math.round(Math.min(...xs)), y, Math.max(u, Math.round(Math.max(...xs) - Math.min(...xs))), u);
+  }
+}
+
 /**
- * «Hviðuðr!», from below: first something that pushes at the picture's lower edge, and then it is there, up through the boards with its tail after it, and the
+ * «Hviðuðr!», from below: first something that pushes at the picture's lower edge, and then it is there, up through the boards, one of which it has no time to go round, with its tail after it, and the
  * letters hop in it as they come to rest. It is the brother's air (`drawAnswer` in `raven/wind.ts`), broken line and all, and too large for the place.
  */
 function answer(g: CanvasRenderingContext2D, { w, h }: { w: number; h: number }, t: number, piece: Piece, calm: boolean) {
@@ -96,19 +134,41 @@ function answer(g: CanvasRenderingContext2D, { w, h }: { w: number; h: number },
   const wob = (k: number) => (calm || t > 110 ? 0 : Math.sin(t * 0.5 + k * 1.1) * Math.max(0, 1 - Math.max(0, t - 30 - k * 4) / 44));
   // The air, its shade, and the broken line round it; the tail goes straight down and out.
   const u = Math.max(1, Math.round(at.u));
+  const edge = at.Y(at.stage);
+  const room = h - edge;
+  /** Where the boards' cracks are, `b` of them from where it comes up, and at what height of the floor. */
+  const crack = (b: number, y: number) => w / 2 + ((at.X(at.tail) + b * 21 * at.u - w / 2) / (190 * at.u)) * (y - edge + 190 * at.u);
+  const [far, near] = [Math.round(edge + room * 0.2), Math.round(edge + room * 0.78)];
+  const gone = calm ? 1 : Math.min(1, Math.max(0, (t - 7) / 26));
   const tail = (y: number): [number, number] | null => {
-    const k = (y - cy - ry + 3) / Math.max(30, h - cy - ry + 3);
-    if (k < 0) return null;
-    // (It is as wide as an arm where it goes out of the picture: whoever has the other end of it is a long way further down.)
+    const k = (y - cy - ry + 3) / Math.max(20, near - cy - ry + 3);
+    if (k < 0 || k > 0.86) return null;
+    // (It goes down in the hole and no further: whoever has the other end of it is a long way under the floor.)
     return [at.X(at.tail) + Math.sin(k * 2.4) * 7 * at.u, (12 - 6 * k) * at.u];
   };
   // There is light under the boards where it comes up, in the cracks between them.
-  const edge = at.Y(at.stage);
   const glow = calm ? 1 : Math.min(1, t / 8) * (t > 130 ? Math.max(0.35, 1 - (t - 130) / 60) : 1);
   for (let b = -5; b <= 5; b++) {
-    const k0 = (at.X(at.tail) + b * 21 * at.u - w / 2) / (190 * at.u);
     g.fillStyle = `rgba(190,232,236,${(glow * (1 - Math.abs(b) / 6) * 0.75).toFixed(2)})`;
-    for (let y = Math.round(edge + 2); y < h; y += u) g.fillRect(Math.round(w / 2 + k0 * (y - edge + 190 * at.u)), y, u, u);
+    for (let y = Math.round(edge + 2); y < h; y += u) g.fillRect(Math.round(crack(b, y)), y, u, u);
+  }
+  if (gone) {
+    // One board is out of the floor, and it is light and deep where it lay.
+    four(g, [[crack(-0.5, far), far], [crack(0.5, far), far], [crack(0.5, near), near], [crack(-0.5, near), near]], u, "#0b0714");
+    for (let y = far; y <= near; y += u) {
+      const k = (y - far) / (near - far);
+      g.fillStyle = `rgba(190,232,236,${(glow * 0.72 * k * k).toFixed(2)})`;
+      g.fillRect(Math.round(crack(-0.5, y)), y, Math.round(crack(0.5, y) - crack(-0.5, y)), u);
+    }
+    // It turns over once in the air, and lies where it falls.
+    const up = Math.sin(gone * Math.PI) * 74 * at.u;
+    const [bx, by] = [crack(0, (far + near) / 2) + gone * 46 * at.u, (far + near) / 2 + gone * room * 0.12 - up];
+    const a = Math.PI / 2 - gone * (Math.PI * 1.5 - 0.42) + (gone >= 1 ? 0 : 0.0001);
+    const [lx, ly] = [Math.cos(a) * 24 * at.u, Math.sin(a) * (gone < 1 ? 24 : 15) * at.u];
+    const broad = (k: number) => [Math.sin(a) * k * at.u, -Math.cos(a) * k * at.u] as const;
+    const side = (k: number) => [[bx - lx, by - ly], [bx + lx, by + ly], [bx + lx + broad(k)[0], by + ly + broad(k)[1]], [bx - lx + broad(k)[0], by - ly + broad(k)[1]]] as const;
+    four(g, side(7), u, "#3a2d50");
+    four(g, side(1.6), u, "#9a88b4");
   }
   const half = (y: number) => {
     const v = Math.abs(y - cy) / ry;
@@ -143,7 +203,7 @@ function answer(g: CanvasRenderingContext2D, { w, h }: { w: number; h: number },
     const [tx, ty] = [x, cy - (tall * s) / 2 + (tall - p!.height) * s + lift + wob(k) * 7 * at.u];
     const size = s * (0.3 + 0.7 * q);
     const turn = Math.max(0, q * 1.5 - 0.5);
-    if (q > 0.02) g.drawImage(p!, Math.round(at.X(at.tail) - p!.width * size * 0.5 * (1 - turn) + (tx - at.X(at.tail)) * turn), Math.round(h + 12 + (ty - h - 12) * Math.min(1, q * 1.25) - Math.sin(q * Math.PI) * 10 * at.u), Math.max(1, Math.round(p!.width * size)), Math.max(1, Math.round(p!.height * size)));
+    if (q > 0.02) g.drawImage(p!, Math.round(at.X(at.tail) - p!.width * size * 0.5 * (1 - turn) + (tx - at.X(at.tail)) * turn), Math.round(near - 4 * at.u + (ty - near + 4 * at.u) * Math.min(1, q * 1.25) - Math.sin(q * Math.PI) * 10 * at.u), Math.max(1, Math.round(p!.width * size)), Math.max(1, Math.round(p!.height * size)));
     x += (sizes[k] + gap) * s;
   });
   // What was loosened on the way up falls down again.

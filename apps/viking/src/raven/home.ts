@@ -29,6 +29,8 @@ const SOUNDS: Readonly<Record<Sound, readonly Voice[]>> = {
   // His brother's own voice (`ANSWER`), a word longer than last time, and it thinks that it has to carry further than it does.
   answer: [
     ["n", 90, 260, 0.5, 0.05], ["t", "sine", 62, 120, 0.4, 0.05],
+    // (The board it takes with it: loose, and down again.)
+    ["t", "triangle", 210, 120, 0.05, 0.05, 0.1], ["n", 900, 400, 0.04, 0.03, 0.1], ["t", "triangle", 260, 180, 0.05, 0.06, 0.54], ["n", 1200, 500, 0.03, 0.03, 0.54], ["t", "triangle", 240, 190, 0.03, 0.03, 0.64],
     ...louder(ANSWER, 1.06, 1.7, 0.34),
     ["t", "triangle", 660, 880, 0.12, 0.085, 0.84], ["t", "sawtooth", 1320, 1760, 0.1, 0.018, 0.84],
     ...louder(ANSWER, 0.5, 0.35, 0.62)
