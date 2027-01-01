@@ -11,6 +11,7 @@ import type { Play } from "../game/play";
 import type { Ravens } from "../levels/types";
 import { outlined } from "../render/sprite";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE, type Sit } from "./frames";
+import { createSock } from "./sock";
 import { WINGS } from "./voices";
 import { CALLED, WORD } from "./word";
 
@@ -91,6 +92,8 @@ export interface Says {
   readonly rests?: boolean;
   /** Its first line is said into the feather in the viking's belt (order 155): then his bill is there. */
   readonly into?: boolean;
+  /** Just now he says it, or thinks it, with his back to whoever hears it (order 156). */
+  readonly away?: boolean;
   /** Another talk of this level's than its own, by its name (order 155). */
   of?(name: string): Says;
   begin(at: { left: boolean; from?: number; atEnd?: () => void; turns?: (n: number) => void }): void;
@@ -132,6 +135,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   let bent = false;
   let t = 0;
   let lives = 0;
+  const sock = createSock();
 
   /** What there is to say where he sits: the place's own talk, where it has one (order 155), or the level's. */
   const says = () => {
@@ -510,7 +514,9 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (due && near && b.act !== "still" && b.act !== "tilt" && b.act !== "huff") begin("still");
       else if (!due && near && him.still > 24 && b.act !== "back" && age > 20) begin("back");
     }
-    if (b.act === "still" || b.act === "tilt" || b.act === "huff") b.dir = def!.perches[b.i].stares ? (-def!.perches[b.i].stares! as 1 | -1) : him.x < b.x ? -1 : 1;
+    const out = def!.perches[b.i].out;
+    if (due && out) b.dir = out;
+    else if (b.act === "still" || b.act === "tilt" || b.act === "huff") b.dir = def!.perches[b.i].stares ? (-def!.perches[b.i].stares! as 1 | -1) : him.x < b.x ? -1 : 1;
     if (b.act === "hop" && !view.reduced) {
       const q = perch(p, b.i);
       const side = b.n % 2 ? 1 : -1;
@@ -545,7 +551,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const due = !!def!.perches[b.i].talk && has();
       switch (b.act) {
         case "still":
-          if (due && near) return him.still > 14 ? (blink ? "tallshut" : him.still > 26 ? "talltilt" : "tall") : snubs > 1 ? "huff" : blink ? "shut" : snubs ? "dry" : "level";
+          if (due && near && !def!.perches[b.i].out) return him.still > 14 ? (blink ? "tallshut" : him.still > 26 ? "talltilt" : "tall") : snubs > 1 ? "huff" : blink ? "shut" : snubs ? "dry" : "level";
           return snubs > 1 ? (blink ? "huffshut" : "huff") : blink ? "shut" : snubs ? "dry" : near ? "level" : age % 160 < 100 ? "level" : "dry";
         case "tilt":
           return "tilt";
@@ -690,6 +696,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (!def) return;
       const c = def.chair;
       if (c && Math.max(c.x, c.stage ?? 0) + CHAIR.w > view.camX && c.x - CHAIR.w < view.camX + view.w) (c.stage !== undefined && drawStage(c.stage, c.y), drawChair(c.x, c.y, c.faces));
+      if (def.sock && Math.abs(def.sock.x - view.camX - view.w / 2) < view.w / 2 + 30) sock.draw(def.sock.x, def.sock.y, p.t, !!o.says?.open);
       if (b.mode === "away" || b.mode === "given") return;
       const f = view.reduced ? 1 : alpha;
       const x = Math.round(b.px + (b.x - b.px) * f);
@@ -697,8 +704,11 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (x < view.camX - 40 || x > view.camX + view.w + 40) return;
       if (b.mode === "sit" || b.mode === "chair") {
         // «Jeg bar ham.»: he looks into the fire here too.
-        const into = says()?.rests ? def.perches[b.i].stays : undefined;
+        const { stays, out } = def.perches[b.i];
+        const into = says()?.rests ? stays : undefined;
         if (into) b.dir = into;
+        // Out over the town, till he turns to whoever stands there.
+        else if (out && says()?.open) b.dir = says()!.away ? out : him.x < b.x ? -1 : 1;
         // (Over the board on the bench he says it to the board: order 155.)
         b.pose = into ? SIT.down : bent && o.says?.open ? SIT.lean : o.says?.open && typeof def!.perches[b.i].talk === "string" ? SIT.down : posed();
         const shakes = b.act === "shake" && b.mode === "sit" && called < 0 && !view.reduced ? t - b.actAt : -1;

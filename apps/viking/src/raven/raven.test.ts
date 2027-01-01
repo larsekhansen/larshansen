@@ -21,9 +21,9 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren"] as const;
+const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren", "bjorvika"] as const;
 /** Where he has stopped calling (order 155). */
-const LINE2: readonly string[] = ["bygdoy", "vigelandsparken", "korketrekkeren"];
+const LINE2: readonly string[] = ["bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"];
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -731,6 +731,24 @@ describe("line 2 (order 155)", () => {
   });
   test("in Vigelandsparken he speaks from the bronze tree to whoever is by the bench, on either side of it", () => {
     for (const x of [1802, 1834, 1860]) expect(stands("vigelandsparken", 1770, x, 320)).toBeGreaterThanOrEqual(STANDS - 2);
+  });
+  test("on the hut's roof in Bjørvika he looks out over the town, also at whoever comes; and turns round when he does (order 156)", () => {
+    const d = defs.get("bjorvika")!;
+    const i = d.ravens!.perches.findIndex((q) => q.talk);
+    const q = d.ravens!.perches[i] as { x: number; y: number; out: number };
+    const p = newPlay(d, { feel: SNAPPY, at: { x: q.x - 60, y: 10 * TILE - PLAYER.h } } as never);
+    let away = true;
+    const says = { calls: false, due: true, ready: true, open: false, left: false, get away() { return away; }, begin() { this.open = true; } };
+    const raven = createRaven({ sound: () => {}, hush: () => {}, says });
+    Object.assign(p.body, { x: q.x - 60, y: 10 * TILE - PLAYER.h });
+    raven.visit(p);
+    for (let k = 0; k < 120 && !says.open; k++) {
+      stepPlay(p, STILL);
+      if (k < 20) p.body.x = q.x - 60 + k * 2;
+      raven.step(p);
+      if (!says.open) expect([raven.state.i, raven.state.dir]).toEqual([i, q.out]);
+    }
+    expect(says.open).toBe(true);
   });
   test("whoever comes running has the sledge to himself", () => {
     const p = newPlay(defs.get("korketrekkeren")!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });

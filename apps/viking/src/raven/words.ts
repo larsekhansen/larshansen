@@ -59,5 +59,10 @@ export const PLEASANT: readonly Line[] = [
   { who: "raven", said: { nb: "Han ble forsiktig. Veldig hyggelig.", en: "He came back careful. Very pleasant." } },
   { who: "raven", said: { nb: "Jeg måtte begynne på nytt.", en: "I had to start again." } }
 ];
+/** Bjørvika, high up in the cranes (order 156). */
+export const FETCHED: readonly Line[] = [
+  { who: "raven", said: { nb: "Jeg kunne ha holdt nebbet.", en: "I could have kept quiet." } },
+  { who: "raven", said: { nb: "Og hvem skulle ha hentet meg?", en: "And who would have fetched me?" } }
+];
 /** Who says it, for one who hears the page read out. The viking does not know the bird's name, so nor does the page. */
 export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" }, speaker: { nb: "Høyttaleren", en: "The loudspeaker" } } as const;

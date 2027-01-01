@@ -406,6 +406,8 @@ export interface Ravens {
   chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
   /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */
   loki?: { x: number; y: number };
+  /** A wind sock on its pole, whose foot is here: it always blows, but while they talk (order 156, `raven/sock.ts`). */
+  sock?: { x: number; y: number };
   /** What happens here one time and never again (order 153, `raven/once.ts`): laid over the level, which knows nothing of it but how quiet it is afterwards. */
   once?: Once;
   /** Here somebody stops him and talks to him, one time and never again (order 154, `raven/again.ts`): laid over the level, as `once`. */
@@ -458,6 +460,8 @@ interface Perch {
   stares?: -1 | 1;
   /** He looks into what is on this side of him (a fire), and does not go on from here before the viking has, also when he has said what he had to say (order 152). */
   stays?: -1 | 1;
+  /** What he has to say here he says out to this side, with his back to whoever hears it, till he turns round (order 156). */
+  out?: -1 | 1;
   /** One waits a little way off here, and is spoken to there too: how far to either side, where it is more than an arm's length (order 152). */
   reach?: number;
   /** Where one comes to stand a little past him (order 155): how far past him whoever stops may be and still be spoken to, before he goes on. */

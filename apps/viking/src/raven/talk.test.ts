@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
-import { HUSH, LANGKAIA, SLOTTET, celAt, celsOf, type Acted } from "./acts";
-import { RAVEN, VIKING, lookOf, paintWords } from "./cast";
+import { AWAY, CRANES, HUSH, LANGKAIA, LISTENS, SLOTTET, THINKS, celAt, celsOf, type Acted } from "./acts";
+import { RAVEN, VIKING, lookOf, paintWords, type RavenLook } from "./cast";
 import { paintTalk, type Painted } from "./painter";
 import { ON } from "./panel";
 import { SCENES } from "./scenes";
@@ -497,6 +497,79 @@ describe("into the feather (order 155)", () => {
       expect(set.near.x).toBeGreaterThanOrEqual(0);
       expect(set.near.x + set.near.w).toBeLessThanOrEqual(set.w);
       expect(set.near.y + set.near.h).toBeLessThanOrEqual(set.h);
+    }
+  });
+});
+
+/** A talk with everything painted, begun; and what there is of it to see. */
+function told(scene: string) {
+  const { lines, acts, rests } = SCENES[scene];
+  const input = createInput();
+  const log: string[] = [];
+  let does: Press | null = null;
+  let shown: (Painted | null | undefined)[] = [];
+  const talk = createTalk({ lines, acts, rests, lang: () => "nb", calm: () => false, say: () => {}, told: () => void log.push("told"), panel: { open() {}, show: (...a) => void (shown = a), more: () => void log.push("more"), press: (d) => void (does = d), close: (slowly) => void log.push(slowly ? "fades" : "close"), touched: () => false } });
+  acts.forEach((act, n) => {
+    talk.take(painted("words", { n, turned: true }));
+    for (const { who, cel } of celsOf(act, false)) talk.take(painted("cel", { who, cel }));
+    talk.take(painted("line", { n }));
+  });
+  const press = () => (input.hold("jump", true), input.hold("jump", false), talk.step(input));
+  const run = (n: number) => { let g = "holds" as ReturnType<typeof talk.step>; for (let k = 0; k < n && g === "holds"; k++) g = talk.step(input); return g; };
+  talk.begin({ left: true });
+  const cel = (k: 0 | 1) => (shown[k] as { cel: string } | null)?.cel ?? "";
+  return { talk, input, log, press, run, does: () => does, words: () => shown[2], raven: () => cel(0), viking: () => cel(1) };
+}
+/** What his face is at, without what is between two and without a blink. */
+const plain = (cel: string) => cel.replace(/~$/, "").replace(/^.*>(.*):\d$/, "$1");
+
+describe("with his back to him (order 156)", () => {
+  test("the looks that are painted so are the ones the page knows of, and nothing lies between one of them and one that is not", () => {
+    expect(Object.entries(RAVEN).filter(([, l]) => (l as RavenLook).away).map(([k]) => k).sort()).toEqual([...AWAY].sort());
+    for (const { acts } of Object.values(SCENES)) for (const act of acts) for (const { who, cel } of celsOf(act, false)) if (who === "raven" && cel.includes(">")) {
+      const [a, b] = cel.replace(/:\d~?$/, "").split(">");
+      expect([cel, AWAY.has(a)]).toEqual([cel, AWAY.has(b)]);
+    }
+  });
+  test("Bjørvika: he says it to the town; then it is quiet for longer than by the ship, no press shortens it, and he looks at whoever presses; he begins to say something and does not", () => {
+    const s = told("bjorvika");
+    s.run(80);
+    expect([s.talk.away, s.talk.hushed, s.does()]).toEqual([true, true, "turns"]);
+    s.press();
+    const { late, hushes } = CRANES[1];
+    expect(late).toBeGreaterThan(LISTENS);
+    const seen: string[] = [];
+    for (let t = 1; t < late!; t++) {
+      expect(t === 30 || t === 200 ? s.press() : s.run(1)).toBe("holds");
+      expect([t, s.talk.at.n, s.words(), s.does(), s.talk.away, s.talk.hushed]).toEqual([t, 1, null, "nothing", true, true]);
+      const now = plain(s.raven());
+      if (t >= 36 && t < 66) expect(now).toBe(hushes!);
+      if (now !== seen.at(-1)) seen.push(now);
+    }
+    // His bill is open in it, twice, with no word; and then it is shut.
+    const opens = seen.map((l) => (RAVEN[l as "would"].face.gape ?? 0) > 0.05);
+    expect(opens.filter((o, k) => o && !opens[k - 1]).length).toBeGreaterThanOrEqual(1);
+    expect(opens.at(-1)).toBe(false);
+    s.run(1);
+    expect([!!s.words(), s.does(), s.talk.away]).toEqual([true, "turns", false]);
+    expect((RAVEN[plain(s.raven()) as "whoelse"] as RavenLook).both).toBe(true);
+  });
+  test("Bjørvika: the viking has the answer on his tongue and keeps it, and that is the last there is of it, however soon the line is turned", () => {
+    for (const soon of [2, 60, 600]) {
+      const s = told("bjorvika");
+      s.run(40);
+      s.press();
+      s.run(THINKS + soon);
+      const mouths = new Set<string>();
+      expect(s.press()).toBe("holds");
+      expect(s.log).toContain("told");
+      expect(s.does()).toBe("nothing");
+      let g = "holds";
+      while (g === "holds") (g = s.run(1)), mouths.add(plain(s.viking()));
+      expect(plain(s.viking())).toBe("keepsit");
+      if (soon < 60) expect(mouths.has("wouldsay")).toBe(true);
+      expect(VIKING.keepsit.gape).toBe(0);
+      expect(s.log.at(-1)).toBe("fades");
     }
   });
 });

@@ -1008,6 +1008,8 @@ export const BJORVIKA: LevelDef = {
     }
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
+  // On the hut's roof he looks out over the town, and says it to that (order 156).
+  ravens: { quiet: true, sock: { x: 206 * TILE + 4, y: ROOF * TILE - 46 }, perches: [{ flag: 0 }, { flag: 2 }, { flag: 4 }, { x: 209 * TILE + 6, y: ROOF * TILE - 46, talk: true, out: 1, reach: 60 }, { flag: 7 }, { x: 266 * TILE + 8, y: (ROOF - 6) * TILE - 36 }] },
   art: {
     hangs: { 0.12: () => fy(0), 0.2: () => fy(0), 0.4: () => fy(0) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's new blocks, cranes, ships and sheds.

@@ -1,6 +1,6 @@
 import type { Action } from "@larshansen/pixelkit/input";
 import type { Lang } from "../page/said";
-import { HUSH, celAt, nearAt, type Acted } from "./acts";
+import { AWAY, HUSH, celAt, hushAt, nearAt, type Acted } from "./acts";
 import type { Job, Painted } from "./painter";
 import type { Set } from "./set";
 import { WHO, type Line } from "./words";
@@ -100,7 +100,9 @@ export function createTalk(o: {
 
   /** What is painted of what is wanted: the cel itself, or while it is not there the face it goes to, or the last one. */
   const cel = (who: "raven" | "viking") => {
-    const name = celAt(o.acts[n], who, t, o.calm());
+    const { hushes } = o.acts[n];
+    const now = celAt(o.acts[n], who, t, o.calm());
+    const name = who === "raven" && hushes && asked >= 0 && t - asked < HUSH.looks ? hushAt(hushes, now, t - asked, o.calm()) : now;
     const got = cels.get(`${who}/${name}`) ?? cels.get(`${who}/${name.replace(/~$/, "").replace(/^.*>(.*):\d$/, "$1")}`);
     return got ?? last[who];
   };
@@ -204,10 +206,10 @@ export function createTalk(o: {
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
       // What turned a line does nothing else.
       hand.endStep?.();
-      const { goes: by, gone = 0, late = 0 } = o.acts[n];
+      const { goes: by, gone = 0, late = 0, hushes } = o.acts[n];
+      // Nobody hurries a silence; whoever does not want it can go. But whoever presses is looked at: it has not stuck, he listens, or thinks.
+      if (turns && hushes && (by !== undefined ? t >= gone : t < late - HUSH.looks) && (asked < 0 || t - asked >= HUSH.looks + HUSH.again)) asked = t;
       if (by !== undefined) {
-        // Nobody hurries this one; whoever does not want it can go. But whoever presses is looked at: it has not stuck, he listens.
-        if (turns && t >= gone && (asked < 0 || t - asked >= HUSH.looks + HUSH.again)) asked = t;
         if (t >= by && begun.has(n + 1)) next();
         else lay();
         return "holds";
@@ -234,10 +236,16 @@ export function createTalk(o: {
     get rests() {
       return open && !!o.rests && n === o.lines.length - 1;
     },
+    /** He has his back to whoever he says it to (order 156). */
+    get away() {
+      return open && AWAY.has(celAt(o.acts[n], "raven", t, true).replace(/~$/, ""));
+    },
     /** The music and the place's own sounds are away. */
     get hushed() {
       return open && t < (o.acts[n].hush ?? 0);
     },
+    /** They sit by a fire: it is heard. */
+    fire: !!o.fire,
     /** It begins with the one picture of them both: he calls into the feather. */
     into: !!o.acts[0].near,
     /** Everything it begins its lines with is there. */

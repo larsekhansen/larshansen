@@ -161,6 +161,8 @@ export interface Mien {
   wide: number;
   /** His head, tipped forward or back. */
   nod?: number;
+  /** His hands are over his ears (order 156, `raven/ears.ts`, which draws them where he talks). */
+  ears?: boolean;
 }
 
 /** His head from the side of the front, looking right. (0, 0) between his eyes and his cheek; a unit is about an eightieth of it from the helmet's band to the chin. */

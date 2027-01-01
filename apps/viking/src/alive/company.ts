@@ -127,6 +127,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       get into() {
         return !!talk()?.into;
       },
+      get away() {
+        return !!talk()?.away;
+      },
       of(other) {
         if (!others.has(other)) others.set(other, saying(() => `${scene}/${other}`));
         return others.get(other)!;
@@ -237,10 +240,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (!talk) return null;
       clock.held++;
       const rests = talk.rests;
-      if (talk.hushed) o.hush(0.25);
-      if (rests) {
+      if (rests || talk.hushed) o.hush(0.25);
+      if (rests && talk.fire) {
         // Only the fire.
-        o.hush(0.25);
         const k = talk.at.age;
         if (k % 79 === 30 || k % 131 === 90) o.sound(crackle((k % 10) / 10), raven!.state.x + 30);
       }
