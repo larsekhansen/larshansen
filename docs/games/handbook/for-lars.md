@@ -1,5 +1,24 @@
 # For Lars, when you are back
 
+## And who would have fetched me (156, #503)
+
+On the phone, upright, with sound. The last three stops of line 2
+have their talks. Best is to play Bjørvika as you would play it, sit
+down by the blue hut on the roof, and not to look here first.
+*When he asked who would have fetched him: did you answer?*
+Each place by itself, as if the story had come that far (saves
+nothing):
+The lake (go right to the bench, and stop):
+https://larshansen.dev/viking/?debug&talk&level=ostensjovannet&x=2150
+The cranes (go right to the bench by the hut, and stop):
+https://larshansen.dev/viking/?debug&talk&level=bjorvika&x=3230
+Gamlebyen from the start (stop, or run):
+https://larshansen.dev/viking/?debug&talk&level=gamlebyen
+The bench in the market street (go right to it, and stop):
+https://larshansen.dev/viking/?debug&talk&level=gamlebyen&x=3236
+The rafts by the Kon-Tiki, drawn anew:
+https://larshansen.dev/viking/?debug&level=bygdoy&x=1940
+
 ## It usually works (155, #503)
 
 On the phone, upright, with sound. The raven comes along on line 2

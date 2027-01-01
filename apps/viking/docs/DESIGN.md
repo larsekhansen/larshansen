@@ -1764,7 +1764,31 @@ Order 155 ([ADR 0149](../../../docs/adr/0149-the-last-call.md) to [0152](../../.
 - **In the silence he blinks once.** Without it the first newcomer took the picture for one that had stuck.
 - On Korketrekkeren he sits on the sledge's nose. Whoever comes running has the sledge, and hears it at Midtstuen.
 - `?debug&talk&level=<one of the three>` has everything before the level told: the feather, the board, the raven, and what he has to say.
-- The next three (Østensjøvannet, Bjørvika, Gamlebyen) have their boards already, and nothing else: places with `quiet: true`, the lines, the tracks, a word each in `TALKS`.
+
+## Line 2, the last three stops
+
+Order 156 ([ADR 0153](../../../docs/adr/0153-the-button-says-what-it-does.md) to [0155](../../../docs/adr/0155-in-the-middle-of-a-sentence.md)). Østensjøvannet, Bjørvika and Gamlebyen, for whoever has been told of Gamle Oslo.
+
+| Where | What it has |
+|---|---|
+| `LAKESIDE`, `TRIED` and the cranes' acts in `raven/acts.ts` | The three talks' faces. `EARS`, `LAKE` and `THINKS` are how long it is quiet |
+| `raven/ears.ts` | The viking's hands over his ears |
+| `raven/places.ts` | The lake, the town from the cranes and the market street behind the faces. `lake()` has the ring |
+| `raven/sock.ts` | The wind sock on the hut's roof. It hangs while they talk |
+| `raven/word.ts` | `OR_MAYBE`, its two rows, the five-pixel letters, how long it stands (`MUTTER`), and where (`beside`: by his bill, or at his back where the level's name hangs on a phone on its side) |
+| `raven/mark.ts`, `slot()` in `raven/panel.ts` | The key at the balloon's edge; the large button's word, and the two small buttons away |
+| `watches` on a place in `ravens` | He looks on at something large (the serpent), and ducks when it comes up |
+| `keyed` in `alive/padpause.ts` | The keys on a card |
+
+**Keep in mind**
+
+- **The look for a silence must be told apart from a stuck picture in its first second.** In the cranes it is the sock, and that he breathes; by the lake the water.
+- **A look with his back to the other** stands in `AWAY` (`acts.ts`) and has `away: true` (`cast.ts`). A test holds the two together. Between one of those and any other it is a cut.
+- **At night the whole picture is darkened after the world is drawn.** Words in the street are drawn with `light(...)`, or they are dark grey.
+- **The viking's hands over his ears** shut his eyes first and then open them at the raven. Upright hands are a hare's ears.
+- `?debug&talk&level=<one of the three>` has everything before the level told.
+
+**The rafts by the Kon-Tiki.** What holds lies high and dry, in pale logs on a beam, with a post at each end (`raftPiece`). What sinks is dark and green and awash, and its paint stops three pixels short of each end (`bundle`, `stands` in `levels/bygdoy.ts`), so that there is a break in the line when the raft lies up against one. The rules are as they were.
 
 ## No hole he cannot get out of
 

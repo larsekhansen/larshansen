@@ -162,6 +162,9 @@ Lars before reversing one of his.
 | [0150](0150-the-answer-is-somebodys.md) | The answer is somebody's: «Váfuðr.» stands in a balloon as thin as air whose tail goes out of the picture to the right; the quietest of four that six of six understood (amends 0143) | implementer (order 155) | holds |
 | [0151](0151-a-board-on-the-bench.md) | A board on the bench, and the viking beside it: somebody has left a game on all seven of line 2's benches; he rests as ever, and sits on the ground with his back against the end of it; the rules know nothing of it (by 0139) | implementer (order 155) | holds |
 | [0152](0152-two-talks-in-one-level.md) | Two talks in one level: each has a name and is told by itself; at the rune only the level's own (amends 0137) | implementer (order 155) | holds |
+| [0153](0153-the-button-says-what-it-does.md) | The button says what it does: «Videre» while a line waits, nothing and dim in a silence, its own word otherwise; a small key at the balloon's edge where there is no pad; on a card the arrows move and Enter and Space choose (builds on 0137 and 0149, amends 0095) | implementer (order 156) | holds |
+| [0154](0154-silences-on-line-2.md) | Two silences on line 2, and what fills them: by the lake the water and a ring, in the cranes a wind sock that hangs; no press makes them shorter, each is seen; the words go before the faces do (builds on 0149) | implementer (order 156) | holds |
+| [0155](0155-in-the-middle-of-a-sentence.md) | In the middle of a sentence: Gamlebyen's first line stands small by the raven's bill and stops nobody (one exception to 0137) | implementer (order 156) | holds |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".
