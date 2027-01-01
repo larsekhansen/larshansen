@@ -23,12 +23,15 @@ export interface Acted {
   late?: number;
   /** So many of its steps are without music, and without the place's own sounds. */
   hush?: number;
+  /** By the lake (order 156): in so many of its first steps the water is heard, and at `plip` something has been up for air. */
+  laps?: number;
+  plip?: number;
 }
 
 /** The looks that are straight at one: there is nothing between them and a face from the side, so it is a cut. */
 export const AHEAD: ReadonlySet<string> = new Set(["asks", "asked", "whoelse", "whoat"]);
 /** The looks with his back to the other (order 156; `cast.ts` paints them so): between one of them and any other it is a cut too. */
-export const AWAY: ReadonlySet<string> = new Set(["kept", "overtown", "breathes", "streets", "would", "wouldnt", "swallows", "swallowed", "notnow", "lightly", "water0", "water1", "water2", "water3", "water4", "still0", "no", "notyet"]);
+export const AWAY: ReadonlySet<string> = new Set(["kept", "overtown", "breathes", "streets", "would", "wouldnt", "swallows", "swallowed", "notnow", "lightly", "water0", "still0", "no", "notyet", ...Array.from({ length: 10 }, (_, k) => `ring${k}`)]);
 /** Which way he looks out of the picture's three: at the other, at whoever plays, or out. */
 const side = (look: string) => (AHEAD.has(look) ? 0 : AWAY.has(look) ? 1 : 2);
 const rnd = (a: number, b: number) => {
@@ -103,6 +106,29 @@ export const STONE: readonly Acted[] = [
   { who: "raven", raven: [[0, "wrong"], [44, "wronged"], [120, "heeds"], [160, "wronged"]], viking: [[0, "heeds"], [52, "hears"], [130, "heeds"]], back: 120, round: 320 },
   { who: "raven", raven: [[0, "careful"], [30, "pleasant"], [52, "careful"], [84, "pleasant"]], viking: [[0, "heeds"], [34, "nice"], [112, "stays"], [150, "goes"]], back: 150, round: 360 },
   { who: "raven", raven: [[0, "again"], [42, "anew"], [136, "wronged"], [190, "anew"]], viking: [[0, "goes"], [60, "starts"], [92, "leaves"], [150, "goes"]], back: 92, round: 340 }
+];
+
+/** Østensjøvannet: how long the viking holds his hands over his ears before the raven answers; the silence after that, nearly four seconds; and when a ring begins to spread in it. */
+export const EARS = 104;
+export const LAKE = 228;
+const RING = { at: 42, each: 11, of: 10 } as const;
+/**
+ * Østensjøvannet, by the water (order 156, ADR 0154). The viking asks without a word: it was loud, and he does as the raven did on the railing. The raven answers
+ * lightly, and looks out over the water before he has quite said it. Then it is quiet, and a ring spreads and is gone. What he says then is to nobody, and nobody looks at anybody.
+ */
+export const LAKESIDE: readonly Acted[] = [
+  {
+    who: "raven",
+    raven: [[0, "water0"], [34, "ohsees"], [EARS, "ohthat"], [EARS + 42, "lightly"], [EARS + 66, "water0"]],
+    viking: [[0, "earshut"], [44, "ears"], [EARS + 58, "heeds"], [EARS + 150, "outtoo"]],
+    back: EARS + 150, round: EARS + 360, late: EARS, laps: 1e9
+  },
+  {
+    who: "raven",
+    raven: [[0, "water0"], ...Array.from({ length: RING.of }, (_, k) => [RING.at + k * RING.each, `ring${k}`] as const), [RING.at + RING.of * RING.each, "still0"], [LAKE, "no"], [LAKE + 22, "still0"]],
+    viking: [[0, "outtoo"], [RING.at + 26, "ringtoo"], [LAKE - 54, "outtoo"]],
+    back: LAKE + 22, round: LAKE + 300, late: LAKE, hushes: "notyet", hush: 1e9, laps: 1e9, plip: RING.at
+  }
 ];
 
 /** How long it is quiet in Bjørvika between what he says and what he asks: four seconds and a half, and in it he begins to say something and does not. */

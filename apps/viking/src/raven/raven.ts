@@ -705,7 +705,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (b.mode === "sit" || b.mode === "chair") {
         // «Jeg bar ham.»: he looks into the fire here too.
         const { stays, out } = def.perches[b.i];
-        const into = says()?.rests ? stays : undefined;
+        const into = says()?.rests && !out ? stays : undefined;
         if (into) b.dir = into;
         // Out over the town, till he turns to whoever stands there.
         else if (out && says()?.open) b.dir = says()!.away ? out : him.x < b.x ? -1 : 1;

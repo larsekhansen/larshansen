@@ -21,7 +21,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren", "bjorvika"] as const;
+const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika"] as const;
 /** Where he has stopped calling (order 155). */
 const LINE2: readonly string[] = ["bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"];
 const defs = new Map<string, LevelDef>();

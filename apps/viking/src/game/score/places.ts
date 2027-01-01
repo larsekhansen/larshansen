@@ -1,5 +1,5 @@
 import { placePan } from "./pan";
-import type { Part } from "@larshansen/pixelkit/sfx";
+import type { Part, Voice } from "@larshansen/pixelkit/sfx";
 import { louder } from "./beds";
 import { soundsFor } from "./notes";
 
@@ -56,6 +56,10 @@ const k = (r: number, spread = 0.06) => 1 + (r * 2 - 1) * spread;
 /** A small fire (order 152): two or three dry ticks, and now and then a stick that gives. */
 type Tick = Extract<Part, readonly ["n", ...unknown[]]>;
 export const crackle = (r: number): Tick[] => [0, 0.09 + r * 0.2, 0.42 + r * 0.3].map((d, i): Tick => ["n", 4200 - i * 700, 2300, 0.01, 0.022 - i * 0.004, d]).concat(r > 0.6 ? [["n", 900, 300, 0.05, 0.03, 0.8]] : []);
+
+/** The lake against its bank (order 156), from somebody who sits by it: two soft strokes, the second back out again. `plip`: something has been up for air. */
+export const laps = (r: number): Tick[] => [["n", 420 + r * 160, 900, 0.34, 0.016, 0], ["n", 820, 300, 0.5, 0.013, 0.26 + r * 0.2]];
+export const PLIP: readonly Voice[] = [["t", "sine", 300, 620, 0.07, 0.03], ["n", 1400, 500, 0.09, 0.012, 0.03]];
 
 export const SOUNDS: Readonly<Record<PlaceKind, PlaceSound>> = {
   gull: {

@@ -41,7 +41,7 @@ export function cranes(plate: Plate, w: number, h: number, side: -1 | 1, a: Air)
  */
 export function lake(plate: Plate, w: number, h: number, side: -1 | 1, a: Air, ring = 0) {
   const far = (c: Ink) => mix(c, a.over, a.much);
-  const [top, low, hill, trees, water, deep, light, reed, reedlit] = [hex("#7f86b0"), hex("#f0d6c8"), hex("#a9a8c0"), hex("#7d8299"), hex("#b9bccf"), hex("#7f8cab"), hex("#f2e6e0"), hex("#525a5c"), hex("#8b8a72")];
+  const [top, low, hill, trees, water, deep, light, reed, reedlit] = [hex("#4f5f9e"), hex("#dcb9be"), hex("#8083b0"), hex("#5b6592"), hex("#9a9fc4"), hex("#56699c"), hex("#e6d6dc"), hex("#3c4658"), hex("#7c8078")];
   const x0 = side < 0 ? 0 : w;
   const shore = Math.round(h * 0.47);
   for (let x = 0; x < w; x++) {
@@ -67,16 +67,16 @@ export function lake(plate: Plate, w: number, h: number, side: -1 | 1, a: Air, r
     }
   }
   if (side < 0 && ring > 0.02 && ring < 0.98) {
-    const [cx, cy] = [w * 0.2, h * 0.76];
+    const [cx, cy] = [w * 0.21, h * 0.74];
     for (const [back, much] of [[0, 1], [0.3, 0.7]] as const) {
-      const r = (ring - back) * w * 0.3;
+      const r = (ring - back) * w * 0.33;
       if (r < 1) continue;
       const thin = (1 - ring) * much;
       for (let k = 0; k < 360; k++) {
         const [dx, dy] = [Math.cos((k * Math.PI) / 180) * r, Math.sin((k * Math.PI) / 180) * r * 0.27];
         const [x, y] = [Math.round(cx + dx), Math.round(cy + dy)];
-        if (x < 0 || x >= w || y >= h || !dither(x, y, 0.35 + thin)) continue;
-        plate.set(x, y, far(mix(light, deep, 0.15 + ring * 0.35)));
+        if (x < 0 || x >= w || y >= h || !dither(x, y, 0.55 + thin)) continue;
+        plate.set(x, y, far(mix(light, deep, ring * 0.4)));
         if (y + 1 < h && dy > -r * 0.1) plate.set(x, y + 1, far(mix(deep, hill, 0.3)));
       }
     }

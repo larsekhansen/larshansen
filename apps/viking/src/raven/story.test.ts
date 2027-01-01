@@ -93,6 +93,6 @@ describe.skipIf(!TALKS.nabolaget)("Gamle Oslo after Ekeberg (order 154)", () => 
     expect([untold("ekeberg"), untold("nabolaget"), feathered()]).toEqual([false, true, true]);
     tell("nabolaget");
     expect(lane()).toEqual({ now: false, there: true, feather: true });
-    expect(Object.keys(TALKS).length).toBe(11);
+    expect(Object.keys(TALKS).length).toBe(12);
   });
 });

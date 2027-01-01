@@ -3,7 +3,7 @@ import { view } from "@larshansen/pixelkit/paint";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import { sy } from "@larshansen/pixelkit/text";
 import type { Play } from "../game/play";
-import { crackle } from "../game/score/places";
+import { PLIP, crackle, laps } from "../game/score/places";
 import type { Laid } from "../raven/once";
 import type { Loki, Raven, Says } from "../raven/raven";
 import { TALKS, along, calledOut, feathered, talksOf, tell, told, untold } from "../raven/story";
@@ -245,6 +245,12 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
         // Only the fire.
         const k = talk.at.age;
         if (k % 79 === 30 || k % 131 === 90) o.sound(crackle((k % 10) / 10), raven!.state.x + 30);
+      }
+      if (talk.laps) {
+        // Only the lake.
+        const k = talk.at.age;
+        if (k % 113 === 18 || k % 179 === 96) o.sound(laps((k % 10) / 10), raven!.state.x + 40);
+        if (talk.plips) o.sound(PLIP, raven!.state.x + 30);
       }
       const goes = talk.step(input as Input);
       if (goes === "over") after = play!.t + (rests ? LONG_QUIET : QUIET);

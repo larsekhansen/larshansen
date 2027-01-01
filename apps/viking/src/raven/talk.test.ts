@@ -2,8 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
-import { AWAY, CRANES, HUSH, LANGKAIA, LISTENS, SLOTTET, THINKS, celAt, celsOf, type Acted } from "./acts";
+import { AWAY, CRANES, EARS, HUSH, LAKE, LANGKAIA, LISTENS, SLOTTET, THINKS, celAt, celsOf, type Acted } from "./acts";
 import { RAVEN, VIKING, lookOf, paintWords, type RavenLook } from "./cast";
+import type { Mien } from "../page/viking";
 import { paintTalk, type Painted } from "./painter";
 import { ON } from "./panel";
 import { SCENES } from "./scenes";
@@ -80,7 +81,7 @@ describe("the faces", () => {
     for (const { lines, acts } of Object.values(SCENES)) expect(acts.length).toBe(lines.length);
     for (const { lines, acts } of Object.values(SCENES)) acts.forEach((act, n) => {
       expect(act.who).toBe(lines[n].who);
-      for (const [step, look] of act.raven) (expect(RAVEN).toHaveProperty(look), expect(step).toBeLessThan(act.round));
+      for (const [step, look] of act.raven) (expect(/^ring\d$/.test(look) || look in RAVEN, look).toBe(true), expect(step).toBeLessThan(act.round));
       for (const [step, look] of act.viking) (expect(VIKING).toHaveProperty(look), expect(step).toBeLessThan(act.round));
       expect(act.raven[0][0] + act.viking[0][0]).toBe(0);
     });
@@ -525,7 +526,8 @@ const plain = (cel: string) => cel.replace(/~$/, "").replace(/^.*>(.*):\d$/, "$1
 
 describe("with his back to him (order 156)", () => {
   test("the looks that are painted so are the ones the page knows of, and nothing lies between one of them and one that is not", () => {
-    expect(Object.entries(RAVEN).filter(([, l]) => (l as RavenLook).away).map(([k]) => k).sort()).toEqual([...AWAY].sort());
+    expect(Object.entries(RAVEN).filter(([, l]) => (l as RavenLook).away).map(([k]) => k).sort()).toEqual([...AWAY].filter((k) => !k.startsWith("ring")).sort());
+    for (let k = 0; k < 10; k++) expect([AWAY.has(`ring${k}`), (lookOf("raven", `ring${k}`) as RavenLook).away]).toEqual([true, true]);
     for (const { acts } of Object.values(SCENES)) for (const act of acts) for (const { who, cel } of celsOf(act, false)) if (who === "raven" && cel.includes(">")) {
       const [a, b] = cel.replace(/:\d~?$/, "").split(">");
       expect([cel, AWAY.has(a)]).toEqual([cel, AWAY.has(b)]);
@@ -571,6 +573,53 @@ describe("with his back to him (order 156)", () => {
       expect(VIKING.keepsit.gape).toBe(0);
       expect(s.log.at(-1)).toBe("fades");
     }
+  });
+});
+
+describe("by the lake (order 156)", () => {
+  test("the viking asks with his hands over his ears, before there is a word; the raven answers, and looks out over the water while his bill is still open", () => {
+    const s = told("ostensjovannet");
+    const hands = (cel: string) => !!(VIKING[plain(cel) as "ears"] as Mien).ears;
+    for (let t = 1; t < EARS; t++) {
+      // (A jump in the first steps is still a jump, and no press brings the answer sooner.)
+      expect(t > 20 && t % 9 === 0 ? s.press() : s.run(1)).toBe("holds");
+      expect([t, s.words(), hands(s.viking()), s.does() === "turns"]).toEqual([t, null, true, false]);
+    }
+    expect(s.talk.away).toBe(false);
+    s.run(1);
+    expect([!!s.words(), s.does(), hands(s.viking())]).toEqual([true, "turns", true]);
+    let away = 0;
+    while (!s.talk.away) s.run(1), away++;
+    expect(away).toBeLessThan(60);
+    expect(RAVEN[plain(s.raven()) as "lightly"].face.gape).toBeGreaterThan(0.05);
+    s.run(200);
+    expect([hands(s.viking()), s.talk.hushed, s.talk.laps]).toEqual([false, false, true]);
+  });
+  test("then only the lake is heard, and a ring spreads on it; whoever presses is looked at, and it is no shorter; what he says is small, and nobody looks at anybody", () => {
+    const s = told("ostensjovannet");
+    s.run(EARS + 80);
+    s.press();
+    const rings: number[] = [];
+    let plips = 0;
+    for (let t = 1; t < LAKE; t++) {
+      expect(t === 180 ? s.press() : s.run(1)).toBe("holds");
+      expect([t, s.talk.at.n, s.words(), s.does(), s.talk.hushed, s.talk.laps, s.talk.away]).toEqual([t, 1, null, "nothing", true, true, true]);
+      plips += Number(s.talk.plips);
+      rings.push((lookOf("raven", s.raven()) as RavenLook).ring ?? 0);
+      if (t > 190 && t < 210) expect(plain(s.raven())).toBe("notyet");
+    }
+    expect(plips).toBe(1);
+    const spread = rings.filter((r) => r > 0);
+    expect(spread).toEqual([...spread].sort((a, b) => a - b));
+    expect(spread.at(-1)).toBeGreaterThan(0.85);
+    s.run(1);
+    expect([!!s.words(), plain(s.raven()), s.talk.away]).toEqual([true, "no", true]);
+    s.run(70);
+    expect(s.press()).toBe("holds");
+    expect(s.log).toContain("told");
+    let g = "holds";
+    for (let k = 0; g === "holds"; k++) (g = s.run(1)), expect([s.talk.away || g === "over", k < 90]).toEqual([true, true]);
+    expect([plain(s.raven()), plain(s.viking())]).toEqual(["still0", "outtoo"]);
   });
 });
 

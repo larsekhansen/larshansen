@@ -244,6 +244,13 @@ export function createTalk(o: {
     get hushed() {
       return open && t < (o.acts[n].hush ?? 0);
     },
+    /** They are by the lake, and it is heard just now (order 156); and in this step something has been up for air. */
+    get laps() {
+      return open && t < (o.acts[n].laps ?? 0);
+    },
+    get plips() {
+      return open && t === o.acts[n].plip;
+    },
     /** They sit by a fire: it is heard. */
     fire: !!o.fire,
     /** It begins with the one picture of them both: he calls into the feather. */

@@ -126,12 +126,8 @@ export const RAVEN = {
   ohsees: { face: f(OURS.dry, { open: 0.86, low: 0.06, brow: 0.2, tilt: 0.1, pupil: 0.52, look: [0.74, 0], throat: 0.05, crown: 0 }), turn: -0.02, at: [1, 0] },
   lightly: { face: f(OURS.dry, { open: 0.58, low: 0.12, brow: 0.2, tilt: 0.06, pupil: 0.54, look: [0.6, -0.12], gape: 0.18, throat: 0.3, crown: 0.1 }), turn: -0.05, at: [1, -1], away: true },
   water0: { face: f(OURS.dry, { open: 0.66, low: 0.08, brow: 0.14, tilt: 0.1, pupil: 0.56, look: [0.6, 0.02], throat: 0.05, crown: 0 }), turn: 0, at: [0, 1], away: true },
-  water1: { face: f(OURS.dry, { open: 0.72, low: 0.04, brow: 0.2, tilt: 0.16, pupil: 0.58, look: [0.55, 0.42], throat: 0, crown: -0.1 }), turn: 0.05, at: [0, 3], away: true, ring: 0.2 },
-  water2: { face: f(OURS.dry, { open: 0.68, low: 0.03, brow: 0.22, tilt: 0.22, pupil: 0.6, look: [0.5, 0.48], throat: -0.05, crown: -0.15 }), turn: 0.06, at: [0, 4], away: true, ring: 0.42 },
-  water3: { face: f(OURS.dry, { open: 0.64, low: 0.02, brow: 0.24, tilt: 0.28, pupil: 0.62, look: [0.46, 0.46], throat: -0.1, crown: -0.2 }), turn: 0.07, at: [0, 5], away: true, ring: 0.64 },
-  water4: { face: f(OURS.dry, { open: 0.6, low: 0, brow: 0.26, tilt: 0.32, pupil: 0.64, look: [0.44, 0.4], throat: -0.15, crown: -0.25 }), turn: 0.07, at: [0, 5], away: true, ring: 0.85 },
-  still0: { face: f(OURS.dry, { open: 0.58, low: 0, brow: 0.26, tilt: 0.34, pupil: 0.66, look: [0.42, 0.26], throat: -0.15, crown: -0.25 }), turn: 0.06, at: [0, 5], away: true },
-  no: { face: f(OURS.dry, { open: 0.56, low: 0, brow: 0.28, tilt: 0.36, pupil: 0.66, look: [0.42, 0.24], gape: 0.11, throat: -0.05, crown: -0.25 }), turn: 0.05, at: [0, 4], away: true },
+  still0: { face: f(OURS.dry, { open: 0.66, low: 0.1, brow: 0.4, tilt: 0.5, pupil: 0.72, look: [0.44, 0.34], throat: -0.15, crown: -0.3 }), turn: 0.07, at: [0, 5], away: true },
+  no: { face: f(OURS.dry, { open: 0.6, low: 0.12, brow: 0.46, tilt: 0.56, pupil: 0.74, look: [0.42, 0.4], gape: 0.08, throat: -0.05, crown: -0.3 }), turn: 0.07, at: [0, 5], away: true },
   notyet: { face: f(OURS.dry, { open: 0.66, low: 0.06, brow: -0.1, tilt: -0.05, pupil: 0.52, look: [-0.2, 0.08], throat: -0.15, crown: -0.2 }), turn: 0.06, at: [0, 5], away: true },
   // Bjørvika, high over the town (order 156). He says it to the town, with his back to the viking. Then he is about to say something more, and his bill is
   // open, and there is nothing; he swallows it. And then he turns round.
@@ -204,11 +200,14 @@ export const VIKING = {
   // Vigelandsparken: that sounds nice. And it was not.
   nice: m(MIENS.coming, { open: 0.84, brow: 0.45, tilt: 0.35, look: [0.5, 0.03], curve: 0.62, gape: 0, wide: 0.92, nod: 0 }),
   // Østensjøvannet (order 156): his hands over his ears, as the raven had his wings. Was it like this?
+  earshut: m(MIENS.set, { open: 0.02, brow: -1.1, tilt: -0.55, one: 0, look: [0.5, 0], curve: -0.8, gape: 0.09, wide: 1.35, nod: 0.1, ears: true }),
   ears: m(MIENS.hm, { open: 1.1, brow: 0.7, tilt: 0.45, one: 0.35, look: [0.5, 0.03], curve: -0.12, gape: 0, wide: 0.62, nod: 0, ears: true }),
   earsup: m(MIENS.hm, { open: 1.22, brow: 1, tilt: 0.4, one: 0.5, look: [0.5, 0.03], curve: -0.14, gape: 0, wide: 0.58, nod: -0.03, ears: true }),
   // Bjørvika (order 156): he sees what it is about, and lets him have it in peace. And then he is asked, and has the answer, and does not say it.
   behind: m(MIENS.sees, { open: 0.98, brow: 0.5, tilt: 0.5, look: [0.5, 0.02], curve: -0.06, gape: 0, wide: 0.7, nod: 0 }),
   minds: m(MIENS.sees, { open: 1.06, brow: 0.62, tilt: 0.62, look: [0.52, 0], curve: -0.1, gape: 0.02, wide: 0.66, nod: -0.01 }),
+  // (And by the lake, at the ring on the water.)
+  ringtoo: m(MIENS.sees, { open: 0.8, brow: 0.3, tilt: 0.38, look: [0.66, 0.6], curve: -0.03, gape: 0, wide: 0.7, nod: 0.05 }),
   outtoo: m(MIENS.sees, { open: 0.84, brow: 0.36, tilt: 0.42, look: [0.72, 0.28], curve: -0.06, gape: 0, wide: 0.7, nod: 0.03 }),
   isasked: m(MIENS.sees, { open: 1.14, brow: 0.68, tilt: 0.5, look: [0.5, 0.02], curve: 0, gape: 0, wide: 0.7, nod: 0 }),
   wouldsay: m(MIENS.sees, { open: 1.08, brow: 0.6, tilt: 0.55, look: [0.5, 0.02], curve: 0.16, gape: 0.17, wide: 0.66, nod: -0.02 }),
@@ -226,6 +225,12 @@ const between = <T extends object>(a: T, b: T, t: number): T => {
   }
   return out as T;
 };
+/** While the ring spreads on the water his eye follows it, and his head goes down a little (`ring0` to `ring9`). */
+const ringing = (k: number): RavenLook => {
+  const u = k / 9;
+  const e = Math.min(1, u * 2.5);
+  return { face: f(OURS.dry, { open: 0.74 - 0.06 * u, low: 0.05 + 0.04 * u, brow: 0.2 + 0.18 * u, tilt: 0.12 + 0.36 * u, pupil: 0.58 + 0.13 * u, look: [0.6 - 0.17 * u, 0.02 + 0.42 * e - 0.1 * u], throat: 0.05 - 0.2 * u, crown: -0.25 * u }), turn: 0.07 * Math.min(1, u * 1.6), at: [0, 1 + 4 * u], away: true, ring: 0.08 + 0.1 * k };
+};
 const NO_TURN = { turn: 0, at: [0, 0] as Two };
 /** The numbers behind a cel's name. */
 export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien {
@@ -233,9 +238,9 @@ export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien {
   const [names, k] = (blink ? cel.slice(0, -1) : cel).split(":");
   const [a, b] = names.split(">");
   if (who === "raven") {
-    const of = (n: string): RavenLook => ({ ...NO_TURN, ...RAVEN[n as keyof typeof RAVEN] });
+    const of = (n: string): RavenLook => ({ ...NO_TURN, ...(n.startsWith("ring") ? ringing(Number(n[4])) : RAVEN[n as keyof typeof RAVEN]) });
     const [p, q] = [of(a), of(b ?? a)];
-    const l: RavenLook = b ? { away: p.away && q.away, ...between({ turn: p.turn!, at: p.at!, ring: p.ring ?? 0 }, { turn: q.turn!, at: q.at!, ring: q.ring ?? 0 }, ease[Number(k)]), face: between(p.face, q.face, ease[Number(k)]) } : p;
+    const l: RavenLook = b ? { away: p.away && q.away, ...between({ turn: p.turn!, at: p.at!, ring: p.ring ?? q.ring ?? 0 }, { turn: q.turn!, at: q.at!, ring: q.ring ?? p.ring ?? 0 }, ease[Number(k)]), face: between(p.face, q.face, ease[Number(k)]) } : p;
     return blink ? { ...l, face: { ...l.face, open: 0, low: 0.1, glint: false } } : l;
   }
   const of = (n: string): Mien => VIKING[n as keyof typeof VIKING];
@@ -395,7 +400,7 @@ function viking(plate: Plate, w: number, h: number, mien: Mien, a: Air, l: Lit =
   hisShoulders(pen, l, 150);
   if (mien.ears) overEars(pen, l, false);
   hisHead(pen, mien, l);
-  if (mien.ears) overEars(pen, l, true);
+  if (mien.ears) overEars(pen, l, true, mien.open < 0.08);
   return pen;
 }
 

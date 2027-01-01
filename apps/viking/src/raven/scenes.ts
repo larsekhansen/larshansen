@@ -1,7 +1,7 @@
-import { BOARD, CRANES, LANGKAIA, NORDMARKA, SHIP, SLEDGE, SLOTTET, STONE, STORTINGET, THINKS, type Acted } from "./acts";
+import { BOARD, CRANES, LAKE, LAKESIDE, LANGKAIA, NORDMARKA, SHIP, SLEDGE, SLOTTET, STONE, STORTINGET, THINKS, type Acted } from "./acts";
 import type { Job } from "./painter";
 import type { Rests } from "./talk";
-import { ANSWERED, ASKED, FETCHED, FIRE, FIRST, GAME, NOBODY, PLEASANT, WIND, type Line } from "./words";
+import { ANSWERED, ASKED, FETCHED, FIRE, FIRST, GAME, NOBODY, PLEASANT, SCREAM, WIND, type Line } from "./words";
 
 // What is said in which level (order 151): its lines and the faces that go with them. `TALKS` in `story.ts` has the names alone, for the page to
 // ask before any of this is fetched.
@@ -25,6 +25,8 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   bygdoy: { lines: NOBODY, acts: SHIP, place: "hall" },
   vigelandsparken: { lines: PLEASANT, acts: STONE, place: "park" },
   korketrekkeren: { lines: ASKED, acts: SLEDGE, place: "slope" },
+  // The word goes, and they sit there, and look at the water.
+  ostensjovannet: { lines: SCREAM, acts: LAKESIDE, place: "lake", rests: { least: LAKE + 64, quiet: 50 } },
   // The words go, and the last there is of it is his face.
   bjorvika: { lines: FETCHED, acts: CRANES, place: "cranes", rests: { least: THINKS + 110, quiet: 150 } }
 };

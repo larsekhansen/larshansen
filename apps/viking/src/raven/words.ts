@@ -59,6 +59,11 @@ export const PLEASANT: readonly Line[] = [
   { who: "raven", said: { nb: "Han ble forsiktig. Veldig hyggelig.", en: "He came back careful. Very pleasant." } },
   { who: "raven", said: { nb: "Jeg måtte begynne på nytt.", en: "I had to start again." } }
 ];
+/** Østensjøvannet, by the water (order 156). What the viking asks first has no words. */
+export const SCREAM: readonly Line[] = [
+  { who: "raven", said: { nb: "Skriket? Man blir vant til det.", en: "The scream? You get used to it." } },
+  { who: "raven", said: { nb: "Nei.", en: "Nei." } }
+];
 /** Bjørvika, high up in the cranes (order 156). */
 export const FETCHED: readonly Line[] = [
   { who: "raven", said: { nb: "Jeg kunne ha holdt nebbet.", en: "I could have kept quiet." } },
