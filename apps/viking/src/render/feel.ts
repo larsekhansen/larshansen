@@ -2992,7 +2992,7 @@ export function bossHeard(p: Play, ev: Events, lang: "nb" | "en", sfx: Pick<Sfx,
     const sound: Record<string, SfxName> = { wake: "gate", slam: "cannon", line: "stomp", beaten: "fanfare" };
     if (sound[ev.boss]) sfx.play(sound[ev.boss], 0, there(bossAt(p)));
     // (His last line not when he has something to ask, order 157: then he says that in its place.)
-    const asks = ev.boss === "beaten" && !!lastly?.asks;
+    const asks = ev.boss === "beaten" && !!lastly?.asks();
     const words = asks ? undefined : p.def.bossWords?.[ev.boss];
     if (asks) says([], 0);
     if (words) says(words[lang].split("\n"), /^miss|^rest/.test(ev.boss) ? BOSS_HINT_STEPS : BOSS_LINE_STEPS, ev.boss);

@@ -58,8 +58,10 @@ const ASKS = 70;
 
 type Phase = /** nothing of it yet */ "waits" | /** Loki has gone */ "gone" | "page" | "done" | "none";
 
-export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () => Pick<Talk, "ready" | "open" | "begin"> | undefined }): Laid & { atEnd(then: () => void): boolean; readonly asks: boolean } {
+export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () => Pick<Talk, "ready" | "open" | "begin"> | undefined }): Laid & { atEnd(then: () => void): boolean; asks(): boolean } {
   const front = createFront({ ruffle: (x) => o.sound(RUFFLE, x) });
+  /** He is going to ask it; he has. */
+  let asks = false;
   let asked = false;
   let play: Play | null = null;
   let phase: Phase = "none";
@@ -93,7 +95,7 @@ export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () =
       phase = p.def.last ? "waits" : "none";
       then = null;
       waited = 0;
-      asked = false;
+      asks = asked = false;
       phase === "waits" ? front.visit(p) : front.leave();
     },
     leave() {
@@ -110,7 +112,7 @@ export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () =
         front.step(p);
         const s = p.boss!.state as Loki;
         const q = o.question?.();
-        if (s.phase === "plain" && !asked && p.t - s.since >= ASKS && q?.ready) (asked = true), q.begin({ left: s.x < p.def.last!.chairs[1] });
+        if (asks && !asked && s.phase === "plain" && p.t - s.since >= ASKS && q) (asked = true), q.begin({ left: s.x < p.def.last!.chairs[1] });
       }
       if (phase === "waits" && straight && o.over.ready) begin();
       // Closed between two held steps (the phone's own back): that is an end too.
@@ -127,11 +129,11 @@ export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () =
       phase = "gone";
       return true;
     },
-    /** He is about to ask it: then he says nothing else as the last of it comes off, and does nothing but stand there. */
-    get asks() {
-      if (phase !== "waits" || !o.question?.()?.ready) return false;
-      front.quiet(true);
-      return true;
+    /** The last of it has come off. Does he ask it? Then he says nothing else, and does nothing but stand there. (Where it is not painted by now he says and does what he always did.) */
+    asks() {
+      asks = phase === "waits" && !!o.question?.()?.ready;
+      if (asks) front.quiet(true);
+      return asks;
     },
     get open() {
       return o.over.open;

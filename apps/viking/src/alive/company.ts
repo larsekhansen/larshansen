@@ -41,8 +41,8 @@ type Company = {
   atEnd(then: () => void): void;
   /** Loki has gone for good: `then` (his level's card) at once, or when they are home (order 157). */
   atLast(then: () => void): void;
-  /** He has one thing to ask, and so does not say his leaving line (order 157). */
-  readonly asks: boolean;
+  /** The last piece of him is off: whether he has one thing to ask, and so does not say his leaving line (order 157). */
+  asks(): boolean;
   /** What happens once (order 153): the page is up, over everything; the camera is to be where the viking is, at once; and the wind has stopped, and nothing is to cheer. */
   readonly page: boolean;
   jumps(): boolean;
@@ -286,9 +286,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     atLast(then) {
       if (!home?.atEnd(then)) then();
     },
-    get asks() {
-      return !!home?.asks;
-    },
+    asks: () => !!home?.asks(),
     get page() {
       return !!once?.open;
     },

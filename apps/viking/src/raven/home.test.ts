@@ -1,17 +1,17 @@
+import type { Loki } from "../game/loki";
 import { beforeEach, expect, test } from "bun:test";
 import { newPlay, type Play } from "../game/play";
 import { ENCORE } from "../levels/encore";
 import { NABOLAGET } from "../levels/nabolaget";
 import { BEATS, MEANT, createHomeward } from "../page/homeward";
 import { createHome } from "./home";
-import type { OnceKit } from "./once";
 
 // The last show and the way home, once (order 157, ADR 0156): the page comes when he has gone and the card when the page has.
 
 beforeEach(() => void Object.assign(globalThis, { location: { search: "" } }));
 
 /** The scene over the level, with the page's own clock and no page. */
-function laid(o: { ready?: boolean; p?: Play } = {}) {
+function laid(o: { ready?: boolean; p?: Play; question?: { ready: boolean; open: boolean; begin(o?: unknown): void } } = {}) {
   const home = createHomeward();
   const all = () => true;
   let [open, told, hushed, ready, leaves] = [false, 0, 0, o.ready ?? true, 0];
@@ -20,7 +20,7 @@ function laid(o: { ready?: boolean; p?: Play } = {}) {
     home, get ready() { return ready; }, get open() { return open; }, get at() { return home.at; },
     look() {}, begin() { open = true; home.begin(); scene.turned(0); }, press: () => void went(home.press()), step: () => open && went(home.step(all)), held: () => ({ left: false, right: false }), leave() { open = false; leaves++; }
   };
-  const scene: ReturnType<typeof createHome> = createHome({ sound() {}, hush: () => void hushed++, mute() {}, say() {}, lang: () => "nb", over, told: () => void told++, still: false } as unknown as OnceKit);
+  const scene: ReturnType<typeof createHome> = createHome({ sound() {}, hush: () => void hushed++, mute() {}, say() {}, lang: () => "nb", over, told: () => void told++, still: false, question: () => o.question } as unknown as Parameters<typeof createHome>[0]);
   const p = o.p ?? newPlay(ENCORE);
   scene.visit(p);
   let down = false;
@@ -94,4 +94,27 @@ test("a phone that has not painted it in four seconds gets the card, and the res
   const other = laid({ p: newPlay(NABOLAGET) });
   expect(other.scene.atEnd(() => void cards++)).toBe(false);
   expect(cards).toBe(1);
+});
+
+test("he asks once, a second after the last of it has come off, and only if it was painted as it came off", () => {
+  for (const ready of [true, false]) {
+    let begun = 0;
+    const q = { ready, open: false, begin: () => void begun++ };
+    const l = laid({ question: q });
+    const loki = l.p.boss!.state as Loki;
+    const step = () => ((l.p.t += 1), l.scene.step(l.p, () => null));
+    for (let k = 0; k < 30; k++) step();
+    expect(begun).toBe(0);
+    Object.assign(loki, { hits: 3, phase: "plain", since: l.p.t });
+    expect(l.scene.asks()).toBe(ready);
+    // (If it comes now he has said his leaving line.)
+    q.ready = true;
+    for (let k = 0; k < 60; k++) step();
+    expect(begun).toBe(0);
+    for (let k = 0; k < 80; k++) step();
+    expect(begun).toBe(ready ? 1 : 0);
+    expect(ENCORE.last!.house.quiet).toBe(ready);
+    l.scene.leave();
+    expect([ENCORE.last!.house.at, ENCORE.last!.house.quiet]).toEqual([null, false]);
+  }
 });
