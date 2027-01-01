@@ -206,7 +206,7 @@ In every one he stands on the ground with no speed left and three hearts, and th
 
 **The addresses:** opened in a browser with things saved in it, and twenty seconds stood at each: he is where he was, with three hearts. From the second he then went through the page to the flag. What was saved is the same to the letter. `?debug&page=again`, with `&quiet=` and `&turn=`, and `?debug&page=ekeberg` work as before.
 
-**The films** (not in the repository): one who runs and one who stands, upright and on its side, from the last roof to the raven on the flag. Looked at whole.
+**The films** (not in the repository): one who runs and one who stands, upright and on its side, from the last roof to the raven on the flag. The implementer looked through the first three as sheets of frames, and the lead all four.
 
 ## 6. What was tried and dropped
 
@@ -286,3 +286,12 @@ The first is tried in the game. That the reverts go through without a conflict i
 - **A page over a level** needs an entry in `page/pages.ts` and a painter in a worker, and nothing else. An ordinary talk needs neither: `words.ts`, `acts.ts`, `scenes.ts`, `TALKS`.
 - **Nobody may be stopped again.** STORY.md has one exception, and this was it (0147).
 - **What a player wants when he comes there:** the first newcomer wanted to see line 2 and what its six runes spell, the second to beat the plough and "find the little brother", and means to look behind the yellow house's door. The card says "One is missing."
+
+## 13. At the review (the lead, 1 January)
+
+Read whole, looked at whole, and walked through on the branch's own build, upright in Norwegian and on its side in English. Nothing of the lane was changed. Two things were mended on Ekeberg, which is live, because both newcomers had stood by the view's sign there:
+
+- **The view's sign promised something it did not give.** It showed its three dots from the flag on, and was silent till the raven had called and been answered, more than five seconds. Now nobody else has the words from the moment the flag is touched (`speaks` in `raven/once.ts`, with a test), and a sign that cannot speak shows no dots, wherever the raven has the words (`use` in `render/feel.ts`). When the word has gone the sign says its lines to whoever still stands there, as before.
+- **The picture went ninety pixels down and up again just before he called,** for whoever stood by that sign. The view looks a little on toward the raven (order 153); four columns on, the deck begins and the view may go lower; and so the height went by how far it looked, not by where the viking was. It goes by where he is now (`floor` in `render/feel.ts`). Measured step by step on both builds: the live one goes from -105 to -16 and back in forty steps, this one stands at -105. Neither newcomer named it, and no test sees it.
+
+**He does not hang in the air after the rune.** He had come down on the very edge of the stone, with one foot on it, and stands there while the lights come on. It is so in every level; here one has time to see it.

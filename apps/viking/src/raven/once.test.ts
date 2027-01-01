@@ -49,6 +49,17 @@ function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}
 }
 
 describe("he calls, and is answered", () => {
+  test("from the flag till the word has gone nobody else has the words: the view's sign, ten steps on, shows no dots and says nothing in between (order 154's review)", () => {
+    const s = laid();
+    expect(s.once.speaks).toBe(false);
+    s.till(() => s.p.raisedAt[ONCE.flag] !== null, RUNS);
+    s.till(() => s.him() >= 212 * 16 + 4, RUNS);
+    const silent: string[] = [];
+    while (s.once.state.word < 0 || s.p.t - s.once.state.word < 90) s.step(), s.once.speaks || silent.push(s.once.state.phase);
+    expect(silent).toEqual([]);
+    s.till(() => !s.once.speaks);
+    expect(s.p.t - s.once.state.word).toBeLessThan(240);
+  });
   test("one who runs on: ahead of him, in the picture, after Loki; the word; and he is off before it is over, past him, to the chair", () => {
     const s = laid();
     s.till(() => s.once.state.phase === "calls", RUNS);

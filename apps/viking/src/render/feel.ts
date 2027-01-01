@@ -958,6 +958,8 @@ export function createFeel(host: Host) {
   // Loki seen from afar at Langkaia, once (order 128, ADR 0106): the calm quay and the show's clock; the show's drawing is a file of its own.
   const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
   quayReady = quay.ready;
+  /** How far the view looks on, or back, for the raven now (`company.leans`). */
+  let leant = 0;
   // The raven who comes along (order 150, ADR 0136), and what he says.
   const company = createCompany({
     sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
@@ -1881,8 +1883,11 @@ export function createFeel(host: Host) {
     /** Loki is on, across the water (order 128): the place's name and a sign's words wait. */
     holds: quay.holds,
 
-    /** How low the view goes here (order 138, `floorAt` in `alive/rise.ts`). */
-    floor: (def: LevelDef, x: number, foot: number, elapsedMs: number, snap: boolean) => floorAt(footing, def, x, foot, elapsedMs, snap),
+    /**
+     * How low the view goes here (order 138, `floorAt` in `alive/rise.ts`): by where he is, and not by how far it looks on for the raven (order 154's
+     * review: by the view's sign on Ekeberg that was over the edge of the deck, and the picture went ninety pixels down and up again just before he called).
+     */
+    floor: (def: LevelDef, x: number, foot: number, elapsedMs: number, snap: boolean) => floorAt(footing, def, x - leant, foot, elapsedMs, snap),
 
     /**
      * How far the view stands above where it rests for him on the street here (order 81, ADR 0063), art pixels: the camera's place
@@ -2121,7 +2126,7 @@ export function createFeel(host: Host) {
       focus.x += seated(lead, p, vw, elapsedMs, snap || jump);
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
       if (less.w) focus.x = backCut(lead, focus.x, less.w, vw, p.map.width, p.def.closer?.opens);
-      focus.x += company.leans(focus.x, vw, elapsedMs, snap || jump);
+      focus.x += leant = company.leans(focus.x, vw, elapsedMs, snap || jump);
       if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, less.short);
       focus.facing = 0;
       // `?debug&fight=0`: the order before (the arena, else the threats).
@@ -2307,8 +2312,9 @@ export function createFeel(host: Host) {
         const b = boards[i];
         if (b.post === undefined) continue;
         corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, (b.h ?? 10) + 2);
-        // A sign that keeps quiet (order 150): three dots over its board, still, until it speaks. (The posts' boards are the signs, in their order.)
-        if (p.def.signs[n]?.quiet && telling.up?.sign.i !== n) toRead(Math.round(b.cx), b.y);
+        // A sign that keeps quiet (order 150): three dots over its board, still, until it speaks; and none while the raven has the words, when it would not.
+        // (The posts' boards are the signs, in their order.)
+        if (p.def.signs[n]?.quiet && telling.up?.sign.i !== n && !company.speaks()) toRead(Math.round(b.cx), b.y);
         n++;
       }
     },

@@ -409,9 +409,9 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
     get looked() {
       return def && b.how === "sit" && Math.abs(him.v) < 0.4 && (phase === "calls" || (phase === "flag" && t - from > def.after - 10)) ? b.x : null;
     },
-    /** He calls, or is answered: nobody else has the words. */
+    /** From the flag till he has called and been answered: nobody else has the words. (Both of order 154's newcomers stood by the view's sign, which showed its dots and said nothing.) */
     get speaks() {
-      return !!def && (phase === "calls" || (phase === "out" && t - word < OVER) || (phase === "flag" && t - from > def.after - 40));
+      return !!def && (phase === "flag" || phase === "calls" || (phase === "out" && t - word < OVER));
     },
     get onFlag() {
       return def && (phase === "flag" || phase === "calls") && b.how === "sit" && Math.abs(b.x - flagTop(play!).x) < 2 ? def.flag : null;
