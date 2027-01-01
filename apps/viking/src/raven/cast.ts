@@ -6,7 +6,7 @@ import { MIENS, hisHead, hisShoulders, type Lit, type Mien } from "../page/vikin
 import { balloon, letters, lines, outline } from "../page/words";
 import { width } from "../render/letters";
 import { Sitter, UNLIT, byFire, unlit, wood } from "./firelight";
-import { deck, edge, hall } from "./near";
+import { deck, edge, hall, park, slope } from "./near";
 import type { Set } from "./set";
 
 // The two faces of a talk in a level (order 150, ADR 0137): what each of them does while a line stands, and how a face is painted. Nothing here knows
@@ -101,7 +101,19 @@ export const RAVEN = {
   usual: { face: f(OURS.dry, { open: 0.58, low: 0.12, brow: 0.05, tilt: 0.04, pupil: 0.54, look: [0.3, 0.04], throat: 0.05 }), turn: 0.01, at: [0, 2] },
   notes: { face: f(OURS.dry, { open: 0.68, low: 0.14, brow: 0.15, tilt: 0.05, pupil: 0.5, look: [0.82, 0.04], throat: 0.1 }), turn: 0.01, at: [1, 2] },
   deaf: { face: f(OURS.dry, { open: 0.5, low: 0.16, brow: -0.05, tilt: 0, pupil: 0.54, look: [0.66, 0.04], gape: 0.19, throat: 0.15 }), turn: -0.02, at: [2, 1] },
-  atfeather: { face: f(OURS.dry, { open: 0.7, low: 0, brow: 0.28, tilt: 0.24, pupil: 0.62, look: [0.52, 0.66], throat: -0.15, crown: -0.15 }), turn: 0.13, at: [1, 5] }
+  atfeather: { face: f(OURS.dry, { open: 0.7, low: 0, brow: 0.28, tilt: 0.24, pupil: 0.62, look: [0.52, 0.66], throat: -0.15, crown: -0.15 }), turn: 0.13, at: [1, 5] },
+  // Korketrekkeren, on the sledge (order 155). He did ask. He says what he was told as one reads out a label; and then he waits to hear what the other makes of it.
+  askedhim: { face: f(OURS.dry, { open: 0.66, low: 0.06, brow: 0.12, tilt: 0.02, pupil: 0.54, look: [0.3, -0.3], gape: 0.2, throat: 0.2, crown: 0.05 }), turn: -0.08, at: [0, -1] },
+  once: { face: f(OURS.dry, { open: 0.6, low: 0.1, brow: 0.05, tilt: 0, pupil: 0.54, look: [0.34, -0.22], throat: 0.1 }), turn: -0.05, at: [0, 0] },
+  onsdag: { face: f(OURS.dry, { open: 0.44, low: 0.16, brow: -0.05, tilt: -0.05, pupil: 0.54, look: [0.6, 0.04], gape: 0.2, throat: 0.15 }), turn: 0.02, at: [1, 2] },
+  well: { face: f(OURS.dry, { open: 0.66, low: 0.12, brow: 0.28, tilt: 0.06, pupil: 0.52, look: [0.78, 0], throat: 0.1, crown: 0.1 }), turn: -0.01, at: [2, 1] },
+  // Vigelandsparken, on one of the bronzes (order 155). It was a mistake, and it was polite. He has never got over how polite it was.
+  wrong: { face: f(OURS.dry, { open: 0.66, low: 0.1, brow: 0.15, tilt: 0.1, pupil: 0.56, look: [0.28, 0.18], gape: 0.19, throat: 0.1 }), turn: 0.03, at: [0, 1] },
+  wronged: { face: f(OURS.dry, { open: 0.62, low: 0.12, brow: 0.12, tilt: 0.1, pupil: 0.56, look: [0.3, 0.24], throat: 0 }), turn: 0.06, at: [0, 2] },
+  careful: { face: f(OURS.dry, { open: 0.92, low: 0, brow: 0.35, tilt: 0.05, pupil: 0.42, look: [0.56, -0.02], gape: 0.17, throat: -0.45, crown: -0.55 }), turn: -0.03, at: [-1, 0] },
+  pleasant: { face: f(OURS.dry, { open: 0.98, low: 0, brow: 0.4, tilt: 0.05, pupil: 0.38, look: [0.66, -0.02], throat: -0.6, crown: -0.7 }), turn: -0.01, at: [-2, 1] },
+  again: { face: f(OURS.dry, { open: 0.48, low: 0.2, brow: 0.02, tilt: 0.1, pupil: 0.58, look: [0.42, 0.42], gape: 0.16, throat: 0.1, crown: -0.1 }), turn: 0.07, at: [0, 3] },
+  anew: { face: f(OURS.dry, { open: 0.46, low: 0.22, brow: 0.05, tilt: 0.14, pupil: 0.6, look: [0.4, 0.5], throat: 0, crown: -0.15 }), turn: 0.1, at: [0, 4] }
 } as const satisfies Record<string, RavenLook>;
 
 export const VIKING = {
@@ -151,7 +163,12 @@ export const VIKING = {
   rules: m(MIENS.hm, { open: 0.86, brow: 0.3, tilt: -0.15, one: 0.95, look: [0.42, 0.74], curve: -0.14, gape: 0, wide: 0.62, nod: 0.03 }),
   // The feather is in his own belt: he looks down at it. And then he does not quite know whether he may smile.
   feather: m(MIENS.sees, { open: 0.78, brow: 0.5, tilt: 0.45, one: 0, look: [0.12, 0.95], curve: -0.05, gape: 0, wide: 0.64, nod: 0.09 }),
-  crooked: m(MIENS.coming, { open: 0.86, brow: 0.5, tilt: 0.45, one: 0.35, look: [0.5, 0.05], curve: 0.36, gape: 0, wide: 0.78, nod: 0 })
+  crooked: m(MIENS.coming, { open: 0.86, brow: 0.5, tilt: 0.45, one: 0.35, look: [0.5, 0.05], curve: 0.36, gape: 0, wide: 0.78, nod: 0 }),
+  // Korketrekkeren (order 155): he had waited for the rest of it. That was all. And then he looks where he is going.
+  rest: m(MIENS.hm, { open: 1.02, brow: 0.62, tilt: 0.2, one: 0.3, look: [0.5, 0.02], curve: 0.1, gape: 0.05, wide: 0.66, nod: -0.02 }),
+  hill: m(MIENS.blank, { open: 1.16, brow: 0.9, tilt: 0.45, look: [0.95, 0.5], curve: -0.3, gape: 0.04, wide: 0.72, nod: 0.05 }),
+  // Vigelandsparken: that sounds nice. And it was not.
+  nice: m(MIENS.coming, { open: 0.84, brow: 0.45, tilt: 0.35, look: [0.5, 0.03], curve: 0.62, gape: 0, wide: 0.92, nod: 0 })
 } as const satisfies Record<string, Mien>;
 
 const ease = [0.36, 0.78] as const;
@@ -219,8 +236,8 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
 
 /** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them; or a station under the ground, its tiles and its lamps. */
 /** And (order 155) the hall the ship from the grave lies in, and the one the polar ship stands in. */
-export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck";
-const PLACES = { street, station, hall, deck, fjord: behind };
+export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck" | "park" | "slope";
+const PLACES = { street, station, hall, deck, park, slope, fjord: behind };
 const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
 function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   const x0 = side < 0 ? 0 : w;

@@ -460,6 +460,12 @@ interface Perch {
   stays?: -1 | 1;
   /** One waits a little way off here, and is spoken to there too: how far to either side, where it is more than an arm's length (order 152). */
   reach?: number;
+  /** Where one has to wait a little past him, and he sits high (order 155): how far past him he may be and still be spoken to, before he goes on. */
+  far?: number;
+  /** What he sits on is itself again when this flag goes up, and so many pixels taller: it lifts him (order 155). */
+  lifts?: { flag: number; by: number };
+  /** What he sits on is about to be sat on (order 155: the sledge): whoever comes running has it to himself. */
+  slips?: true;
   /** There is water round it: he bathes there, till somebody sees it (order 152). */
   bathes?: true;
   /** From here the balcony is seen: he does not go on before Loki has been there, or is not. */

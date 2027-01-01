@@ -1363,6 +1363,9 @@ export const KORKETREKKEREN: LevelDef = {
     }
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
+  // The raven (order 155): the first flag, where he says nothing; the nose of the sledge that waits under it, where one last stands on one's own feet; three
+  // of the flags down the run; the one at Midtstuen, and the shelter's roof by the rune.
+  ravens: { quiet: true, perches: [{ flag: 0 }, { x: RIDE.from + 14, y: trackY(RIDE.from + 8)! - 4, talk: true, reach: 70, slips: true }, { flag: 1 }, { flag: 3 }, { flag: 5 }, { flag: 6 }, { x: 4164, y: END_ROW * TILE - 42 }] },
   art: {
     dressed: (his) => wornOnTheSlope(his, HIS_PLACES),
     hangs: { 0.12: (_, stands) => stands },

@@ -75,3 +75,65 @@ export function deck(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
     plate.set(x, y, far(side < 0 && d < 5 ? (x < at - 2 ? mix(mast, board, 0.25) : mast) : side < 0 && Math.abs(d - y * 0.5) < 1 ? rope : c));
   }
 }
+/** The top of the sledge run (order 155): dusk, spruces with snow on them, and the hill, which goes down from the viking's picture through the raven's and on. */
+export function slope(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
+  const far = (c: Ink) => mix(c, a.over, a.much * 0.6);
+  const [top, low, back, tree, lit, snow, shade] = [hex("#54497c"), hex("#dba3a2"), hex("#8a7f9f"), hex("#433f60"), hex("#b9b2d2"), hex("#cfcbe6"), hex("#a49fc8")];
+  const x0 = side < 0 ? 0 : w;
+  for (let x = 0; x < w; x++) {
+    const X = x + x0;
+    const hill = h * (0.94 - (0.34 * X) / (2 * w)) + Math.sin(X * 0.05) * 1.5;
+    for (let y = 0; y < h; y++) {
+      const t = Math.min(1, y / (h * 0.66));
+      const k = Math.floor(t * 6 + (dither(x, y, (t * 6) % 1) ? 1 : 0)) / 6;
+      let c = mix(top, low, Math.min(1, k));
+      if (y > h * 0.5 - 7 * rnd(Math.floor(X / 5), 2) + Math.abs((X % 5) - 2) * 2) c = back;
+      // A spruce every thirty pixels or so, in its tiers, the snow on the side the light comes from.
+      const n = Math.floor(X / 31);
+      const u = X - n * 31 - 15 - (rnd(n, 4) - 0.5) * 10;
+      const v = y - (hill - h * (0.42 + 0.2 * rnd(n, 7)));
+      if (v > 0 && Math.abs(u) < (v % 11) * 0.5 + v * 0.13) c = u < -((v % 11) * 0.5 + v * 0.13) + 3 && v % 11 > 4 ? lit : tree;
+      if (y >= hill) c = y < hill + 2 ? hex("#eceafa") : dither(x, y, Math.min(1, (y - hill) / (h * 0.3))) ? shade : snow;
+      plate.set(x, y, far(c));
+    }
+  }
+}
+/**
+ * The park of stone people (order 155): the trees, the gravel, and behind the viking one of them. It stands quite still and looks straight ahead. It is
+ * careful, and very pleasant. Nobody says a word about it.
+ */
+export function park(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
+  const far = (c: Ink) => mix(c, a.over, 0.12 + a.much);
+  const [sky, leaf, dark, hedge, path] = [hex("#dfe3d6"), hex("#a5bb96"), hex("#8fa886"), hex("#7c9878"), hex("#d9cdb4")];
+  const x0 = side < 0 ? 0 : w;
+  for (let x = 0; x < w; x++) {
+    const X = x + x0;
+    const crown = h * 0.34 - 13 * Math.abs(Math.sin(X * 0.043 + 1)) - 4 * Math.sin(X * 0.17);
+    for (let y = 0; y < h; y++) plate.set(x, y, far(y > h * 0.9 ? path : y > h * 0.72 ? hedge : y > crown ? (rnd(Math.floor(X / 4), Math.floor(y / 3)) < 0.28 ? dark : leaf) : sky));
+  }
+  if (side < 0) return;
+  const pen = new Pen(plate, w * 0.135, h * 0.17, h / 178);
+  const [stone, light, dim, deep] = [hex("#c3beb2"), hex("#e4e0d4"), hex("#9d978a"), hex("#6d675c")].map((c) => mix(c, a.over, a.much));
+  const body = pen.shape([[-6, 29], [-21, 35], [-26, 52], [-27, 84], [-19, 92], [-19, 150], [19, 150], [19, 92], [27, 84], [26, 52], [21, 35], [6, 29]]);
+  plate.fill(body, stone);
+  plate.edge(body, 1, 0.3, pen.s * 7, dim);
+  plate.edge(body, -1, -0.6, Math.max(1, pen.s * 2), light);
+  // Arms that hang where arms should, and the one hand laid in the other.
+  for (const k of [-1, 1]) pen.stroke([[k * 17, 46], [k * 18, 66], [k * 9, 82]], [1.4, 1.6, 1], deep, body);
+  plate.fill(pen.oval(0, 84, 10, 5.5), light);
+  pen.stroke([[-7, 86], [0, 88], [7, 85]], [0.6, 1.2, 0.6], deep);
+  plate.fill(pen.shape([[-5, 20], [-6, 32], [0, 35], [6, 32], [5, 20]]), dim);
+  const head = pen.oval(0, 12, 11.5, 14.5);
+  plate.fill(head, stone);
+  plate.edge(head, 1, 0.2, pen.s * 4, dim);
+  plate.edge(head, -1, -0.5, Math.max(1, pen.s * 1.6), light);
+  // Combed.
+  plate.fill(pen.shape([[-12.5, 10], [-12, -1], [-3, -4.5], [8, -3.5], [12.5, 2], [12.5, 10], [9, 3], [-4, 1.5], [-9.5, 4]]), dim);
+  for (const k of [-1, 1]) {
+    plate.fill(pen.oval(k * 4.7, 11.5, 2.6, 1.9), light);
+    plate.fill(pen.oval(k * 4.7, 11.5, 1.2, 1.5), deep);
+    pen.stroke([[k * 7.4, 7.4], [k * 4.7, 6.2], [k * 2.4, 7]], [0.5, 1.1, 0.5], deep);
+  }
+  pen.stroke([[0.4, 12], [1.4, 16.4], [-0.6, 17]], [0.5, 0.9, 0.5], dim);
+  pen.stroke([[-5, 19.6], [0, 22.2], [5, 19.6]], [0.9, 1.3, 0.9], deep);
+}

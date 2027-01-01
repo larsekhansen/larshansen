@@ -143,7 +143,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   const perch = (p: Play, i: number) => {
     const q = def!.perches[i];
-    if (q.flag === undefined) return { x: q.x, y: q.y };
+    if (q.flag === undefined) return { x: q.x, y: q.y - (q.lifts && p.raisedAt[q.lifts.flag] !== null ? q.lifts.by : 0) };
     const f = p.flags[q.flag];
     return { x: f.x + 1, y: f.bottom - POLE.h };
   };
@@ -226,7 +226,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
   const by = (p: Play, stands: number = STANDS) => {
-    if (o.taken?.() || spoken === b.i || him.still < stands || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? BY.x) || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
+    if (o.taken?.() || spoken === b.i || him.still < stands || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? def!.perches[b.i].far ?? BY.x) || Math.abs(him.y - b.y) > BY.y + (def!.perches[b.i].far ? 40 : 20) || him.y < b.y - BY.y) return false;
     if (Math.abs(p.lastGround.x - him.x) > 1 || Math.abs(p.lastGround.bottom - him.y) > 1 || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
     for (const e of p.enemies) {
       if (!e.alive || e.calm || e.shy) continue;
@@ -369,6 +369,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     if (t < b.sunk) return;
     const q = def!.perches[b.i];
     const due = !!q.talk && has();
+    if (q.lifts) b.y += Math.sign(perch(p, b.i).y - b.y);
     // Heard out, he bears no grudge.
     if (!says()?.due) snubs = 0;
     const pass = him.x - b.x;
@@ -419,11 +420,12 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       return ways(p, false);
     }
     if (Math.abs(pass) > 120) spoken = -1;
+    if (q.slips && him.still === 0 && pass + p.body.vx * 10 > -12) return go(p);
     if (due) {
       // Left while he spoke, he has his answer, and goes ahead to where he may be heard.
       const cut = says()!.left && spoken !== b.i && spoke;
       if (cut) (spoken = b.i), (spoke = false);
-      if ((pass > (q.stays ? GONE : PAST) || cut) && b.i < def!.perches.length - 1) {
+      if ((pass > (q.stays ? GONE : q.far ?? PAST) || cut) && b.i < def!.perches.length - 1) {
         // (Where he is quiet he is not put out either: nothing says that there was something to hear.)
         if (!def!.quiet) snubs++;
         return go(p);

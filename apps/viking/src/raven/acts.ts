@@ -84,6 +84,18 @@ export const SHIP: readonly Acted[] = [
   { who: "raven", raven: [[0, "usual"], [40, "deaf"], [82, "flat"], [150, "atfeather"], [210, "usual"]], viking: [[0, "sees"], [58, "wall"], [104, "crooked"], [176, "feather"]], back: 104, round: 340, late: 40, hush: 40 }
 ];
 
+/** Korketrekkeren, on the sledge (order 155). The viking waits for the rest of it; there is no more. Then he looks down the hill, and that is where it is left. */
+export const SLEDGE: readonly Acted[] = [
+  { who: "raven", raven: [[0, "askedhim"], [44, "once"], [112, "heeds"], [160, "once"]], viking: [[0, "heeds"], [56, "rest"]], back: 112, round: 300 },
+  { who: "raven", raven: [[0, "onsdag"], [38, "flatter"], [96, "well"]], viking: [[0, "rest"], [30, "blank"], [112, "hill"], [188, "looked"], [226, "hill"]], back: 188, round: 400 }
+];
+/** Vigelandsparken (order 155): it sounds nice, and the viking thinks so too, till he sees how the raven says it. */
+export const STONE: readonly Acted[] = [
+  { who: "raven", raven: [[0, "wrong"], [44, "wronged"], [120, "heeds"], [160, "wronged"]], viking: [[0, "heeds"], [52, "hears"], [130, "heeds"]], back: 120, round: 320 },
+  { who: "raven", raven: [[0, "careful"], [30, "pleasant"], [52, "careful"], [84, "pleasant"]], viking: [[0, "heeds"], [34, "nice"], [112, "stays"], [150, "goes"]], back: 150, round: 360 },
+  { who: "raven", raven: [[0, "again"], [42, "anew"], [136, "wronged"], [190, "anew"]], viking: [[0, "goes"], [60, "starts"], [92, "leaves"], [150, "goes"]], back: 92, round: 340 }
+];
+
 /** Steps from one face to the next: two pictures between them, three steps each. */
 export const TWEEN = 6;
 /** A blink: when in a track's life, and for how long. His white lid comes from the front, the viking's come down. */

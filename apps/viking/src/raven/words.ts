@@ -48,5 +48,16 @@ export const NOBODY: readonly Line[] = [
   { who: "raven", said: { nb: "Det pleier å virke.", en: "It usually works." } },
   { who: "raven", said: { nb: "Han hører dårlig når han er død.", en: "His hearing goes when he's dead." } }
 ];
+/** Korketrekkeren, on the sledge (order 155). */
+export const ASKED: readonly Line[] = [
+  { who: "raven", said: { nb: "Jeg spurte ham en gang hvorfor.", en: "I asked him why once." } },
+  { who: "raven", said: { nb: "Han sa at det var onsdag.", en: "He said it was Wednesday." } }
+];
+/** Vigelandsparken, among the people of bronze (order 155). */
+export const PLEASANT: readonly Line[] = [
+  { who: "raven", said: { nb: "En gang husket jeg ham feil.", en: "I remembered him wrong once." } },
+  { who: "raven", said: { nb: "Han ble forsiktig. Veldig hyggelig.", en: "He came back careful. Very pleasant." } },
+  { who: "raven", said: { nb: "Jeg måtte begynne på nytt.", en: "I had to start again." } }
+];
 /** Who says it, for one who hears the page read out. The viking does not know the bird's name, so nor does the page. */
 export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" }, speaker: { nb: "Høyttaleren", en: "The loudspeaker" } } as const;
