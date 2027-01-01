@@ -84,9 +84,11 @@ export default defineConfig({
           // level they both have, without its painters, which are a worker's file each (and `page`, for a page without workers). Fetched only where it has not been told.
           if (/\/src\/raven\/(once|wind|brother)\.ts$/.test(id)) return "once";
           if (/\/src\/raven\/again\.ts$/.test(id)) return "again";
-          if (/\/src\/page\/(over|turning|pages|snow|lane)\.ts$/.test(id)) return "over";
+          if (/\/src\/page\/(over|turning|pages|snow)\.ts$/.test(id)) return "over";
           // What both that and the page read, and hardly weighs anything: apart, or every talk would fetch what happens on Ekeberg, and its level, with the page's inks.
-          if (/\/src\/page\/(turns|heard|said|rnd)\.ts$/.test(id)) return "said";
+          if (/\/src\/page\/(turns|heard|said|rnd|lane)\.ts$/.test(id)) return "said";
+          // (The page behind `?debug&page=` has the snow and the turning of the one over the level. In one file with the inks, every talk fetched them.)
+          if (/\/src\/page\/show\.ts$/.test(id)) return "shown";
           // A page of the story (order 147, ADR 0133): its two ravens, its pictures and its turning, fetched by `?debug&page=` alone.
           if (/\/src\/page\//.test(id)) return "page";
           // The raven in a level (order 150, ADR 0136): himself, with the levels that have places for him; and what he says with its faces' clock, only

@@ -1735,6 +1735,7 @@ Order 154 ([ADR 0146](../../../docs/adr/0146-the-feather-in-his-belt.md), [ADR 0
 - Whoever comes hammering has pressed nothing; whoever presses once in the quiet has (`turning.ts`, `turning.test.ts`).
 - A tap while the page goes is the page's, but for his buttons (`extra` in `over.ts`). He walked to where it fell.
 - He may come down the lane in seven ways, and `again.test.ts` goes them all.
+- **Nothing in the inks' file (`page`) may read `over.ts`, `turning.ts`, `pages.ts` or `snow.ts`.** Every talk fetches the inks, and would fetch those with them. So `show.ts` has a file of its own (`manualChunks` in `vite.config.ts`).
 
 ## No hole he cannot get out of
 
