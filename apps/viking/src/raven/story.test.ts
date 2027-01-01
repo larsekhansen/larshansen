@@ -38,6 +38,22 @@ describe("Gamle Oslo after Ekeberg (order 154)", () => {
     at("?debug&feather&level=slottet");
     expect([feathered(), told("slottet")]).toEqual([true, true]);
   });
+  test("the map's sign by Langkaia says where we are, to whoever has been told it, and never in more lines than it had", async () => {
+    const { STORY_SIGN } = await import("../levels/kart");
+    await import("../levels/kartArt");
+    const { STORY } = await import("../game/story");
+    const of = (kept: string[]) => (at("", kept), [STORY_SIGN.lines.nb, STORY_SIGN.lines.en]);
+    for (const [k, w] of [STORY.nb, STORY.en].entries()) {
+      expect(of([])[k]).toEqual(w.sign);
+      expect(of(["langkaia"])[k]).toEqual([...w.sign.slice(0, 3), w.missing]);
+      expect(of(["langkaia", "ekeberg"])[k]).toEqual([...w.sign.slice(0, 2), w.missing, w.taken]);
+      expect(w.sign.length).toBe(4);
+      // The same rows each time it is asked: the page keeps where a sign's words stand by them.
+      expect(of(["langkaia"])[k]).toBe(of(["langkaia"])[k]);
+    }
+    at("?debug", ["langkaia", "ekeberg"]);
+    expect(STORY_SIGN.lines.nb).toEqual(STORY.nb.sign);
+  });
   test("with nothing to read from, it is told as the levels come, once on this page; the last, for it stays told", () => {
     at("");
     Object.assign(globalThis, { localStorage: undefined });

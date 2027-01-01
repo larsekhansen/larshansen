@@ -246,12 +246,12 @@ describe("the sloppy player", () => {
 });
 
 describe("the words", () => {
-  test("the story's lines before the encore's block are order 27's, unchanged", () => {
+  test("the story's lines before the encore's block are order 27's, but for the two endings and the map's sign (order 154)", () => {
     const text = readFileSync(join(import.meta.dir, "../game/story.ts"), "utf8");
     const at = text.indexOf("\n// ---------------------------------------------------------------------------------------------------------------------\n// THE ENCORE");
     expect(at).toBeGreaterThan(0);
-    // The file as it was on origin/main before order 29 (its sha256), and that is everything above the block.
-    expect(createHash("sha256").update(text.slice(0, at)).digest("hex")).toBe("d5c4925407a74c63c2b73613d18c07389bd3b28052c225846d80a2a446b5e2aa");
+    // Everything above the block, as it was before order 29 and as order 154 left it (Lars's lines, `docs/games/STORY.md`): its sha256.
+    expect(createHash("sha256").update(text.slice(0, at)).digest("hex")).toBe("4813d952734bef1fb083dec5fd9f3b04283f648f7c8fc7c47674d386135aa9d0");
     expect(STORY.en.opening.length).toBe(4);
   });
 
