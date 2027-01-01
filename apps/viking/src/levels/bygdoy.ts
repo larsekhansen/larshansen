@@ -204,8 +204,9 @@ export const GROUNDS: Grounds<Ground> = {
   carriers: (s, t, him) => [...DECKS.flatMap((d) => deckGround(d, t, him)), ...padsGround(PADS, s.pads, t)],
   after: (s, t, him) => stepPads(PADS, s.pads, t, him),
   everywhere: () => [...DECKS.flatMap(deckEverywhere), ...padsEverywhere(PADS)],
-  // The decks rock (they move); the bundles of balsa give way, and tremble half a second before they go (order 19).
-  stands: (s, t) => [...DECKS.flatMap((d) => deckTops(d, t).map((y, i) => ({ x: d.x + i * d.seg, y, w: d.seg, how: "moves" as const }))), ...PADS.map((p, i) => ({ x: p.x, y: padY(p, s.pads[i], t), w: p.w, how: "gives" as const, soon: bundleSoon(s.pads[i]) }))]
+  // The decks rock (they move); the bundles of balsa give way, and tremble half a second before they go (order 19). Their paint stops
+  // short of their ends (order 156), so that there is a break between it and the raft's when the raft lies up against one: it was one line.
+  stands: (s, t) => [...DECKS.flatMap((d) => deckTops(d, t).map((y, i) => ({ x: d.x + i * d.seg, y, w: d.seg, how: "moves" as const }))), ...PADS.map((p, i) => ({ x: p.x + 3, y: padY(p, s.pads[i], t), w: p.w - 6, how: "gives" as const, soon: bundleSoon(s.pads[i]) }))]
 };
 
 /** Half a second before a bundle starts to go under him. */
@@ -979,16 +980,21 @@ function raftPiece(g: Grid, part: RaftPart = "all") {
   const S = (i: number) => tone(SAILCLOTH, i);
   const at = (x: number, y: number, c: string | null) => dot(g, RAFT_OX + x, RAFT_OY + y, c);
   if (part === "rig") return raftRig(at, B, S);
-  // The logs side by side, their round ends toward us: each eight wide, lit at its top left, its rings, darker and wet at the water.
+  // (Order 156: it is one thing from end to end, and it holds. Its logs lie high in the water, pale and dry; a beam goes under them all; and its stays come down from the
+  // mast's top to a post at each end. It lay lower than the bundles that sink, and up against one of them the two were one deck: a newcomer stood on the wrong end of it.)
+  // The logs side by side, their round ends toward us: each eight wide, lit at its top left, its rings, wet where the beam is.
   for (let k = 0; k < w; k += 8)
-    for (let r = 0; r < 7; r++)
+    for (let r = 0; r < 8; r++)
       for (let i = 0; i < 8; i++) {
-        const d = Math.hypot(i - 3.5, r - 3);
-        let c: string | null = d > 4.3 ? null : d > 3.4 ? (i + r < 6 ? B(3) : B(1)) : d > 2 ? B(3) : d > 1 ? B(4) : B(2);
-        if (r >= 5 && c) c = mix(c, P.water, 0.45);
+        const d = Math.hypot(i - 3.5, r - 3.8);
+        let c: string | null = d > 4.6 ? null : d > 3.5 ? (i + r < 7 ? B(3) : B(1)) : d > 2 ? B(3) : d > 1 ? B(4) : B(2);
         if (r === 0 && i > 0 && i < 7) c = B(4);
         at(k + i, r, c);
       }
+  for (let k = 1; k < w - 1; k++) at(k, 8, B(0)), at(k, 9, mix(B(0), P.water, 0.55));
+  // The stays, and the posts they are made fast to.
+  for (const [to, n] of [[1, 43], [w - 2, 18]] as const) for (let k = 0; k <= 50; k++) at(Math.round(44 + ((to - 44) * k) / 50), -50 + k, k % 4 === 3 ? Rp(0) : Rp(n > 20 ? 1 : 2));
+  for (const x of [0, w - 3]) for (let r = -7; r < 0; r++) for (let i = 0; i < 3; i++) at(x + i, r, r === -7 ? B(4) : r === -4 || r === -3 ? Rp(i ? 1 : 2) : i === 0 ? B(3) : i === 1 ? B(1) : B(0));
   // The lashings across the deck, rope over the logs.
   for (let k = 3; k < w; k += 16) for (let r = 0; r < 5; r++) at(k, r, r === 0 ? Rp(2) : Rp(1)), at(k + 1, r, Rp(0));
   // The cabin of bamboo canes, their nodes, under a thatch of leaves; its doorway dark.
@@ -1064,21 +1070,42 @@ function reedBoat(at: { x: number; y: number }) {
   prop("reed boat", [REEDS, RAFT_ROPE, SAILCLOTH], "", 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, reedPiece);
 }
 
-/** A bundle of balsa logs between the rafts: it bobs a little, then goes under as it sinks. */
+/**
+ * A bundle of balsa logs between the rafts: it bobs a little, then goes under as it sinks. (Order 156: nothing of it is like the raft. Waterlogged, dark and
+ * green, hardly over the water, which washes over it; the logs loose, no two as deep, with weed hanging from them.)
+ */
+const SODDEN = [mix(mix(M.balsaDark, INK, 0.5), P.water, 0.15), mix(mix(M.balsaDark, INK, 0.28), "#3f5f3a", 0.45), mix(mix(M.balsaDark, INK, 0.1), "#4f7a44", 0.5)];
+const WEED = ["#3f7a3c", "#63a04a"];
 function bundle(p: SinkPad, s: PadState, t: number) {
   const y = padY(p, s, t);
   const shown = Math.min(7, FLOOR + 7 - y);
   if (shown <= 0) return;
-  const dx = bundleSoon(s) ? shiver(t) : 0;
-  for (let k = 0; k < p.w; k += 8) R(p.x + dx + k, y, 8, shown, k % 16 ? M.balsa : M.balsaDark);
-  R(p.x, y, p.w, 1, mix(M.balsa, WHITE, 0.4));
-  R(p.x + 6, y, 1, shown, M.rope);
-  R(p.x + p.w - 7, y, 1, shown, M.rope);
+  const soon = bundleSoon(s);
+  const dx = soon ? shiver(t) : 0;
+  const sway = view.reduced ? 0 : Math.round(Math.sin(t * 0.05 + p.x));
+  for (let k = 0, n = 0; k < p.w; k += 8, n++) {
+    const x = p.x + dx + k;
+    // About to go, the logs come apart: every other one settles two deeper, and the water is white between them.
+    const deep = Math.min(shown, [5, 7, 4, 6][n % 4] + (soon && n % 2 ? 2 : 0));
+    if (soon && n) R(x - 1, y + 2, 1, 4, P.foam);
+    R(x, y, 7, deep, SODDEN[1]);
+    R(x, y, 1, deep, SODDEN[2]);
+    R(x + 6, y, 1, deep, SODDEN[0]);
+    R(x + 7, y, 1, Math.min(3, deep), SODDEN[0]);
+    // The weed: two strands from each, moving with the water.
+    for (const [i, long] of [[2, 6 + ((n * 5) % 4)], [5, 4 + ((n * 3) % 5)]] as const)
+      for (let r = 0; r < long; r++) R(x + i + (r > long / 2 ? sway : 0), y + deep + r, 1, 1, WEED[(r + n) % 3 ? 0 : 1]);
+    // And over the lip of every other one.
+    if (n % 2) R(x + 2, y + 3, 3, 1, WEED[1]), R(x + 3, y + 4, 1, 2, WEED[0]);
+  }
+  // The water washes over it, between the logs and at its ends.
+  const wash = view.reduced ? 0 : (t >> 4) % 3;
+  if (y <= FLOOR + 1) for (let k = 1 + wash; k < p.w; k += 11) R(p.x + k, FLOOR + 4, 5, 1, P.foam);
   // Going under: bubbles round it.
   if (s.sinkAt !== null && !view.reduced) for (let k = 0; k < 3; k++) R(p.x + 4 + k * 10, FLOOR - 2 - ((t + k * 5) % 6), 2, 2, P.foam);
   R(p.x - 2, FLOOR + 1, p.w + 4, 1, P.foam);
   // About to go (order 40: its tremble alone was a pixel to and fro): water slopping up at each end, still, for the half second.
-  if (bundleSoon(s))
+  if (soon)
     for (const ex of [p.x - 3, p.x + p.w + 1]) {
       R(ex, y + 1, 2, 3, P.foam);
       R(ex + (ex < p.x ? -1 : 2), y + 3, 1, 1, P.foam);
