@@ -35,7 +35,7 @@ describe("Gamle Oslo after Ekeberg (order 154)", () => {
     expect(lane()).toEqual({ now: false, there: false, feather: false });
     at("?debug&new&level=nabolaget&cleared=slottet,ekeberg");
     expect(lane()).toEqual({ now: true, there: true, feather: true });
-    at("?debug&feather&level=slottet");
+    at("?debug&quill&level=slottet");
     expect([feathered(), told("slottet")]).toEqual([true, true]);
   });
   test("the map's sign by Langkaia says where we are, to whoever has been told it, and never in more lines than it had", async () => {

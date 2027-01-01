@@ -3800,7 +3800,7 @@ Before: `tools/review/o154/before.md`; after, with every number and every reader
 - **In the lane behind the church he is stopped in the middle of a step,** just past the first gravestone. Nobody speaks. Then somebody does, and the talk of order 147's page is up over the level (`page/over.ts`, `page/pages.ts`). A press turns a line; a way pressed anew walks on.
 - **Then the raven is there again:** off the gravestone, low past the viking, and on to the next flag. He has his places in this level from then on, six flags, and calls from none. The music comes back with him, a voice at a time.
 - **It is told when the talk is over,** and laid over the level: no tile, coin or count is another. Whoever has not been told of Ekeberg has the level as it was. **Taking `nabolaget` out of `TALKS` in `raven/story.ts` takes it out.**
-- **From Ekeberg on he has a feather in his belt,** in every level (`quilled` in `alive/him.ts`). It never stirs. `?debug` shows it only with `&feather`, or where the address has come that far in the story.
+- **From Ekeberg on he has a feather in his belt,** in every level (`quilled` in `alive/him.ts`). It never stirs. `?debug` shows it only with `&quill` (`&feather` is the second jump), or where the address has come that far in the story.
 - **Words:** the two endings in `game/story.ts` say that somebody is missing. The map's sign by Langkaia says so too to whoever has been told, in the four lines it had.
 - **Quiet signs:** the church and Kruttverket.
 - **Addresses:** in `handbook/for-lars.md`. `&talk&level=nabolaget` counts Ekeberg as told.

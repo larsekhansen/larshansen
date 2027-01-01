@@ -12,7 +12,7 @@ After Ekeberg one feather is left. The viking has it with him until the wind com
 - **It does not stir.** The same five pixels at the same place by his buckle in every pose, whatever he does and whatever blows. Two poses are without it: flat on his back he lies on it, and his helmet flying off has no belt.
 - **A pale quill and a black vane, up and out behind him, past the cape.** That is how it lies on the deck, and how it stands in the lane's large picture since this order.
 - It is laid on the frames he has (`quilled` in `alive/him.ts`). The kit's frames, the maze's man and the front page's do not know of it.
-- **Under `?debug` he has none,** unless the address says so (`&feather`, or `&talk` and `&new` where the story has come that far). So the tools' pictures tell nothing and are what they were.
+- **Under `?debug` he has none,** unless the address says so (`&quill`, or `&talk` and `&new` where the story has come that far). So the tools' pictures tell nothing and are what they were.
 
 ## Consequences
 

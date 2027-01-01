@@ -23,10 +23,10 @@ export const asNew = () => {
   return q.has("debug") && (q.has("new") || q.has("talk"));
 };
 
-/** Under `?debug`, whether the story had come past `scene` already: with `&talk` all that comes before the level of the address, with `&new` what it has in `cleared`; `&feather`. */
+/** Under `?debug`, whether the story had come past `scene` already: with `&talk` all that comes before the level of the address, with `&new` what it has in `cleared`; `&quill` (`&feather` is the second jump). */
 const before = (scene: string) => {
   const q = new URLSearchParams(location.search);
-  return q.has("feather") || (q.has("talk") && AFTER[q.get("level") ?? ""] === scene) || (q.has("new") && (q.get("cleared") ?? "").split(",").includes(scene));
+  return q.has("quill") || (q.has("talk") && AFTER[q.get("level") ?? ""] === scene) || (q.has("new") && (q.get("cleared") ?? "").split(",").includes(scene));
 };
 /** This scene is to be told now: it has not been, and what comes before it has. */
 export const untold = (scene: string) => !!TALKS[scene] && !told(scene) && (!AFTER[scene] || happened(AFTER[scene]));
