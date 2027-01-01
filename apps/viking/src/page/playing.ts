@@ -38,7 +38,7 @@ export function createPlaying(o: Room) {
 
   // --- The button ---
   const plate = document.createElement("div");
-  plate.className = "pad";
+  plate.className = "pad own";
   plate.style.cssText = "z-index:1;display:block";
   const button = plate.appendChild(document.createElement("button"));
   button.type = "button";
