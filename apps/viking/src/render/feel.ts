@@ -973,6 +973,7 @@ export function createFeel(host: Host) {
     // The place's name has gone first; a sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
     taken: () => telling.named || (!!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines))
   });
+  lastly = company.atLast;
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
@@ -2098,7 +2099,8 @@ export function createFeel(host: Host) {
     moments,
     /** The loop gave no hold for what has just begun (the encore's band plays): no beat, no entrance (order 83). Nought, the steps to hold. */
     unheld(): number {
-      return moments.unheld();
+      // (But what happens once over his stage is let through, order 157: his band is not playing then.)
+      return Math.max(moments.unheld(), company.hold());
     },
     /** Run `f` when the beat now beginning is over (the Game over card waits for it): true, so the page does not run it itself. */
     after(f: () => void): true {
@@ -2948,6 +2950,9 @@ const WAFFLE = [".oo.oo.", "odcocdo", "ocdcdco", "odcdcdo", ".ocdco.", "..odo.."
  * same place among its other sounds): the troll's sounds (its tell and a hit are `createFeel`'s), the other bosses', and their words,
  * which are their levels'. Only levels after Langkaia have them, and every such level's file brings this one with it.
  */
+/** What `gone` asks before it shows the card (`company.atLast`). */
+let lastly: ((then: () => void) => void) | null = null;
+
 /**
  * The encore over (order 29): he has gone. No rune and nothing counted: its best time, kept under `key` (`timeKey`: by body, and apart
  * with help), and its card. Order 106 moved it here from the first script, for room: the encore's file brings this one.
@@ -2956,7 +2961,9 @@ export function gone(p: Play, progress: Progress, key: string, save: (p: Progres
   const ms = elapsedMs(p);
   const newBest = !(progress.best[key] <= ms);
   if (newBest) save({ ...progress, best: { ...progress.best, [key]: ms } });
-  card({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
+  // Since order 157 there may be something before it, once: then the card comes when that is over.
+  const show = () => card({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
+  lastly ? lastly(show) : show();
 }
 
 /** Where a thing at world x is heard (order 119, `game/score/pan.ts`), in the view as it is now. */

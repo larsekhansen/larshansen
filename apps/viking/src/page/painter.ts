@@ -14,6 +14,11 @@ export interface Painted {
   /** Which of the pictures over the level. */
   n: number;
   px: Uint8ClampedArray<ArrayBuffer>;
+  /** Where on the plate, when it is a piece of one (order 157). */
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
 }
 export function* paintPage({ w, h, lang }: Job): Generator<Painted> {
   let before: Plate | null = null;

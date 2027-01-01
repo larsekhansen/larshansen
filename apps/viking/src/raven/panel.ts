@@ -1,16 +1,13 @@
 import type { Painted } from "./painter";
-import type { Lang } from "../page/said";
+import { NOT_YET, ON, type Lang } from "../page/said";
 import { drawMark } from "./mark";
 import type { Set } from "./set";
 import type { Panel, Press } from "./talk";
 
+export { NOT_YET, ON };
+
 // What a talk is seen on (order 150, ADR 0137): two canvases over the street, one for the faces and one for the words, laid down only when something
 // has changed. They take every touch that the pad, which lies over them, does not: so a touch turns the line and never sends him walking.
-
-/** What the pad's large button says while it turns a line (order 156): what it does. Here and not among the game's words, for only a talk needs it. */
-export const ON: Record<Lang, string> = { nb: "Videre", en: "Next" };
-/** And while nobody is to hurry them: not yet. (It stood empty, and one newcomer of two took the silences for a picture that had stuck.) */
-export const NOT_YET = "…";
 
 export function createPanel(stage: HTMLElement, set: () => Set, down: () => number, calm: () => boolean, lang: () => Lang): Panel {
   let root: HTMLElement | null = null;

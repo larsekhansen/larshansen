@@ -84,6 +84,10 @@ export default defineConfig({
           // level they both have, without its painters, which are a worker's file each (and `page`, for a page without workers). Fetched only where it has not been told.
           if (/\/src\/raven\/(once|wind|brother)\.ts$/.test(id)) return "once";
           if (/\/src\/raven\/again\.ts$/.test(id)) return "again";
+          // And the way home (order 157, ADR 0156): the same, with the page that is played, for the last show alone.
+          // (What the painters of it read too is apart, for a page without workers.)
+          if (/\/src\/(raven\/home|page\/playing)\.ts$/.test(id)) return "home";
+          if (/\/src\/page\/(homeward|live|where)\.ts$/.test(id)) return "way";
           if (/\/src\/page\/(over|turning|pages|snow)\.ts$/.test(id)) return "over";
           // What both that and the page read, and hardly weighs anything: apart, or every talk would fetch what happens on Ekeberg, and its level, with the page's inks.
           if (/\/src\/page\/(turns|heard|said|rnd|lane)\.ts$/.test(id)) return "said";

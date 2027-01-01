@@ -27,3 +27,22 @@ export const TALK: readonly { who: "raven" | "viking" | null; said: Words | null
   { who: null, said: null },
   { who: "raven", said: { nb: "Kommer du? Han hater å vente.", en: "Coming? He hates waiting." } }
 ];
+
+/** The way home (order 157). */
+export const HOME = {
+  call: { nb: "Vindr?", en: "Vindr?" },
+  below: { nb: "Hviðuðr!", en: "Hviðuðr!" },
+  typisk: { nb: "Han har lært et nytt ord. Typisk.", en: "He's learned a new word. Of course he has." },
+  worked: { nb: "Funket det?", en: "Did it work?" },
+  what: { nb: "Hva da?", en: "Did what work?" },
+  forget: { nb: "Glem det.", en: "Forget it." },
+  important: { nb: "Var det viktig?", en: "Was that important?" },
+  nei: { nb: "Nei.", en: "Nei." },
+  again: { nb: "Igjen?", en: "Again?" }
+} as const satisfies Record<string, Words>;
+/** The two things there are to press there, as the button says them. */
+export const DO = { call: { nb: "Rop", en: "Call" }, sit: { nb: "Sitt", en: "Sit" } } as const satisfies Record<string, Words>;
+
+/** What the pad's large button says while it turns a line (order 156): what it does. And while nobody is to hurry them: not yet. (It stood empty, and one newcomer of two took the silences for a picture that had stuck.) */
+export const ON: Words = { nb: "Videre", en: "Next" };
+export const NOT_YET = "…";

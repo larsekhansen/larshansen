@@ -963,6 +963,8 @@ export const ENCORE: LevelDef = {
   signs: [],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   boss: lokiBoss(LOKI_DEF),
+  // Order 157 (ADR 0156): the two chairs in the front row, for whoever the story has come so far with.
+  last: { chairs: [352, 378], floor: 223 },
   // Order 99: his burst when a stomp lands, in his glam's hot pink.
   bossFlash: ENEMY.hotPink,
   // Order 83 (ADR 0065): the stage framed while Loki is on (his entrance is his band's and his own line, never held: no plate).

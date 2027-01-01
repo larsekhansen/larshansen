@@ -1,6 +1,7 @@
 import type { Box } from "./ekeberg";
 import { EKEBERG_HEARD, LANE_HEARD, TALK_HEARD, TITLES } from "./heard";
 import { QUIET, STANDS, open } from "./lane";
+import type { Plays } from "./playing";
 import type { Job, Painted } from "./painter";
 import { TALK, type Words } from "./said";
 import type { Opens } from "./turning";
@@ -19,6 +20,8 @@ export interface Pages {
   walks?: true;
   /** Where it snows in front of picture `n`. */
   snow?(size: { w: number; h: number }, n: number): Box;
+  /** It goes on by itself, and is played rather than turned (order 157, `playing.ts`): who keeps the time of it, its pictures and its button. */
+  plays?: Plays;
   worker(): Worker;
   /** The same without a worker, a picture at a time. */
   alone(): Promise<{ paintPage(job: Job): Generator<Painted> }>;

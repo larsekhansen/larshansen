@@ -1,4 +1,4 @@
-import { SAID, TALK, type Words } from "./said";
+import { HOME, SAID, TALK, type Words } from "./said";
 
 // What a screen reader is given (order 147): each picture in a sentence or two, and each line with who says it. It tells no more than the picture does.
 // What a picture may not show, whom a hand is for, what it wants, whether he saw it, is not told here either.
@@ -6,6 +6,7 @@ import { SAID, TALK, type Words } from "./said";
 const by = (who: Words, said: Words): Words => ({ nb: `${who.nb}: ${said.nb}`, en: `${who.en}: ${said.en}` });
 const RAVEN: Words = { nb: "Ravnen", en: "The raven" };
 const LOKI: Words = { nb: "Loke", en: "Loki" };
+const BROTHER: Words = { nb: "Broren", en: "The brother" };
 const VIKING: Words = { nb: "Vikingen", en: "The viking" };
 const both = (...w: readonly Words[]): Words => ({ nb: w.map((x) => x.nb).join(" "), en: w.map((x) => x.en).join(" ") });
 
@@ -28,5 +29,23 @@ export const LANE_HEARD: Words = { nb: "Gamle Oslo, vinternatt og snø. En mørk
 export const TALK_HEARD: readonly Words[] = TALK.map(({ who, said }) =>
   !who || !said ? { nb: "Ravnen hopper ned og dytter fjæra bedre fast i beltet hans, som om den var i veien.", en: "The raven hops down and pushes the feather in tighter under his belt, as if it were in the way." } : by(who === "raven" ? RAVEN : VIKING, said)
 );
-export const TITLES = { ekeberg: { nb: "Ekeberg", en: "Ekeberg" }, again: { nb: "Gamle Oslo", en: "Gamle Oslo" } } as const satisfies Record<string, Words>;
+export const TITLES = { ekeberg: { nb: "Ekeberg", en: "Ekeberg" }, again: { nb: "Gamle Oslo", en: "Gamle Oslo" }, home: { nb: "Middelalderparken", en: "Middelalderparken" } } as const satisfies Record<string, Words>;
 export const TURN: Words = { nb: "Bla om", en: "Turn the page" };
+/** The way home (order 157), a picture at a time. Who calls from below is not told: one hears it. */
+export const HOME_HEARD: Readonly<Record<string, Words>> = {
+  beak: { nb: "Middelalderparken, kveld. Loke er gått, og scenen er mørk. Det er helt stille. Ravnen sitter i den ene stolen. I den andre henger den døde broren. Ravnen åpner nebbet. Det kommer ingenting.", en: "The medieval park, evening. Loki has gone, and the stage is dark. It is quite still. The raven sits in one of the chairs. In the other hangs its dead brother. The raven opens its beak. Nothing comes." },
+  call: both({ nb: "Med begge hendene rundt munnen roper", en: "With both hands round his mouth," }, by({ nb: "vikingen", en: "the viking calls" }, HOME.call)),
+  silence: { nb: "Ordet går ut over parken og vannet og blir lite. De hører etter. Det kommer ikke noe svar.", en: "The word goes out over the park and the water and gets small. They listen. There is no answer." },
+  answer: by({ nb: "Langt nedenfra, under plankene, roper noen", en: "From far below, under the boards, somebody shouts" }, HOME.below),
+  typisk: by(RAVEN, HOME.typisk),
+  wind: { nb: "Vinden kommer tilbake. Bladene går sidelengs. Fjæra i beltet til vikingen rører på seg. I stolen løfter fjærene på hodet til broren seg i vinden. Så åpner han øyet.", en: "The wind comes back. The leaves go sideways. The feather in the viking's belt stirs. In the chair the feathers on the brother's head lift in the wind. Then he opens his eye." },
+  worked: by(BROTHER, HOME.worked),
+  what: by(RAVEN, HOME.what),
+  forget: by(BROTHER, HOME.forget),
+  board: { nb: "Begge bøyer seg over brettspillet. Vi ser hele: ruter, flaskekorker, små steiner. Kongen av messing står helt ytterst på kanten.", en: "Both of them bend over the board. We see all of it: squares, bottle caps, small stones. The brass king stands at the very edge." },
+  sits: { nb: "Vikingen sitter på benken. Han sitter på brettet. Begge fuglene ser på ham.", en: "The viking is sitting on the bench. He is sitting on the board. Both birds look at him." },
+  important: by(VIKING, HOME.important),
+  nei: by(RAVEN, HOME.nei),
+  again: by(BROTHER, HOME.again),
+  cap: { nb: "Ravnen tar en flaskekork og setter den på den første ruta, på det som stikker fram av brettet.", en: "The raven picks up a bottle cap and puts it on its first square, on what can be seen of the board." }
+};
