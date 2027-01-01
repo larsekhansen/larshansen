@@ -337,6 +337,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 1 January 2027 (the lead, after order 154, PR #524): 3.** A quiet level after the loudest thing in the game, and its music back through somebody (`apps/viking/tools/review/o154/after.md`). Neither newcomer noticed the quiet, and neither can hear.
+
 **Held on 1 January 2027 (the lead, after order 153, PR #522): 3.** A level that is stopped, told in, and given back in a silence is new here (`apps/viking/tools/review/o153/after.md`). Whether the silence is quiet or broken only somebody who hears it can say.
 
 **Held on 31 December 2026 (the lead, after order 149, PR #514): 3.** The troll's walk back was dead time and is now the best half minute of its fight. Down in the street the plough's last round has a second thing to do (`apps/viking/tools/review/o149/after.md`). There is still no curve for the whole game.
@@ -467,6 +469,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 1 January 2027 (the lead, after order 154, PR #524): 3.5.** The first half of the story is whole in the game: a brother is missing, he dies, and the two go to fetch him. Both newcomers said whose errand it is (`apps/viking/tools/review/o154/after.md`). They are machines, and Lars has not met any of it: the score is the first to be looked at when he has.
+
 **Held on 1 January 2027 (the lead, after order 153, PR #522): 3.5.** The story has its hinge, in the game and not behind an address. Both newcomers told it back rightly and called it the best thing they had met (`apps/viking/tools/review/o153/after.md`). They are machines, neither understood that the word in the sky was an answer, and Lars has not met any of it: so the score stands, and is the first to be looked at when he has.
 
 **Held on 31 December 2026 (the lead, after order 152, PR #520): 3.5.** He is in the first eight levels now, and the brother has become somebody. Both newcomers told the two of them back rightly, and both stopped at «Jeg bar ham.» (`apps/viking/tools/review/o152/after.md`). They are machines that read a screen, nine levels have nothing yet, and Lars has not met him: so the score stands, and is the first to be looked at when he has.
@@ -543,6 +547,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 154, PR #524): 3.** One of two newcomers laughed out loud at the third line, and there, and not before (`apps/viking/tools/review/o154/after.md`). No line was written for it. The score moves when a person has laughed.
 
 **Held on 1 January 2027 (the lead, after order 153, PR #522): 3.** No new line was written. «Keeph uph» made both newcomers laugh a moment before the hand (`apps/viking/tools/review/o153/after.md`). The score moves when Lars or a player has said so.
 
@@ -853,6 +859,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 154, PR #524): 3.5.** Words are up in 22 % of the steps in Gamle Oslo, where it was 38 (`apps/viking/tools/review/o154/after.md`). Seven levels are as they were.
 
 **Held on 1 January 2027 (the lead, after order 153, PR #522): 3.5.** Words are up about a quarter of the way on Ekeberg, where it was two fifths (`apps/viking/tools/review/o153/after.md`). Eight levels are as they were.
 

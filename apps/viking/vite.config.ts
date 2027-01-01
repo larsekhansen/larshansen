@@ -80,18 +80,22 @@ export default defineConfig({
           if (/\/src\/game\/bot\.ts$/.test(id)) return "routes";
           // What only `?debug` needs, and the kit's pretended notch (order 37), which only it sets, and the kit's harness (order 42).
           if (/\/src\/debug\.ts$/.test(id) || /\/packages\/pixelkit\/src\/(safe|harness)\.ts$/.test(id)) return "debug";
-          // What happens on Ekeberg once (order 153, ADR 0143): the scene, and the page over the level without its painters, which are a worker's file of
-          // their own (and `page`, for a page without workers). Fetched only where it has not been told.
-          if (/\/src\/raven\/(once|wind|brother)\.ts$/.test(id) || /\/src\/page\/(over|turning)\.ts$/.test(id)) return "once";
+          // What happens on Ekeberg once (order 153, ADR 0143), and in the lane in Gamle Oslo (order 154, ADR 0147): a file each; and the page over the
+          // level they both have, without its painters, which are a worker's file each (and `page`, for a page without workers). Fetched only where it has not been told.
+          if (/\/src\/raven\/(once|wind|brother)\.ts$/.test(id)) return "once";
+          if (/\/src\/raven\/again\.ts$/.test(id)) return "again";
+          if (/\/src\/page\/(over|turning|pages|snow)\.ts$/.test(id)) return "over";
           // What both that and the page read, and hardly weighs anything: apart, or every talk would fetch what happens on Ekeberg, and its level, with the page's inks.
-          if (/\/src\/page\/(turns|heard|said)\.ts$/.test(id)) return "said";
+          if (/\/src\/page\/(turns|heard|said|rnd|lane)\.ts$/.test(id)) return "said";
+          // (The page behind `?debug&page=` has the snow and the turning of the one over the level. In one file with the inks, every talk fetched them.)
+          if (/\/src\/page\/show\.ts$/.test(id)) return "shown";
           // A page of the story (order 147, ADR 0133): its two ravens, its pictures and its turning, fetched by `?debug&page=` alone.
           if (/\/src\/page\//.test(id)) return "page";
           // The raven in a level (order 150, ADR 0136): himself, with the levels that have places for him; and what he says with its faces' clock, only
-          // where it is not said. Who paints the faces (`painter`, `cast`) is a worker's file of its own, and is named here for a page without workers.
-          if (/\/src\/raven\/(raven|frames|word|voices|story)\.ts$/.test(id)) return "raven";
+          // where it is not said. (What of the story has been told is feel's since order 154: a level is another from its first picture by it.) Who paints the faces (`painter`, `cast`) is a worker's file of its own, and is named here for a page without workers.
+          if (/\/src\/raven\/(raven|frames|word|voices)\.ts$/.test(id)) return "raven";
           if (/\/src\/raven\/(painter|cast)\.ts$/.test(id)) return "painter";
-          if (/\/src\/raven\//.test(id)) return "telling";
+          if (/\/src\/raven\/(?!story\.)/.test(id)) return "telling";
           // The grain study (order 22, part B): only under `?debug&grain`.
           if (/\/src\/grain\//.test(id)) return "grain";
           // Walking carefully to a clicked spot in a level (order 22), and since order 90 the kit's walk to a click itself: fetched as
@@ -114,7 +118,7 @@ export default defineConfig({
           // every word is in them from the first frame (no word drawn in the system font first). Since order 92 the newest state drawn
           // (`game/newest`): until it comes, the blend. The hand (`game/hand`, order 72) was feel's from the first, but the module was not
           // named here and so stood in the first script until order 98.
-          if (/\/src\/(render\/feel|render\/glide|render\/wayin|render\/dusk|render\/finish|render\/say|render\/read|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand|game\/back|game\/settings)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
+          if (/\/src\/(render\/feel|render\/glide|render\/wayin|render\/dusk|render\/finish|render\/say|render\/read|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand|game\/back|game\/settings)\.ts$/.test(id) || /\/src\/(alive\/|raven\/story\.ts$)/.test(id)) return "feel";
           // His frames, the feather and the frames' machinery (the kit's since order 36, so the maze draws the same man and
           // feather) go with them.
           if (/\/packages\/pixelkit\/src\/(frames|him|feather)\.ts$/.test(id)) return "feel";

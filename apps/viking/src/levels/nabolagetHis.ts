@@ -253,6 +253,12 @@ export function lens(x: number, y: number, apart: number, loose: number) {
   const cloud = Math.hypot(X / (27 + 8 * loose), (y + 3 * Math.sin(X * 0.21)) / (13 - 4 * loose)) * 13 - 13 + 2.4 * Math.sin(X * 0.45 + 1);
   return mix(box, cloud, loose);
 }
+/**
+ * Whether he grins. He does, but not the first time anybody comes here from Ekeberg (order 154, ADR 0148): then his hair and his shades hang there with no mouth,
+ * and there is none in the glass that has the sky in it. Set as the level begins (`begins` in `nabolaget.ts`), and not changed while it is played.
+ */
+const grin = { on: true };
+export const grins = (on: boolean) => void (on !== grin.on && ((grin.on = on), (job = null)));
 /** His face, rows `from` to `to`: a veil of light, the two holes in it, their glint, and his grin. `q`: the holes drift apart into cloud, and the rest goes out. */
 export function face(l: Light, from: number, to: number, q: number, wave: number) {
   const [apart, loose, left] = [smooth(q) * 40, smooth(q * 1.3), 1 - smooth(q * 1.3)];
@@ -272,7 +278,7 @@ export function face(l: Light, from: number, to: number, q: number, wave: number
       else if (d < 2 && left > 0.5) l.dark[at] = 2;
       if (left > 0.5 && Math.abs(x) < 9 && y > -12 && y < -8) l.dark[at] = 1;
       const m = x / 27;
-      if (Math.abs(m) >= 1) continue;
+      if (!grin.on || Math.abs(m) >= 1) continue;
       const mid = 50 - m * m * 11;
       const up = mid - (1 - m * m) * (5.5 - 2.6 * Math.exp(-((x / 4) ** 2)));
       const lo = mid + (1 - m * m) * 7.5;
@@ -445,7 +451,7 @@ function written(ink: Uint8Array, w: number, h: number): HTMLCanvasElement | nul
 }
 
 type Key = readonly [state: number, q: number, wave: number];
-const name = (w: number, k: Key) => `${w} ${k.join(" ")}`;
+const name = (w: number, k: Key) => `${w} ${k.join(" ")}${grin.on ? "" : " shut"}`;
 const kept = new Shelf<string, Sheet>((s) => letGo(s.c));
 let wanted: Key[] = [];
 let wantedW = 0;
@@ -645,7 +651,7 @@ export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<Level
   const [t0, t1, top] = at.tower;
   /** Glass with the sky in it, `w` by `h`: his shades, small, over a grin; or the green, in three folds. */
   const mirror = (w: number, h: number, mine: boolean) =>
-    once(`the sky in a pane ${w} ${h} ${mine}`, () => {
+    once(`the sky in a pane ${w} ${h} ${mine}${mine && !grin.on ? " shut" : ""}`, () => {
       const p = his.pix(w, h);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -654,7 +660,7 @@ export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<Level
           if (mine) {
             const lensed = Math.abs(Math.abs(u) - 0.42) < 0.32 && Math.abs(v + 0.12) < 0.3;
             const hair = Math.hypot(u, v * 0.9) > 0.86;
-            his.put(p, x, y, lensed ? "#0b0d1c" : hair ? (u > 0.2 && v < -0.5 ? RAMPS[1][4] : RAMPS[0][4]) : v > 0.44 && v < 0.75 && Math.abs(u) < 0.4 ? RAMPS[0][5] : RAMPS[0][2]);
+            his.put(p, x, y, lensed ? "#0b0d1c" : hair ? (u > 0.2 && v < -0.5 ? RAMPS[1][4] : RAMPS[0][4]) : grin.on && v > 0.44 && v < 0.75 && Math.abs(u) < 0.4 ? RAMPS[0][5] : RAMPS[0][2]);
           } else {
             const f = Math.sin(u * 4.2 + v * 0.6) * 0.5 + 0.1;
             const d = v - f * 0.7;

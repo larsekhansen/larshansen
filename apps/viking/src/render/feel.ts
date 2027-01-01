@@ -17,7 +17,7 @@ import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
 import { gainOf, keepVolume, readSettings, readVolume, type Part } from "../game/settings";
 import { mono, whereOf } from "../game/score/pan";
-import { hushed, musicHook, musicOff, stinging } from "../game/score/heard";
+import { hushed, musicHook, musicOff, stinging, voices } from "../game/score/heard";
 import { FONT, boardWidth, bubble, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -39,7 +39,7 @@ import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
 import type { Pad } from "./pad";
 import { LOOKS, drawCheese, drawSkilling } from "./pickups";
-import { BREATH_AFTER, DEEP_FALL, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION94, TOP_SPEED, dressed, motionFrame, outOfWalls } from "../alive/him";
+import { BREATH_AFTER, DEEP_FALL, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION94, TOP_SPEED, dressed, motionFrame, outOfWalls, worn } from "../alive/him";
 import { pixels, type Frame } from "../alive/frames";
 import { shadows } from "../alive/shadows";
 import { BREAK, drawBreak, struckOf, type Broken } from "../alive/death";
@@ -958,10 +958,13 @@ export function createFeel(host: Host) {
   // Loki seen from afar at Langkaia, once (order 128, ADR 0106): the calm quay and the show's clock; the show's drawing is a file of its own.
   const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
   quayReady = quay.ready;
+  /** How far the view looks on, or back, for the raven now (`company.leans`). */
+  let leant = 0;
   // The raven who comes along (order 150, ADR 0136), and what he says.
   const company = createCompany({
     sound: (parts, x) => host.sfx.voice(parts, true, at(x)),
     hush: hushed,
+    voices,
     mute: (on) => made?.volume?.("effects", on ? 0 : gainOf(steps.effects)),
     holdSound: (on) => made?.hold?.(on),
     night: () => hourOf() !== "day",
@@ -1880,8 +1883,11 @@ export function createFeel(host: Host) {
     /** Loki is on, across the water (order 128): the place's name and a sign's words wait. */
     holds: quay.holds,
 
-    /** How low the view goes here (order 138, `floorAt` in `alive/rise.ts`). */
-    floor: (def: LevelDef, x: number, foot: number, elapsedMs: number, snap: boolean) => floorAt(footing, def, x, foot, elapsedMs, snap),
+    /**
+     * How low the view goes here (order 138, `floorAt` in `alive/rise.ts`): by where he is, and not by how far it looks on for the raven (order 154's
+     * review: by the view's sign on Ekeberg that was over the edge of the deck, and the picture went ninety pixels down and up again just before he called).
+     */
+    floor: (def: LevelDef, x: number, foot: number, elapsedMs: number, snap: boolean) => floorAt(footing, def, x - leant, foot, elapsedMs, snap),
 
     /**
      * How far the view stands above where it rests for him on the street here (order 81, ADR 0063), art pixels: the camera's place
@@ -2120,7 +2126,7 @@ export function createFeel(host: Host) {
       focus.x += seated(lead, p, vw, elapsedMs, snap || jump);
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
       if (less.w) focus.x = backCut(lead, focus.x, less.w, vw, p.map.width, p.def.closer?.opens);
-      focus.x += company.leans(focus.x, vw, elapsedMs, snap || jump);
+      focus.x += leant = company.leans(focus.x, vw, elapsedMs, snap || jump);
       if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, less.short);
       focus.facing = 0;
       // `?debug&fight=0`: the order before (the arena, else the threats).
@@ -2306,8 +2312,9 @@ export function createFeel(host: Host) {
         const b = boards[i];
         if (b.post === undefined) continue;
         corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, (b.h ?? 10) + 2);
-        // A sign that keeps quiet (order 150): three dots over its board, still, until it speaks. (The posts' boards are the signs, in their order.)
-        if (p.def.signs[n]?.quiet && telling.up?.sign.i !== n) toRead(Math.round(b.cx), b.y);
+        // A sign that keeps quiet (order 150): three dots over its board, still, until it speaks; and none while the raven has the words, when it would not.
+        // (The posts' boards are the signs, in their order.)
+        if (p.def.signs[n]?.quiet && telling.up?.sign.i !== n && !company.speaks()) toRead(Math.round(b.cx), b.y);
         n++;
       }
     },
@@ -2509,7 +2516,7 @@ export function createFeel(host: Host) {
       // What of him reaches out of his box into a wall is not drawn (order 74: the cape streaming up by a wall as he drops).
       const wx = Math.round(body.x);
       const wy = Math.round(body.y - (seated ? 3 : 0));
-      const f = arriving ? null : outOfWalls(dressed(pose(p, body, walk), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
+      const f = arriving ? null : outOfWalls(dressed(worn(pose(p, body, walk)), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
       drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && !still && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
       // The place's light on him, and he in its wet stone (order 124).
@@ -2699,7 +2706,7 @@ function drawBeat(g: CanvasRenderingContext2D, b: Pose, phase: string, look: Loo
   const ox = snap(sx(b.x));
   const oy = snap(sy(b.y));
   const body = { facing: b.facing } as Body;
-  if (b.frame) drawHim(g, dressed(b.frame, phase, !!look.gold, look.pompom), body, 0, phase, look, ox, oy, n, 1);
+  if (b.frame) drawHim(g, dressed(worn(b.frame), phase, !!look.gold, look.pompom), body, 0, phase, look, ox, oy, n, 1);
   if (b.frame && b.flash) {
     g.globalAlpha = 0.85;
     g.fillStyle = ENEMY.warning;

@@ -19,6 +19,9 @@ export interface StoryWords {
   /** The sign by Langkaia's station that tells it again. */
   signLabel: string;
   sign: string[];
+  /** On it, to whoever has been told it by the raven: on the quay, and on Ekeberg (order 154). */
+  missing: string;
+  taken: string;
   /** Under a level's name as he arrives, where the story has a line for it (the first level the first time, Rådhuset). */
   arrival: Record<string, string>;
   /** Each boss's second line as it wakes. */
@@ -41,6 +44,8 @@ export const STORY: Record<"nb" | "en", StoryWords> = {
     mapSub: "The glamour is on Oslo",
     signLabel: "The news",
     sign: ["No Peace Prize for Donald Trump.", "He sulked, and paid Loki.", "Loki glammed Oslo up instead.", "Stomp it off; the runes lift it."],
+    missing: "The raven's brother is missing.",
+    taken: "Loki has him.",
     arrival: {
       langkaia: "The glamour starts at the quay",
       radhuset: "Where the Peace Prize lives"
@@ -50,8 +55,8 @@ export const STORY: Record<"nb" | "en", StoryWords> = {
       plough: "On tour: the snow plough. Loki's headliner.",
       serpent: "Neon crest. Shades on. It still bites."
     },
-    endOne: "Line 1 is plain Oslo again. A beer still costs what it costs.",
-    endTwo: "The glamour lifts. Loki keeps the money. Somebody will have to explain the invoice."
+    endOne: "Line 1 is plain Oslo again. One is missing.",
+    endTwo: "The glamour lifts. There is one show left."
   },
   nb: {
     title: "Oslo, glammet",
@@ -65,6 +70,8 @@ export const STORY: Record<"nb" | "en", StoryWords> = {
     mapSub: "Synkvervingen ligger over Oslo",
     signLabel: "Siste nytt",
     sign: ["Ingen fredspris til Donald Trump.", "Han surmulte, og betalte Loke.", "Loke glammet opp Oslo i stedet.", "Tramp det av; runene løfter det."],
+    missing: "Broren til ravnen er borte.",
+    taken: "Loke har ham.",
     arrival: {
       langkaia: "Synkvervingen begynner på kaia",
       radhuset: "Her bor fredsprisen"
@@ -74,8 +81,8 @@ export const STORY: Record<"nb" | "en", StoryWords> = {
       plough: "På turné: brøytebilen. Lokes hovednummer.",
       serpent: "Neonkam. Solbriller. Det biter likevel."
     },
-    endOne: "Linje 1 er vanlige Oslo igjen. En pils koster fortsatt det den koster.",
-    endTwo: "Synkvervingen letter. Loke beholder pengene. Noen må forklare fakturaen."
+    endOne: "Linje 1 er vanlige Oslo igjen. Én mangler.",
+    endTwo: "Synkvervingen letter. Det er én forestilling igjen."
   }
 };
 

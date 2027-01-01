@@ -74,6 +74,24 @@ const HEARD = {
 
 type Phase = /** the level is as ever, but for what is out there */ "waits" | /** Loki; and then he calls */ "flag" | "calls" | /** the word, and after him */ "out" | "page" | "after" | /** nothing came of it: as today */ "none";
 
+/** What is laid over a level, one time: this, or the talk in the lane (order 154, `again.ts`); as the page asks it (`alive/company.ts`). */
+export interface Laid {
+  visit(p: Play): void;
+  leave(): void;
+  look(): void;
+  step(p: Play, give: () => { x: number; y: number } | null): void;
+  readonly open: boolean;
+  wait(input: Pick<Input, "pressed"> & Partial<Input>): number | null;
+  turned(n: number): void;
+  closing(): void;
+  readonly still: boolean;
+  jumps(): boolean;
+  readonly looked: number | null;
+  readonly speaks: boolean;
+  readonly onFlag: number | null | undefined;
+  draw(p: Play, alpha: number): void;
+  readonly state: unknown;
+}
 export interface OnceKit {
   sound(parts: readonly Voice[], x: number): void;
   /** The music, the bed and the places down for this many seconds. */
@@ -89,7 +107,7 @@ export interface OnceKit {
   still?: boolean;
 }
 
-export function createOnce(o: OnceKit) {
+export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase; [k: string]: any } } {
   let def: Once | null = null;
   let play: Play | null = null;
   let phase: Phase = "waits";
@@ -360,9 +378,9 @@ export function createOnce(o: OnceKit) {
       return 0;
     },
     /** A picture has come up: what is heard under it. At the hand everything stops, in the middle of a gust. */
-    turned(id: (typeof OVER_LEVEL)[number]) {
+    turned(n: number) {
       const was = blowing;
-      blowing = OVER_LEVEL.indexOf(id) < OVER_LEVEL.indexOf("hand");
+      blowing = n < OVER_LEVEL.indexOf("hand");
       if (was && !blowing) o.mute(true), (muted = 1);
       if (!was && blowing && muted) o.mute(false), (muted = 0);
     },
@@ -391,9 +409,9 @@ export function createOnce(o: OnceKit) {
     get looked() {
       return def && b.how === "sit" && Math.abs(him.v) < 0.4 && (phase === "calls" || (phase === "flag" && t - from > def.after - 10)) ? b.x : null;
     },
-    /** He calls, or is answered: nobody else has the words. */
+    /** From the flag till he has called and been answered: nobody else has the words. (Both of order 154's newcomers stood by the view's sign, which showed its dots and said nothing.) */
     get speaks() {
-      return !!def && (phase === "calls" || (phase === "out" && t - word < OVER) || (phase === "flag" && t - from > def.after - 40));
+      return !!def && (phase === "flag" || phase === "calls" || (phase === "out" && t - word < OVER));
     },
     get onFlag() {
       return def && (phase === "flag" || phase === "calls") && b.how === "sit" && Math.abs(b.x - flagTop(play!).x) < 2 ? def.flag : null;
@@ -436,7 +454,7 @@ export function createOnce(o: OnceKit) {
     },
     /** For the tests, and `?debug`. */
     get state() {
-      return { phase, bird: { x: b.x, y: b.y, how: b.how }, calls, word, again, since, ready: o.over.ready, open: o.over.open, id: o.over.id };
+      return { phase, bird: { x: b.x, y: b.y, how: b.how }, calls, word, again, since, ready: o.over.ready, open: o.over.open, id: OVER_LEVEL[o.over.at] };
     }
   };
 
@@ -465,7 +483,6 @@ export function createOnce(o: OnceKit) {
     outlined(() => paint(f, d.chair + 3 - BROTHER_MID, d.floor - SEAT.y - FEET, -1, 2 * BROTHER_MID + 1), brotherRim, ROLES.calm);
   }
 }
-export type OnceScene = ReturnType<typeof createOnce>;
 
 /** The chair as it is everywhere (`alive/chair.ts`), and the evening's light along the top of its back and the edge of its seat, as on the page: it stands against a dark hill. */
 function chair(x: number, floor: number, faces: 1 | -1) {

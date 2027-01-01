@@ -12,7 +12,7 @@ A sign speaks as he runs by. At Langkaia that was four signs, and with them, the
 
 - Half a second at it (`LINGERS`, 30 steps). When he goes, its words go too, once they have stood as long as any must.
 - **What he needs is never quiet.** A sign that warns cannot be: a test holds that.
-- The mark is a scrap of a bubble with three dots. It stands still, is there by day and after dark, and goes while the sign speaks.
+- The mark is a scrap of a bubble with three dots. It stands still, is there by day and after dark, and goes while the sign speaks. Since the review of order 154 it also goes while the raven has the words: then the sign would say nothing, and two newcomers stood waiting for it.
 - At Langkaia: the Opera, the quay and the longship. The cold water's sign speaks as before. No sign's words are changed.
 - The raven and a sign never speak at once. A sign he stands at is read first; one he has left gives way to the raven, and comes back if it was not read.
 

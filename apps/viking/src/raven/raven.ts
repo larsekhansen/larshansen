@@ -104,7 +104,7 @@ const hash = (n: number, k: number) => {
 };
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null }) {
+export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null; /** Whether he is in this level at all: not while what comes before it is untold; and "given", where what happens once has him from the first (order 154). */ about?(level: string): boolean | "given" }) {
   let def: Ravens | null = null;
   const him = { x: 0, y: 0, still: 0, was: 0 };
   const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, stop: -1, slow: false, sunk: -1, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
@@ -551,7 +551,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   return {
     /** A scene begins. */
     visit(p: Play) {
-      def = p.def.ravens ?? null;
+      const about = o.about?.(p.def.id) ?? true;
+      def = (about && p.def.ravens) || null;
       done.clear();
       snubs = 0;
       spoken = -1;
@@ -565,6 +566,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       him.x = p.body.x + PLAYER.w / 2;
       him.y = p.body.y + PLAYER.h;
       place(p);
+      if (about === "given") b.mode = "given";
     },
     step(p: Play) {
       if (!def) return;
@@ -618,6 +620,13 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       b.mode = "given";
       called = -1;
       return at;
+    },
+    /** And back again (order 154): he sits in place `i`, or where he would if the level began where the viking is. */
+    take(p: Play, i?: number) {
+      if (!def || b.mode !== "given") return;
+      t = p.t;
+      if (i === undefined) place(p);
+      else sit(p, i);
     },
     /** From his call till he flies on, and while they talk, nobody else has the words. */
     get speaks() {

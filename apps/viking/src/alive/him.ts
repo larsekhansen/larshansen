@@ -267,6 +267,39 @@ export function dressed(f: Frame, phase: string, gold: boolean, pompom?: string)
   }
   return d;
 }
+// --- The feather in his belt (order 154, ADR 0146) ---------------------------------------------------------------------------------
+
+/** Whether he has it: from Ekeberg on, in every level (`feathered` in `raven/story.ts`); asked as a level begins, so it never comes or goes while he plays. */
+export const belt = { feather: false };
+/**
+ * The other raven's, tucked in at his back: a pale quill and a black vane, up and out behind him past the cape, five pixels. It sits by his belt and
+ * nowhere else, the same in every pose: it does not stir, whatever he does and whatever blows. From the buckle, in pixels; where a pose hides the buckle, from
+ * where it would be.
+ */
+const QUILL: readonly (readonly [x: number, y: number, ink: keyof typeof QUILL_INK])[] = [[-6, -1, "q"], [-7, -2, "k"], [-8, -3, "k"], [-7, -3, "S"], [-8, -4, "k"]];
+/** Its vane, the light in it, and the bare quill: as on the boards of the deck (`raven/once.ts`). */
+export const QUILL_INK = { k: "#14121a", S: "#8f97c4", q: "#e6e0ee" } as const;
+const HID = new Map<Frame, readonly [number, number]>([[HIM.sit, [6, 13]], [HIM.sitBack, [6, 13]], [HIM.sitForward, [6, 13]], [MOTION.crouch, [5, 11]]]);
+const quills = new Map<Frame, Frame>();
+export function quilled(f: Frame): Frame {
+  let d = quills.get(f);
+  // (Flat on his back he lies on it.)
+  if (!d) quills.set(f, (d = f === DOWN.flat ? f : tuck(f)));
+  return d;
+}
+/** A frame as he wears it now. */
+export const worn = (f: Frame) => (belt.feather ? quilled(f) : f);
+function tuck(f: Frame): Frame {
+  let at = HID.get(f) ?? null;
+  for (let i = 0; i < f.runs.length && !at; i += 4) if (f.ink[f.runs[i + 3]] === HIM_INK.n) at = [f.runs[i], f.runs[i + 1]];
+  if (!at) return f;
+  const of = Object.keys(QUILL_INK);
+  const ink = [...f.ink, ...Object.values(QUILL_INK)];
+  // (Inside the room the page keeps round him, `MARGIN`: a skid leans his belt back a pixel.)
+  const [x, y] = [Math.max(at[0], 5), at[1]];
+  const runs = [...f.runs, ...QUILL.flatMap(([dx, dy, k]) => [x + dx, y + dy, 1, f.ink.length + of.indexOf(k)])];
+  return { ...f, ink, runs: Int16Array.from(runs), x0: Math.min(f.x0, x - 8), y0: Math.min(f.y0, y - 4) };
+}
 /** Both tables as one, for his sheet on the page of every figure (`HIM_ROWS` names its rows). */
 export const SHEET = { ...HIM, ...MOTION, ...DOWN };
 

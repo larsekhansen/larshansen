@@ -1,8 +1,10 @@
 import { langNow } from "../game/settings";
 import { view } from "@larshansen/pixelkit/paint";
-import { lane, line, onStone, sits, open as snowed, type Stone } from "./again";
+import { lane, line, onStone, sits, type Stone } from "./again";
 import { EKEBERG_HEARD, LANE_HEARD, TALK_HEARD, TITLES, TURN } from "./heard";
-import { Plate, rnd } from "./ink";
+import { Plate } from "./ink";
+import { QUIET, STANDS, open as snowed } from "./lane";
+import { snowfall } from "./snow";
 import { EKEBERG } from "./page";
 import { TALK, type Lang, type Words } from "./said";
 
@@ -14,14 +16,8 @@ import { TALK, type Lang, type Words } from "./said";
 /** The keys he jumps with (`packages/pixelkit/src/input.ts`). */
 const JUMPS = ["Space", "KeyZ", "KeyK", "ArrowUp", "KeyW"];
 
-/**
- * How long nobody speaks in the lane before the voice, in milliseconds: the one number this scene has. `&quiet=a`, `b` or `c` tries another; which is
- * which stands in `tools/review/o147/after.md` and nowhere Lars is sent, for he is to go by the feel of it.
- */
-export const QUIET = 2000;
+/** Another silence than the one that is chosen (`QUIET` in `lane.ts`): `&quiet=a`, `b` or `c`. Which is which stands in `tools/review/o147/after.md` and nowhere Lars is sent, for he is to go by the feel of it. */
 export const QUIETS: Readonly<Record<string, number>> = { a: 2000, b: 4000, c: 1000 };
-/** How long the first line stands at the least. A press before that is remembered, and turns it then. */
-export const STANDS = 1000;
 
 /** What is shown: a painter for each picture, and what a screen reader is given with it. */
 interface Scene {
@@ -145,23 +141,7 @@ export function show(which: string, params: URLSearchParams): Promise<void> | nu
     const t = still ? 0 : (performance.now() - born) / 1000;
     if (!now && t - since < 1 / 12) return;
     since = t;
-    const where = s.snow({ w: size.w, h: size.h } as Plate, at());
-    fall.clearRect(0, 0, size.w, size.h);
-    fall.save();
-    fall.beginPath();
-    fall.rect(where.x, where.y, where.w, where.h);
-    fall.clip();
-    const many = Math.round((size.w * size.h) / 4200);
-    for (let k = 0; k < many; k++) {
-      const near = rnd(k, 201);
-      const speed = 9 + near * 20;
-      const y = (rnd(k, 202) * (size.h + 20) + t * speed) % (size.h + 20);
-      const x = (rnd(k, 203) * size.w + Math.sin(t * (0.3 + near * 0.4) + k) * (3 + near * 6) - t * 2 + size.w * 40) % size.w;
-      const big = near > 0.82 ? 3 : near > 0.4 ? 2 : 1;
-      fall.fillStyle = near > 0.7 ? "#dfe6f6" : near > 0.4 ? "#a9b8d8" : "#6c7aa4";
-      fall.fillRect(Math.round(x), Math.round(y) - 10, big, big);
-    }
-    fall.restore();
+    snowfall(fall, size, s.snow({ w: size.w, h: size.h } as Plate, at()), t);
   };
   const born = performance.now();
 

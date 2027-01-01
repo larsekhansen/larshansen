@@ -5,7 +5,7 @@ import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { newPlay, stepPlay, type Play } from "../game/play";
 import { EKEBERG, ONCE } from "../levels/ekeberg";
 import { EKEBERG as PAGE } from "../page/page";
-import { OVER_LEVEL, type OverId } from "../page/turns";
+import { OVER_LEVEL } from "../page/turns";
 import { CALLS, createOnce } from "./once";
 
 // The right word comes back, once (order 153, ADR 0143): he calls, is answered and is gone, whether the viking runs or stands; and it is only laid over the level.
@@ -28,8 +28,8 @@ function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}
   const over = {
     ready: o.ready ?? true,
     get open() { return at >= 0; },
-    get id(): OverId { return OVER_LEVEL[Math.max(0, at)]; },
-    look() {}, begin() { at = 0; }, press() { if (++at >= OVER_LEVEL.length) { once.closing(); at = -1; } else once.turned(OVER_LEVEL[at]); }, step: () => at >= 0, held: () => ({ left: false, right: false }), leave() { at = -1; }
+    get at() { return Math.max(0, at); },
+    look() {}, begin() { at = 0; }, press() { if (++at >= OVER_LEVEL.length) { once.closing(); at = -1; } else once.turned(at); }, step: () => at >= 0, held: () => ({ left: false, right: false }), leave() { at = -1; }
   };
   const once = createOnce({ sound: (parts) => void heard.push(parts.length), hush() {}, mute: (on) => void mutes.push(on), say: (t) => void said.push(t), lang: () => "en", over, told: () => void told++, still: o.still });
   once.visit(p);
@@ -49,6 +49,17 @@ function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}
 }
 
 describe("he calls, and is answered", () => {
+  test("from the flag till the word has gone nobody else has the words: the view's sign, ten steps on, shows no dots and says nothing in between (order 154's review)", () => {
+    const s = laid();
+    expect(s.once.speaks).toBe(false);
+    s.till(() => s.p.raisedAt[ONCE.flag] !== null, RUNS);
+    s.till(() => s.him() >= 212 * 16 + 4, RUNS);
+    const silent: string[] = [];
+    while (s.once.state.word < 0 || s.p.t - s.once.state.word < 90) s.step(), s.once.speaks || silent.push(s.once.state.phase);
+    expect(silent).toEqual([]);
+    s.till(() => !s.once.speaks);
+    expect(s.p.t - s.once.state.word).toBeLessThan(240);
+  });
   test("one who runs on: ahead of him, in the picture, after Loki; the word; and he is off before it is over, past him, to the chair", () => {
     const s = laid();
     s.till(() => s.once.state.phase === "calls", RUNS);

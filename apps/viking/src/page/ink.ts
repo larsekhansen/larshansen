@@ -3,6 +3,8 @@
 // another, so it is the same world as the game's, seen closer. No canvas is needed to draw on it, so the tests and the sheets draw what the phone does.
 
 /** A colour as a canvas keeps it: alpha, blue, green, red, a byte each. 0 is nothing. */
+import { rnd } from "./rnd";
+export { rnd };
 export type Ink = number;
 /** A point of an outline. With a third number that is not 0 it is a corner; without, the line goes softly through it. */
 export type Pt = readonly [number, number, number?];
@@ -14,12 +16,6 @@ export const hex = (c: string): Ink => (0xff000000 | (parseInt(c.slice(5, 7), 16
 export function mix(a: Ink, b: Ink, t: number): Ink {
   const [r, g, u] = [a & 255, (a >>> 8) & 255, (a >>> 16) & 255];
   return (0xff000000 | (Math.round(u + (((b >>> 16) & 255) - u) * t) << 16) | (Math.round(g + (((b >>> 8) & 255) - g) * t) << 8) | Math.round(r + ((b & 255) - r) * t)) >>> 0;
-}
-/** The same number, 0 to 1, for the same two numbers, every time. */
-export function rnd(a: number, b = 0): number {
-  let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 /** A soft wander between -1 and 1 along `x`. */
 export function wander(x: number, seed = 0): number {

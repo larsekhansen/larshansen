@@ -4,7 +4,7 @@ import { ENEMY } from "@larshansen/pixelkit/palette";
 import { agesOver, forget, wornIn } from "../alive/dressed";
 import "../alive/wardrobe";
 import { toLab, type Rgb } from "../render/fields";
-import { INKS, RAMPS, TAKES, eyes, northern, sheet } from "./nabolagetHis";
+import { INKS, RAMPS, TAKES, eyes, grins, northern, sheet } from "./nabolagetHis";
 import { loadLevel } from "./index";
 import type { LevelDef } from "./types";
 
@@ -35,6 +35,26 @@ describe("the northern lights are his head (order 136)", () => {
     }
     expect(all[0].green).toBe(0);
     expect(all.at(-1)!.his).toBe(0);
+  }, 30_000);
+
+  test("the first time from Ekeberg he has no mouth (order 154): nothing but that is another, and it goes at the flag the face goes at", () => {
+    const where = (state: number) => {
+      const a = sheet(238, [state, 0, 0]);
+      grins(false);
+      const b = sheet(238, [state, 0, 0]);
+      grins(true);
+      const rows: number[] = [];
+      a.ink.forEach((n, i) => n !== b.ink[i] && rows.push(Math.floor(i / a.w)));
+      return { rows, high: a.ink.length / a.w };
+    };
+    for (const state of [0, 1, 2, 3]) {
+      const { rows, high } = where(state);
+      // One band of it, under the middle of his shades, and not a small one.
+      expect(rows.length, `after ${state}`).toBeGreaterThan(150);
+      expect(Math.min(...rows), `after ${state}`).toBeGreaterThan(high / 2);
+      expect(Math.max(...rows) - Math.min(...rows), `after ${state}`).toBeLessThan(40);
+    }
+    for (const state of [4, 5, 6]) expect(where(state).rows, `after ${state}`).toEqual([]);
   }, 30_000);
 
   test("nothing up there is an invader's colour: his pink and lime up there are 30 and more from theirs, and two thirds as strong at most", () => {

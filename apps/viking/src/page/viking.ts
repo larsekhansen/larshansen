@@ -349,13 +349,30 @@ export function stride(pen: Pen, l: Lit): void {
   // The cape, hanging from his shoulders, hardly lifted.
   const cape = put(pen.shape([[-8, -72], [3, -71], [-3, -52], [-8, -30], [-13, -13], [-29, -11], [-25, -36], [-19, -60]]), c(HIS.cape));
   for (const x of [-10, -15]) pen.stroke([[x * 0.5, -68], [x * 0.95, -44], [x * 1.45, -13]], [0.6, 1.8, 1.4], c(mix(HIS.capeDark, LINE, 0.4)), cape);
-  // The belt, and in it the feather: black, its sheen, standing up past his elbow.
+  // The belt, and in it the feather (order 154): its quill bare over the leather, and the vane up and out behind him, clear of the cape, with the night behind
+  // it. (Flat along his back from belt to shoulder, as it was, half of those who were asked took it for a wing under the cape.)
   put(pen.flat([[-13.4, -41], [16.4, -41], [16.2, -36], [-13.6, -36]]), leather, 0);
   plate.fill(pen.flat([[10, -42], [15, -42], [15, -35], [10, -35]]), c(hex("#c8902a")));
-  const vane = pen.shape([[-1, -33, 1], [-7, -46], [-10, -62], [-7, -78, 1], [-1, -64], [1, -48]]);
+  const f = pen.from(-2, -34.5, 1, -0.72);
+  // Bent, broad and round at its tip, and come apart in two places: straight and pointed, a newcomer saw a sword.
+  const mid = (t: number): [number, number] => [-15 * t * t, -50 * t];
+  const broad = (t: number, side: 1 | -1) => (side < 0 ? 7.4 : 5.6) * Math.sin(Math.PI * Math.min(1, ((t - 0.24) / 0.79) ** 0.75)) ** 0.7;
+  const gaps = { "-1": 0.52, "1": 0.7 } as const;
+  const side = (k: 1 | -1) =>
+    Array.from({ length: 13 }, (_, i) => 0.25 + (i / 12) * 0.76).flatMap((t): [number, number, number?][] => {
+      const [x, y] = mid(t);
+      const gap = Math.abs(t - gaps[k]) < 0.033;
+      return [[x + k * broad(t, k) * (gap ? 0.25 : 1), y - (gap ? 0 : 3.4), gap ? 1 : 0]];
+    });
+  const vane = f.shape([...side(1), ...side(-1).reverse()]);
   plate.fill(vane, mix(LINE, l.over, 0.1));
-  plate.edge(vane, l.light[0], l.light[1], Math.max(1, pen.s * 1.2), mix(hex("#7079ab"), l.rim, 0.3));
-  pen.stroke([[0, -32], [-3, -52], [-7, -77]], [1, 0.9, 0.4], mix(hex("#8f897d"), l.over, 0.2));
+  for (let k = 0; k < 9; k++) {
+    const [x, y] = mid(0.3 + k * 0.075);
+    f.stroke([[x, y], [x + 3, y - 3.6], [x + 6, y - 5.6]], 0.7, mix(hex("#5a6492"), l.over, 0.2), vane);
+    if (k % 2) f.stroke([[x, y], [x - 3.6, y - 3], [x - 7, y - 4.6]], 0.7, mix(hex("#4a527c"), l.over, 0.2), vane);
+  }
+  plate.edge(vane, 0.5, -1, Math.max(1, pen.s * 1.1), mix(hex("#8f97c4"), l.rim, 0.25));
+  f.stroke([[0.6, 2], mid(0.15), mid(0.35), mid(0.6), mid(0.92)], [1.7, 1.1, 0.4], mix(hex("#e6e0ee"), l.over, 0.25));
   // The arm swinging forward, and his hand.
   put(pen.stroke([[4, -66], [10, -54], [18, -47]], [8.6, 8, 6.4], 0), c(HIS.tunicLit), 1.2);
   put(pen.oval(20, -46, 3.8), c(HIS.skin), 1);
