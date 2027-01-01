@@ -462,12 +462,8 @@ interface Perch {
   reach?: number;
   /** Where one comes to stand a little past him (order 155): how far past him whoever stops may be and still be spoken to, before he goes on. */
   far?: number;
-  /** He sits high over whoever stands there, and speaks to them all the same (order 155). */
-  high?: true;
   /** So many steps somebody has to stand there before he speaks, if not as many as anywhere else (order 155). */
   soon?: number;
-  /** What he sits on is itself again when this flag goes up, and so many pixels taller: it lifts him (order 155). */
-  lifts?: { flag: number; by: number };
   /** What he sits on is about to be sat on (order 155: the sledge): whoever comes running has it to himself. */
   slips?: true;
   /** There is water round it: he bathes there, till somebody sees it (order 152). */

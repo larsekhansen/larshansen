@@ -729,8 +729,8 @@ describe("line 2 (order 155)", () => {
     for (const x of [2762, 2800, 2850]) (expect(stands("bygdoy", 2760, x, 224)).toBeGreaterThan(18), expect(stands("bygdoy", 2760, x, 224)).toBeLessThan(STANDS));
     expect(stands("bygdoy", 2700, 2748, 304)).toBe(0);
   });
-  test("on the bridge he speaks from up there to whoever waits by the edge for the slab", () => {
-    for (const x of [880, 908]) expect(stands("vigelandsparken", 850, x, 320)).toBeGreaterThanOrEqual(STANDS - 2);
+  test("in Vigelandsparken he speaks from the bronze tree to whoever is by the bench, on either side of it", () => {
+    for (const x of [1802, 1834, 1860]) expect(stands("vigelandsparken", 1770, x, 320)).toBeGreaterThanOrEqual(STANDS - 2);
   });
   test("whoever comes running has the sledge to himself", () => {
     const p = newPlay(defs.get("korketrekkeren")!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });

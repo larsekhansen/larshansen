@@ -143,7 +143,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   const perch = (p: Play, i: number) => {
     const q = def!.perches[i];
-    if (q.flag === undefined) return { x: q.x, y: q.y - (q.lifts && p.raisedAt[q.lifts.flag] !== null ? q.lifts.by : 0) };
+    if (q.flag === undefined) return { x: q.x, y: q.y };
     const f = p.flags[q.flag];
     return { x: f.x + 1, y: f.bottom - POLE.h };
   };
@@ -226,7 +226,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   /** Whether the viking stands by him, on ground that does not move, with nothing on its way at him. */
   const by = (p: Play, stands: number = def!.perches[b.i].soon ?? STANDS) => {
-    if (o.taken?.() || spoken === b.i || him.still < stands || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? def!.perches[b.i].far ?? BY.x) || Math.abs(him.y - b.y) > BY.y + (def!.perches[b.i].high ? 40 : 20) || him.y < b.y - BY.y) return false;
+    if (o.taken?.() || spoken === b.i || him.still < stands || Math.abs(him.x - b.x) > (def!.perches[b.i].reach ?? def!.perches[b.i].far ?? BY.x) || Math.abs(him.y - b.y) > BY.y + 20 || him.y < b.y - BY.y) return false;
     if (Math.abs(p.lastGround.x - him.x) > 1 || Math.abs(p.lastGround.bottom - him.y) > 1 || p.t < p.safeUntil || p.hearts <= 0 || p.runeAt !== null) return false;
     for (const e of p.enemies) {
       if (!e.alive || e.calm || e.shy) continue;
@@ -369,7 +369,6 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     if (t < b.sunk) return;
     const q = def!.perches[b.i];
     const due = !!q.talk && has();
-    if (q.lifts) b.y += Math.sign(perch(p, b.i).y - b.y);
     // Heard out, he bears no grudge.
     if (!says()?.due) snubs = 0;
     const pass = him.x - b.x;
