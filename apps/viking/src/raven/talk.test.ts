@@ -49,12 +49,13 @@ describe("the words", () => {
     for (const [id, { lines, after }] of Object.entries(SCENES)) expect(lines.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === id)!.say.filter(([who]) => who).slice(after ?? 0).map(([who, nb, en]) => [who as "raven", nb, en]));
   });
   test("each scene there is a name for has its lines and its faces, and no other; the first line of one that begins with his call is the call", () => {
-    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).sort());
+    // (`once` is no talk: it happens, `once.ts`.)
+    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).filter((id) => TALKS[id] !== "once").sort());
     for (const [id, how] of Object.entries(TALKS)) if (how === "call") expect(SCENES[id].lines[0].said).toEqual({ nb: NAME, en: NAME });
     expect(FIRST).toBe(SCENES.langkaia.lines);
   });
   test("name nobody the story has not named", () => {
-    for (const f of ["words.ts", "word.ts", "panel.ts", "stage.ts", "scenes.ts", "raven.ts", "../alive/chair.ts", "../alive/dent.ts"]) expect(readFileSync(join(import.meta.dir, f), "utf8")).not.toMatch(/Munin|Muninn|Hugin|Odin/i);
+    for (const f of ["words.ts", "word.ts", "panel.ts", "stage.ts", "scenes.ts", "raven.ts", "once.ts", "wind.ts", "brother.ts", "../alive/chair.ts", "../alive/dent.ts"]) expect(readFileSync(join(import.meta.dir, f), "utf8")).not.toMatch(/Munin|Muninn|Hugin|Odin/i);
   });
 });
 

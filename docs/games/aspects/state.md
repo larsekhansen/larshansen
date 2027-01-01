@@ -337,6 +337,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 1 January 2027 (the lead, after order 153, PR #522): 3.** A level that is stopped, told in, and given back in a silence is new here (`apps/viking/tools/review/o153/after.md`). Whether the silence is quiet or broken only somebody who hears it can say.
+
 **Held on 31 December 2026 (the lead, after order 149, PR #514): 3.** The troll's walk back was dead time and is now the best half minute of its fight. Down in the street the plough's last round has a second thing to do (`apps/viking/tools/review/o149/after.md`). There is still no curve for the whole game.
 
 **Held on 30 December 2026 (the lead, after order 148, PR #510): 3.** Rådhuset has a course in the live game now: a run, a ride with a view, a run, and a tower of ten bells with one rest in it. It is one level; there is still no curve for the whole game.
@@ -465,6 +467,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 1 January 2027 (the lead, after order 153, PR #522): 3.5.** The story has its hinge, in the game and not behind an address. Both newcomers told it back rightly and called it the best thing they had met (`apps/viking/tools/review/o153/after.md`). They are machines, neither understood that the word in the sky was an answer, and Lars has not met any of it: so the score stands, and is the first to be looked at when he has.
+
 **Held on 31 December 2026 (the lead, after order 152, PR #520): 3.5.** He is in the first eight levels now, and the brother has become somebody. Both newcomers told the two of them back rightly, and both stopped at «Jeg bar ham.» (`apps/viking/tools/review/o152/after.md`). They are machines that read a screen, nine levels have nothing yet, and Lars has not met him: so the score stands, and is the first to be looked at when he has.
 
 **Held on 31 December 2026 (the lead, after order 151, PR #518): 3.5.** The story goes on for three levels more, found and not told: he wants something, tries, and does not get it. Both newcomers could say what has become of the brother; neither saw that anything on the way had to do with him (`apps/viking/tools/review/o151/after.md`). Four levels of seventeen, and Lars has not met him: so the score stands.
@@ -539,6 +543,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 153, PR #522): 3.** No new line was written. «Keeph uph» made both newcomers laugh a moment before the hand (`apps/viking/tools/review/o153/after.md`). The score moves when Lars or a player has said so.
 
 **Held on 31 December 2026 (the lead, after order 152, PR #520): 3.** Both newcomers called the lines by the fire the best writing in the game, and laughed on the way to the last one (`apps/viking/tools/review/o152/after.md`). The score moves when Lars or a player has said so.
 
@@ -784,6 +790,8 @@ Red team: uphold (1 to 1). One adaptive piece at the encore; none in sixteen lev
 
 ## A2 Sound effects, ambience & voice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 1 January 2027 (the lead, after order 153, PR #522): 3.5.** Half of the round is sound, most of it sound that stops, and nobody has heard it (`apps/viking/tools/review/o153/after.md`).
+
 **Held after order 119 (the lead, 22 December 2026): 3.5.** Since order 119 (ADR 0099, #218): every bed changes with the hour and the weather, as data per kind (at night quieter, darker and sparser, its day birds gone, an owl in the park; dusk and a light summer night between; small birds in the forest by day; the river's water all night; muffled in snow; a far rain's hiss in Rådhuset's day), follows the real sky and the T key over four seconds with no cut, and every variant is on the listening page; eight levels now play their own hour by default. The stone, the arrival, the boss's hit and the glug have about 30 % of their energy over 250 Hz (from 8.5 to 16.1 %), as the door, the gate and the thud since order 116 (#415 item 2). A2.4 is no longer a bed by kind alone. Held: nobody has heard any of it (the waits-for-lars issue).
 
 **Moved after order 107 (the lead, 20 December 2026): 3 to 3.5.** Since order 107 (ADR 0089): the hero has a voice, built of the synth's sines at the harmonics of a low fundamental (a closed vowel, its formants near 500 and 1,000 Hz, nothing under 250 Hz): a breath of effort on a held high jump or a dash (at most once in five seconds), a grunt when hurt, a lower grunt landing from a great height, a sigh under a lost life's notes; 11 takes, played in turn and varied. Talk blips for six speakers, sounding in play for Loki's five spoken lines (the others have no line in their own voice yet). The interface clicks when a button is pressed and the pause comes or goes, and ticks when keys or the gamepad move between a card's buttons. All on the listening page. The mix held: every level's minute of play within 0.1 LU of before, true peak at most -1.2, the 28 margins identical, `--check` passing. With order 78's variation and order 79's beds, three of the 3-anchor's five "but" clauses are gone (identical repeats, no beds, no voice: G48, G47, G50); the touch pad stays silent by choice (the jump and dash it makes sound already). Not 4: nobody has heard a sound on any device (G49), and blips sound for one speaker only.
@@ -845,6 +853,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 153, PR #522): 3.5.** Words are up about a quarter of the way on Ekeberg, where it was two fifths (`apps/viking/tools/review/o153/after.md`). Eight levels are as they were.
 
 **Held on 31 December 2026 (the lead, after order 152, PR #520): 3.5.** Words are up between a fifth and a half less in the four levels (`apps/viking/tools/review/o152/after.md`), and a count no longer fills the screen at the start of a level. Nine levels are as they were.
 

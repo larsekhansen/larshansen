@@ -1,5 +1,17 @@
 # For Lars, when you are back
 
+## The right answer (153, #503)
+
+On the phone, upright, with sound. The page from Ekeberg is in the
+game now. Best is to play the whole of Ekeberg as you would play
+it, and not to look here first. It happens only once: the next
+time the level is as it always was.
+*When you had the game back: was it quiet, or was it broken?*
+The end alone, as often as you like (saves nothing; go right):
+https://larshansen.dev/viking/?debug&talk&level=ekeberg&cleared=before&x=3226
+From where the page has just closed:
+https://larshansen.dev/viking/?debug&talk&still&level=ekeberg&cleared=before
+
 ## The fire (152, #503)
 
 On the phone, upright, with sound. He is in Holmenkollen, Akerselva,

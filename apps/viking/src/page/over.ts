@@ -1,0 +1,299 @@
+import { EKEBERG_HEARD, TITLES, TURN } from "./heard";
+import type { Job, Painted } from "./painter";
+import type { Lang } from "./said";
+import { createTurning } from "./turning";
+import { OVER_LEVEL, type OverId } from "./turns";
+
+// The page over the level (order 153, ADR 0144): the same pictures as `?debug&page=ekeberg` (`show.ts`), come to at a run and left by the last of them. Its
+// pictures are painted in a worker while he plays, for the screen as it is, and laid down whole. While it is up nothing under it hears a key or a finger. Each
+// turn is an entry in the history, made while his finger is down, so Back turns back; when the page goes, so do they, and his own Back is what it was.
+
+/** The keys that turn it: those he jumps with, and those that press a button (`packages/pixelkit/src/input.ts`). */
+const TURNS = ["Space", "KeyZ", "KeyK", "ArrowUp", "KeyW", "Enter", "NumpadEnter"];
+const SWALLOWS = ["pointerdown", "pointerup", "pointermove", "touchstart", "touchend", "mousedown", "mouseup", "click", "contextmenu"];
+/** Steps the page has gone before the level is his again: a press too many was meant for the page. It is seen through the page for as long again (`FADES`, in milliseconds). */
+const LEAVES = 16;
+const FADES = 420;
+const WAYS: Record<string, "left" | "right"> = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+
+export interface Over {
+  /** Its first picture is painted, for the screen as it is. */
+  readonly ready: boolean;
+  readonly open: boolean;
+  readonly id: OverId;
+  /** Asked now and then before it opens: painted, and painted again when the screen or the language is another. */
+  look(): void;
+  begin(): void;
+  /** A game pad's button. */
+  press(): void;
+  /** One held step; false when the level is his again. */
+  step(): boolean;
+  /** Which way he is held when it is: by a key he has pressed since the page went, or by a game pad. (What he held before that he has to let go of first; a thumb on the glass tells of itself.) */
+  held(): { left: boolean; right: boolean };
+  /** Away, for another level: at once, and nothing more is painted. */
+  leave(): void;
+}
+
+export function createOver(o: { lang(): Lang; calm(): boolean; turned(id: OverId): void; closing(): void; /** The page is out of sight (true), or back. */ hidden(on: boolean): void }): Over {
+  const root = document.createElement("section");
+  root.style.cssText = "position:fixed;inset:0;z-index:60;background:#0c0a10;overflow:hidden;touch-action:manipulation;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+  const button = root.appendChild(document.createElement("button"));
+  button.type = "button";
+  button.style.cssText = "display:block;position:relative;width:100%;height:100%;margin:0;padding:0;border:0;background:none;overflow:hidden;outline:none;cursor:default;-webkit-tap-highlight-color:transparent;user-select:none";
+  const picture = button.appendChild(document.createElement("canvas"));
+  picture.setAttribute("aria-hidden", "true");
+  picture.style.cssText = "position:absolute;left:0;top:0;image-rendering:pixelated";
+  // Before the button, so it is read first and the button after it.
+  const heard = root.insertBefore(document.createElement("p"), button);
+  heard.setAttribute("role", "status");
+  heard.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+
+  const turning = createTurning(OVER_LEVEL.length);
+  const kept = new Map<number, ImageData>();
+  let key = "";
+  let size = { w: 0, h: 0, k: 1, dpr: 1 };
+  let worker: Worker | null = null;
+  let by = 0;
+  let open = false;
+  /** Held steps left of its going. */
+  let goes = -1;
+  /** Its entries in the history now. */
+  let deep = 0;
+  let beneath: HTMLElement[] = [];
+  /** The small mark is on the first picture: a press turns it. */
+  let marked = false;
+
+  /** The screen as the page will have it: measured in its own box, out of sight. */
+  const measured = () => {
+    const there = root.isConnected;
+    if (!there) (root.style.visibility = "hidden"), (root.style.pointerEvents = "none"), document.body.appendChild(root);
+    const [cw, ch, dpr] = [Math.max(1, button.clientWidth), Math.max(1, button.clientHeight), window.devicePixelRatio || 1];
+    if (!there) root.remove(), (root.style.visibility = root.style.pointerEvents = "");
+    // A pixel of the picture is a whole number of the screen's own, about three to a phone's.
+    const k = Math.max(1, Math.round((Math.min(cw, ch) * dpr) / 360));
+    return { w: Math.ceil((cw * dpr) / k), h: Math.ceil((ch * dpr) / k), k, dpr };
+  };
+  const stop = () => {
+    worker?.terminate();
+    worker = null;
+    by++;
+  };
+  const take = (p: Painted) => {
+    kept.set(p.n, new ImageData(p.px, size.w, size.h));
+    if (open && p.n === turning.at) draw();
+    if (kept.size === OVER_LEVEL.length) stop();
+  };
+  const alone = (job: Job, mine: number) =>
+    void import("./painter").then(({ paintPage }) => {
+      const pieces = paintPage(job);
+      const one = () => {
+        if (mine !== by) return;
+        const p = pieces.next();
+        if (p.done) return;
+        take(p.value);
+        setTimeout(one, 400);
+      };
+      one();
+    }, () => undefined);
+  const paint = () => {
+    stop();
+    kept.clear();
+    const mine = by;
+    const job: Job = { w: size.w, h: size.h, lang: o.lang() };
+    try {
+      worker = new Worker(new URL("./painter.ts", import.meta.url), { type: "module" });
+      worker.onmessage = (e: MessageEvent<Painted>) => mine === by && take(e.data);
+      worker.onerror = () => mine === by && (stop(), alone(job, by));
+      worker.postMessage(job);
+    } catch {
+      alone(job, by);
+    }
+  };
+  const look = () => {
+    const next = measured();
+    const k = `${next.w} ${next.h} ${next.k} ${o.lang()}`;
+    if (k === key) return;
+    key = k;
+    size = next;
+    paint();
+  };
+
+  const draw = () => {
+    const n = turning.at;
+    const [lang, id] = [o.lang(), OVER_LEVEL[n]];
+    const image = kept.get(n);
+    if (image) {
+      if (picture.width !== size.w || picture.height !== size.h) (picture.width = size.w), (picture.height = size.h);
+      picture.style.width = `${(size.w * size.k) / size.dpr}px`;
+      picture.style.height = `${(size.h * size.k) / size.dpr}px`;
+      const g = picture.getContext("2d")!;
+      g.putImageData(image, 0, 0);
+      if (marked) mark(g);
+    }
+    const text = EKEBERG_HEARD[id][lang];
+    if (heard.textContent !== text) heard.textContent = text;
+  };
+  /** The talk's own mark, which points on as a page's corner does, down in the picture's corner, where the boards are dark. */
+  const mark = (g: CanvasRenderingContext2D) => {
+    const u = Math.max(1, Math.round(Math.min(size.w, size.h) / 150));
+    const [x, y] = [size.w - 13 * u, size.h - 12 * u];
+    g.fillStyle = "#e9d9cf";
+    for (let i = 0; i < 3; i++) g.fillRect(x + i * u, y + i * u, (5 - 2 * i) * u, u);
+  };
+  const on = () => {
+    if (!open || goes >= 0) return;
+    const did = turning.press(performance.now());
+    if (did === "over") return close();
+    if (did === "deaf") return;
+    history.pushState({ picture: turning.at }, "");
+    deep++;
+    marked = false;
+    draw();
+    o.turned(OVER_LEVEL[turning.at]);
+  };
+  const back = (e: PopStateEvent) => {
+    const to = (e.state as { picture?: number } | null)?.picture;
+    turning.back(to ?? null);
+    deep = (to ?? -1) + 1;
+    // Behind the first picture there is the level: the page is still up, and stays till it is turned or left.
+    if (!deep) history.pushState({ picture: 0 }, ""), (deep = 1);
+    draw();
+    o.turned(OVER_LEVEL[turning.at]);
+  };
+
+  // --- What is under it hears nothing ---
+  /** Keys that are down: one still held when the page goes is not heard until it is let go. */
+  const down = new Set<string>();
+  /** And those he has pressed since it began to go: he sees the level, and is on his way. */
+  const fresh = new Set<string>();
+  const keys = (e: KeyboardEvent) => {
+    if (!open) {
+      // The page is gone; a key held through it goes on repeating.
+      if (e.type === "keyup") down.delete(e.code), fresh.delete(e.code);
+      else if (down.has(e.code) && !fresh.has(e.code) && e.repeat) e.preventDefault(), e.stopImmediatePropagation();
+      if (!down.size) listen(false, "keys");
+      return;
+    }
+    if (e.type === "keydown") down.add(e.code), goes >= 0 && !e.repeat && fresh.add(e.code);
+    else down.delete(e.code), fresh.delete(e.code);
+    // Before anything else is asked of it.
+    e.stopImmediatePropagation();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === "Escape") return e.preventDefault(), void (e.type === "keydown" && !e.repeat && goes < 0 && close());
+    if (!TURNS.includes(e.code)) return;
+    e.preventDefault();
+    if (e.type === "keydown" && !e.repeat) on();
+  };
+  /** Out of sight and back: the game's own pause would wait for him under the page. */
+  const sight = (e: Event) => {
+    e.stopImmediatePropagation();
+    if (e.type === "visibilitychange") o.hidden(document.hidden);
+  };
+  let settle = 0;
+  const resized = () => {
+    clearTimeout(settle);
+    settle = window.setTimeout(() => open && look(), 60);
+  };
+  const listen = (yes: boolean, what: "keys" | "rest") => {
+    const f = yes ? window.addEventListener : window.removeEventListener;
+    if (what === "keys") for (const t of ["keydown", "keyup"] as const) f.call(window, t, keys as EventListener, true);
+    else {
+      for (const t of ["blur", "visibilitychange"]) f.call(window, t, sight, true);
+      f.call(window, "popstate", back as EventListener);
+      f.call(window, "resize", resized);
+    }
+  };
+  button.addEventListener("click", on);
+  for (const type of SWALLOWS) root.addEventListener(type, (e) => e.stopPropagation());
+  root.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  const close = () => {
+    goes = LEAVES;
+    // His Back is what it was: the page's own entries are gone back over. (What is ahead of him then is only the page's, and leads nowhere.)
+    window.removeEventListener("popstate", back);
+    if (deep) history.go(-deep);
+    deep = 0;
+    root.style.transition = o.calm() ? "" : `opacity ${FADES}ms linear`;
+    root.style.opacity = "0";
+    // What is under it is touched again from now on; and is not heard before the page has gone (`wait` in `raven/once.ts`).
+    root.style.pointerEvents = "none";
+    under(true);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    o.closing();
+  };
+  /** Everything under the page: there again, or neither read, reached nor touched. */
+  const under = (there: boolean) => {
+    if (!there) beneath = [...document.body.children].filter((e): e is HTMLElement => e instanceof HTMLElement && e !== root && !e.inert);
+    for (const e of beneath) e.inert = !there;
+    if (there) beneath = [];
+  };
+  let fades = 0;
+  const away = () => {
+    clearTimeout(fades);
+    root.remove();
+    root.style.opacity = root.style.transition = root.style.pointerEvents = "";
+  };
+  const gone = () => {
+    open = false;
+    goes = -1;
+    listen(false, "rest");
+    if (!down.size) listen(false, "keys");
+    clearTimeout(settle);
+    under(true);
+    fades = window.setTimeout(away, FADES);
+  };
+  return {
+    get ready() {
+      return kept.has(0);
+    },
+    get open() {
+      return open;
+    },
+    get id() {
+      return OVER_LEVEL[turning.at];
+    },
+    look: () => void (!open && look()),
+    begin() {
+      if (open) return;
+      away();
+      open = true;
+      goes = -1;
+      marked = false;
+      const lang = o.lang();
+      root.setAttribute("aria-label", TITLES.ekeberg[lang]);
+      root.lang = lang;
+      button.setAttribute("aria-label", TURN[lang]);
+      document.body.appendChild(root);
+      under(false);
+      button.focus({ preventScroll: true });
+      down.clear();
+      fresh.clear();
+      listen(true, "keys");
+      listen(true, "rest");
+      history.pushState({ picture: 0 }, "");
+      deep = 1;
+      turning.begin(performance.now());
+      look();
+      draw();
+      o.turned(OVER_LEVEL[0]);
+    },
+    press: on,
+    step() {
+      if (open && goes < 0 && turning.tells() !== marked) (marked = !marked), draw();
+      if (open && goes >= 0 && --goes < 0) gone();
+      return open;
+    },
+    held() {
+      const pad = navigator.getGamepads?.().find((p) => p?.connected);
+      const by = (way: "left" | "right", axis: number, n: number) => [...fresh].some((c) => WAYS[c] === way) || axis > 0.35 || !!pad?.buttons[n]?.pressed;
+      return { left: by("left", -(pad?.axes[0] ?? 0), 14), right: by("right", pad?.axes[0] ?? 0, 15) };
+    },
+    leave() {
+      if (open) gone();
+      away();
+      stop();
+      kept.clear();
+      key = "";
+    }
+  };
+}

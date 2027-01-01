@@ -11,6 +11,7 @@ import type { Play } from "../game/play";
 import type { Ravens } from "../levels/types";
 import { outlined } from "../render/sprite";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE, type Sit } from "./frames";
+import { WINGS } from "./voices";
 import { CALLED, WORD } from "./word";
 
 // The raven who comes along (order 150, ADR 0136). He is there before the viking, sees him and flies on ahead. He reads the play and never writes to
@@ -62,8 +63,6 @@ export const CRY: readonly Voice[] = [
   ["t", "sawtooth", 370, 233, 0.36, 0.065, 0.15], ["t", "square", 185, 116, 0.36, 0.035, 0.15], ["n", 1700, 700, 0.34, 0.06, 0.15]
 ];
 
-/** His wings when he is in a hurry: the only sound there is then. */
-const WINGS: readonly Voice[] = [["n", 700, 260, 0.09, 0.05], ["n", 1500, 500, 0.05, 0.018, 0.015]];
 
 /** Loki's show on the balcony (`show/balcony.ts`): its clock, how long he has been in the picture, how soon somebody is there; and when he is gone. */
 export interface Loki {
@@ -87,7 +86,7 @@ export interface Says {
   begin(at: { left: boolean; from?: number; atEnd?: () => void; turns?: () => void }): void;
 }
 
-type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair" | "fooled";
+type Mode = "away" | "sit" | "fly" | "gone" | "chase" | "chair" | "fooled" | "given";
 type Act = "still" | "tilt" | "preen" | "hop" | "down" | "front" | "coin" | "back" | "flat" | "after" | "huff" | "shake" | "stare" | "off" | "crow" | "gaze" | "bath" | "caught";
 const LONG: Record<Act, number> = { still: 84, tilt: 58, preen: 96, hop: 14, down: 54, front: 46, coin: 118, back: 52, flat: 44, after: 64, huff: 90, shake: 30, stare: 1e9, off: 70, crow: 108, gaze: 1e9, bath: 1e9, caught: 1e9 };
 /** His bath (order 152): a round of it, till when in it his face is in the water, he splashes, he shakes himself, and then he sits up and can be seen to be who he is; how near the viking is when he is seen at it, how long he is wet and caught, and how long he then has never been in the water. */
@@ -578,6 +577,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       lives = p.lives;
       b.px = b.x;
       b.py = b.y;
+      // Somebody else has him till the level begins again (order 153).
+      if (b.mode === "given") return;
       if (back) return place(p);
       if (def.loki && !once.chased && b.mode !== "gone") {
         const l = o.loki?.();
@@ -611,6 +612,13 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       });
       return true;
     },
+    /** What happens once (order 153, `once.ts`) has him from here on: where he was, and here he does nothing more. */
+    give() {
+      const at = { x: b.x, y: b.y, sits: b.mode === "sit" };
+      b.mode = "given";
+      called = -1;
+      return at;
+    },
     /** From his call till he flies on, and while they talk, nobody else has the words. */
     get speaks() {
       return !!def && (called >= 0 || !!o.says?.open || b.mode === "chase" || b.mode === "chair" || b.mode === "fooled");
@@ -629,7 +637,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (!def) return;
       const c = def.chair;
       if (c && Math.max(c.x, c.stage ?? 0) + CHAIR.w > view.camX && c.x - CHAIR.w < view.camX + view.w) (c.stage !== undefined && drawStage(c.stage, c.y), drawChair(c.x, c.y, c.faces));
-      if (b.mode === "away") return;
+      if (b.mode === "away" || b.mode === "given") return;
       const f = view.reduced ? 1 : alpha;
       const x = Math.round(b.px + (b.x - b.px) * f);
       const y = Math.round(b.py + (b.y - b.py) * f);

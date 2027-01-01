@@ -10,13 +10,15 @@ const CELLS: Record<string, readonly string[]> = {
   n: ["...", "##.", "#.#", "#.#", "#.#"],
   d: ["..#", ".##", "#.#", "#.#", ".##"],
   r: ["..", "##", "#.", "#.", "#."],
-  "!": ["#", "#", "#", ".", "#"]
+  "!": ["#", "#", "#", ".", "#"],
+  ".": [".", ".", ".", ".", "#"]
 };
+type Runs = readonly (readonly [number, number, number])[];
 /** Runs of light pixels: x, y, how long. */
-export const CALLED: readonly (readonly [number, number, number])[] = (() => {
+const runs = (name: string): Runs => {
   const out: [number, number, number][] = [];
   let x = 1;
-  for (const ch of NAME) {
+  for (const ch of name) {
     const rows = CELLS[ch];
     rows.forEach((row, y) => {
       for (let i = 0; i < row.length; i++) if (row[i] === "#") {
@@ -29,5 +31,8 @@ export const CALLED: readonly (readonly [number, number, number])[] = (() => {
     x += rows[0].length + 1;
   }
   return out;
-})();
+};
+export const CALLED: Runs = runs(NAME);
+/** On Ekeberg he has called it from eight stations (order 153): with a full stop. */
+export const TIRED: Runs = runs("Vindr.");
 export const WORD = { w: Math.max(...CALLED.map(([x, , n]) => x + n)) + 1, h: 7, ink: "#fff8e8", dark: INK } as const;

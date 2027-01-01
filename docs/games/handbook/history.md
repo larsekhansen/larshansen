@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 153: the right answer
+
+Order 153 (`orders/153-the-right-answer.md`; branch `the-right-answer`; built on 31 December, reviewed on 1 January, PR #522; ADR 0143 to 0145). For eight levels the raven had called and nobody had answered, or the wrong one had. At the last flag on Ekeberg the right word comes back out of the wind. He is off before it is over, the player runs after him to a chair at the end of the deck, and there the page of still pictures from order 147 opens over the level by itself. Afterwards the wind has stopped. A feather lies on the boards, and the rune, five steps on, has one note and no cheer.
+
+It happens once and is laid over the level: no tile and no coin is another, and all 51 run files are the same to the byte. It is told when the rune is taken. One word in `TALKS` takes it out.
+
+What was learned: **somebody who has seen the story reads a thing by the story.** The first newcomer, who had just seen the raven die, took the feather on the boards for his body; it is half as long now. And **go every way he can go**: whoever dashed out there got neither call nor answer, and no film of the runner or the stander could show it.
+
+At the review the first picture got the talk's own small mark for one who waits four seconds, the glove picture's corner became fur, and Loki got off his roof also for whoever jumps clean over the flag: the lead's first own try had begun past the flag, and there he stood and waved.
+
+What it left is in #523; what the lane in Gamle Oslo needs from it: `apps/viking/tools/review/o153/after.md`, section 9.
+
 ## Order 152: the fire
 
 Order 152 (`orders/152-the-fire.md`; branch `the-fire`; built and reviewed on 31 December, PR #520; ADR 0141, 0142). The raven in the four levels that were left of the first eight. In the forest, just before the troll, somebody has left a fire, and there he tells what his brother is like: six lines, two faces with the fire's light on them, and then two seconds without a word. At the station something answers his call at last, with the wrong word; he is off before it is over, stops in the air and comes back. A bird's footprints go down the inrun to the lip and no further. At the river he bathes, and is seen at it.

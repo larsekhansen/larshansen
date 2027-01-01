@@ -28,7 +28,8 @@ export function openHand(pen: Pen, l: Lit): Shape {
 
   // The sleeve and the cuff, going back into the dark it comes from.
   const sleeve = pen.shape([[-44, 128, 1], [-62, 190], [-90, 300, 1], [90, 300, 1], [62, 190], [46, 128, 1]]);
-  leopard(pen, sleeve, { ...l, over: NIGHT, much: 0.42 }, 17);
+  // (Small spots: there is only a corner of it in the frame, and one large spot, cut off, was read as a "5".)
+  leopard(pen, sleeve, { ...l, over: NIGHT, much: 0.42 }, 9);
   plate.edge(sleeve, -lx, -ly, pen.s * 34, mix(neon.orange, NIGHT, 0.78));
   plate.edge(sleeve, lx, ly, Math.max(1, pen.s * 1.4), mix(l.rim, NIGHT, 0.4));
   const cuff = pen.shape([[-37, 98], [-46, 112], [-52, 134, 1], [0, 142], [54, 134, 1], [46, 112], [38, 98]]);

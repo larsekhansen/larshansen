@@ -404,6 +404,32 @@ export interface Ravens {
   chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
   /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */
   loki?: { x: number; y: number };
+  /** What happens here one time and never again (order 153, `raven/once.ts`): laid over the level, which knows nothing of it but how quiet it is afterwards. */
+  once?: Once;
+}
+/**
+ * Where the right word comes back (order 153, ADR 0143): the level's own places for it, in its pixels. All `x` are middles.
+ */
+export interface Once {
+  /** The flag he calls from; and steps from when it is touched till what else happens there is over. */
+  flag: number;
+  after: number;
+  /** From here on there is nothing to take and nobody to meet, that one time. */
+  bare: number;
+  /** The boards he runs on; the top of the railing, and between which two the raven can sit on it. */
+  floor: number;
+  rail: { y: number; x0: number; x1: number };
+  /** The chair, and the one that is there afterwards; from where the page opens; where he stands when it is gone; the feather; the poster on its stand. */
+  chair: number;
+  second: number;
+  opens: number;
+  stands: number;
+  feather: number;
+  poster: number;
+  /** The step the wind stopped on, or null: then the level is as it always is. */
+  readonly still: number | null;
+  /** The wind stops, in the rules and in the picture, and the lights of the town are out; or (null) all is as ever. */
+  stop(at: number | null): void;
 }
 interface Perch {
   /** He has flown in from ahead when the viking comes: he was not sitting there. */
