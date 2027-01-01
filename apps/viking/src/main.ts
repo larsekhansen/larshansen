@@ -2036,6 +2036,11 @@ async function start() {
     first = "kart";
     firstAt = furthest;
   }
+  // The story's first page (order 158, ADR 0160): for whoever has nothing here, and over all of it. The game begins when it goes, or without it.
+  let late = false;
+  const page = (debug ? params.has("first") : first === BUILT[0].id && !["progress", "story", "run", "quay"].some((k) => store.get(`viking.${k}`)))
+    ? import("./page/first").then((m) => m.tells({ lang, calm: view.reduced, late: () => late, sound: (v) => sfx.voice(v), shows: debug }), () => null)
+    : null;
   // The scripted routes for `?debug&auto` are fetched alongside the level, not after it, so a
   // stepped page has both before it steps.
   // The scripted player itself comes with them, on demand: no visitor's first script carries it.
@@ -2092,6 +2097,10 @@ async function start() {
     }
   }
 
+  // Half a second, no more: whoever has come to play is not kept waiting for a story.
+  // (Read to its end, it is the same morning down here, whatever the clock says.)
+  if (await (await Promise.race([page, new Promise<null>((r) => setTimeout(r, 500, null))]))?.gone) scene.skies = skyControl("day", now);
+  late = true;
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
   // `?debug&steps=N&broken` / `&paused`: the card a step or a draw that threw puts up, or the pause's (order 78), to look at; the stepped
   // page has no loop to throw in, nor a pause.

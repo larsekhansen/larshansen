@@ -97,6 +97,10 @@ export default defineConfig({
           if (/\/src\/page\/(turns|heard|said|rnd|lane)\.ts$/.test(id)) return "said";
           // (The page behind `?debug&page=` has the snow and the turning of the one over the level. In one file with the inks, every talk fetched them.)
           if (/\/src\/page\/show\.ts$/.test(id)) return "shown";
+          // The story's first page (order 158, ADR 0160): the page itself, small and with nothing of the game's in it, for it is fetched beside the game by whoever
+          // comes for the first time; and its painters, which are a worker's file, for a page without workers.
+          if (/\/src\/page\/(first|opening)\.ts$/.test(id)) return "first";
+          if (/\/src\/page\/(openpainter|high|town|ledge)\.ts$/.test(id)) return "firstpainted";
           // A page of the story (order 147, ADR 0133): its two ravens, its pictures and its turning, fetched by `?debug&page=` alone.
           if (/\/src\/page\//.test(id)) return "page";
           // The raven in a level (order 150, ADR 0136): himself, with the levels that have places for him; and what he says with its faces' clock, only
