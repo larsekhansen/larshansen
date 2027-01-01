@@ -17,11 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 155, it usually works** (`orders/155-it-usually-works.md`, branch `it-usually-works`): line 2 of the story begins (#503). On Bygdøy the raven calls for the last time, into the feather, and nobody answers; he has something to say at Vigelandsparken and at the top of Korketrekkeren; the board stands on the benches of line 2. And the answer at Ekeberg is to be seen to be somebody's.
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene is in the level all the same since order 153, on his word of 30 December to go ahead and rewrite afterwards; one line takes it out. Whether it was quiet or broken when he had the game back, and whether he smiled in the lane in Gamle Oslo, and at which line (#503). What the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, what he thinks has happened at Akershus, Rådhuset and Slottet, and whether «Jeg bar ham.» hits (#503).
 
-Next in line, not written: Bygdøy, where he calls once more and nobody answers, and the board by the bench; animals that answer him in more levels (#515).
+Next in line, not written: Østensjøvannet, Bjørvika and Gamlebyen, the long silences; then the last show and the return; animals that answer him in more levels (#515).
 
 ## Next
 
