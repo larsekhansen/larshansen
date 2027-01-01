@@ -349,13 +349,16 @@ export function stride(pen: Pen, l: Lit): void {
   // The cape, hanging from his shoulders, hardly lifted.
   const cape = put(pen.shape([[-8, -72], [3, -71], [-3, -52], [-8, -30], [-13, -13], [-29, -11], [-25, -36], [-19, -60]]), c(HIS.cape));
   for (const x of [-10, -15]) pen.stroke([[x * 0.5, -68], [x * 0.95, -44], [x * 1.45, -13]], [0.6, 1.8, 1.4], c(mix(HIS.capeDark, LINE, 0.4)), cape);
-  // The belt, and in it the feather: black, its sheen, standing up past his elbow.
+  // The belt, and in it the feather (order 154): its quill bare over the leather, and the vane up and out behind him, clear of the cape, with the night behind
+  // it. (Flat along his back from belt to shoulder, as it was, half of those who were asked took it for a wing under the cape.)
   put(pen.flat([[-13.4, -41], [16.4, -41], [16.2, -36], [-13.6, -36]]), leather, 0);
   plate.fill(pen.flat([[10, -42], [15, -42], [15, -35], [10, -35]]), c(hex("#c8902a")));
-  const vane = pen.shape([[-1, -33, 1], [-7, -46], [-10, -62], [-7, -78, 1], [-1, -64], [1, -48]]);
+  const f = pen.from(-2, -34.5, 1, -0.86);
+  const vane = f.shape([[-0.6, -12, 1], [-4.4, -18], [-5.6, -27], [-5, -33, 1], [-3.6, -31.6, 1], [-4.2, -38], [-1.2, -47, 1], [2.6, -40], [3.6, -30], [3.3, -25.4, 1], [2, -26, 1], [3, -19], [1.4, -12, 1]]);
   plate.fill(vane, mix(LINE, l.over, 0.1));
-  plate.edge(vane, l.light[0], l.light[1], Math.max(1, pen.s * 1.2), mix(hex("#7079ab"), l.rim, 0.3));
-  pen.stroke([[0, -32], [-3, -52], [-7, -77]], [1, 0.9, 0.4], mix(hex("#8f897d"), l.over, 0.2));
+  for (let k = 0; k < 6; k++) f.stroke([[0, -15 - k * 4.6], [2.4, -19 - k * 4.4]], 0.7, mix(hex("#4a527c"), l.over, 0.2), vane);
+  plate.edge(vane, 0.5, -1, Math.max(1, pen.s * 1.1), mix(hex("#8f97c4"), l.rim, 0.25));
+  f.stroke([[0.4, 1], [0, -12], [-0.8, -44]], [1.5, 1.3, 0.5], mix(hex("#e6e0ee"), l.over, 0.25));
   // The arm swinging forward, and his hand.
   put(pen.stroke([[4, -66], [10, -54], [18, -47]], [8.6, 8, 6.4], 0), c(HIS.tunicLit), 1.2);
   put(pen.oval(20, -46, 3.8), c(HIS.skin), 1);
