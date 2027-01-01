@@ -90,6 +90,8 @@ export default defineConfig({
           // (What the painters of it read too is apart, for a page without workers.)
           if (/\/src\/(raven\/(home|front)|page\/playing)\.ts$/.test(id)) return "home";
           if (/\/src\/page\/(homeward|live|where)\.ts$/.test(id)) return "way";
+          // Its painters, for a page without workers: in one file with the other pages' they had every level with a talk fetch `way` too.
+          if (/\/src\/page\/(homepainter|park|board)\.ts$/.test(id)) return "painted";
           if (/\/src\/page\/(over|turning|pages|snow)\.ts$/.test(id)) return "over";
           // What both that and the page read, and hardly weighs anything: apart, or every talk would fetch what happens on Ekeberg, and its level, with the page's inks.
           if (/\/src\/page\/(turns|heard|said|rnd|lane)\.ts$/.test(id)) return "said";
