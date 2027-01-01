@@ -12,11 +12,15 @@ what it did, then what it left. The roadmap keeps only the round in flight and t
 
 ## Order 154: again
 
-Order 154 (`orders/154-again.md`; branch `again`; built on 1 January; ADR 0146 to 0148). The minute after Ekeberg. Gamle Oslo is quiet when he comes, and there is a feather in his belt. In the lane behind the church somebody stops him in the middle of a step, and it is the talk order 147 drew: «Igjen.» When it is over the raven flies past him and sits down on the next flag.
+Order 154 (`orders/154-again.md`; branch `again`; built and reviewed on 1 January, PR #524; ADR 0146 to 0148). The minute after Ekeberg. Gamle Oslo is quiet when he comes, and there is a feather in his belt. In the lane behind the church somebody stops him in the middle of a step, and it is the talk order 147 drew: «Igjen.» When it is over the raven flies past him and sits down on the next flag.
 
 It happens once and is laid over the level, as Ekeberg's scene is, and uses the same page. One word in `TALKS` takes it out.
 
-What it left, and what Bygdøy needs from it: `apps/viking/tools/review/o154/after.md`, the last two sections.
+Two newcomers began at Slottet, where the raven says what the brother is to answer. Both followed him out of the lane, both knew whose errand it is, and one laughed out loud at the third line, where the order wanted it. Neither thought that the word at Ekeberg was an answer, and neither missed the raven on the roofs.
+
+At the review two things were mended on Ekeberg, by the sign where both newcomers had stood waiting: it shows no dots while the raven has the words, and the picture no longer goes down and up again just before he calls.
+
+What it left is in #525; what Bygdøy needs from it: `apps/viking/tools/review/o154/after.md`, section 12.
 
 ## Order 153: the right answer
 
