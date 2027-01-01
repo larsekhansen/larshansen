@@ -3842,7 +3842,7 @@ Before: `tools/review/o156/before.md`; after, with every number and every reader
 - **To take a talk out:** its word out of `TALKS` in `raven/story.ts`. To take him out of a level: `ravens` out of the level.
 - **Addresses:** in `handbook/for-lars.md`.
 - **At the review:** the three dots (it stood empty), and the raven no longer turns his head for a tenth of a second between two looks straight at one (`lookOf` in `raven/cast.ts`; so it had been in Langkaia's first talk since order 150).
-- **Next:** the last show and the way home. What they need from here is in `after.md`, section 15.
+- **Next:** the last show and the way home. What they need from here is in `after.md`, section 15. What it left: #529.
 
 ## Order 152: the fire
 
