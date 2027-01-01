@@ -337,6 +337,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 1 January 2027 (the lead, after order 155, PR #526): 3.** Three short stops in three levels and one silence (`apps/viking/tools/review/o155/after.md`). Whether it breathes or halts is what Lars is asked.
+
 **Held on 1 January 2027 (the lead, after order 154, PR #524): 3.** A quiet level after the loudest thing in the game, and its music back through somebody (`apps/viking/tools/review/o154/after.md`). Neither newcomer noticed the quiet, and neither can hear.
 
 **Held on 1 January 2027 (the lead, after order 153, PR #522): 3.** A level that is stopped, told in, and given back in a silence is new here (`apps/viking/tools/review/o153/after.md`). Whether the silence is quiet or broken only somebody who hears it can say.
@@ -469,6 +471,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 1 January 2027 (the lead, after order 155, PR #526): 3.5.** Line 2 has somebody in it who wants something, and the answer at Ekeberg is somebody's: six of six readers of stills say so, where it was none of six (`apps/viking/tools/review/o155/after.md`). In play two of three newcomers heard a voice. They are machines, and no person has met any of it.
+
 **Held on 1 January 2027 (the lead, after order 154, PR #524): 3.5.** The first half of the story is whole in the game: a brother is missing, he dies, and the two go to fetch him. Both newcomers said whose errand it is (`apps/viking/tools/review/o154/after.md`). They are machines, and Lars has not met any of it: the score is the first to be looked at when he has.
 
 **Held on 1 January 2027 (the lead, after order 153, PR #522): 3.5.** The story has its hinge, in the game and not behind an address. Both newcomers told it back rightly and called it the best thing they had met (`apps/viking/tools/review/o153/after.md`). They are machines, neither understood that the word in the sky was an answer, and Lars has not met any of it: so the score stands, and is the first to be looked at when he has.
@@ -547,6 +551,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 155, PR #526): 3.** "Idiot." and "His hearing goes when he's dead." are what the newcomers wrote down and came back to (`apps/viking/tools/review/o155/after.md`). The score moves when a person has laughed.
 
 **Held on 1 January 2027 (the lead, after order 154, PR #524): 3.** One of two newcomers laughed out loud at the third line, and there, and not before (`apps/viking/tools/review/o154/after.md`). No line was written for it. The score moves when a person has laughed.
 
@@ -859,6 +865,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 155, PR #526): 3.5.** Words are up in 20, 14 and 26 % of the steps on three levels, where it was 42, 37 and 28 (`apps/viking/tools/review/o155/after.md`). Three levels of line 2 are as they were, and nothing in a talk says for three seconds that it wants a press.
 
 **Held on 1 January 2027 (the lead, after order 154, PR #524): 3.5.** Words are up in 22 % of the steps in Gamle Oslo, where it was 38 (`apps/viking/tools/review/o154/after.md`). Seven levels are as they were.
 

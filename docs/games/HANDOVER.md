@@ -3822,7 +3822,8 @@ Before: `tools/review/o155/before.md`; after, with every number and every reader
 - **Quiet signs:** Bygdøy, Fram, Vigelandsparken, the Angry Boy, Midtstuen. The Oseberg ship's speaks: the raven's talk there stands on it.
 - **To take a talk out:** its word out of `TALKS` in `raven/story.ts`. To take him out of a level: `ravens` out of the level. The boards: `boarded` to `() => false`.
 - **Addresses:** in `handbook/for-lars.md`. `?debug&talk&level=<one of the three>` counts all before the level as told.
-- **Next:** Østensjøvannet, Bjørvika and Gamlebyen, which have their boards and nothing else. What they need from here is in `after.md`, section 11.
+- **At the review:** whoever presses in the silence is looked at (`hushes`, `HUSH` in `raven/acts.ts`), and Enter turns a line in every talk.
+- **Next:** Østensjøvannet, Bjørvika and Gamlebyen, which have their boards and nothing else. What they need from here is in `after.md`, section 11. What it left: #527.
 
 ## Order 152: the fire
 

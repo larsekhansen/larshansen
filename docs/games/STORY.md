@@ -2,7 +2,7 @@
 
 Third version, 30 December 2026. The first is the one Lars approved the same day (`b4b0c05a`), the second came of three analyses (`596aecd9`). He then asked for natural language, for worn devices to go, and
 for a critique of it "like you would a great work", used to make it better. How that was done, with every number, is in [`story/WORK.md`](story/WORK.md); the critique is in
-[`story/critique.md`](story/critique.md). The decisions are in [ADR 0132](../adr/0132-the-raven-looks-for-his-brother.md). **In the game so far:** Langkaia (order 150), Akershus, Rådhuset and Slottet (order 151), Holmenkollen, Akerselva, Nordmarka and Stortinget (order 152), Ekeberg (order 153) and Gamle Oslo (order 154): the whole of line 1. Of line 2, nothing yet.
+[`story/critique.md`](story/critique.md). The decisions are in [ADR 0132](../adr/0132-the-raven-looks-for-his-brother.md). **In the game so far:** Langkaia (order 150), Akershus, Rådhuset and Slottet (order 151), Holmenkollen, Akerselva, Nordmarka and Stortinget (order 152), Ekeberg (order 153) and Gamle Oslo (order 154): the whole of line 1. Of line 2: Bygdøy, Vigelandsparken and Korketrekkeren (order 155).
 
 The lines below are taken from [`story/script.json`](story/script.json), which is what the readers were given. Change a line there first.
 
@@ -185,6 +185,7 @@ left exactly as it is.
 ### Bygdøy
 
 By the ship that was dug out of a grave. The raven tries with the feather alone.
+(In the level the bench comes before the ship, and so the game on the board is told of first. The call is the last thing he says there.)
 
 | | Norsk | English |
 |---|---|---|

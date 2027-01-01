@@ -12,11 +12,13 @@ what it did, then what it left. The roadmap keeps only the round in flight and t
 
 ## Order 155: it usually works
 
-Order 155 (`orders/155-it-usually-works.md`; branch `it-usually-works`; built on 1 January; ADR 0149 to 0152). Line 2 of the story begins. The raven is on Bygdøy, Vigelandsparken and Korketrekkeren for whoever has been told of Gamle Oslo, and he does not call at the flags. By the ship from the grave he calls for the last time, into the feather in the viking's belt, and there is nothing for two and a half seconds. "It usually works." After that he calls from no first flag on line 1 either.
+Order 155 (`orders/155-it-usually-works.md`; branch `it-usually-works`; built and reviewed on 1 January, PR #526; ADR 0149 to 0152). Line 2 of the story begins. The raven is on Bygdøy, Vigelandsparken and Korketrekkeren for whoever has been told of Gamle Oslo, and he does not call at the flags. By the ship from the grave he calls for the last time, into the feather in the viking's belt, and there is nothing for two and a half seconds. "It usually works." After that he calls from no first flag on line 1 either.
 
 Somebody has left a game on all seven benches of line 2, and the viking sits down on the ground beside it. Two short talks: by the bench in Vigelandsparken, and on the sledge. At Ekeberg the word that comes back stands in a balloon as thin as air, whose tail goes out of the picture: six of six readers had given it to the raven, and six of six now say that somebody else says it. Five signs more keep quiet.
 
-What the next three levels need from it: `apps/viking/tools/review/o155/after.md`, section 11.
+Three newcomers played parts of it. All of them went past him by the ship at first, and it took five mends before one had the scene where it belongs: "«His hearing goes when he's dead.» Ha! I like that." In the silence before it two of three thought of the game and not of the raven. At the review he was given an eye for whoever presses there: it goes to them, and back to the feather.
+
+What it left is in #527. What the next three levels need from it: `apps/viking/tools/review/o155/after.md`, section 11.
 
 ## Order 154: again
 
