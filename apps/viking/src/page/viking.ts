@@ -353,12 +353,26 @@ export function stride(pen: Pen, l: Lit): void {
   // it. (Flat along his back from belt to shoulder, as it was, half of those who were asked took it for a wing under the cape.)
   put(pen.flat([[-13.4, -41], [16.4, -41], [16.2, -36], [-13.6, -36]]), leather, 0);
   plate.fill(pen.flat([[10, -42], [15, -42], [15, -35], [10, -35]]), c(hex("#c8902a")));
-  const f = pen.from(-2, -34.5, 1, -0.86);
-  const vane = f.shape([[-0.6, -12, 1], [-4.4, -18], [-5.6, -27], [-5, -33, 1], [-3.6, -31.6, 1], [-4.2, -38], [-1.2, -47, 1], [2.6, -40], [3.6, -30], [3.3, -25.4, 1], [2, -26, 1], [3, -19], [1.4, -12, 1]]);
+  const f = pen.from(-2, -34.5, 1, -0.72);
+  // Bent, broad and round at its tip, and come apart in two places: straight and pointed, a newcomer saw a sword.
+  const mid = (t: number): [number, number] => [-15 * t * t, -50 * t];
+  const broad = (t: number, side: 1 | -1) => (side < 0 ? 7.4 : 5.6) * Math.sin(Math.PI * Math.min(1, ((t - 0.24) / 0.79) ** 0.75)) ** 0.7;
+  const gaps = { "-1": 0.52, "1": 0.7 } as const;
+  const side = (k: 1 | -1) =>
+    Array.from({ length: 13 }, (_, i) => 0.25 + (i / 12) * 0.76).flatMap((t): [number, number, number?][] => {
+      const [x, y] = mid(t);
+      const gap = Math.abs(t - gaps[k]) < 0.033;
+      return [[x + k * broad(t, k) * (gap ? 0.25 : 1), y - (gap ? 0 : 3.4), gap ? 1 : 0]];
+    });
+  const vane = f.shape([...side(1), ...side(-1).reverse()]);
   plate.fill(vane, mix(LINE, l.over, 0.1));
-  for (let k = 0; k < 6; k++) f.stroke([[0, -15 - k * 4.6], [2.4, -19 - k * 4.4]], 0.7, mix(hex("#4a527c"), l.over, 0.2), vane);
+  for (let k = 0; k < 9; k++) {
+    const [x, y] = mid(0.3 + k * 0.075);
+    f.stroke([[x, y], [x + 3, y - 3.6], [x + 6, y - 5.6]], 0.7, mix(hex("#5a6492"), l.over, 0.2), vane);
+    if (k % 2) f.stroke([[x, y], [x - 3.6, y - 3], [x - 7, y - 4.6]], 0.7, mix(hex("#4a527c"), l.over, 0.2), vane);
+  }
   plate.edge(vane, 0.5, -1, Math.max(1, pen.s * 1.1), mix(hex("#8f97c4"), l.rim, 0.25));
-  f.stroke([[0.4, 1], [0, -12], [-0.8, -44]], [1.5, 1.3, 0.5], mix(hex("#e6e0ee"), l.over, 0.25));
+  f.stroke([[0.6, 2], mid(0.15), mid(0.35), mid(0.6), mid(0.92)], [1.7, 1.1, 0.4], mix(hex("#e6e0ee"), l.over, 0.25));
   // The arm swinging forward, and his hand.
   put(pen.stroke([[4, -66], [10, -54], [18, -47]], [8.6, 8, 6.4], 0), c(HIS.tunicLit), 1.2);
   put(pen.oval(20, -46, 3.8), c(HIS.skin), 1);
