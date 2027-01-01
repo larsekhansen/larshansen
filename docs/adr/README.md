@@ -155,6 +155,9 @@ Lars before reversing one of his.
 | [0143](0143-the-right-word-once.md) | The right word comes back, once: what happens on Ekeberg is laid over the level, which knows nothing of it; it is told when the rune is taken; the deck is bare that one time and nobody is held; the answer is nothing like the station's (adds to 0136) | implementer (order 153) | holds |
 | [0144](0144-how-a-page-is-come-to-and-left.md) | How a page is come to and left: it opens by itself before the chair, painted ahead in a worker; the first moment is his run's; Back turns back and is afterwards what it was; nothing under it hears; everything stops at the hand (adds to 0133) | implementer (order 153) | holds |
 | [0145](0145-the-rune-that-does-not-help.md) | The rune that does not help: once, one note, no cheer, the lights of the places he has been one by one, and a card with the name of the place; the wind has stopped in the rules too | implementer (order 153) | holds |
+| [0146](0146-the-feather-in-his-belt.md) | The feather in his belt: from Ekeberg on, in every level, five pixels at the same place in every pose; it does not stir; the tools' pictures are without it | implementer (order 154) | holds |
+| [0147](0147-the-talk-that-stops-him.md) | The talk that stops him: in the lane in Gamle Oslo, once, in the middle of a step; nobody speaks, and then somebody does; a way pressed anew leaves it, a tap turns; afterwards the raven flies past and is there again (one exception to 0137, builds on 0144) | implementer (order 154) | holds |
+| [0148](0148-a-sky-without-a-mouth.md) | A sky without a mouth: the first time anybody comes to Gamle Oslo from Ekeberg the head in the northern lights does not grin (amends 0115 for one visit) | implementer (order 154) | holds |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".

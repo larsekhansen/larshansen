@@ -1628,7 +1628,7 @@ lies it is calm, and what can be stood on has its edge (`standTop`, "gives" wher
 ## The raven who comes along
 
 Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 0137](../../../docs/adr/0137-how-a-talk-is-turned-and-left.md)), order 151 ([ADR 0139](../../../docs/adr/0139-the-trail-is-found-not-shown.md), [ADR 0140](../../../docs/adr/0140-what-gives-way-to-the-raven.md)) and order 152 ([ADR 0141](../../../docs/adr/0141-by-the-fire.md)).
-In the first nine levels, Langkaia to Ekeberg; what happens at the end of the ninth has [a section of its own](#the-right-word-once). The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
+In all ten levels of line 1. What happens at the end of Ekeberg has [a section of its own](#the-right-word-once), and so has [the lane in Gamle Oslo](#again-once). The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
 
 | File in `src/raven/` | What it has |
 |---|---|
@@ -1641,7 +1641,7 @@ In the first nine levels, Langkaia to Ekeberg; what happens at the end of the ni
 | `firelight.ts` | The fire's light on the two faces: what each part turns toward it, and the two strengths it burns in |
 | `talk.ts` | How a talk is turned and left. No page in it, so the tests press every key |
 | `panel.ts`, `set.ts`, `stage.ts` | The two canvases, where the faces and the words stand on a screen, and the page's side of it |
-| `story.ts` | What has been told in this browser (`viking.story`), and **`TALKS`: which levels have something to say, and how it begins** (`stands`: whoever stands by him; `call`: his call is the first line; `once`: it is no talk, it happens). He begins only where nothing comes to carry the listener off within `PEACE` steps (`raven.ts`, ADR 0140) |
+| `story.ts` | What has been told in this browser (`viking.story`), and **`TALKS`: which levels have something to say, and how it begins** (`stands`: whoever stands by him; `call`: his call is the first line; `once`: it happens, by a scene of its own). `AFTER`: what must have been told before it. `feathered()`: whether the viking has the feather. In feel's file, for a level is another from its first picture by it. He begins only where nothing comes to carry the listener off within `PEACE` steps (`raven.ts`, ADR 0140) |
 
 What the page asks of him is `alive/company.ts`, in feel's file. He is a file of his own (5 kB), asked for after the third picture of a level that has places for him; the talk is another (4 kB), and the painter a third (36 kB), asked for only where
 something is not told.
@@ -1712,6 +1712,29 @@ Order 153 ([ADR 0143](../../../docs/adr/0143-the-right-word-once.md), [ADR 0144]
 - `stop(null)` belongs to every new visit. The level's own objects are changed while the wind stands, so nothing may be left of it.
 - What is out of reach is moved, never taken out of its list: a kept run and the count in the bar go by the lists.
 - Another scene that happens once: a word in `TALKS`, an `Once` in the level, and a scene like this one. `over.ts` asks for a list of pictures and does not know which level it is over.
+
+## Again, once
+
+Order 154 ([ADR 0146](../../../docs/adr/0146-the-feather-in-his-belt.md), [ADR 0147](../../../docs/adr/0147-the-talk-that-stops-him.md), [ADR 0148](../../../docs/adr/0148-a-sky-without-a-mouth.md)). Gamle Oslo the first time somebody comes there from Ekeberg, and never again.
+
+| File | What it has |
+|---|---|
+| `raven/again.ts` | The scene, from the last roof to the next flag: `waits`, `page`, `stone`, `flies`, `flag`, and then `done`; `none` when nothing came of it. It writes to the play in one place: he stands still as the page opens. What each line sounds like is `SAYS` |
+| `AGAIN` in `levels/nabolaget.ts` (`Again` in `levels/types.ts`) | Where things are: the stone, where he is stopped, where it is too late, which of the raven's places he flies on to. `begins(p, first)`: the sky's mouth, and the fox and the owl |
+| `page/pages.ts` | **The pages there are over a level,** Ekeberg's and this: how many pictures, what each is to one who hears it, who paints them, whether it begins with a quiet, whether it snows, whether walking leaves it |
+| `page/lane.ts`, `page/snow.ts` | Where the faces and the snow are on a screen; the snow. Apart from `page/again.ts`, which paints, so the page over the level does not fetch the painters |
+| `page/lanepainter.ts` | The worker: the lane once, and each line laid over a copy of it |
+| `voices(n)` in `game/score/heard.ts` | How many of the snow's own voices play, the ground first; `null`, all of them |
+| `quilled`, `worn` in `alive/him.ts` | The feather in his belt, laid on any of his frames |
+
+**Keep in mind**
+
+- **What a level is the first time must be known in its first picture.** `begins` is called as the level is, before anything of the raven has been fetched. That is why `story.ts` is in feel's file.
+- The raven is the scene's from the first picture (`about` in `raven.ts` says `"given"`) till he sits on the flag, and the level's again once the viking is by him (`take`).
+- How long it is quiet, and how long the first line stands, are in `lane.ts`. Lars is to go by the feel of the first, so nothing he is sent says how long it is.
+- Whoever comes hammering has pressed nothing; whoever presses once in the quiet has (`turning.ts`, `turning.test.ts`).
+- A tap while the page goes is the page's, but for his buttons (`extra` in `over.ts`). He walked to where it fell.
+- He may come down the lane in seven ways, and `again.test.ts` goes them all.
 
 ## No hole he cannot get out of
 

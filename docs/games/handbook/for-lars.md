@@ -1,5 +1,17 @@
 # For Lars, when you are back
 
+## Again (154, #503)
+
+On the phone, upright, with sound. The level after Ekeberg is
+another the first time you come to it. Best is to play Ekeberg to
+the end and then Gamle Oslo, and not to look here first. Like
+Ekeberg it happens once.
+*Did you smile, and at which line?*
+Gamle Oslo from the start, as the first time (saves nothing):
+https://larshansen.dev/viking/?debug&talk&level=nabolaget&cleared=before
+From the last roof before the lane (go right, over the stone):
+https://larshansen.dev/viking/?debug&talk&level=nabolaget&cleared=before&x=1216
+
 ## The right answer (153, #503)
 
 On the phone, upright, with sound. The page from Ekeberg is in the

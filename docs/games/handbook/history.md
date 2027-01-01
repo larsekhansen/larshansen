@@ -10,6 +10,14 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 154: again
+
+Order 154 (`orders/154-again.md`; branch `again`; built on 1 January; ADR 0146 to 0148). The minute after Ekeberg. Gamle Oslo is quiet when he comes, and there is a feather in his belt. In the lane behind the church somebody stops him in the middle of a step, and it is the talk order 147 drew: «Igjen.» When it is over the raven flies past him and sits down on the next flag.
+
+It happens once and is laid over the level, as Ekeberg's scene is, and uses the same page. One word in `TALKS` takes it out.
+
+What it left, and what Bygdøy needs from it: `apps/viking/tools/review/o154/after.md`, the last two sections.
+
 ## Order 153: the right answer
 
 Order 153 (`orders/153-the-right-answer.md`; branch `the-right-answer`; built on 31 December, reviewed on 1 January, PR #522; ADR 0143 to 0145). For eight levels the raven had called and nobody had answered, or the wrong one had. At the last flag on Ekeberg the right word comes back out of the wind. He is off before it is over, the player runs after him to a chair at the end of the deck, and there the page of still pictures from order 147 opens over the level by itself. Afterwards the wind has stopped. A feather lies on the boards, and the rune, five steps on, has one note and no cheer.

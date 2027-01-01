@@ -3791,6 +3791,20 @@ Before: `tools/review/o153/before.md`; after, with every number and every reader
 - **At the review:** a small mark comes on the first picture after four seconds (`TELLS` in `page/turning.ts`), and Loki is gone from his roof when the page closes, whichever way one came.
 - **Next:** the lane in Gamle Oslo. What it needs from here is in `after.md`, section 9. What it left: #523.
 
+## Order 154: again
+
+Order 154 (`orders/154-again.md`; [ADR 0146](../adr/0146-the-feather-in-his-belt.md), [ADR 0147](../adr/0147-the-talk-that-stops-him.md), [ADR 0148](../adr/0148-a-sky-without-a-mouth.md)).
+Before: `tools/review/o154/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "Again, once".
+
+- **The first time somebody comes to Gamle Oslo from Ekeberg it is quiet.** No raven on the flags, nobody calls, one voice of the music, snow, and Loki's head in the sky without its mouth.
+- **In the lane behind the church he is stopped in the middle of a step,** just past the first gravestone. Nobody speaks. Then somebody does, and the talk of order 147's page is up over the level (`page/over.ts`, `page/pages.ts`). A press turns a line; a way pressed anew walks on.
+- **Then the raven is there again:** off the gravestone, low past the viking, and on to the next flag. He has his places in this level from then on, six flags, and calls from none. The music comes back with him, a voice at a time.
+- **It is told when the talk is over,** and laid over the level: no tile, coin or count is another. Whoever has not been told of Ekeberg has the level as it was. **Taking `nabolaget` out of `TALKS` in `raven/story.ts` takes it out.**
+- **From Ekeberg on he has a feather in his belt,** in every level (`quilled` in `alive/him.ts`). It never stirs. `?debug` shows it only with `&feather`, or where the address has come that far in the story.
+- **Words:** the two endings in `game/story.ts` say that somebody is missing. The map's sign by Langkaia says so too to whoever has been told, in the four lines it had.
+- **Quiet signs:** the church and Kruttverket.
+- **Addresses:** in `handbook/for-lars.md`. `&talk&level=nabolaget` counts Ekeberg as told.
+
 ## Order 152: the fire
 
 Order 152 (`orders/152-the-fire.md`; [ADR 0141](../adr/0141-by-the-fire.md), [ADR 0142](../adr/0142-no-hole-he-cannot-get-out-of.md)).
