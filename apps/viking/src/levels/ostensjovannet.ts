@@ -1244,6 +1244,8 @@ export const OSTENSJOVANNET: LevelDef = {
   places: [{ kind: "reeds", x: 930, y: 304 }, { kind: "reeds", x: 3500, y: 304 }],
   // The mist over the lake: the far layers fade into a grey-white (order 22).
   air: "#dde4e8",
+  // The raven (order 156): by the board on the island he looks out over the water, and sits there till the viking has gone.
+  ravens: { quiet: true, perches: [{ flag: 0 }, { flag: 1 }, { flag: 2 }, { x: 137 * TILE + 12, y: FLOOR - 13, talk: true, stays: 1, out: 1 }, { flag: 5 }, { flag: 6 }, { flag: 7 }] },
   map: MAP,
   legend: { solid: "#PK", oneWay: "=", water: "~" },
   ramps: [],
@@ -1257,6 +1259,7 @@ export const OSTENSJOVANNET: LevelDef = {
   signs: [
     {
       label: { nb: "Østensjøvannet", en: "Østensjøvannet" },
+      quiet: true,
       lines: { nb: ["Et naturreservat midt i byen.", "Fuglene var her først."], en: ["A nature reserve in the middle of the city.", "The birds were here first."] }
     },
     {

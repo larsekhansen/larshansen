@@ -16,7 +16,7 @@ import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, ton
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { keepBoxes, untilThrow, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { RUNE_CHARS } from "../game/runes";
-import { SERPENT, SERPENT_STEPS, endingAge, headBox, mouth, neckX, neckUp, ringRadius, serpentBoss, tailBox, type Serpent, type SerpentDef } from "../game/serpent";
+import { SERPENT, SERPENT_STEPS, endingAge, headBox, mouth, neckX, neckUp, ringRadius, serpentAwake, serpentBoss, tailBox, type Serpent, type SerpentDef } from "../game/serpent";
 import { drawRune } from "../render/actors";
 import { tbaneDoor } from "../render/furniture";
 import { farDown, standsAt } from "../render/farpass";
@@ -2232,6 +2232,18 @@ export const GAMLEBYEN: LevelDef = {
   bed: "street",
   fight: "serpent",
   places: [{ kind: "torch", x: 2246, y: 136 }, { kind: "torch", x: 2726, y: 136 }, { kind: "torch", x: 3814, y: 184 }],
+  /**
+   * The raven (order 156): on the street's first lamp, in the middle of a sentence; by the board in the market; on the flag by the serpent's bench; and from there
+   * on the dragon's head of the last longship, out of the way of them both, where he looks on.
+   */
+  ravens: {
+    quiet: true,
+    mutters: true,
+    perches: [
+      { x: 10 * TILE + 9, y: STREET * TILE - 39 }, { flag: 0 }, { flag: 1 }, { flag: 3 }, { x: 205 * TILE + 12, y: MARKET * TILE - 13, talk: "bench" }, { flag: 6 },
+      { x: COLS * TILE - 14, y: (QUAY - 2) * TILE - 50, watches: (boss) => (serpentAwake(boss as Serpent) ? { x: neckX(boss as Serpent), up: neckUp(boss as Serpent) } : null) }
+    ]
+  },
   map: MAP,
   legend: { solid: "#RJ", oneWay: "=", water: "~" },
   risen: { solid: "Z", oneWay: "z" },
@@ -2275,6 +2287,7 @@ export const GAMLEBYEN: LevelDef = {
   signs: [
     {
       label: { nb: "Gamlebyen", en: "Gamlebyen" },
+      quiet: true,
       lines: { nb: ["Her lå Oslo i seks hundre år.", "Så brant det, og byen flyttet."], en: ["Oslo stood here for six hundred years.", "Then it burned, and the town moved."] }
     },
     {
@@ -2283,6 +2296,7 @@ export const GAMLEBYEN: LevelDef = {
     },
     {
       label: { nb: "Vannspeilet", en: "The water mirror" },
+      quiet: true,
       lines: { nb: ["Her gikk strandkanten.", "Fjorden har flyttet seg siden."], en: ["The shore was here.", "The fjord has moved since."] }
     },
     {

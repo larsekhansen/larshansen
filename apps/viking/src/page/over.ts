@@ -1,3 +1,4 @@
+import { drawMark } from "../raven/mark";
 import { TURN } from "./heard";
 import type { Pages } from "./pages";
 import type { Job, Painted } from "./painter";
@@ -142,12 +143,10 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
     const text = o.of.heard(n)[lang];
     if (heard.textContent !== text) heard.textContent = text;
   };
-  /** The talk's own mark, which points on as a page's corner does, down in the picture's corner, where the boards are dark. */
+  /** The talk's own mark, down in the picture's corner, where the boards are dark. */
   const mark = (g: CanvasRenderingContext2D) => {
     const u = Math.max(1, Math.round(Math.min(size.w, size.h) / 150));
-    const [x, y] = [size.w - 13 * u, size.h - 12 * u];
-    g.fillStyle = "#e9d9cf";
-    for (let i = 0; i < 3; i++) g.fillRect(x + i * u, y + i * u, (5 - 2 * i) * u, u);
+    drawMark(g, size.w - 10 * u, size.h - 9 * u, u);
   };
   /** Held steps it has been up: the snow goes by them, twelve pictures a second. */
   let held = 0;

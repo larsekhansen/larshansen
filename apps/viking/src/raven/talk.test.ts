@@ -2,15 +2,17 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
-import { HUSH, LANGKAIA, SLOTTET, celAt, celsOf } from "./acts";
-import { RAVEN, VIKING, lookOf, paintWords } from "./cast";
+import { AWAY, CRANES, EARS, HUSH, LAKE, LANGKAIA, LISTENS, SLOTTET, THINKS, celAt, celsOf, type Acted } from "./acts";
+import { RAVEN, VIKING, lookOf, paintWords, type RavenLook } from "./cast";
+import type { Mien } from "../page/viking";
 import { paintTalk, type Painted } from "./painter";
-import { SCENES } from "./scenes";
+import { NOT_YET, ON } from "./panel";
+import { SCENES, type Scene } from "./scenes";
 import { setFor } from "./set";
 import { TALKS } from "./story";
-import { GRACE, UNSEEN, WAITS, createTalk, jobOf, type Panel } from "./talk";
-import { NAME } from "./word";
-import { FIRST } from "./words";
+import { GRACE, READ, UNSEEN, createTalk, jobOf, readBy, type Panel, type Press, type Rests } from "./talk";
+import { NAME, OR_MAYBE } from "./word";
+import { FIRST, type Line } from "./words";
 
 // The first talk (order 150, ADR 0137): its words to the letter, and how it is turned and left.
 
@@ -28,7 +30,8 @@ function stood(over: { calm?: boolean } = {}) {
   const log: string[] = [];
   const said: string[] = [];
   let touch = false;
-  const panel: Panel = { open: () => void log.push("open"), show: () => void log.push("show"), more: () => void log.push("more"), close: () => void log.push("close"), touched: () => { const t = touch; touch = false; return t; } };
+  const does: Press[] = [];
+  const panel: Panel = { open: () => void log.push("open"), show: () => void log.push("show"), more: () => void log.push("more"), press: (d) => void does.push(d), close: () => void log.push("close"), touched: () => { const t = touch; touch = false; return t; } };
   const talk = createTalk({ lines: FIRST, acts: LANGKAIA, lang: () => "nb", calm: () => !!over.calm, panel, say: (t) => void said.push(t), told: () => void log.push("told") });
   LANGKAIA.forEach((act, n) => {
     talk.take(painted("words", { n, turned: true }));
@@ -40,7 +43,7 @@ function stood(over: { calm?: boolean } = {}) {
     for (let i = 0; i < n && g === "holds"; i++) g = talk.step(input);
     return g;
   };
-  return { talk, input, log, said, run, touch: () => void (touch = true) };
+  return { talk, input, log, said, does, run, touch: () => void (touch = true) };
 }
 
 /** What the script calls a level by another name. */
@@ -50,14 +53,16 @@ describe("the words", () => {
     const script = JSON.parse(readFileSync(join(import.meta.dir, "../../../../docs/games/story/script.json"), "utf8")) as { id: string; say: [string, string, string][] }[];
     // (A level's own talk first, then what else there is in it, as the script has them: the board on the bench comes after the ship there.)
     for (const id of new Set(Object.keys(SCENES).map((name) => name.split("/")[0]))) {
-      const own = SCENES[id];
+      // (Gamlebyen's first line is said by his bill, in letters of its own.)
+      const first: Scene = { lines: [{ who: "raven", said: { nb: OR_MAYBE.nb.join(" "), en: OR_MAYBE.en.join(" ") } }], acts: [] };
+      const own = TALKS[id] === "passing" ? first : SCENES[id];
       const all = [own, ...Object.entries(SCENES).filter(([name]) => name.startsWith(`${id}/`)).map(([, s]) => s)].flatMap((s) => s.lines);
       expect(all.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === (ID[id] ?? id))!.say.filter(([who]) => who).slice(own.after ?? 0).map(([who, nb, en]) => [who as "raven", nb, en]));
     }
   });
   test("each scene there is a name for has its lines and its faces, and no other; the first line of one that begins with his call is the call", () => {
-    // (`once` is no talk: it happens, `once.ts`.)
-    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).filter((id) => TALKS[id] !== "once").sort());
+    // (`once` is no talk: it happens, `once.ts`; nor is `passing`, which is said by his bill.)
+    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).filter((id) => TALKS[id] !== "once" && TALKS[id] !== "passing").sort());
     for (const [id, how] of Object.entries(TALKS)) if (how === "call") expect(SCENES[id].lines[0].said).toEqual({ nb: NAME, en: NAME });
     expect(FIRST).toBe(SCENES.langkaia.lines);
   });
@@ -78,7 +83,7 @@ describe("the faces", () => {
     for (const { lines, acts } of Object.values(SCENES)) expect(acts.length).toBe(lines.length);
     for (const { lines, acts } of Object.values(SCENES)) acts.forEach((act, n) => {
       expect(act.who).toBe(lines[n].who);
-      for (const [step, look] of act.raven) (expect(RAVEN).toHaveProperty(look), expect(step).toBeLessThan(act.round));
+      for (const [step, look] of act.raven) (expect(/^ring\d$/.test(look) || look in RAVEN, look).toBe(true), expect(step).toBeLessThan(act.round));
       for (const [step, look] of act.viking) (expect(VIKING).toHaveProperty(look), expect(step).toBeLessThan(act.round));
       expect(act.raven[0][0] + act.viking[0][0]).toBe(0);
     });
@@ -146,8 +151,11 @@ describe("how it is turned and left", () => {
   test("nothing turns by itself, and it stands as long as he likes", () => {
     const s = stood();
     s.talk.begin({ left: true });
-    expect(s.run(WAITS - 1)).toBe("holds");
+    const read = readBy(FIRST[0].said.nb);
+    expect(s.run(read - 1)).toBe("holds");
     expect(s.log).not.toContain("more");
+    expect(s.run(1)).toBe("holds");
+    expect(s.log).toContain("more");
     expect(s.run(60 * 60)).toBe("holds");
     expect(s.talk.at.n).toBe(0);
     // It says once that there is more.
@@ -229,6 +237,54 @@ describe("how it is turned and left", () => {
     expect(talk.ready).toBe(true);
     talk.begin({ left: true });
     for (let i = 0; i < 400; i++) (talk.step(input), expect(last.slice(0, 3).every(Boolean)).toBe(true));
+  });
+});
+
+describe("what the large button says (order 156)", () => {
+  const over = (lines: readonly Line[], acts: readonly Acted[], rests?: Rests) => {
+    const input = createInput();
+    let now: Press | null = null;
+    let words: Painted | null = null;
+    const talk = createTalk({ lines, acts, rests, lang: () => "nb", calm: () => false, say: () => {}, told: () => {}, panel: { open() {}, show: (_r, _v, w) => void (words = w), more() {}, press: (d) => void (now = d), close: () => void (now = "jumps"), touched: () => false } });
+    acts.forEach((act, n) => {
+      talk.take(painted("words", { n, turned: true }));
+      for (const { who, cel } of celsOf(act, false)) talk.take(painted("cel", { who, cel }));
+      talk.take(painted("line", { n }));
+    });
+    talk.begin({ left: true });
+    return { talk, input, does: () => now, words: () => words };
+  };
+  test("what the next press comes to, at each step of every talk there is: a jump in the first steps, then the next line, and nothing where nothing is said", () => {
+    for (const [scene, { lines, acts, rests }] of Object.entries(SCENES)) {
+      const s = over(lines, acts, rests);
+      const seen = new Set<Press>();
+      const near = !!acts[0].near;
+      for (let k = 1, g = "holds"; k < 6000 && g === "holds"; k++) {
+        const was = s.talk.at;
+        const said = s.does()!;
+        seen.add(said);
+        const press = k % 130 === 0;
+        if (press) (s.input.hold("jump", true), s.input.hold("jump", false));
+        g = s.talk.step(s.input);
+        if (said === "turns") expect([scene, !!s.words() || was.t < 2 || press]).toEqual([scene, true]);
+        if (press && g === "holds") expect([scene, k, s.talk.at.n > was.n]).toEqual([scene, k, said === "turns" && was.n < lines.length - 1]);
+        if (said === "jumps") expect(was.age).toBeLessThan(GRACE);
+      }
+      expect([scene, s.does()]).toEqual([scene, "jumps"]);
+      expect([scene, seen.has("jumps")]).toEqual([scene, !near]);
+      expect([scene, seen.has("nothing")]).toEqual([scene, near || !!rests || acts.some((a) => a.late)]);
+    }
+  });
+  test("it says «Videre» in Norwegian and Next in English, and a line says that it waits as soon as it can have been read, and never after three seconds", () => {
+    expect(ON).toEqual({ nb: "Videre", en: "Next" });
+    // In a silence: not yet. (Empty, one newcomer of two took it for a picture that had stuck.)
+    expect(NOT_YET).toBe("…");
+    for (const { lines } of Object.values(SCENES)) for (const { said } of lines) for (const lang of ["nb", "en"] as const) {
+      const r = readBy(said[lang]);
+      expect(r).toBeLessThanOrEqual(READ.most);
+      // Twenty-four letters a second and half a second to find it: nobody has been told before they have read it.
+      expect(r).toBeGreaterThanOrEqual(Math.min(READ.most, 30 + (said[lang].length / 25) * 60));
+    }
   });
 });
 
@@ -447,6 +503,136 @@ describe("into the feather (order 155)", () => {
       expect(set.near.x + set.near.w).toBeLessThanOrEqual(set.w);
       expect(set.near.y + set.near.h).toBeLessThanOrEqual(set.h);
     }
+  });
+});
+
+/** A talk with everything painted, begun; and what there is of it to see. */
+function told(scene: string) {
+  const { lines, acts, rests } = SCENES[scene];
+  const input = createInput();
+  const log: string[] = [];
+  let does: Press | null = null;
+  let shown: (Painted | null | undefined)[] = [];
+  const talk = createTalk({ lines, acts, rests, lang: () => "nb", calm: () => false, say: () => {}, told: () => void log.push("told"), panel: { open() {}, show: (...a) => void (shown = a), more: () => void log.push("more"), press: (d) => void (does = d), close: (slowly) => void log.push(slowly ? "fades" : "close"), touched: () => false } });
+  acts.forEach((act, n) => {
+    talk.take(painted("words", { n, turned: true }));
+    for (const { who, cel } of celsOf(act, false)) talk.take(painted("cel", { who, cel }));
+    talk.take(painted("line", { n }));
+  });
+  const press = () => (input.hold("jump", true), input.hold("jump", false), talk.step(input));
+  const run = (n: number) => { let g = "holds" as ReturnType<typeof talk.step>; for (let k = 0; k < n && g === "holds"; k++) g = talk.step(input); return g; };
+  talk.begin({ left: true });
+  const cel = (k: 0 | 1) => (shown[k] as { cel: string } | null)?.cel ?? "";
+  return { talk, input, log, press, run, does: () => does, words: () => shown[2], raven: () => cel(0), viking: () => cel(1) };
+}
+/** What his face is at, without what is between two and without a blink. */
+const plain = (cel: string) => cel.replace(/~$/, "").replace(/^.*>(.*):\d$/, "$1");
+
+describe("with his back to him (order 156)", () => {
+  test("the looks that are painted so are the ones the page knows of, and nothing lies between one of them and one that is not", () => {
+    expect(Object.entries(RAVEN).filter(([, l]) => (l as RavenLook).away).map(([k]) => k).sort()).toEqual([...AWAY].filter((k) => !k.startsWith("ring")).sort());
+    for (let k = 0; k < 10; k++) expect([AWAY.has(`ring${k}`), (lookOf("raven", `ring${k}`) as RavenLook).away]).toEqual([true, true]);
+    for (const { acts } of Object.values(SCENES)) for (const act of acts) for (const { who, cel } of celsOf(act, false)) if (who === "raven" && cel.includes(">")) {
+      const [a, b] = cel.replace(/:\d~?$/, "").split(">");
+      expect([cel, AWAY.has(a)]).toEqual([cel, AWAY.has(b)]);
+    }
+  });
+  test("a picture between two looks faces as they do: straight at one, with his back to him, or from the side (it was from the side between two that were straight at one)", () => {
+    let ahead = 0;
+    for (const [name, { acts }] of Object.entries(SCENES)) for (const act of acts) for (const { who, cel } of celsOf(act, false)) if (who === "raven" && cel.includes(">")) {
+      const faces = (n: string) => { const l = lookOf("raven", n) as RavenLook; return l.both ? "ahead" : l.away ? "away" : "side"; };
+      for (const end of cel.replace(/:\d~?$/, "").split(">")) expect([name, cel, faces(cel)]).toEqual([name, cel, faces(end)]);
+      if (faces(cel) === "ahead") ahead++;
+    }
+    expect(ahead).toBeGreaterThan(0);
+  });
+  test("Bjørvika: he says it to the town; then it is quiet for longer than by the ship, no press shortens it, and he looks at whoever presses; he begins to say something and does not", () => {
+    const s = told("bjorvika");
+    s.run(80);
+    expect([s.talk.away, s.talk.hushed, s.does()]).toEqual([true, true, "turns"]);
+    s.press();
+    const { late, hushes } = CRANES[1];
+    expect(late).toBeGreaterThan(LISTENS);
+    const seen: string[] = [];
+    for (let t = 1; t < late!; t++) {
+      expect(t === 30 || t === 200 ? s.press() : s.run(1)).toBe("holds");
+      expect([t, s.talk.at.n, s.words(), s.does(), s.talk.away, s.talk.hushed]).toEqual([t, 1, null, "nothing", true, true]);
+      const now = plain(s.raven());
+      if (t >= 36 && t < 66) expect(now).toBe(hushes!);
+      if (now !== seen.at(-1)) seen.push(now);
+    }
+    // His bill is open in it, twice, with no word; and then it is shut.
+    const opens = seen.map((l) => (RAVEN[l as "would"].face.gape ?? 0) > 0.05);
+    expect(opens.filter((o, k) => o && !opens[k - 1]).length).toBeGreaterThanOrEqual(1);
+    expect(opens.at(-1)).toBe(false);
+    s.run(1);
+    expect([!!s.words(), s.does(), s.talk.away]).toEqual([true, "turns", false]);
+    expect((RAVEN[plain(s.raven()) as "whoelse"] as RavenLook).both).toBe(true);
+  });
+  test("Bjørvika: the viking has the answer on his tongue and keeps it, and that is the last there is of it, however soon the line is turned", () => {
+    for (const soon of [2, 60, 600]) {
+      const s = told("bjorvika");
+      s.run(40);
+      s.press();
+      s.run(THINKS + soon);
+      const mouths = new Set<string>();
+      expect(s.press()).toBe("holds");
+      expect(s.log).toContain("told");
+      expect(s.does()).toBe("nothing");
+      let g = "holds";
+      while (g === "holds") (g = s.run(1)), mouths.add(plain(s.viking()));
+      expect(plain(s.viking())).toBe("keepsit");
+      if (soon < 60) expect(mouths.has("wouldsay")).toBe(true);
+      expect(VIKING.keepsit.gape).toBe(0);
+      expect(s.log.at(-1)).toBe("fades");
+    }
+  });
+});
+
+describe("by the lake (order 156)", () => {
+  test("the viking asks with his hands over his ears, before there is a word; the raven answers, and looks out over the water while his bill is still open", () => {
+    const s = told("ostensjovannet");
+    const hands = (cel: string) => !!(VIKING[plain(cel) as "ears"] as Mien).ears;
+    for (let t = 1; t < EARS; t++) {
+      // (A jump in the first steps is still a jump, and no press brings the answer sooner.)
+      expect(t > 20 && t % 9 === 0 ? s.press() : s.run(1)).toBe("holds");
+      expect([t, s.words(), hands(s.viking()), s.does() === "turns"]).toEqual([t, null, true, false]);
+    }
+    expect(s.talk.away).toBe(false);
+    s.run(1);
+    expect([!!s.words(), s.does(), hands(s.viking())]).toEqual([true, "turns", true]);
+    let away = 0;
+    while (!s.talk.away) s.run(1), away++;
+    expect(away).toBeLessThan(60);
+    expect(RAVEN[plain(s.raven()) as "lightly"].face.gape).toBeGreaterThan(0.05);
+    s.run(200);
+    expect([hands(s.viking()), s.talk.hushed, s.talk.laps]).toEqual([false, false, true]);
+  });
+  test("then only the lake is heard, and a ring spreads on it; whoever presses is looked at, and it is no shorter; what he says is small, and nobody looks at anybody", () => {
+    const s = told("ostensjovannet");
+    s.run(EARS + 80);
+    s.press();
+    const rings: number[] = [];
+    let plips = 0;
+    for (let t = 1; t < LAKE; t++) {
+      expect(t === 180 ? s.press() : s.run(1)).toBe("holds");
+      expect([t, s.talk.at.n, s.words(), s.does(), s.talk.hushed, s.talk.laps, s.talk.away]).toEqual([t, 1, null, "nothing", true, true, true]);
+      plips += Number(s.talk.plips);
+      rings.push((lookOf("raven", s.raven()) as RavenLook).ring ?? 0);
+      if (t > 190 && t < 210) expect(plain(s.raven())).toBe("notyet");
+    }
+    expect(plips).toBe(1);
+    const spread = rings.filter((r) => r > 0);
+    expect(spread).toEqual([...spread].sort((a, b) => a - b));
+    expect(spread.at(-1)).toBeGreaterThan(0.85);
+    s.run(1);
+    expect([!!s.words(), plain(s.raven()), s.talk.away]).toEqual([true, "no", true]);
+    s.run(70);
+    expect(s.press()).toBe("holds");
+    expect(s.log).toContain("told");
+    let g = "holds";
+    for (let k = 0; g === "holds"; k++) (g = s.run(1)), expect([s.talk.away || g === "over", k < 90]).toEqual([true, true]);
+    expect([plain(s.raven()), plain(s.viking())]).toEqual(["still0", "outtoo"]);
   });
 });
 

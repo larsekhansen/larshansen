@@ -5,7 +5,7 @@
 /** In milliseconds: deaf at the least; and on till there has been this long between two presses; and never longer than this. */
 export const DEAF = { least: 900, pause: 450, most: 2200 } as const;
 
-/** The first picture has stood this long, in held steps, four seconds: a small mark says that there is more. The talk's own mark (`WAITS` in `raven/talk.ts`) comes after three; this is a picture to be looked at. */
+/** The first picture has stood this long, in held steps, four seconds: a small mark says that there is more. The talk's own mark (`READ` in `raven/talk.ts`) comes as soon as its line can have been read; this is a picture to be looked at. */
 export const TELLS = 240;
 
 /**

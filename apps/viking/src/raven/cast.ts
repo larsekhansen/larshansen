@@ -5,8 +5,10 @@ import { OURS, front, head, type Face } from "../page/ravens";
 import { MIENS, hisHead, hisShoulders, type Lit, type Mien } from "../page/viking";
 import { balloon, letters, lines, outline } from "../page/words";
 import { width } from "../render/letters";
+import { overEars } from "./ears";
 import { Sitter, UNLIT, byFire, unlit, wood } from "./firelight";
 import { deck, edge, hall, park, slope } from "./near";
+import { cranes, lake, market } from "./places";
 import type { Set } from "./set";
 
 // The two faces of a talk in a level (order 150, ADR 0137): what each of them does while a line stands, and how a face is painted. Nothing here knows
@@ -21,6 +23,10 @@ export interface RavenLook {
   at?: Two;
   /** He looks straight at one (`AHEAD` in `acts.ts` names these). */
   both?: boolean;
+  /** He has his back to whoever he says it to, and his bill out over what lies before them (order 156). */
+  away?: boolean;
+  /** On the lake behind him a ring has spread so far, 0 to 1 (order 156). */
+  ring?: number;
 }
 const f = (of: Face, more: Partial<Face>): Face => ({ ...of, ...more });
 const m = (of: Mien, more: Partial<Mien>): Mien => ({ ...of, ...more });
@@ -95,6 +101,9 @@ export const RAVEN = {
   edgeof: { face: f(OURS.dry, { open: 0.52, low: 0.34, brow: 0.3, tilt: -0.1, pupil: 0.5, look: [0.62, 0.58], throat: 0.25, crown: 0.15 }), turn: 0.18, at: [3, 4] },
   // «Idiot.», as one says it of somebody one has said it of for a very long time.
   idiot: { face: f(OURS.dry, { open: 0.5, low: 0.5, brow: 0.45, tilt: 0.25, pupil: 0.6, look: [0.45, 0.55], gape: 0.17, throat: 0.5, crown: 0.3 }), turn: 0.1, at: [1, 3] },
+  // (Gamlebyen, order 156: it worked once. He was there.)
+  itdid: { face: f(OURS.dry, { open: 0.74, low: 0.26, brow: 0.5, tilt: 0.34, pupil: 0.68, look: [0.52, 0.5], gape: 0.2, throat: 0.35, crown: 0.3 }), turn: 0.1, at: [2, 2] },
+  atpiece: { face: f(OURS.dry, { open: 0.72, low: 0.28, brow: 0.55, tilt: 0.4, pupil: 0.72, look: [0.55, 0.54], throat: 0.35, crown: 0.3 }), turn: 0.15, at: [3, 4] },
   fondly: { face: f(OURS.dry, { open: 0.5, low: 0.52, brow: 0.45, tilt: 0.28, pupil: 0.62, look: [0.45, 0.58], throat: 0.35, crown: 0.25 }), turn: 0.13, at: [1, 5] },
   // By the ship (order 155): nothing has happened. He says it out in front of him, and then he sees whether it was noticed.
   usually: { face: f(OURS.dry, { open: 0.6, low: 0.12, brow: 0.05, tilt: 0.02, pupil: 0.54, look: [0.32, 0.02], gape: 0.17, throat: 0.15 }), turn: -0.02, at: [0, 1] },
@@ -113,7 +122,31 @@ export const RAVEN = {
   careful: { face: f(OURS.dry, { open: 0.92, low: 0, brow: 0.35, tilt: 0.05, pupil: 0.42, look: [0.56, -0.02], gape: 0.17, throat: -0.45, crown: -0.55 }), turn: -0.03, at: [-1, 0] },
   pleasant: { face: f(OURS.dry, { open: 0.98, low: 0, brow: 0.4, tilt: 0.05, pupil: 0.38, look: [0.66, -0.02], throat: -0.6, crown: -0.7 }), turn: -0.01, at: [-2, 1] },
   again: { face: f(OURS.dry, { open: 0.48, low: 0.2, brow: 0.02, tilt: 0.1, pupil: 0.58, look: [0.42, 0.42], gape: 0.16, throat: 0.1, crown: -0.1 }), turn: 0.07, at: [0, 3] },
-  anew: { face: f(OURS.dry, { open: 0.46, low: 0.22, brow: 0.05, tilt: 0.14, pupil: 0.6, look: [0.4, 0.5], throat: 0, crown: -0.15 }), turn: 0.1, at: [0, 4] }
+  anew: { face: f(OURS.dry, { open: 0.46, low: 0.22, brow: 0.05, tilt: 0.14, pupil: 0.6, look: [0.4, 0.5], throat: 0, crown: -0.15 }), turn: 0.1, at: [0, 4] },
+  // Østensjøvannet (order 156). Oh, that; he has it ready, and lightly. He is looking out over the water before he has quite said it. Then a ring spreads on the
+  // water, and his eye is on it. «Nei.» is to nobody.
+  ohthat: { face: f(OURS.dry, { open: 0.72, low: 0.18, brow: 0.3, tilt: 0.08, pupil: 0.52, look: [0.72, 0], gape: 0.24, throat: 0.45, crown: 0.25 }), turn: -0.08, at: [1, -2] },
+  ohsees: { face: f(OURS.dry, { open: 0.86, low: 0.06, brow: 0.2, tilt: 0.1, pupil: 0.52, look: [0.74, 0], throat: 0.05, crown: 0 }), turn: -0.02, at: [1, 0] },
+  lightly: { face: f(OURS.dry, { open: 0.58, low: 0.12, brow: 0.2, tilt: 0.06, pupil: 0.54, look: [0.6, -0.12], gape: 0.18, throat: 0.3, crown: 0.1 }), turn: -0.05, at: [1, -1], away: true },
+  water0: { face: f(OURS.dry, { open: 0.66, low: 0.08, brow: 0.14, tilt: 0.1, pupil: 0.56, look: [0.6, 0.02], throat: 0.05, crown: 0 }), turn: 0, at: [0, 1], away: true },
+  still0: { face: f(OURS.dry, { open: 0.66, low: 0.1, brow: 0.4, tilt: 0.5, pupil: 0.72, look: [0.44, 0.34], throat: -0.15, crown: -0.3 }), turn: 0.07, at: [0, 5], away: true },
+  no: { face: f(OURS.dry, { open: 0.6, low: 0.12, brow: 0.46, tilt: 0.56, pupil: 0.74, look: [0.42, 0.4], gape: 0.08, throat: -0.05, crown: -0.3 }), turn: 0.07, at: [0, 5], away: true },
+  notyet: { face: f(OURS.dry, { open: 0.66, low: 0.06, brow: -0.1, tilt: -0.05, pupil: 0.52, look: [-0.2, 0.08], throat: -0.15, crown: -0.2 }), turn: 0.06, at: [0, 5], away: true },
+  // Bjørvika, high over the town (order 156). He says it to the town, with his back to the viking. Then he is about to say something more, and his bill is
+  // open, and there is nothing; he swallows it. And then he turns round.
+  kept: { face: f(OURS.dry, { open: 0.66, low: 0.06, brow: 0.16, tilt: 0.16, pupil: 0.58, look: [0.5, 0.06], gape: 0.2, throat: 0.15, crown: -0.1 }), turn: 0, at: [0, 1], away: true },
+  overtown: { face: f(OURS.dry, { open: 0.7, low: 0.04, brow: 0.18, tilt: 0.2, pupil: 0.6, look: [0.55, 0.02], throat: 0, crown: -0.15 }), turn: 0.02, at: [0, 2], away: true },
+  breathes: { face: f(OURS.dry, { open: 0.68, low: 0.05, brow: 0.2, tilt: 0.22, pupil: 0.6, look: [0.52, 0.08], throat: 0.12, crown: -0.1 }), turn: 0.035, at: [0, 4], away: true },
+  streets: { face: f(OURS.quiet, { open: 0.5, low: 0.06, brow: 0.3, tilt: 0.34, pupil: 0.64, look: [0.5, 0.55], throat: 0, crown: -0.25 }), turn: 0.12, at: [-1, 7], away: true },
+  would: { face: f(OURS.quiet, { open: 0.92, low: 0, brow: 0.5, tilt: 0.45, pupil: 0.54, look: [0.45, -0.18], gape: 0.24, throat: 0.5, crown: 0.05 }), turn: -0.05, at: [2, -2], away: true },
+  wouldnt: { face: f(OURS.quiet, { open: 0.84, low: 0, brow: 0.55, tilt: 0.55, pupil: 0.58, look: [0.4, -0.05], gape: 0.11, throat: 0.65, crown: 0 }), turn: -0.02, at: [1, 0], away: true },
+  swallows: { face: f(OURS.quiet, { open: 0.3, low: 0.1, brow: 0.45, tilt: 0.5, pupil: 0.62, look: [0.3, 0.35], throat: 1, crown: -0.2 }), turn: 0.1, at: [-1, 5], away: true },
+  swallowed: { face: f(OURS.quiet, { open: 0.56, low: 0.06, brow: 0.5, tilt: 0.55, pupil: 0.66, look: [0.4, 0.3], throat: -0.5, crown: -0.4 }), turn: 0.09, at: [-1, 6], away: true },
+  // Somebody has pressed: his eye alone.
+  notnow: { face: f(OURS.dry, { open: 0.66, low: 0.06, brow: -0.15, tilt: -0.1, pupil: 0.52, look: [-0.2, 0.08], throat: -0.2, crown: -0.2 }), turn: 0.05, at: [0, 4], away: true },
+  // «Og hvem skulle ha hentet meg?»: at him, as at «Vi må hente ham.»
+  whoelse: { face: f(OURS.empty, { open: 0.8, low: 0.07, brow: 0.42, tilt: 0.62, pupil: 0.72, look: [0, 0.05], white: 0, glint: true, throat: 0, crown: -0.2 }), both: true },
+  whoat: { face: f(OURS.empty, { open: 0.72, low: 0.1, brow: 0.38, tilt: 0.66, pupil: 0.72, look: [0, 0.12], white: 0, glint: true, throat: 0, crown: -0.2 }), both: true }
 } as const satisfies Record<string, RavenLook>;
 
 export const VIKING = {
@@ -159,6 +192,7 @@ export const VIKING = {
   there: m(MIENS.sees, { open: 0.76, brow: 0.3, tilt: 0.36, look: [0.5, 0.62], curve: -0.04, gape: 0, wide: 0.7, nod: 0.05 }),
   // Bygdøy (order 155): there is something on the bench where he would have sat. What it is; and what the rules may be.
   sits: m(MIENS.hm, { open: 0.96, brow: 0.55, tilt: 0.45, one: 0, look: [0.42, 0.8], curve: -0.3, gape: 0, wide: 0.7, nod: 0.05 }),
+  hmedge: m(MIENS.hm, { open: 0.9, brow: 0.35, tilt: -0.1, one: 0.95, look: [0.42, 0.72], curve: 0.02, gape: 0.3, wide: 0.5, nod: 0.03 }),
   board: m(MIENS.hm, { open: 0.84, brow: 0.35, tilt: 0.1, one: 0.1, look: [0.48, 0.78], curve: 0.02, gape: 0, wide: 0.66, nod: 0.06 }),
   rules: m(MIENS.hm, { open: 0.86, brow: 0.3, tilt: -0.15, one: 0.95, look: [0.42, 0.74], curve: -0.14, gape: 0, wide: 0.62, nod: 0.03 }),
   // The feather is in his own belt: he looks down at it. And then he does not quite know whether he may smile.
@@ -168,7 +202,20 @@ export const VIKING = {
   rest: m(MIENS.hm, { open: 1.02, brow: 0.62, tilt: 0.2, one: 0.3, look: [0.5, 0.02], curve: 0.1, gape: 0.05, wide: 0.66, nod: -0.02 }),
   hill: m(MIENS.blank, { open: 1.16, brow: 0.9, tilt: 0.45, look: [0.95, 0.5], curve: -0.3, gape: 0.04, wide: 0.72, nod: 0.05 }),
   // Vigelandsparken: that sounds nice. And it was not.
-  nice: m(MIENS.coming, { open: 0.84, brow: 0.45, tilt: 0.35, look: [0.5, 0.03], curve: 0.62, gape: 0, wide: 0.92, nod: 0 })
+  nice: m(MIENS.coming, { open: 0.84, brow: 0.45, tilt: 0.35, look: [0.5, 0.03], curve: 0.62, gape: 0, wide: 0.92, nod: 0 }),
+  // Østensjøvannet (order 156): his hands over his ears, as the raven had his wings. Was it like this?
+  earshut: m(MIENS.set, { open: 0.02, brow: -1.1, tilt: -0.55, one: 0, look: [0.5, 0], curve: -0.8, gape: 0.09, wide: 1.35, nod: 0.1, ears: true }),
+  ears: m(MIENS.hm, { open: 1.1, brow: 0.7, tilt: 0.45, one: 0.35, look: [0.5, 0.03], curve: -0.12, gape: 0, wide: 0.62, nod: 0, ears: true }),
+  earsup: m(MIENS.hm, { open: 1.22, brow: 1, tilt: 0.4, one: 0.5, look: [0.5, 0.03], curve: -0.14, gape: 0, wide: 0.58, nod: -0.03, ears: true }),
+  // Bjørvika (order 156): he sees what it is about, and lets him have it in peace. And then he is asked, and has the answer, and does not say it.
+  behind: m(MIENS.sees, { open: 0.98, brow: 0.5, tilt: 0.5, look: [0.5, 0.02], curve: -0.06, gape: 0, wide: 0.7, nod: 0 }),
+  minds: m(MIENS.sees, { open: 1.06, brow: 0.62, tilt: 0.62, look: [0.52, 0], curve: -0.1, gape: 0.02, wide: 0.66, nod: -0.01 }),
+  // (And by the lake, at the ring on the water.)
+  ringtoo: m(MIENS.sees, { open: 0.8, brow: 0.3, tilt: 0.38, look: [0.66, 0.6], curve: -0.03, gape: 0, wide: 0.7, nod: 0.05 }),
+  outtoo: m(MIENS.sees, { open: 0.84, brow: 0.36, tilt: 0.42, look: [0.72, 0.28], curve: -0.06, gape: 0, wide: 0.7, nod: 0.03 }),
+  isasked: m(MIENS.sees, { open: 1.14, brow: 0.68, tilt: 0.5, look: [0.5, 0.02], curve: 0, gape: 0, wide: 0.7, nod: 0 }),
+  wouldsay: m(MIENS.sees, { open: 1.08, brow: 0.6, tilt: 0.55, look: [0.5, 0.02], curve: 0.16, gape: 0.17, wide: 0.66, nod: -0.02 }),
+  keepsit: m(MIENS.held, { open: 0.96, brow: 0.48, tilt: 0.6, one: 0, look: [0.5, 0.03], curve: 0.24, gape: 0, wide: 0.82, nod: 0.02 })
 } as const satisfies Record<string, Mien>;
 
 const ease = [0.36, 0.78] as const;
@@ -182,6 +229,12 @@ const between = <T extends object>(a: T, b: T, t: number): T => {
   }
   return out as T;
 };
+/** While the ring spreads on the water his eye follows it, and his head goes down a little (`ring0` to `ring9`). */
+const ringing = (k: number): RavenLook => {
+  const u = k / 9;
+  const e = Math.min(1, u * 2.5);
+  return { face: f(OURS.dry, { open: 0.74 - 0.06 * u, low: 0.05 + 0.04 * u, brow: 0.2 + 0.18 * u, tilt: 0.12 + 0.36 * u, pupil: 0.58 + 0.13 * u, look: [0.6 - 0.17 * u, 0.02 + 0.42 * e - 0.1 * u], throat: 0.05 - 0.2 * u, crown: -0.25 * u }), turn: 0.07 * Math.min(1, u * 1.6), at: [0, 1 + 4 * u], away: true, ring: 0.08 + 0.1 * k };
+};
 const NO_TURN = { turn: 0, at: [0, 0] as Two };
 /** The numbers behind a cel's name. */
 export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien {
@@ -189,9 +242,9 @@ export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien {
   const [names, k] = (blink ? cel.slice(0, -1) : cel).split(":");
   const [a, b] = names.split(">");
   if (who === "raven") {
-    const of = (n: string): RavenLook => ({ ...NO_TURN, ...RAVEN[n as keyof typeof RAVEN] });
+    const of = (n: string): RavenLook => ({ ...NO_TURN, ...(n.startsWith("ring") ? ringing(Number(n[4])) : RAVEN[n as keyof typeof RAVEN]) });
     const [p, q] = [of(a), of(b ?? a)];
-    const l: RavenLook = b ? { ...between({ turn: p.turn!, at: p.at! }, { turn: q.turn!, at: q.at! }, ease[Number(k)]), face: between(p.face, q.face, ease[Number(k)]) } : p;
+    const l: RavenLook = b ? { away: p.away && q.away, both: p.both && q.both, ...between({ turn: p.turn!, at: p.at!, ring: p.ring ?? q.ring ?? 0 }, { turn: q.turn!, at: q.at!, ring: q.ring ?? p.ring ?? 0 }, ease[Number(k)]), face: between(p.face, q.face, ease[Number(k)]) } : p;
     return blink ? { ...l, face: { ...l.face, open: 0, low: 0.1, glint: false } } : l;
   }
   const of = (n: string): Mien => VIKING[n as keyof typeof VIKING];
@@ -236,8 +289,9 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
 
 /** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them; or a station under the ground, its tiles and its lamps. */
 /** And (order 155) the hall the ship from the grave lies in, and the one the polar ship stands in. */
-export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck" | "park" | "slope";
-const PLACES = { street, station, hall, deck, park, slope, fjord: behind };
+/** And (order 156) the lake early in the morning, the town from high up in the cranes, and the market street at night. */
+export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck" | "park" | "slope" | "cranes" | "lake" | "market";
+const PLACES = { street, station, hall, deck, park, slope, cranes, lake, market, fjord: behind };
 const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
 function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   const x0 = side < 0 ? 0 : w;
@@ -279,7 +333,7 @@ export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: nu
   const plate = new Plate(w, h);
   // The hand-cut frame, with a dark line round it, the same for every face of his.
   frame(plate, { x: 3, y: 3, w: w - 6, h: h - 6 }, who === "raven" ? 21 : 22, () => {
-    PLACES[place](plate, w, h, who === "raven" ? -1 : 1, a);
+    PLACES[place](plate, w, h, who === "raven" ? -1 : 1, a, who === "raven" ? (look as RavenLook).ring : 0);
     if (who === "raven") raven(plate, w, h, look as RavenLook, a);
     else viking(plate, w, h, look as Mien, a);
   });
@@ -320,6 +374,14 @@ const sizeOf = (w: number, h: number) => Math.min(w / 166, h / 158);
 function raven(plate: Plate, w: number, h: number, o: RavenLook, a: Air, p = plumage(a.rim, [0.6, -1], a.much > 0.1 ? a.over : undefined, 0.25)): Pen {
   const u = sizeOf(w, h);
   const [x, y] = o.at ?? [0, 0];
+  if (o.away) {
+    // The same bird the other way round, and a little further in, so that there is something for him to look out at.
+    const other = new Plate(w, h);
+    const pen = raven(other, w, h, { ...o, away: false }, a, plumage(a.rim, [-0.6, -1], a.much > 0.1 ? a.over : undefined, 0.25));
+    const into = Math.round(w * 0.1);
+    for (let py = 0; py < h; py++) for (let px = into; px < w; px++) plate.set(px, py, other.px[py * w + w - 1 - px + into]);
+    return pen;
+  }
   if (o.both) {
     const ahead = new Pen(plate, w / 2 + 2 * u, h * 0.44, 1.5 * u);
     front(ahead, "ours", o.face, o.face, p, { bill: true, shoulders: 110 });
@@ -340,7 +402,9 @@ function viking(plate: Plate, w: number, h: number, mien: Mien, a: Air, l: Lit =
   const u = sizeOf(w, h);
   const pen = new Pen(plate, w * 0.5, h * 0.53, 1.18 * u, 0, true);
   hisShoulders(pen, l, 150);
+  if (mien.ears) overEars(pen, l, false);
   hisHead(pen, mien, l);
+  if (mien.ears) overEars(pen, l, true, mien.open < 0.08);
   return pen;
 }
 
@@ -348,7 +412,7 @@ export interface Balloon {
   plate: Plate;
   x: number;
   y: number;
-  /** Where there is room in it for a small mark: under the end of its last line. */
+  /** Its lower corner, where a small mark says that there is more. */
   mark: Two;
 }
 const BLARE = { edge: hex("#e0218a"), ink: hex("#8f0f58"), lit: hex("#aeb4c4"), steel: hex("#7c8397"), shade: hex("#4c5165"), mouth: hex("#262638") } as const;
@@ -384,9 +448,11 @@ function blare(plate: Plate, text: string, x: number, y: number, cell: number, s
   outline(plate, mouth, LINE);
   letters(plate, text, x - w / 2, y - 6.5 * cell, cell, BLARE.ink);
 }
-/** The balloon of a line, cut to what it covers. `turned`: the two have changed sides, as they stand in the street. */
-export function paintWords(set: Set, who: "raven" | "viking" | "speaker", text: string, turned: boolean, /** In the one picture, by his bill (order 155). */ near = false): Balloon {
-  if (near) {
+/** The balloon of a line, cut to what it covers. `turned`: the two have changed sides, as they stand in the street. `by`: in the one picture, by his bill (order 155); or he has his back to the other (order 156). */
+export function paintWords(set: Set, who: "raven" | "viking" | "speaker", text: string, turned: boolean, by: "near" | "away" | null = null): Balloon {
+  // On an upright screen the tail comes down over his bill, which is on the other side of him then. (On one on its side it comes to the picture's edge.)
+  if (by === "away" && set.h > set.w) return paintWords({ ...set, words: { ...set.words, raven: [set.raven.x + set.raven.w * 0.4, set.raven.y + set.raven.h * 0.28] } }, who, text, turned);
+  if (by === "near") {
     const { word, bill } = set.near;
     const side = (x: number) => (turned ? set.w - 1 - x : x);
     return paintWords({ ...set, words: { ...set.words, x: side(word[0]), y: word[1], cell: 2, raven: bill } }, who, text, turned);
@@ -401,5 +467,8 @@ export function paintWords(set: Set, who: "raven" | "viking" | "speaker", text: 
   for (let y = 0; y < plate.h; y++) plate.px.set(whole.px.subarray((y + y0) * set.w + x0, (y + y0) * set.w + x0 + plate.w), y * plate.w);
   const { cell, most } = set.words;
   const rows = lines(text, most / cell);
-  return { plate, x: x0, y: y0, mark: [set.words.x + (Math.max(...rows.map(width)) / 2 - 3) * cell, set.words.y + (rows.length * 6 - 0.5) * cell] };
+  const half = Math.max(...rows.map(width)) / 2;
+  // Clear of its tail, which goes down from it on an upright screen, and out from its corners on one on its side.
+  const across = set.w > set.h ? Math.max(half - 10, half / 2) : half + 2;
+  return { plate, x: x0, y: y0, mark: [set.words.x + across * cell, set.words.y + (rows.length * 6 + 3) * cell] };
 }

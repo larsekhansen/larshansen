@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 156: and who would have fetched me
+
+Order 156 (`orders/156-and-who-would-have-fetched-me.md`; branch `who-would-have-fetched-me`; built and reviewed on 1 January, PR #528; ADR 0153 to 0155). The last three stops of line 2 have their talks, and with them the raven is on all of it. By the lake the viking asks with his hands over his ears, and the raven says that one gets used to it. In the cranes in Bjørvika he says to the town that he could have kept quiet; the wind sock falls, and after four seconds and a half he asks who would have fetched him. In Gamlebyen he is in the middle of a sentence as the viking comes out of the T-bane, and by the board in the market street it worked once.
+
+In every talk the large button says what it does, and «…» in a silence. The rafts by the Kon-Tiki are drawn so that what sinks no longer looks like what holds; no rule is changed. On a card the arrows move and Enter chooses. Four signs more keep quiet.
+
+Two newcomers played parts of it. Both sat through the pause in the cranes: "The raven's eye is narrowing, so maybe this is a deliberate silent beat." "«And who would have fetched me?» That's rather sweet." "A silent panel where he smiles. Lovely."
+
+At the review the button got its three dots, and the raven stopped turning his head for a tenth of a second between two looks straight at one, which he had done in Langkaia's first talk since order 150.
+
+What it left is in #529. What the last show and the way home need from it: `apps/viking/tools/review/o156/after.md`, section 15.
+
 ## Order 155: it usually works
 
 Order 155 (`orders/155-it-usually-works.md`; branch `it-usually-works`; built and reviewed on 1 January, PR #526; ADR 0149 to 0152). Line 2 of the story begins. The raven is on Bygdøy, Vigelandsparken and Korketrekkeren for whoever has been told of Gamle Oslo, and he does not call at the flags. By the ship from the grave he calls for the last time, into the feather in the viking's belt, and there is nothing for two and a half seconds. "It usually works." After that he calls from no first flag on line 1 either.

@@ -7,10 +7,11 @@ export const STORY_KEY = "viking.story";
  * The levels where he has something to say, by the scene's name in the script, which is the level's own (order 151). `call`: it grows out of his
  * call at the first flag, and its first line is the call. `once` (order 153): it is not a talk, it happens (`once.ts`); take the word out here and the
  * level is as it always was. A new talk: its lines (`words.ts`), its faces (`acts.ts`), both in `scenes.ts`, and here.
+ * `passing` (order 156): it is said as the level begins, small, by his bill, and nobody is stopped for it (`word.ts`).
  * (In Gamle Oslo, `nabolaget`, he is stopped and talked to, order 154: `again.ts`.)
  * A level may have more than one (order 155): `bygdoy/bench` is another talk in `bygdoy`, and each is told by itself. At the rune it is the level's own that is said.
  */
-export const TALKS: Readonly<Record<string, "stands" | "call" | "once">> = { langkaia: "stands", slottet: "call", nordmarka: "stands", stortinget: "stands", ekeberg: "once", nabolaget: "once", "bygdoy/bench": "stands", bygdoy: "stands", vigelandsparken: "stands", korketrekkeren: "stands" };
+export const TALKS: Readonly<Record<string, "stands" | "call" | "once" | "passing">> = { langkaia: "stands", slottet: "call", nordmarka: "stands", stortinget: "stands", ekeberg: "once", nabolaget: "once", "bygdoy/bench": "stands", bygdoy: "stands", vigelandsparken: "stands", korketrekkeren: "stands", ostensjovannet: "stands", bjorvika: "stands", gamlebyen: "passing", "gamlebyen/bench": "stands" };
 /** What must have been told before there is anything of him in a level: till then it is as if nobody knew of it (order 154). */
 const AFTER: Readonly<Record<string, string>> = { nabolaget: "ekeberg", bygdoy: "nabolaget", vigelandsparken: "nabolaget", korketrekkeren: "nabolaget", ostensjovannet: "nabolaget", bjorvika: "nabolaget", gamlebyen: "nabolaget" };
 /** Where he calls for the last time (order 155, ADR 0149): told of that, he calls from no first flag. */

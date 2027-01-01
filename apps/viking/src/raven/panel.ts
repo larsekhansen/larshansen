@@ -1,11 +1,18 @@
 import type { Painted } from "./painter";
+import type { Lang } from "../page/said";
+import { drawMark } from "./mark";
 import type { Set } from "./set";
-import type { Panel } from "./talk";
+import type { Panel, Press } from "./talk";
 
 // What a talk is seen on (order 150, ADR 0137): two canvases over the street, one for the faces and one for the words, laid down only when something
 // has changed. They take every touch that the pad, which lies over them, does not: so a touch turns the line and never sends him walking.
 
-export function createPanel(stage: HTMLElement, set: () => Set, down: () => number, calm: () => boolean): Panel {
+/** What the pad's large button says while it turns a line (order 156): what it does. Here and not among the game's words, for only a talk needs it. */
+export const ON: Record<Lang, string> = { nb: "Videre", en: "Next" };
+/** And while nobody is to hurry them: not yet. (It stood empty, and one newcomer of two took the silences for a picture that had stuck.) */
+export const NOT_YET = "…";
+
+export function createPanel(stage: HTMLElement, set: () => Set, down: () => number, calm: () => boolean, lang: () => Lang): Panel {
   let root: HTMLElement | null = null;
   let faces: HTMLCanvasElement;
   let words: HTMLCanvasElement;
@@ -30,10 +37,27 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
     c.setAttribute("aria-hidden", "true");
     return c;
   };
-  /** The pad's slot for up (a door's, a bench's) has nothing to say while they talk, and lies over his chin: a touch there turns the line, as anywhere. */
+  /** The pad's slot for up (a door's, a bench's), which the shield shares, has nothing to say while they talk, and lies over his chin: a touch there turns the line, as anywhere. */
   const slot = (shown: boolean) => {
-    const b = document.querySelector<HTMLElement>('.pad [data-action="enter"]');
-    if (b) b.style.visibility = shown ? "" : "hidden";
+    for (const b of document.querySelectorAll<HTMLElement>('.pad [data-action="enter"], .pad .shield')) b.style.visibility = shown ? "" : "hidden";
+  };
+  /** The large button: its own word, which the game has given it, and ours while there is one (the pad draws whatever it says, `render/pad.ts`). */
+  let large: { word: string; aria: string; ours: string } | null = null;
+  const button = (does: Press) => {
+    const b = document.querySelector<HTMLElement>('.pad [data-action="jump"]');
+    if (!b) return;
+    const now = b.textContent!;
+    if (does === "jumps") {
+      if (large && now === large.ours) (b.textContent = large.word), b.setAttribute("aria-label", large.aria);
+      large = null;
+    } else {
+      const ours = does === "turns" ? ON[lang()] : NOT_YET;
+      // Given its word anew while they talk (the language changed): that is the one it gets back.
+      if (!large || now !== large.ours) large = { word: now, aria: b.getAttribute("aria-label") ?? now, ours: now };
+      if (ours !== now) b.textContent = large.ours = ours;
+      b.setAttribute("aria-label", does === "turns" ? ours : large.aria);
+    }
+    b.classList.toggle("dim", does === "nothing");
   };
   const lay = (c: HTMLCanvasElement, p: Painted | null, x: number, y: number) => {
     if (!p || !("px" in p)) return;
@@ -90,13 +114,10 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
     },
     more() {
       const p = was.words;
-      if (!root || p?.kind !== "words") return;
-      // It points on, as a page's corner does.
-      const g = words.getContext("2d")!;
-      const u = s.words.cell;
-      const [x, y] = p.mark.map(Math.round);
-      g.fillStyle = "#141018";
-      for (let i = 0; i < 3; i++) g.fillRect(x + i * u, y + i * u, (5 - 2 * i) * u, u);
+      if (root && p?.kind === "words") drawMark(words.getContext("2d")!, p.mark[0], p.mark[1], s.words.cell);
+    },
+    press(does) {
+      if (root) button(does);
     },
     close(slowly) {
       const r = root;
@@ -104,6 +125,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       window.removeEventListener("keydown", key);
       if (!r) return;
       slot(true);
+      button("jumps");
       // It takes no more touches from here on, and is gone before he has landed from the jump that closed it.
       r.style.pointerEvents = "none";
       if (calm() || !r.animate) r.remove();

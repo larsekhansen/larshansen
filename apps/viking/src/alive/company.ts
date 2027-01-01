@@ -3,7 +3,7 @@ import { view } from "@larshansen/pixelkit/paint";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import { sy } from "@larshansen/pixelkit/text";
 import type { Play } from "../game/play";
-import { crackle } from "../game/score/places";
+import { PLIP, crackle, laps } from "../game/score/places";
 import type { Laid } from "../raven/once";
 import type { Loki, Raven, Says } from "../raven/raven";
 import { TALKS, along, calledOut, feathered, talksOf, tell, told, untold } from "../raven/story";
@@ -94,7 +94,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     once = null;
     scene = id;
     const due = untold(id);
-    wants = talksOf(id).filter((name) => TALKS[name] !== "once" && untold(name));
+    wants = talksOf(id).filter((name) => TALKS[name] !== "once" && TALKS[name] !== "passing" && untold(name));
     if (p.def.ravens?.loki && !loki) void import("../show/balcony").then((m) => void (loki = { state: m.state, gone: m.AT.gone }));
     if (due && TALKS[id] === "once") return happens(id);
     if (!wants.length) return;
@@ -127,6 +127,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       get into() {
         return !!talk()?.into;
       },
+      get away() {
+        return !!talk()?.away;
+      },
       of(other) {
         if (!others.has(other)) others.set(other, saying(() => `${scene}/${other}`));
         return others.get(other)!;
@@ -158,6 +161,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       loki: () => loki,
       about: (id) => along(id) && (!play?.def.ravens?.again || !untold(id) || "given"),
       spent: calledOut,
+      mutters: () => (TALKS[scene] === "passing" && untold(scene) ? lang() : null),
+      muttered: () => tell(scene),
       says: saying(() => scene)
     });
     if (!play) return;
@@ -237,12 +242,17 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (!talk) return null;
       clock.held++;
       const rests = talk.rests;
-      if (talk.hushed) o.hush(0.25);
-      if (rests) {
+      if (rests || talk.hushed) o.hush(0.25);
+      if (rests && talk.fire) {
         // Only the fire.
-        o.hush(0.25);
         const k = talk.at.age;
         if (k % 79 === 30 || k % 131 === 90) o.sound(crackle((k % 10) / 10), raven!.state.x + 30);
+      }
+      if (talk.laps) {
+        // Only the lake.
+        const k = talk.at.age;
+        if (k % 113 === 18 || k % 179 === 96) o.sound(laps((k % 10) / 10), raven!.state.x + 40);
+        if (talk.plips) o.sound(PLIP, raven!.state.x + 30);
       }
       const goes = talk.step(input as Input);
       if (goes === "over") after = play!.t + (rests ? LONG_QUIET : QUIET);

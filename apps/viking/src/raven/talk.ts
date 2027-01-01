@@ -1,6 +1,6 @@
 import type { Action } from "@larshansen/pixelkit/input";
 import type { Lang } from "../page/said";
-import { HUSH, celAt, nearAt, type Acted } from "./acts";
+import { AWAY, HUSH, celAt, hushAt, nearAt, type Acted } from "./acts";
 import type { Job, Painted } from "./painter";
 import type { Set } from "./set";
 import { WHO, type Line } from "./words";
@@ -18,8 +18,12 @@ export const GRACE = 15;
 /** Into the feather (order 155): a press that came before this step was on its way before anybody had seen the picture, and is not heard; unless it is held for `long`. */
 export const UNSEEN = { till: 24, long: 45 } as const;
 
-/** A line that has stood this long, three seconds, says with a small mark that there is more: somebody who has never met a talk may wait for it. */
-export const WAITS = 180;
+/** As soon as a line can have been read (order 156) a small mark says that it waits: so many steps and so many a letter, and never later than `most`, three seconds. */
+export const READ = { least: 30, letter: 2.5, most: 180 } as const;
+export const readBy = (said: string) => Math.round(Math.min(READ.most, READ.least + READ.letter * said.length));
+
+/** What the pad's large button does just now (order 156), and so says: what it always does, in the first steps; turns the line; or nothing, where nobody is to hurry them. */
+export type Press = "jumps" | "turns" | "nothing";
 
 /** What a talk is shown on (`panel.ts`; the tests have one of their own). */
 export interface Panel {
@@ -28,6 +32,8 @@ export interface Panel {
   show(raven: Painted | null, viking: Painted | null, words: Painted | null, near?: Painted | null): void;
   /** A small mark at the foot of the balloon: there is more. */
   more(): void;
+  /** What a press comes to, whenever it changes. */
+  press?(does: Press): void;
   /** Where they sit by a fire: it burns lower (0), higher (1), or as it mostly does. */
   burn?(as: 0 | 1 | null): void;
   close(slowly?: boolean): void;
@@ -87,17 +93,27 @@ export function createTalk(o: {
   /** The step of the last line at which its words go; -1 while nobody has turned it. */
   let goes = -1;
   let heard: ((n: number) => void) | undefined;
+  let does: Press | null = null;
   /** He heard some of it and went. */
   let left = false;
   const last: Record<"raven" | "viking" | "words" | "near", Painted | null> = { raven: null, viking: null, words: null, near: null };
 
   /** What is painted of what is wanted: the cel itself, or while it is not there the face it goes to, or the last one. */
   const cel = (who: "raven" | "viking") => {
-    const name = celAt(o.acts[n], who, t, o.calm());
+    const { hushes } = o.acts[n];
+    const now = celAt(o.acts[n], who, t, o.calm());
+    const name = who === "raven" && hushes && asked >= 0 && t - asked < HUSH.looks ? hushAt(hushes, now, t - asked, o.calm()) : now;
     const got = cels.get(`${who}/${name}`) ?? cels.get(`${who}/${name.replace(/~$/, "").replace(/^.*>(.*):\d$/, "$1")}`);
     return got ?? last[who];
   };
+  /** The button says what it does: nothing while nobody is to hurry them, also where a press would end the quiet after the last line, for it asks for none. */
+  const press = () => {
+    const { goes: by, late = 0 } = o.acts[n];
+    const now: Press = by !== undefined || goes >= 0 || (age <= UNSEEN.till && !!o.acts[0].near) ? "nothing" : age < GRACE ? "jumps" : t < late ? "nothing" : "turns";
+    if (now !== does) o.panel.press?.((does = now));
+  };
   const lay = () => {
+    press();
     const { near, hushes, late = 0, gone = Infinity } = o.acts[n];
     const look = near && (hushes && asked >= 0 && t - asked < HUSH.looks ? hushes : nearAt(near, t));
     const silent = (goes >= 0 && t >= goes) || t < late || t >= gone;
@@ -169,6 +185,7 @@ export function createTalk(o: {
       asked = -1;
       left = false;
       goes = -1;
+      does = null;
       o.panel.open(turned);
       o.panel.touched();
       line();
@@ -189,10 +206,10 @@ export function createTalk(o: {
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
       // What turned a line does nothing else.
       hand.endStep?.();
-      const { goes: by, gone = 0, late = 0 } = o.acts[n];
+      const { goes: by, gone = 0, late = 0, hushes } = o.acts[n];
+      // Nobody hurries a silence; whoever does not want it can go. But whoever presses is looked at: it has not stuck, he listens, or thinks.
+      if (turns && hushes && (by !== undefined ? t >= gone : t < late - HUSH.looks) && (asked < 0 || t - asked >= HUSH.looks + HUSH.again)) asked = t;
       if (by !== undefined) {
-        // Nobody hurries this one; whoever does not want it can go. But whoever presses is looked at: it has not stuck, he listens.
-        if (turns && t >= gone && (asked < 0 || t - asked >= HUSH.looks + HUSH.again)) asked = t;
         if (t >= by && begun.has(n + 1)) next();
         else lay();
         return "holds";
@@ -211,7 +228,7 @@ export function createTalk(o: {
       } else {
         if (goes >= 0 && t >= goes + o.rests!.quiet) return shut(true), "over";
         lay();
-        if (t === WAITS + late && goes < 0) o.panel.more();
+        if (t === readBy(o.lines[n].said[o.lang()]) + late && goes < 0) o.panel.more();
       }
       return "holds";
     },
@@ -219,10 +236,23 @@ export function createTalk(o: {
     get rests() {
       return open && !!o.rests && n === o.lines.length - 1;
     },
+    /** He has his back to whoever he says it to (order 156). */
+    get away() {
+      return open && AWAY.has(celAt(o.acts[n], "raven", t, true).replace(/~$/, ""));
+    },
     /** The music and the place's own sounds are away. */
     get hushed() {
       return open && t < (o.acts[n].hush ?? 0);
     },
+    /** They are by the lake, and it is heard just now (order 156); and in this step something has been up for air. */
+    get laps() {
+      return open && t < (o.acts[n].laps ?? 0);
+    },
+    get plips() {
+      return open && t === o.acts[n].plip;
+    },
+    /** They sit by a fire: it is heard. */
+    fire: !!o.fire,
     /** It begins with the one picture of them both: he calls into the feather. */
     into: !!o.acts[0].near,
     /** Everything it begins its lines with is there. */

@@ -45,6 +45,8 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 
 ## P1 Controls & input: 3.5 of 5 (target 4, weight 3, confidence medium)
 
+**Held on 1 January 2027 (the lead, after order 156, PR #528): 3.5.** The arrows, Enter and Space work on every card with a choice (`apps/viking/tools/review/o156/after.md`). Nothing in the hand is new, and the keys were pressed in a headless browser only.
+
 **Held after order 118 (the lead, 22 December 2026): 3.5; P1.9's sub-score 2 to 2.5.** Since order 118 (ADR 0098): no idle screen draws at the display's rate (order 90's rest: cards and the map 15 a second, the pause and its settings 1; measured), no page text under 12 CSS px, nothing flashes over WCAG 2.3.1's limit, and the hurt blink (6 a second) passes by its area. Not 3: nobody has held the game for half an hour on a phone; the fixed pad, the held shield and the heat are untested by a hand. P1 stays 3.5 (G14 to G17 carry its weight).
 
 **Held after order 98 (the lead, 15 December 2026): 3.5.** Since order 98: the choice of thumb on the pause card as well as the map; the kit's record of a gamepad cleared on a window's blur (viking page only); the shield's words, the hints and the signs' touch lines follow the device last used; on a phone on its side Walk beside Feel on the map, kept off the boards by a test. Held: loose ends of order 97 closed, nothing a thumb has tried; the mirrored pad's walk fails at three levels on its side, as on origin/main (filed).
@@ -337,6 +339,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 1 January 2027 (the lead, after order 156, PR #528): 3.** Four short stops and two silences more (`apps/viking/tools/review/o156/after.md`). Whether they breathe or halt only a person can say.
+
 **Held on 1 January 2027 (the lead, after order 155, PR #526): 3.** Three short stops in three levels and one silence (`apps/viking/tools/review/o155/after.md`). Whether it breathes or halts is what Lars is asked.
 
 **Held on 1 January 2027 (the lead, after order 154, PR #524): 3.** A quiet level after the loudest thing in the game, and its music back through somebody (`apps/viking/tools/review/o154/after.md`). Neither newcomer noticed the quiet, and neither can hear.
@@ -471,6 +475,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 1 January 2027 (the lead, after order 156, PR #528): 3.5.** The raven is on all of line 2, and says what he blames himself for. Both newcomers took the talk in the cranes for the best of the three levels, and neither knew what he blames himself for, for they had not been at Ekeberg (`apps/viking/tools/review/o156/after.md`). The story has no end yet, and no person has met any of it.
+
 **Held on 1 January 2027 (the lead, after order 155, PR #526): 3.5.** Line 2 has somebody in it who wants something, and the answer at Ekeberg is somebody's: six of six readers of stills say so, where it was none of six (`apps/viking/tools/review/o155/after.md`). In play two of three newcomers heard a voice. They are machines, and no person has met any of it.
 
 **Held on 1 January 2027 (the lead, after order 154, PR #524): 3.5.** The first half of the story is whole in the game: a brother is missing, he dies, and the two go to fetch him. Both newcomers said whose errand it is (`apps/viking/tools/review/o154/after.md`). They are machines, and Lars has not met any of it: the score is the first to be looked at when he has.
@@ -551,6 +557,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 156, PR #528): 3.** "It worked once." made both newcomers smile (`apps/viking/tools/review/o156/after.md`). The score moves when a person has laughed.
 
 **Held on 1 January 2027 (the lead, after order 155, PR #526): 3.** "Idiot." and "His hearing goes when he's dead." are what the newcomers wrote down and came back to (`apps/viking/tools/review/o155/after.md`). The score moves when a person has laughed.
 
@@ -671,6 +679,8 @@ Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to 
 - **G69** (V3.1; impact 2, effort S): The hero's separation from grounds is not tested, and day backdrops sit close to the lane in value.
 
 ## V4 Readability & visual hierarchy: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 156, PR #528): 3.5.** By the Kon-Tiki what sinks no longer looks like what holds: three of three readers say where the raft ends, where it was none of three for certain (`apps/viking/tools/review/o156/after.md`). One crossing of many.
 
 **Moved on 30 December 2026 (the lead, after order 146, PR #507): 3 to 3.5.** Along the proved ways 1,161 of 1,849 places he can stand on stood out by less than a glance needs; now 10 of 1,767 do, by one sign drawn in one place and held by a test in every level (`apps/viking/tools/review/o146/after.md`). Strangers with twelve pictures and 51 tops, two before and two after: 6 and 7 missed, then 2 and 1; 4 and 4 pointed at that are none, then none. The lead looked at 34 places drawn by lot, live beside new. Not more, because the line was moved after the drawing was made (by the first way of counting it is 1,261 and 297), five things still look like a floor and are none, and nobody has looked for the ground at a run on a phone (G38).
 
@@ -865,6 +875,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 1 January 2027 (the lead, after order 156, PR #528): 3.5.** The large button says what it does, and both newcomers pressed «Next» in every talk (`apps/viking/tools/review/o156/after.md`). One of the two still took the silences for a picture that had stuck. The three dots are the lead's answer to that, and no newcomer has met them.
 
 **Held on 1 January 2027 (the lead, after order 155, PR #526): 3.5.** Words are up in 20, 14 and 26 % of the steps on three levels, where it was 42, 37 and 28 (`apps/viking/tools/review/o155/after.md`). Three levels of line 2 are as they were, and nothing in a talk says for three seconds that it wants a press.
 

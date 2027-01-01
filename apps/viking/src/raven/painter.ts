@@ -1,5 +1,5 @@
-import { celsOf, type Acted } from "./acts";
-import { DARK_AIR, DAY, lookOf, paintByFire, paintFace, paintWords, type Place } from "./cast";
+import { celAt, celsOf, type Acted } from "./acts";
+import { DARK_AIR, DAY, lookOf, paintByFire, paintFace, paintWords, type Place, type RavenLook } from "./cast";
 import { paintNear, type Near } from "./near";
 import type { Set } from "./set";
 
@@ -23,6 +23,9 @@ export type Painted =
   /** Everything line `n` begins with is there. */
   | { kind: "line"; n: number };
 
+/** He has his back to the other when his words come. */
+const awayAt = (act: Acted) => !!(lookOf("raven", celAt(act, "raven", act.late ?? 0, true)) as RavenLook).away;
+
 /** Every piece of a talk in the order it is wanted: a generator, so that a page without workers can take one at a time. */
 export function* paintTalk(job: Job): Generator<Painted> {
   const { set } = job;
@@ -32,7 +35,7 @@ export function* paintTalk(job: Job): Generator<Painted> {
   for (let n = 0; n < job.acts.length; n++) {
     const { who, text } = job.lines[n];
     for (const turned of [true, false]) {
-      const b = paintWords(set, who, text, turned, !!job.acts[n].near);
+      const b = paintWords(set, who, text, turned, job.acts[n].near ? "near" : who === "raven" && awayAt(job.acts[n]) ? "away" : null);
       yield { kind: "words", n, turned, mark: b.mark, x: b.x, y: b.y, w: b.plate.w, h: b.plate.h, px: px(b.plate) };
     }
     let k = 0;

@@ -13,6 +13,8 @@ import type { LevelDef } from "../levels/types";
 import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
+import { serpentAwake, type Serpent } from "../game/serpent";
+import { MUTTER, SIGN, beside, muttered } from "./word";
 import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
@@ -21,9 +23,9 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren"] as const;
+const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"] as const;
 /** Where he has stopped calling (order 155). */
-const LINE2: readonly string[] = ["bygdoy", "vigelandsparken", "korketrekkeren"];
+const LINE2: readonly string[] = ["bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"];
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -731,6 +733,82 @@ describe("line 2 (order 155)", () => {
   });
   test("in Vigelandsparken he speaks from the bronze tree to whoever is by the bench, on either side of it", () => {
     for (const x of [1802, 1834, 1860]) expect(stands("vigelandsparken", 1770, x, 320)).toBeGreaterThanOrEqual(STANDS - 2);
+  });
+  test("on the hut's roof in Bjørvika he looks out over the town, also at whoever comes; and turns round when he does (order 156)", () => {
+    const d = defs.get("bjorvika")!;
+    const i = d.ravens!.perches.findIndex((q) => q.talk);
+    const q = d.ravens!.perches[i] as { x: number; y: number; out: number };
+    const p = newPlay(d, { feel: SNAPPY, at: { x: q.x - 60, y: 10 * TILE - PLAYER.h } } as never);
+    let away = true;
+    const says = { calls: false, due: true, ready: true, open: false, left: false, get away() { return away; }, begin() { this.open = true; } };
+    const raven = createRaven({ sound: () => {}, hush: () => {}, says });
+    Object.assign(p.body, { x: q.x - 60, y: 10 * TILE - PLAYER.h });
+    raven.visit(p);
+    for (let k = 0; k < 120 && !says.open; k++) {
+      stepPlay(p, STILL);
+      if (k < 20) p.body.x = q.x - 60 + k * 2;
+      raven.step(p);
+      if (!says.open) expect([raven.state.i, raven.state.dir]).toEqual([i, q.out]);
+    }
+    expect(says.open).toBe(true);
+  });
+  /** Gamlebyen from its first step, by `keys`, with what he is in the middle of saying not yet said. */
+  const comesOut = (keys: (p: Play) => Parameters<typeof stepPlay>[1], n: number) => {
+    const p = newPlay(defs.get("gamlebyen")!, { feel: SNAPPY, pole: true });
+    Object.assign(view, { w: 216, camX: 0 });
+    const at = { told: -1, shown: 0, near: 0, out: 0 };
+    const raven = createRaven({ sound: () => {}, hush: () => {}, mutters: () => (at.told < 0 ? "nb" : null), muttered: () => void (at.told = p.t) });
+    raven.visit(p);
+    for (let k = 0; k < n; k++) {
+      stepPlay(p, keys(p));
+      view.camX = Math.max(0, p.body.x - 90);
+      raven.step(p);
+      if (!raven.speaks) continue;
+      at.shown++;
+      if (Math.abs(raven.state.x - p.body.x) < 130) at.near++;
+      if (raven.state.x > view.camX + view.w + 4) at.out++;
+    }
+    return at;
+  };
+  test("out of the T-bane in Gamlebyen he is in the middle of a sentence: whoever runs has him beside him till it can have been read, and whoever stands has it longer; it is said once (order 156)", () => {
+    const go = pilot("gamlebyen");
+    const runs = comesOut((p) => go(p) ?? STILL, 700);
+    expect(runs.shown).toBe(MUTTER.stays);
+    expect([runs.told > 0, runs.out]).toEqual([true, 0]);
+    expect(runs.near).toBeGreaterThan(MUTTER.stays - 12);
+    const stands = comesOut(() => STILL, 900);
+    expect(stands.shown).toBeGreaterThan(MUTTER.stays);
+    expect(stands.shown).toBeLessThanOrEqual(MUTTER.most);
+    for (const lang of ["nb", "en"] as const) expect(muttered(lang).w).toBeLessThan(90);
+  });
+  test("what he is in the middle of never stands behind the level's name on a phone on its side: where it would he has it at his back, under the name; else by his bill, and over him where he flies (order 156)", () => {
+    for (const lang of ["nb", "en"] as const) {
+      const { w, h } = muttered(lang);
+      for (const [wide, css, low] of [[320, 320 / 780, true], [180, 0.5, false]] as const)
+        for (const sits of [true, false]) for (const dir of [1, -1] as const) for (let x = 0; x < wide; x += 3) for (let y = low ? 45 : 110; y < 160; y += 5) {
+          const { dx, dy } = beside(x, y, w, h, sits, dir, { x: 0, y: 0, w: wide }, css);
+          const [half, foot] = [SIGN.half * css, SIGN.foot * css];
+          const under = x + dx < wide / 2 + half && x + dx + w > wide / 2 - half && y + dy < foot;
+          expect(under, `${lang} at ${x}, ${y}`).toBe(false);
+          if (!low) expect(dy).toBe(-24 - h);
+        }
+    }
+  });
+  test("by the serpent he sits on the dragon's head, looks the way it is, and makes himself small when it comes up; once it is beaten he is as ever (order 156)", () => {
+    let small = 0;
+    let wrong = 0;
+    let steps = 0;
+    const last = defs.get("gamlebyen")!.ravens!.perches.length - 1;
+    along(false, (p, { raven }) => {
+      const s = p.boss!.state as Serpent;
+      if (raven.state.i !== last || raven.state.mode !== "sit" || !serpentAwake(s)) return;
+      steps++;
+      if (raven.state.act === "flat") small++;
+      if (raven.state.dir !== -1) wrong++;
+    }, "gamlebyen");
+    expect(steps).toBeGreaterThan(200);
+    expect(small).toBeGreaterThan(20);
+    expect(wrong).toBe(0);
   });
   test("whoever comes running has the sledge to himself", () => {
     const p = newPlay(defs.get("korketrekkeren")!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });
