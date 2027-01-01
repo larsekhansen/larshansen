@@ -198,10 +198,13 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
         asked = true;
         void fetchAll().catch(() => void (asked = false));
       } else if (drawn % 30 === 4) {
-        // One at a time, the one he has yet to come to first (order 155): the next is painted when that is there, or is over.
-        const next = play.def.ravens.perches.slice(raven?.state.i).find((q) => q.talk)?.talk;
-        const first = talks.get(typeof next === "string" ? `${scene}/${next}` : scene);
-        for (const t of first ? [first, ...talks.values()] : talks.values()) if ((t.look(), t.due && !t.painted)) break;
+        // One at a time, as he comes to them (order 155): the next is painted when that is there, or is over. What he sat by once and has left is not: he
+        // would be painting it while the viking runs, and nobody can have it any more.
+        const to = play.def.ravens.perches.slice(raven?.state.i).flatMap(({ talk }) => (talk ? [talk === true ? scene : `${scene}/${talk}`] : []));
+        for (const name of [...to, scene]) {
+          const t = talks.get(name);
+          if (t && (t.look(), t.due && !t.painted)) break;
+        }
         once?.look();
       }
     },
