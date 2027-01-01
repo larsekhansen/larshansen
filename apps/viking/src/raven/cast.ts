@@ -6,6 +6,7 @@ import { MIENS, hisHead, hisShoulders, type Lit, type Mien } from "../page/vikin
 import { balloon, letters, lines, outline } from "../page/words";
 import { width } from "../render/letters";
 import { Sitter, UNLIT, byFire, unlit, wood } from "./firelight";
+import { deck, edge, hall } from "./near";
 import type { Set } from "./set";
 
 // The two faces of a talk in a level (order 150, ADR 0137): what each of them does while a line stands, and how a face is painted. Nothing here knows
@@ -85,7 +86,22 @@ export const RAVEN = {
   still: { face: f(OURS.dry, { open: 0.58, low: 0.38, brow: 0.2, tilt: 0.1, pupil: 0.58, look: [0.5, 0.45], throat: 0.2, crown: 0.2 }), turn: 0.05, at: [1, 2] },
   // «Jeg bar ham.» Into the fire, and not to anybody. Nothing of him is raised and nothing hangs: he has only stopped doing the rest.
   bore: { face: f(OURS.dry, { open: 0.64, low: 0, brow: 0.12, tilt: 0.14, pupil: 0.68, look: [0.42, 0.55], gape: 0.1, throat: -0.1, crown: -0.2 }), turn: 0.09, at: [0, 4] },
-  carried: { face: f(OURS.dry, { open: 0.62, low: 0, brow: 0.12, tilt: 0.16, pupil: 0.7, look: [0.42, 0.58], throat: -0.15, crown: -0.25 }), turn: 0.1, at: [0, 5] }
+  carried: { face: f(OURS.dry, { open: 0.62, low: 0, brow: 0.12, tilt: 0.16, pupil: 0.7, look: [0.42, 0.58], throat: -0.15, crown: -0.25 }), turn: 0.1, at: [0, 5] },
+  // Bygdøy, over the board on the bench (order 155). He says it to the board, and his eye is on the one piece; only the edge gets a brow.
+  tellsit: { face: f(OURS.dry, { open: 0.72, low: 0.06, brow: 0.1, tilt: 0.05, pupil: 0.56, look: [0.5, 0.62], gape: 0.2, throat: 0.2 }), turn: 0.15, at: [2, 3] },
+  atboard: { face: f(OURS.dry, { open: 0.68, low: 0.08, brow: 0.1, tilt: 0.05, pupil: 0.56, look: [0.5, 0.64], throat: 0.1 }), turn: 0.17, at: [2, 4] },
+  along: { face: f(OURS.dry, { open: 0.7, low: 0.1, brow: 0.2, tilt: 0.08, pupil: 0.54, look: [0.86, 0.34], throat: 0.1 }), turn: 0.13, at: [4, 3] },
+  corner: { face: f(OURS.dry, { open: 0.74, low: 0.1, brow: 0.15, tilt: 0, pupil: 0.52, look: [0.8, 0.4], gape: 0.24, throat: 0.35 }), turn: 0.09, at: [4, 2] },
+  edgeof: { face: f(OURS.dry, { open: 0.52, low: 0.34, brow: 0.3, tilt: -0.1, pupil: 0.5, look: [0.62, 0.58], throat: 0.25, crown: 0.15 }), turn: 0.18, at: [3, 4] },
+  // «Idiot.», as one says it of somebody one has said it of for a very long time.
+  idiot: { face: f(OURS.dry, { open: 0.5, low: 0.5, brow: 0.45, tilt: 0.25, pupil: 0.6, look: [0.45, 0.55], gape: 0.17, throat: 0.5, crown: 0.3 }), turn: 0.1, at: [1, 3] },
+  fondly: { face: f(OURS.dry, { open: 0.5, low: 0.52, brow: 0.45, tilt: 0.28, pupil: 0.62, look: [0.45, 0.58], throat: 0.35, crown: 0.25 }), turn: 0.13, at: [1, 5] },
+  // By the ship (order 155): nothing has happened. He says it out in front of him, and then he sees whether it was noticed.
+  usually: { face: f(OURS.dry, { open: 0.6, low: 0.12, brow: 0.05, tilt: 0.02, pupil: 0.54, look: [0.32, 0.02], gape: 0.17, throat: 0.15 }), turn: -0.02, at: [0, 1] },
+  usual: { face: f(OURS.dry, { open: 0.58, low: 0.12, brow: 0.05, tilt: 0.04, pupil: 0.54, look: [0.3, 0.04], throat: 0.05 }), turn: 0.01, at: [0, 2] },
+  notes: { face: f(OURS.dry, { open: 0.68, low: 0.14, brow: 0.15, tilt: 0.05, pupil: 0.5, look: [0.82, 0.04], throat: 0.1 }), turn: 0.01, at: [1, 2] },
+  deaf: { face: f(OURS.dry, { open: 0.5, low: 0.16, brow: -0.05, tilt: 0, pupil: 0.54, look: [0.66, 0.04], gape: 0.19, throat: 0.15 }), turn: -0.02, at: [2, 1] },
+  atfeather: { face: f(OURS.dry, { open: 0.7, low: 0, brow: 0.28, tilt: 0.24, pupil: 0.62, look: [0.52, 0.66], throat: -0.15, crown: -0.15 }), turn: 0.13, at: [1, 5] }
 } as const satisfies Record<string, RavenLook>;
 
 export const VIKING = {
@@ -128,7 +144,14 @@ export const VIKING = {
   goes: m(MIENS.sees, { open: 1, brow: 0.5, tilt: 0.5, look: [0.5, 0.04], curve: 0.22, gape: 0, wide: 0.84, nod: 0 }),
   starts: m(MIENS.sees, { open: 0.98, brow: 0.5, tilt: 0.55, look: [0.5, 0.05], curve: 0, gape: 0.12, wide: 0.62, nod: 0 }),
   leaves: m(MIENS.sees, { open: 0.9, brow: 0.42, tilt: 0.5, look: [0.35, 0.3], curve: -0.06, gape: 0, wide: 0.7, nod: 0.02 }),
-  there: m(MIENS.sees, { open: 0.76, brow: 0.3, tilt: 0.36, look: [0.5, 0.62], curve: -0.04, gape: 0, wide: 0.7, nod: 0.05 })
+  there: m(MIENS.sees, { open: 0.76, brow: 0.3, tilt: 0.36, look: [0.5, 0.62], curve: -0.04, gape: 0, wide: 0.7, nod: 0.05 }),
+  // Bygdøy (order 155): there is something on the bench where he would have sat. What it is; and what the rules may be.
+  sits: m(MIENS.hm, { open: 0.96, brow: 0.55, tilt: 0.45, one: 0, look: [0.42, 0.8], curve: -0.3, gape: 0, wide: 0.7, nod: 0.05 }),
+  board: m(MIENS.hm, { open: 0.84, brow: 0.35, tilt: 0.1, one: 0.1, look: [0.48, 0.78], curve: 0.02, gape: 0, wide: 0.66, nod: 0.06 }),
+  rules: m(MIENS.hm, { open: 0.86, brow: 0.3, tilt: -0.15, one: 0.95, look: [0.42, 0.74], curve: -0.14, gape: 0, wide: 0.62, nod: 0.03 }),
+  // The feather is in his own belt: he looks down at it. And then he does not quite know whether he may smile.
+  feather: m(MIENS.sees, { open: 0.78, brow: 0.5, tilt: 0.45, one: 0, look: [0.12, 0.95], curve: -0.05, gape: 0, wide: 0.64, nod: 0.09 }),
+  crooked: m(MIENS.coming, { open: 0.86, brow: 0.5, tilt: 0.45, one: 0.35, look: [0.5, 0.05], curve: 0.36, gape: 0, wide: 0.78, nod: 0 })
 } as const satisfies Record<string, Mien>;
 
 const ease = [0.36, 0.78] as const;
@@ -195,7 +218,9 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
 }
 
 /** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them; or a station under the ground, its tiles and its lamps. */
-export type Place = "fjord" | "street" | "station" | "fire";
+/** And (order 155) the hall the ship from the grave lies in, and the one the polar ship stands in. */
+export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck";
+const PLACES = { street, station, hall, deck, fjord: behind };
 const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
 function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   const x0 = side < 0 ? 0 : w;
@@ -237,7 +262,7 @@ export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: nu
   const plate = new Plate(w, h);
   // The hand-cut frame, with a dark line round it, the same for every face of his.
   frame(plate, { x: 3, y: 3, w: w - 6, h: h - 6 }, who === "raven" ? 21 : 22, () => {
-    (place === "street" ? street : place === "station" ? station : behind)(plate, w, h, who === "raven" ? -1 : 1, a);
+    PLACES[place](plate, w, h, who === "raven" ? -1 : 1, a);
     if (who === "raven") raven(plate, w, h, look as RavenLook, a);
     else viking(plate, w, h, look as Mien, a);
   });
@@ -272,14 +297,6 @@ export function paintByFire(who: "raven" | "viking", look: RavenLook | Mien, w: 
   });
   return { plate, burns };
 }
-/** A line of near-black round what has been painted. */
-function edge(p: Plate) {
-  const { w, h, px } = p;
-  const was = px.slice();
-  const on = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && was[y * w + x] !== 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x + 1, y) || on(x - 1, y) || on(x, y + 1) || on(x, y - 1) || on(x + 2, y) || on(x - 2, y) || on(x, y + 2) || on(x, y - 2))) px[y * w + x] = LINE;
-}
-
 /** How large the faces are for a frame: 1 is a frame of 166 by 170. */
 const sizeOf = (w: number, h: number) => Math.min(w / 166, h / 158);
 
@@ -351,7 +368,12 @@ function blare(plate: Plate, text: string, x: number, y: number, cell: number, s
   letters(plate, text, x - w / 2, y - 6.5 * cell, cell, BLARE.ink);
 }
 /** The balloon of a line, cut to what it covers. `turned`: the two have changed sides, as they stand in the street. */
-export function paintWords(set: Set, who: "raven" | "viking" | "speaker", text: string, turned: boolean): Balloon {
+export function paintWords(set: Set, who: "raven" | "viking" | "speaker", text: string, turned: boolean, /** In the one picture, by his bill (order 155). */ near = false): Balloon {
+  if (near) {
+    const { word, bill } = set.near;
+    const side = (x: number) => (turned ? set.w - 1 - x : x);
+    return paintWords({ ...set, words: { ...set.words, x: side(word[0]), y: word[1], cell: 2, raven: bill } }, who, text, turned);
+  }
   const whole = new Plate(set.w, set.h);
   const [tx, ty] = who === "speaker" ? [0, 0] : set.words[who];
   if (who === "speaker") blare(whole, text, set.words.x, set.words.y, set.words.cell, turned ? 1 : -1);

@@ -1,5 +1,6 @@
 import { celsOf, type Acted } from "./acts";
 import { DARK_AIR, DAY, lookOf, paintByFire, paintFace, paintWords, type Place } from "./cast";
+import { paintNear, type Near } from "./near";
 import type { Set } from "./set";
 
 // The painter of a talk (order 150, ADR 0137), in a worker: a face takes some tens of milliseconds on a small machine, and a talk has a hundred or so
@@ -17,7 +18,7 @@ export interface Job {
 }
 /** One thing painted: a face by its cel's name, or a line's words (`turned`: for the two on each other's side). */
 export type Painted =
-  | { kind: "cel"; who: "raven" | "viking"; cel: string; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer>; /** By a fire: what is another colour when it burns lower, and higher (`BURNS`): where, and which. */ burns?: readonly Uint32Array<ArrayBuffer>[] }
+  | { kind: "cel"; who: "raven" | "viking" | "near"; cel: string; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer>; /** By a fire: what is another colour when it burns lower, and higher (`BURNS`): where, and which. */ burns?: readonly Uint32Array<ArrayBuffer>[] }
   | { kind: "words"; n: number; turned: boolean; mark: readonly [number, number]; x: number; y: number; w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }
   /** Everything line `n` begins with is there. */
   | { kind: "line"; n: number };
@@ -31,7 +32,7 @@ export function* paintTalk(job: Job): Generator<Painted> {
   for (let n = 0; n < job.acts.length; n++) {
     const { who, text } = job.lines[n];
     for (const turned of [true, false]) {
-      const b = paintWords(set, who, text, turned);
+      const b = paintWords(set, who, text, turned, !!job.acts[n].near);
       yield { kind: "words", n, turned, mark: b.mark, x: b.x, y: b.y, w: b.plate.w, h: b.plate.h, px: px(b.plate) };
     }
     let k = 0;
@@ -40,6 +41,11 @@ export function* paintTalk(job: Job): Generator<Painted> {
       if (!there.has(name)) {
         there.add(name);
         const { w, h } = set[one];
+        if (one === "near") {
+          yield { kind: "cel", who: one, cel, w, h, px: px(paintNear(cel as Near, w, h, air)) };
+          if (++k === 2) yield { kind: "line", n };
+          continue;
+        }
         const look = lookOf(one, cel);
         if (job.place === "fire") {
           const { plate, burns } = paintByFire(one, look, w, h);

@@ -17,7 +17,16 @@ export interface Set {
   viking: Rect;
   /** The middle of the balloon, the widest its words may be, the pixels of a letter's cell, and where its tail ends for each who speaks. */
   words: { x: number; y: number; most: number; cell: number; raven: readonly [number, number]; viking: readonly [number, number] };
+  /** Where one picture of the two of them stands in place of the faces (order 155), and the small word in it: its middle, and his bill. */
+  near: Rect & { word: readonly [number, number]; bill: readonly [number, number] };
 }
+/** The picture there: as large as there is room for in `r`, in its own shape, against its `side` or in its middle. */
+const nearIn = (r: Rect, side: 0 | 1): Set["near"] => {
+  const u = Math.min(r.w / 344, r.h / 160);
+  const [w, h] = [Math.round(344 * u), Math.round(160 * u)];
+  const [x, y] = [Math.round(r.x + ((r.w - w) / 2) * side), Math.round(r.y + ((r.h - h) / 2) * side)];
+  return { x, y, w, h, word: [x + 152 * u, y + 22 * u], bill: [x + 152 * u, y + 64 * u] };
+};
 
 /** `w`, `h`: the screen in CSS pixels. `ground`: how far down it the street is that they stand in; `bar`: the rows of the page's bar; `cell`: a letter's cell in the game's bubbles, in the screen's own pixels. */
 export function setFor(o: { w: number; h: number; dpr: number; ground: number; bar: number; cell: number }): Set {
@@ -44,7 +53,8 @@ export function setFor(o: { w: number; h: number; dpr: number; ground: number; b
       scale, w, h,
       raven: { x: rx, y, w: fw, h: fh },
       viking: { x: vx, y, w: fw, h: fh },
-      words: { x: Math.round(middle), y: Math.round(y + fh * 0.34), most, cell, raven: [rx + fw * 0.93, y + fh * 0.62], viking: [vx + fw * 0.2, y + fh * 0.72] }
+      words: { x: Math.round(middle), y: Math.round(y + fh * 0.34), most, cell, raven: [rx + fw * 0.93, y + fh * 0.62], viking: [vx + fw * 0.2, y + fh * 0.72] },
+      near: nearIn({ x: rx, y, w: Math.min(344, middle + 20 - rx), h: fh }, 0)
     };
   }
   // Upright: under the street they stand in, over the thumbs' own ground.
@@ -59,6 +69,7 @@ export function setFor(o: { w: number; h: number; dpr: number; ground: number; b
     scale, w, h,
     raven: { x: rx, y, w: fw, h: fh },
     viking: { x: vx, y, w: fw, h: fh },
-    words: { x: Math.round(w / 2), y: Math.round(y - 14 - talks / 2), most: Math.min(w - 44, 330), cell, raven: [rx + fw * 0.8, y + fh * 0.3], viking: [vx + fw * 0.24, y + fh * 0.66] }
+    words: { x: Math.round(w / 2), y: Math.round(y - 14 - talks / 2), most: Math.min(w - 44, 330), cell, raven: [rx + fw * 0.8, y + fh * 0.3], viking: [vx + fw * 0.24, y + fh * 0.66] },
+    near: nearIn({ x: rx, y, w: vx + fw - rx, h: fh }, 1)
   };
 }

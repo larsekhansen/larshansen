@@ -9,7 +9,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
   let root: HTMLElement | null = null;
   let faces: HTMLCanvasElement;
   let words: HTMLCanvasElement;
-  let was: { raven: Painted | null; viking: Painted | null; words: Painted | null };
+  let was: { raven: Painted | null; viking: Painted | null; words: Painted | null; near?: Painted | null };
   let s: Set;
   let hit = false;
   /** How the fire burns, where they sit by one: lower (0) or higher (1) than it mostly does, or as it mostly does. */
@@ -64,15 +64,17 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       slot(false);
       if (!calm() && root.animate) root.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 130, easing: "ease-out" });
     },
-    show(raven, viking, said) {
+    show(raven, viking, said, near = null) {
       if (!root) return;
+      // The one picture is laid where the two faces are, and they where it was.
+      if (near !== (was.near ?? null)) (faces.getContext("2d")!.clearRect(0, 0, s.w, s.h), lay(faces, near, s.near.x, s.near.y), (was.raven = was.viking = null));
       if (raven !== was.raven) lay(faces, raven, s.raven.x, s.raven.y);
       if (viking !== was.viking) lay(faces, viking, s.viking.x, s.viking.y);
       if (said !== was.words) {
         words.getContext("2d")!.clearRect(0, 0, s.w, s.h);
         if (said?.kind === "words") lay(words, said, said.x, said.y);
       }
-      was = { raven, viking, words: said };
+      was = { raven, viking, words: said, near };
     },
     burn(as) {
       if (!root || as === fire) return;

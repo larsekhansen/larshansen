@@ -5,8 +5,8 @@ import { sy } from "@larshansen/pixelkit/text";
 import type { Play } from "../game/play";
 import { crackle } from "../game/score/places";
 import type { Laid } from "../raven/once";
-import type { Loki, Raven } from "../raven/raven";
-import { TALKS, along, feathered, tell, told, untold } from "../raven/story";
+import type { Loki, Raven, Says } from "../raven/raven";
+import { TALKS, along, calledOut, feathered, talksOf, tell, told, untold } from "../raven/story";
 import type { Talk } from "../raven/talk";
 import { belt } from "./him";
 import { clock } from "./parts";
@@ -56,12 +56,14 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   const alone = q.has("debug") && q.has("alone");
   let play: Play | null = null;
   let raven: Raven | null = null;
-  let talk: (Talk & { look(): void; leave(): void }) | null = null;
+  /** What he has to say in this level that is not said, by name, in the order it is come to (order 155): two in some. */
+  const talks = new Map<string, Talk & { look(): void; leave(): void }>();
+  const open = () => [...talks.values()].find((t) => t.open);
   /** What happens in this level once and never again, while it has not happened. */
   let once: Laid | null = null;
   /** This visit is the one where something is to happen from the first picture on (order 154). */
   let first = false;
-  /** The level the talk is of; and Loki's show on the balcony, once it is here. */
+  /** The level they are of; and Loki's show on the balcony, once it is here. */
   let scene = "";
   let loki: Loki | null = null;
   let asked = false;
@@ -80,24 +82,57 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     bar: Math.max(0, (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) - (document.getElementById("stage")?.getBoundingClientRect().top ?? 0)),
     cell: cellNow()
   });
-  /** It has something to say that is not said, and what says it is on its way. */
-  let wants = false;
+  /** What is to be said here and is not said, while what says it is on its way. */
+  let wants: readonly string[] = [];
   /** What this level needs of him: what he has to say here, where it is not said, and Loki, where he is to be seen. */
   const need = async (p: Play) => {
     const id = p.def.id;
     if (id === scene) return;
-    talk?.leave();
-    talk = null;
+    for (const t of talks.values()) t.leave();
+    talks.clear();
     once?.leave();
     once = null;
     scene = id;
     const due = untold(id);
-    wants = due && TALKS[id] !== "once";
+    wants = talksOf(id).filter((name) => TALKS[name] !== "once" && untold(name));
     if (p.def.ravens?.loki && !loki) void import("../show/balcony").then((m) => void (loki = { state: m.state, gone: m.AT.gone }));
-    if (due && !wants) return happens(id);
-    if (!wants) return;
+    if (due && TALKS[id] === "once") return happens(id);
+    if (!wants.length) return;
     const s = await import("../raven/stage");
-    if (scene === id) talk = s.stageTalk(id, { where, lang, calm: () => view.reduced, night: o.night });
+    if (scene === id) for (const name of wants) talks.set(name, s.stageTalk(name, { where, lang, calm: () => view.reduced, night: o.night }));
+  };
+  /** One of them as the raven sees it. */
+  const saying = (name: () => string): Says => {
+    const talk = () => talks.get(name());
+    const others = new Map<string, Says>();
+    return {
+      get due() {
+        return talk()?.due ?? wants.includes(name());
+      },
+      get ready() {
+        return !!talk()?.ready;
+      },
+      get open() {
+        return !!talk()?.open;
+      },
+      get left() {
+        return !!talk()?.left;
+      },
+      get calls() {
+        return TALKS[name()] === "call";
+      },
+      get rests() {
+        return !!talk()?.rests;
+      },
+      get into() {
+        return !!talk()?.into;
+      },
+      of(other) {
+        if (!others.has(other)) others.set(other, saying(() => `${scene}/${other}`));
+        return others.get(other)!;
+      },
+      begin: (at) => talk()?.begin(at)
+    };
   };
   /** What happens here once: laid over the level from now on. */
   const happens = async (id: string) => {
@@ -122,40 +157,24 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       taken: o.taken,
       loki: () => loki,
       about: (id) => along(id) && (!play?.def.ravens?.again || !untold(id) || "given"),
-      says: {
-        get due() {
-          return talk ? talk.due : wants;
-        },
-        get ready() {
-          return !!talk?.ready;
-        },
-        get open() {
-          return !!talk?.open;
-        },
-        get left() {
-          return !!talk?.left;
-        },
-        get calls() {
-          return TALKS[scene] === "call";
-        },
-        get rests() {
-          return !!talk?.rests;
-        },
-        begin: (at) => talk?.begin(at)
-      }
+      spent: calledOut,
+      says: saying(() => scene)
     });
     if (!play) return;
     raven.visit(play);
     await need(play);
   };
   // For `?debug` and the tools: where he is and what he is at (`document.getElementById("stage").company()`, on a stepped page alone).
-  const state = () => ({ once: once?.state ?? null, raven: raven?.state ?? null, talk: talk ? { ...talk.at, open: talk.open, ready: talk.ready, due: talk.due } : null });
+  const state = () => {
+    const all = [...talks].map(([name, t]) => ({ name, ...t.at, open: t.open, ready: t.ready, due: t.due }));
+    return { once: once?.state ?? null, raven: raven?.state ?? null, talk: all.find((t) => t.open) ?? all.find((t) => t.due) ?? null };
+  };
   if (q.has("debug") && typeof document !== "undefined") Object.assign(document.getElementById?.("stage") ?? {}, { company: state });
   return {
     visit(p) {
       play = p;
       drawn = after = still = clock.held = 0;
-      talk?.drop();
+      for (const t of talks.values()) t.drop();
       p.def.ravens?.once?.stop(null);
       // Where he is to be stopped and spoken to, the level is another from its first picture (order 154).
       const again = p.def.ravens?.again;
@@ -169,8 +188,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (once && (p.def.id !== scene || told(scene))) once.leave(), (once = null);
       once?.visit(p);
       if (p.def.ravens) return void need(p).catch(() => void (scene = ""));
-      talk?.leave();
-      talk = null;
+      for (const t of talks.values()) t.leave();
+      talks.clear();
       scene = "";
     },
     drawn() {
@@ -178,7 +197,13 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (!asked) {
         asked = true;
         void fetchAll().catch(() => void (asked = false));
-      } else if (drawn % 30 === 4) talk?.look(), once?.look();
+      } else if (drawn % 30 === 4) {
+        // One at a time, the one he has yet to come to first (order 155): the next is painted when that is there, or is over.
+        const next = play.def.ravens.perches.slice(raven?.state.i).find((q) => q.talk)?.talk;
+        const first = talks.get(typeof next === "string" ? `${scene}/${next}` : scene);
+        for (const t of first ? [first, ...talks.values()] : talks.values()) if ((t.look(), t.due && !t.painted)) break;
+        once?.look();
+      }
     },
     step(p) {
       raven?.step(p);
@@ -201,13 +226,15 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (Math.abs(to - lean) < 0.05) lean = to;
       return -lean;
     },
-    hold: () => (talk?.open || once?.open ? 1 : 0),
+    hold: () => (open() || once?.open ? 1 : 0),
     wait(input) {
       const page = once?.wait(input) ?? null;
       if (page !== null) return page;
-      if (!talk?.open) return null;
+      const talk = open();
+      if (!talk) return null;
       clock.held++;
       const rests = talk.rests;
+      if (talk.hushed) o.hush(0.25);
       if (rests) {
         // Only the fire.
         o.hush(0.25);

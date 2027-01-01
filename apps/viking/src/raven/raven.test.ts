@@ -6,6 +6,7 @@ import { WATCHED, view } from "@larshansen/pixelkit/paint";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { autopilot, type Move } from "../game/bot";
 import { newPlay, stepPlay, type Play } from "../game/play";
+import { SHIELD_RULES } from "../game/shield";
 import { BUILT, loadLevel } from "../levels/index";
 import * as R from "../levels/routes";
 import type { LevelDef } from "../levels/types";
@@ -20,7 +21,9 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg"] as const;
+const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy"] as const;
+/** Where he has stopped calling (order 155). */
+const LINE2: readonly string[] = ["bygdoy"];
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -43,7 +46,7 @@ function company(due: boolean, calls = false, loki: (() => Loki | null) | undefi
 }
 /** The level by its route, with what is asked of him each step. */
 function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => void, id = "langkaia") {
-  const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true });
+  const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true, ...(LINE2.includes(id) && { shield: SHIELD_RULES, hasShield: defs.get(id)!.rune > 10 }) });
   const c = company(due, id === "slottet");
   c.raven.visit(p);
   const go = pilot(id);
@@ -61,16 +64,17 @@ describe("his places", () => {
     for (const st of BUILT) if ((await loadLevel(st.id)).ravens) has.push(st.id);
     expect(has.sort()).toEqual([...HAUNTS].sort());
   });
-  for (const id of HAUNTS) test(`${id}: five to seven, one after another`, () => {
+  for (const id of HAUNTS) test(`${id}: five to seven (four at the least on line 2), one after another`, () => {
     const def = defs.get(id)!;
     const p = newPlay(def);
     const xs = def.ravens!.perches.map((q) => (q.flag === undefined ? q.x : p.flags[q.flag].x));
-    expect(xs.length).toBeGreaterThanOrEqual(5);
+    expect(xs.length).toBeGreaterThanOrEqual(def.ravens!.quiet ? 4 : 5);
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     // He calls from the first flag; at Rådhuset from the one under the towers, where something answers.
-    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody. Nor Ekeberg (order 153): there it is at the last flag, once (`once.ts`). Nor Gamle Oslo after it (order 154).
-    expect(def.ravens!.call).toBe(["holmenkollen", "ekeberg", "nabolaget"].includes(id) ? undefined : id === "radhuset" ? 3 : 0);
+    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody. Nor Ekeberg (order 153): there it is at the last flag, once (`once.ts`). Nor Gamle Oslo after it (order 154). Nor any of line 2 (order 155).
+    expect(!!def.ravens!.quiet).toBe(LINE2.includes(id));
+    expect(def.ravens!.call).toBe(["holmenkollen", "ekeberg", "nabolaget", ...LINE2].includes(id) ? undefined : id === "radhuset" ? 3 : 0);
     if (def.ravens!.call !== undefined) expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
     // Never on a flag an enemy crow flies at.
     for (const q of def.ravens!.perches) if (q.flag !== undefined) for (const e of p.enemies) if (e.def.look === "crow") expect(Math.abs(e.home - p.flags[q.flag].x)).toBeGreaterThan(80);

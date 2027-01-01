@@ -1,6 +1,6 @@
 import type { Action } from "@larshansen/pixelkit/input";
 import type { Lang } from "../page/said";
-import { celAt, type Acted } from "./acts";
+import { celAt, nearAt, type Acted } from "./acts";
 import type { Job, Painted } from "./painter";
 import type { Set } from "./set";
 import { WHO, type Line } from "./words";
@@ -21,8 +21,8 @@ export const WAITS = 180;
 /** What a talk is shown on (`panel.ts`; the tests have one of their own). */
 export interface Panel {
   open(turned: boolean): void;
-  /** Lay down what has changed: the two cels and the line's words. */
-  show(raven: Painted | null, viking: Painted | null, words: Painted | null): void;
+  /** Lay down what has changed: the two cels and the line's words; or one picture of them both in place of the cels. */
+  show(raven: Painted | null, viking: Painted | null, words: Painted | null, near?: Painted | null): void;
   /** A small mark at the foot of the balloon: there is more. */
   more(): void;
   /** Where they sit by a fire: it burns lower (0), higher (1), or as it mostly does. */
@@ -79,10 +79,10 @@ export function createTalk(o: {
   let atEnd: (() => void) | undefined;
   /** The step of the last line at which its words go; -1 while nobody has turned it. */
   let goes = -1;
-  let heard: (() => void) | undefined;
+  let heard: ((n: number) => void) | undefined;
   /** He heard some of it and went. */
   let left = false;
-  const last: Record<"raven" | "viking" | "words", Painted | null> = { raven: null, viking: null, words: null };
+  const last: Record<"raven" | "viking" | "words" | "near", Painted | null> = { raven: null, viking: null, words: null, near: null };
 
   /** What is painted of what is wanted: the cel itself, or while it is not there the face it goes to, or the last one. */
   const cel = (who: "raven" | "viking") => {
@@ -91,19 +91,30 @@ export function createTalk(o: {
     return got ?? last[who];
   };
   const lay = () => {
-    const now = { raven: cel("raven"), viking: cel("viking"), words: goes >= 0 && t >= goes ? null : words.get(`${n}/${turned}`) ?? null };
-    if (now.raven === last.raven && now.viking === last.viking && now.words === last.words) return;
+    const { near, late = 0, gone = Infinity } = o.acts[n];
+    const silent = (goes >= 0 && t >= goes) || t < late || t >= gone;
+    const now = { raven: near ? null : cel("raven"), viking: near ? null : cel("viking"), words: silent ? null : words.get(`${n}/${turned}`) ?? null, near: near ? cels.get(`near/${nearAt(near, t)}`) ?? last.near : null };
+    if (now.raven === last.raven && now.viking === last.viking && now.words === last.words && now.near === last.near) return;
     Object.assign(last, now);
-    o.panel.show(now.raven, now.viking, now.words);
+    o.panel.show(now.raven, now.viking, now.words, now.near);
   };
-  const line = () => {
+  const aloud = () => {
     const { who, said } = o.lines[n];
     o.say(`${WHO[who][o.lang()]}: ${said[o.lang()]}`);
+  };
+  const line = () => {
+    if (!o.acts[n].late) aloud();
     lay();
+  };
+  const next = () => {
+    n++;
+    t = 0;
+    line();
+    heard?.(n);
   };
   const shut = (slowly = false) => {
     open = false;
-    last.raven = last.viking = last.words = null;
+    last.raven = last.viking = last.words = last.near = null;
     o.panel.close(slowly);
     const run = atEnd;
     atEnd = undefined;
@@ -138,7 +149,7 @@ export function createTalk(o: {
       return left;
     },
     /** `left`: the viking stands to the left of the raven, as he mostly does: then so does his face. `from`: the line it begins with. */
-    begin(at: { left: boolean; from?: number; atEnd?: () => void; /** A line has been turned to the next. */ turns?: () => void }) {
+    begin(at: { left: boolean; from?: number; atEnd?: () => void; /** A line has been turned to the next, the `n`th. */ turns?: (n: number) => void }) {
       if (open || done) return;
       open = true;
       turned = at.left;
@@ -164,7 +175,15 @@ export function createTalk(o: {
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
       // What turned a line does nothing else.
       hand.endStep?.();
-      if (turns && age > GRACE) {
+      const { goes: by, late = 0 } = o.acts[n];
+      if (by !== undefined) {
+        // Nobody hurries this one; whoever does not want it can go.
+        if (t >= by && begun.has(n + 1)) next();
+        else lay();
+        return "holds";
+      }
+      if (t === late && late) aloud();
+      if (turns && age > GRACE && t >= late) {
         if (n === o.lines.length - 1) {
           // It is let be quiet; and whoever does not want that has only to press once more, or to go.
           const waits = !!o.rests && goes < 0;
@@ -173,20 +192,27 @@ export function createTalk(o: {
           shut();
           return "over";
         }
-        n++;
-        t = 0;
-        line();
-        heard?.();
+        next();
       } else {
         if (goes >= 0 && t >= goes + o.rests!.quiet) return shut(true), "over";
         lay();
-        if (t === WAITS && goes < 0) o.panel.more();
+        if (t === WAITS + late && goes < 0) o.panel.more();
       }
       return "holds";
     },
     /** The last line stands, or has stood, and it is to be quiet round it. */
     get rests() {
       return open && !!o.rests && n === o.lines.length - 1;
+    },
+    /** The music and the place's own sounds are away. */
+    get hushed() {
+      return open && t < (o.acts[n].hush ?? 0);
+    },
+    /** It begins with the one picture of them both: he calls into the feather. */
+    into: !!o.acts[0].near,
+    /** Everything it begins its lines with is there. */
+    get painted() {
+      return begun.size === o.lines.length;
     },
     /** Out of the picture at once, unsaid (another level, a restart). */
     drop() {

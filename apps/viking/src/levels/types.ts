@@ -381,7 +381,7 @@ export interface SkyLook {
 }
 
 /**
- * Where the raven sits in a level (order 150, ADR 0136): five to seven places, left to right, each a thing that stands there anyway (a bench's back, a
+ * Where the raven sits in a level (order 150, ADR 0136): five to seven places (four at the least on line 2, order 155), left to right, each a thing that stands there anyway (a bench's back, a
  * flag's top, a mast). None where a player lands, none that hides an edge, something to take or an enemy.
  */
 export interface Ravens {
@@ -389,6 +389,8 @@ export interface Ravens {
   perches: readonly ({ flag?: undefined; x: number; y: number } & Perch | ({ flag: number } & Perch))[];
   /** The flag he calls from when it goes up: the level's first, but where something else is to answer (order 151). */
   call?: number;
+  /** Line 2 (order 155, ADR 0149): he does not call here, does not look when a crow is landed on, and is not put out when he is run past. */
+  quiet?: true;
   /** It rains on him: now and then he shakes himself. */
   wet?: true;
   /** What he has to say belongs where he says it, and is not said at the rune instead: it waits for another time (order 152). */
@@ -448,8 +450,8 @@ export interface Once {
 interface Perch {
   /** He has flown in from ahead when the viking comes: he was not sitting there. */
   lands?: true;
-  /** Here he says what he has to say, if it is not said. */
-  talk?: true;
+  /** Here he says what he has to say, if it is not said: the level's own (`true`), or another of its talks by its name (order 155). */
+  talk?: true | string;
   /** It is broad enough for a hop to the side. */
   room?: true;
   /** There is something to his left or right he looks at a little too long, once (order 151). */

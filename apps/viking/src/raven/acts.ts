@@ -11,6 +11,16 @@ export interface Acted {
   /** While the line stands, each track goes back from `round` to `back`. */
   back: number;
   round: number;
+  /** One picture of the two of them in place of the faces (order 155, `near.ts`): which look of it from which step. */
+  near?: Track;
+  /** Its words go at this step. */
+  gone?: number;
+  /** And then nothing turns it, and at this step it goes on by itself. */
+  goes?: number;
+  /** A breath before its words: the step they come. */
+  late?: number;
+  /** So many of its steps are without music, and without the place's own sounds. */
+  hush?: number;
 }
 
 /** The looks that are straight at one: there is nothing between them and a face from the side, so it is a cut. */
@@ -53,6 +63,27 @@ export const NORDMARKA: readonly Acted[] = [
   { who: "raven", raven: [[0, "bore"], [46, "carried"]], viking: [[0, "grins"], [18, "stays"], [76, "goes"], [128, "starts"], [160, "leaves"], [204, "there"]], back: 204, round: 420 }
 ];
 
+/** Bygdøy, by the board on the bench (order 155): all three lines are said to the board. The viking looks at it too, and then at him; he would have liked to sit there. */
+export const BOARD: readonly Acted[] = [
+  { who: "raven", raven: [[0, "tellsit"], [40, "atboard"], [118, "along"], [160, "atboard"]], viking: [[0, "sits"], [46, "board"], [120, "heeds"], [172, "board"]], back: 160, round: 330 },
+  { who: "raven", raven: [[0, "corner"], [52, "atboard"], [74, "edgeof"], [126, "atboard"], [188, "edgeof"]], viking: [[0, "board"], [70, "rules"], [132, "heeds"], [176, "rules"]], back: 126, round: 320 },
+  { who: "raven", raven: [[0, "idiot"], [34, "fondly"], [140, "atboard"], [190, "fondly"]], viking: [[0, "rules"], [18, "looked"], [64, "soft"], [150, "board"]], back: 64, round: 330 }
+];
+/** Without the music, for as long as the line stands. */
+const ALL = 1e9;
+/** How long he listens after he has called into the feather: two seconds and a half. */
+export const LISTENS = 150;
+const SAID = 56;
+/**
+ * Bygdøy, by the ship that was dug out of a grave (order 155, ADR 0149). He calls into the feather, and listens, and nobody can hurry it. Then his face
+ * again, and it is as if nothing had been; only that he looks once more.
+ */
+export const SHIP: readonly Acted[] = [
+  { who: "raven", raven: [[0, "usual"]], viking: [[0, "feather"]], near: [[0, "calls"], [SAID, "listens"]], gone: SAID, goes: SAID + LISTENS, hush: ALL, back: 0, round: SAID + LISTENS },
+  { who: "raven", raven: [[0, "usually"], [44, "usual"], [110, "notes"], [140, "usual"]], viking: [[0, "feather"], [34, "sees"], [124, "feather"], [176, "sees"]], back: 140, round: 320, hush: ALL },
+  { who: "raven", raven: [[0, "usual"], [40, "deaf"], [82, "flat"], [150, "atfeather"], [210, "usual"]], viking: [[0, "sees"], [58, "wall"], [104, "crooked"], [176, "feather"]], back: 104, round: 340, late: 40, hush: 40 }
+];
+
 /** Steps from one face to the next: two pictures between them, three steps each. */
 export const TWEEN = 6;
 /** A blink: when in a track's life, and for how long. His white lid comes from the front, the viking's come down. */
@@ -78,8 +109,11 @@ export function celAt(act: Acted, who: "raven" | "viking", t: number, calm: bool
   if (before && before !== now && since < TWEEN && !calm && AHEAD.has(before) === AHEAD.has(now)) return `${before}>${now}:${since < TWEEN / 2 ? 0 : 1}`;
   return blinksAt(who, t) ? `${now}~` : now;
 }
+/** The look of its one picture at step `t`: a cut, and nobody blinks in it. */
+export const nearAt = (near: Track, t: number) => near.reduce((now, [from, look]) => (from <= t ? look : now), near[0][1]);
 /** Every cel a line can show, the ones it begins with first. */
-export function celsOf(act: Acted, calm: boolean): { who: "raven" | "viking"; cel: string }[] {
+export function celsOf(act: Acted, calm: boolean): { who: "raven" | "viking" | "near"; cel: string }[] {
+  if (act.near) return [...new Set(act.near.map(([, look]) => look))].map((cel) => ({ who: "near", cel }));
   const out: { who: "raven" | "viking"; cel: string }[] = [];
   const add = (who: "raven" | "viking", cel: string) => void (out.some((o) => o.who === who && o.cel === cel) || out.push({ who, cel }));
   for (const who of ["raven", "viking"] as const) add(who, act[who][0][1]);
