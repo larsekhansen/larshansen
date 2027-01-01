@@ -420,9 +420,13 @@ function jump(plate: Plate, v: High, hour: Hour, when?: Uint16Array) {
   const put = (s: ReturnType<Pen["stroke"]>) => {
     if (when) s.each((a, b) => a >= 0 && b >= 0 && a < plate.w && b < plate.h && (when[b * plate.w + a] = 8 + Math.round(a - x) % 6));
   };
-  put(pen.stroke([[-11, -31], [-11, 2]], 2.4, steel));
-  put(pen.stroke([[-12, -32], [-4, -22], [5, -10], [15, -5]], [2, 2.4, 2], top));
-  put(pen.stroke([[18, -3], [24, 4], [32, 8]], [1.4, 2, 2], top));
+  // The hill it lies on, its landing in snow; the legs it stands on; the run itself, from the tower down and out.
+  const snow = hour === "morning" ? hex("#dfe3e6") : mix(hex("#2c3a60"), steel, hour === "neon" ? 0.25 : 0);
+  put(pen.fill([[-8, 12, 1], [2, 2], [12, -2, 1], [22, 5], [34, 12, 1]], snow));
+  for (const [x0, y0, y1] of [[-3, -20, 6], [4, -10, 2]] as const) put(pen.stroke([[x0, y0], [x0, y1]], 1, steel));
+  put(pen.fill([[-15, -36, 1], [-8, -36, 1], [-7, 9, 1], [-14, 9, 1]], steel));
+  put(pen.fill([[-17, -40, 1], [-6, -40, 1], [-7, -35, 1], [-15, -35, 1]], top));
+  put(pen.stroke([[-9, -33], [-2, -22], [5, -10], [14, -5]], 3, top));
 }
 /** A thin one, that lights hardly anything. */
 function moon(plate: Plate, x: number, y: number, r: number, dark: Ink) {

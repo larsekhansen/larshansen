@@ -29,7 +29,7 @@ type What = "red" | "blue" | "stone";
 /** As it lies at the end of the way home (`GAME` in `board.ts`; the king is his own). */
 const GAME: readonly (readonly [number, number, What])[] = [[1, 0, "red"], [5, 1, "blue"], [2, 2, "red"], [4, 2, "stone"], [3, 3, "stone"], [0, 3, "blue"], [6, 4, "red"], [2, 4, "stone"], [4, 5, "red"], [1, 5, "stone"], [5, 6, "blue"], [3, 6, "red"]];
 /** Where the king stands before, and where he is put: one step more, and he is nowhere. */
-export const KING = { from: [3, 2], to: [3, 0] } as const;
+export const KING = { from: [4, 3], to: [3, 0] } as const;
 const CAPS = { red: [C("#c8402f"), C("#ff9478"), C("#7a2018")], blue: [C("#3b69ad"), C("#8db4ea"), C("#223f6c")] } as const;
 
 interface Tones {
