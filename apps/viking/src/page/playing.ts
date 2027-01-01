@@ -136,6 +136,11 @@ export function createPlaying(o: Room) {
     if (moved) g.clearRect(0, 0, size.w, size.h);
     moved = live(g, size, home, piece, o.calm(), said());
   };
+  /** The pieces that fly are canvases, and a phone is slow to take those back by itself: made small first. */
+  const letGo = () => {
+    for (const p of kept.values()) if (p.as) p.as.width = p.as.height = 1;
+    kept.clear();
+  };
   return {
     home,
     get ready() {
@@ -146,7 +151,7 @@ export function createPlaying(o: Room) {
     },
     /** Painted anew, for a screen of this size. */
     empty(s: Size) {
-      kept.clear();
+      letGo();
       size = s;
       laid = "";
     },
@@ -187,7 +192,7 @@ export function createPlaying(o: Room) {
       else if (home.t % 2 === 0) moves();
     },
     clear() {
-      kept.clear();
+      letGo();
       plate.remove();
     }
   };

@@ -1815,6 +1815,8 @@ Order 157 ([ADR 0156](../../../docs/adr/0156-the-way-home.md) to [0159](../../..
 - **Only what is different is painted.** A picture's first is the whole of it, and the others with the same name before the point are cut down to what has changed. So a new look costs next to nothing, and a new place costs a screen.
 - **What moves all the time moves in `live.ts`,** on the page's own canvas. The worker's pictures are still ones.
 - **Whoever is called from, and whoever answers, must be somewhere.** A tail that went out of the picture by the button was the player's own voice. It goes down in a hole now.
+- **The leaves go behind a balloon.** One on a letter makes another word of it, and with reduced motion it stays there. `cut` in `page/where.ts` is the balloon as `words.ts` paints it, and a test compares the two.
+- **Its painters have a file of their own for a page without workers** (`painted` in `vite.config.ts`). In `page`, which every talk fetches, they would bring `way` along to every level.
 - **Loki's looks are in the viking's place** in a talk, and begin with `l_`. What is between two of them is drawn too (`between`), eyes and all: a test paints the whole talk.
 - **The house is told, and does not ask.** `render/loki.ts` and the crowd know nothing of the story. They know where somebody sits.
 - Addresses: `?debug&talk&level=encore`, with `&x=150` (the chairs), `&last&x=236` (two pieces of Loki are off already) or `&homeward` (straight at the page). As to somebody for whom it is over: `?debug&new&cleared=ekeberg,nabolaget,encore&level=<id>`.
