@@ -6,7 +6,7 @@ import { CARD_GRACE } from "../game/card";
 import { handIntent } from "../game/hand";
 import { RESUME_BEAT, createHalt } from "../game/pause";
 import { elapsedMs, newPlay, stepPlay, type Play } from "../game/play";
-import { PAD_PAUSE_WORDS, createEdges, createPadPause, drive, handOf, onSettings, shownButtons, type ButtonLike, type CardLike, type PadLike } from "./padpause";
+import { PAD_PAUSE_WORDS, createEdges, createPadPause, drive, handOf, keyed, onSettings, shownButtons, type ButtonLike, type CardLike, type PadLike } from "./padpause";
 import { mapPauseKey } from "./setup";
 
 // A pad's hand over the pause (order 113, ADR 0095): Start pauses a level and Start again resumes; on the pause card the cross or the
@@ -587,6 +587,47 @@ describe("the game's other cards by a pad (order 106's, kept)", () => {
     let back = 0;
     drive({ ...none, b: true }, bs, bs[2], () => back++);
     expect(back).toBe(1);
+  });
+});
+
+describe("the cards by the keys (order 156)", () => {
+  const made = () => {
+    const card = finishCard();
+    card.buttons = ["finish-on", "finish-again", "finish-help", "finish-map"].map((id) => button(card, id, undefined, id !== "finish-again"));
+    const key = (code: string, more: object = {}, early = false) => keyed({ code, ...more }, shownButtons(card), card.focused, early);
+    return { card, key };
+  };
+
+  test("the arrows move among the buttons shown and stop at the ends; Enter and Space press the one with the focus", () => {
+    const { card, key } = made();
+    card.focused = card.buttons[0];
+    expect(key("ArrowRight")).toBe("moved");
+    expect(card.focused!.id).toBe("finish-help");
+    key("ArrowDown"), key("ArrowDown");
+    expect(card.focused!.id).toBe("finish-map");
+    key("ArrowLeft");
+    expect(key("Enter")).toBe("taken");
+    expect(card.buttons.map((b) => b.clicks)).toEqual([0, 0, 1, 0]);
+    key("ArrowUp"), key("Space");
+    expect(card.buttons.map((b) => b.clicks)).toEqual([1, 0, 1, 0]);
+  });
+
+  test("when no button has the focus (a click beside them), Enter presses the first and an arrow goes to it", () => {
+    const { card, key } = made();
+    key("Enter");
+    expect(card.buttons[0].clicks).toBe(1);
+    key("ArrowDown");
+    expect(card.focused!.id).toBe("finish-on");
+  });
+
+  test("a jump pressed as the card comes, or held since before it, chooses nothing and goes no further; other keys are not the card's", () => {
+    const { card, key } = made();
+    expect(key("Space", {}, true)).toBe("taken");
+    expect(key("Space", { repeat: true })).toBe("taken");
+    expect(key("Enter", { ctrlKey: true })).toBeNull();
+    for (const code of ["KeyR", "Escape", "KeyP", "Tab", "KeyM"]) expect(key(code)).toBeNull();
+    expect(card.buttons.map((b) => b.clicks)).toEqual([0, 0, 0, 0]);
+    expect(card.focused).toBeNull();
   });
 });
 

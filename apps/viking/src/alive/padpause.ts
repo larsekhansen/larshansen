@@ -107,6 +107,35 @@ export function drive(e: Hand, buttons: ButtonLike[], active: unknown, back?: ()
   else if (e.b) back?.();
 }
 
+/** The keys that move on a card, as the pad's cross does (order 156): the arrows, and the letters he walks with. */
+const KEY_MOVES: Record<string, "up" | "down" | "left" | "right"> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right" };
+const CHOOSES = new Set(["Enter", "NumpadEnter", "Space"]);
+const NO_HAND: Hand = { up: false, down: false, left: false, right: false, a: false, b: false, start: false };
+
+/** A key as `keyed` uses it. */
+export interface KeyLike {
+  code: string;
+  repeat?: boolean;
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+  altKey?: boolean;
+}
+
+/**
+ * A key on a card (order 156): the arrows move between its buttons, Enter and Space choose the one with the focus, as a pad's cross and A. Until now the
+ * browser alone had the keys there: Enter and Space pressed a button that had its focus, no arrow moved it, and a click beside the buttons took the
+ * focus away and the keys with it. `early`: the card has only just come, so a jump pressed as he lost his last life chooses nothing; a key held
+ * down never does. "taken" is for the card alone, "moved" goes on to the page as before, null is not the card's.
+ */
+export function keyed(e: KeyLike, buttons: ButtonLike[], active: unknown, early: boolean): "taken" | "moved" | null {
+  if (e.metaKey || e.ctrlKey || e.altKey || !buttons.length) return null;
+  const way = KEY_MOVES[e.code];
+  if (way) return drive({ ...NO_HAND, [way]: true }, buttons, active), "moved";
+  if (!CHOOSES.has(e.code)) return null;
+  if (!early && !e.repeat) drive({ ...NO_HAND, a: true }, buttons, active);
+  return "taken";
+}
+
 /**
  * One read of a pad on the settings card (`render/settings.ts`, order 112): the cross or the stick moves (up or left back, down or right
  * on), A presses, B goes back a step (from a row's choices to the rows, from the rows out), Start goes on (order 113: the card closed
@@ -285,6 +314,28 @@ export function wirePadPause(letGo: () => void): PadPause | null {
     if (focus !== null) padFocus(shownButtons(finish as unknown as CardLike)[Number(focus) || 0] as unknown as HTMLElement | undefined);
   }).observe(finish, { attributes: true, attributeFilter: ["hidden", "class"] });
   addEventListener("gamepadconnected", () => pads.poll());
+  // The keys on a card (order 156): not the one after a rune, which any key takes away (`cardKey`), nor under the settings card, which has its own.
+  let came = finish.hidden ? -Infinity : performance.now();
+  new MutationObserver(() => void (came = finish.hidden ? -Infinity : performance.now())).observe(finish, { attributes: true, attributeFilter: ["hidden"] });
+  const ours = (e: KeyboardEvent) => {
+    const on = e.target instanceof Element ? e.target : null;
+    // A text he copies from, and a link or a button that is not the card's, keep their keys.
+    return !finish.hidden && !document.body.classList.contains("cleared") && !held.on && !on?.closest("textarea, input, select") && (finish.contains(on) || !on?.closest("a, button"));
+  };
+  addEventListener(
+    "keydown",
+    (ev) => {
+      const e = ev as KeyboardEvent;
+      if (!ours(e)) return;
+      const early = !finish.classList.contains("paused") && performance.now() - came < (CARD_GRACE * 1000) / 60;
+      const did = keyed(e, shownButtons(finish as unknown as CardLike), document.activeElement, early);
+      if (did) e.preventDefault();
+      if (did === "taken") e.stopPropagation();
+    },
+    true
+  );
+  // Space is a button's own as it is let go: it has been answered already.
+  addEventListener("keyup", (e) => (e as KeyboardEvent).code === "Space" && ours(e as KeyboardEvent) && e.preventDefault(), true);
   // A finger, a mouse or a key takes the hand back: the browser's own rule for the focus's ring again.
   for (const k of ["pointerdown", "keydown"]) addEventListener(k, () => document.body.classList.remove("gamepad-hand"), true);
   return pads;
