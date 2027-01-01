@@ -3800,7 +3800,7 @@ Before: `tools/review/o154/before.md`; after, with every number and every reader
 - **In the lane behind the church he is stopped in the middle of a step,** just past the first gravestone. Nobody speaks. Then somebody does, and the talk of order 147's page is up over the level (`page/over.ts`, `page/pages.ts`). A press turns a line; a way pressed anew walks on.
 - **Then the raven is there again:** off the gravestone, low past the viking, and on to the next flag. He has his places in this level from then on, six flags, and calls from none. The music comes back with him, a voice at a time.
 - **It is told when the talk is over,** and laid over the level: no tile, coin or count is another. Whoever has not been told of Ekeberg has the level as it was. **Taking `nabolaget` out of `TALKS` in `raven/story.ts` takes it out.**
-- **From Ekeberg on he has a feather in his belt,** in every level (`quilled` in `alive/him.ts`). It never stirs. `?debug` shows it only with `&quill` (`&feather` is the second jump), or where the address has come that far in the story.
+- **From Ekeberg on he has a feather in his belt,** in every level (`quilled` in `alive/him.ts`). It does not stir till the story is over (order 157). `?debug` shows it only with `&quill` (`&feather` is the second jump), or where the address has come that far in the story.
 - **Words:** the two endings in `game/story.ts` say that somebody is missing. The map's sign by Langkaia says so too to whoever has been told, in the four lines it had.
 - **Quiet signs:** the church and Kruttverket.
 - **Addresses:** in `handbook/for-lars.md`. `&talk&level=nabolaget` counts Ekeberg as told.
@@ -3843,6 +3843,20 @@ Before: `tools/review/o156/before.md`; after, with every number and every reader
 - **Addresses:** in `handbook/for-lars.md`.
 - **At the review:** the three dots (it stood empty), and the raven no longer turns his head for a tenth of a second between two looks straight at one (`lookOf` in `raven/cast.ts`; so it had been in Langkaia's first talk since order 150).
 - **Next:** the last show and the way home. What they need from here is in `after.md`, section 15. What it left: #529.
+
+## Order 157: was that important
+
+Order 157 (`orders/157-was-that-important.md`; [ADR 0156](../adr/0156-the-way-home.md), [ADR 0157](../adr/0157-one-question.md), [ADR 0158](../adr/0158-the-front-row.md), [ADR 0159](../adr/0159-when-it-is-over.md)).
+Before: `tools/review/o157/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "The last show and the way home". **The story has its end now.**
+
+- **In front of the stage in Middelalderparken stand two chairs,** in a gap in the crowd. In one the dead brother is propped up, and the raven sits down in the other. Loki plays to them: he looks down there whenever he speaks, stands in his pose or loses a piece of himself. The fight is the same to the step.
+- **When he has nothing left to take off he asks one thing,** with his own face, in the place of his leaving line. Then he goes, and does not turn round.
+- **Then a page opens that is played** (`page/homeward.ts`). The raven cannot call. The button says *Call*, and waits. After it there is seven seconds of nothing, and then somebody answers from under the floor. The wind comes back, and he wakes. The button says *Sit*.
+- **When it is over** nothing says that somebody is missing: the map's sign and the two endings have their old words, the raven calls from line 1's first flags again, and the feather in the belt stirs (`over()` in `raven/story.ts`).
+- **Only for whoever has been told of Gamle Oslo, and only once.** Whoever closes the page before the last picture has all of it to come. For everybody else the level is as it was.
+- **To take it out:** the word `encore` out of `TALKS` in `raven/story.ts`. To take out one part: see the records.
+- **Addresses:** in `handbook/for-lars.md`: `?debug&talk&level=encore` with `&x=150`, `&last&x=236` or `&homeward`.
+- **Next:** the opening page, and what it is to play it all again. What they need from here is in `after.md`, section 12.
 
 ## Order 152: the fire
 

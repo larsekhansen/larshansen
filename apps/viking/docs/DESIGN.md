@@ -1790,6 +1790,35 @@ Order 156 ([ADR 0153](../../../docs/adr/0153-the-button-says-what-it-does.md) to
 
 **The rafts by the Kon-Tiki.** What holds lies high and dry, in pale logs on a beam, with a post at each end (`raftPiece`). What sinks is dark and green and awash, and its paint stops three pixels short of each end (`bundle`, `stands` in `levels/bygdoy.ts`), so that there is a break in the line when the raft lies up against one. The rules are as they were.
 
+## The last show and the way home
+
+Order 157 ([ADR 0156](../../../docs/adr/0156-the-way-home.md) to [0159](../../../docs/adr/0159-when-it-is-over.md)). The encore in Middelalderparken, once, for whoever has been told of Gamle Oslo. `raven/home.ts` lays it over the level: the front row while the fight is on, Loki's question when he is plain, and the page when he has gone.
+
+| Where | What it has |
+|---|---|
+| `raven/home.ts` | The order of it (`waits`, `gone`, `page`, `done`), when Loki asks (`ASKS`), and everything that is heard (`SOUNDS`) |
+| `raven/front.ts`, `PROPPED` in `raven/brother.ts` | The two chairs, the raven who stands, looks, hops and sits, and the one who has been propped up |
+| `last` in `levels/encore.ts`, `HOUSE` in `render/loki.ts` | Where they are; what the stage's own drawing is told of it. `at` is null for everybody else |
+| `looksDown`, `turnedTo` in `render/loki.ts` | Loki's looks at the front row |
+| `QUESTION`, `LIES` in `raven/acts.ts`; `LOKI`, `loki()` in `raven/cast.ts`; `page/loki.ts` | The three lines, how long the raven thinks, and Loki's own face |
+| `page/homeward.ts` | The page's fifteen beats and nothing that is drawn: what each lasts, what plays, how it is left, what is heard. `NOTHING` is the silence |
+| `page/homepainter.ts`, `page/park.ts`, `page/board.ts` | Who paints it, in a worker of its own |
+| `page/live.ts` | What moves over the painted pictures: the word that gets small, the moth, the leaf, what comes through the floor, the leaves in the wind |
+| `page/where.ts` | Where things stand upright and on its side, with no drawing in it |
+| `page/playing.ts` | The canvas it is played on, and the button |
+| `over()` in `raven/story.ts` | It is over |
+
+**How a beat is left.** `itself`: when it has lasted. `press`: as everywhere else. `button`: by the button with a word on it, and by nothing else, for as long as one likes. `floor` is where Back stops.
+
+**Keep in mind**
+
+- **Only what is different is painted.** A picture's first is the whole of it, and the others with the same name before the point are cut down to what has changed. So a new look costs next to nothing, and a new place costs a screen.
+- **What moves all the time moves in `live.ts`,** on the page's own canvas. The worker's pictures are still ones.
+- **Whoever is called from, and whoever answers, must be somewhere.** A tail that went out of the picture by the button was the player's own voice. It goes down in a hole now.
+- **Loki's looks are in the viking's place** in a talk, and begin with `l_`. What is between two of them is drawn too (`between`), eyes and all: a test paints the whole talk.
+- **The house is told, and does not ask.** `render/loki.ts` and the crowd know nothing of the story. They know where somebody sits.
+- Addresses: `?debug&talk&level=encore`, with `&x=150` (the chairs), `&last&x=236` (two pieces of Loki are off already) or `&homeward` (straight at the page). As to somebody for whom it is over: `?debug&new&cleared=ekeberg,nabolaget,encore&level=<id>`.
+
 ## No hole he cannot get out of
 
 Order 152 ([ADR 0142](../../../docs/adr/0142-no-hole-he-cannot-get-out-of.md)). When a level's map is changed, `levels/out.test.ts` asks again whether he gets out of every place he can come to, and then wants the map's new number. To look at a level by itself:
