@@ -16,7 +16,7 @@ import { outlined } from "../render/sprite";
 import { BROTHER, BROTHER_MID } from "./brother";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE as TURNS } from "./frames";
 import { WINGS } from "./voices";
-import { OVER, drawAnswer, drawFallen, drawLeaves } from "./wind";
+import { OVER, drawAnswer, drawFallen, drawLeaves, TALL } from "./wind";
 import { TIRED, WORD } from "./word";
 
 // What happens on Ekeberg the first time (order 153, ADR 0143): at the last flag he calls, and the right word comes back. He is gone before it is over, and this
@@ -103,6 +103,8 @@ export interface OnceKit {
   over: Over;
   /** The rune is taken: it has been told. */
   told(): void;
+  /** How far down the page's bar hangs, in CSS pixels. */
+  bar?(): number;
   /** From where the page has just closed (`?debug&still`). */
   still?: boolean;
 }
@@ -201,7 +203,8 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
     if (k === CALLS.open) o.sound(CRY, b.x), o.say(HEARD.call[o.lang()]);
     if (k === CALLS.hears) {
       word = t;
-      foot = def!.floor - (him.x > def!.rail.x0 - 40 ? 68 : 84);
+      // On a phone on its side the bar hangs so low that the word's head would be behind it.
+      foot = Math.max(def!.floor - (him.x > def!.rail.x0 - 40 ? 68 : 84), view.camY + Math.ceil(((o.bar?.() ?? 0) * view.dpr) / view.k) + TALL);
       o.sound(ANSWER, him.x + 400);
       o.say(HEARD.answer[o.lang()]);
     }

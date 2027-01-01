@@ -40,6 +40,8 @@ export const WIDE = CELLS.at(-1)!.x + 1;
 /** The balloon round it, and the tail, from the word's own top left: its rows, as [y, x, how long]; and where the picture ends, to the right of the word. */
 const PAD = { x: 7, y: 5 } as const;
 export const OUT = 41;
+/** From the word's foot to over the balloon, with air. */
+export const TALL = HIGH + PAD.y + 4;
 const ROUND = [5, 3, 2, 1, 1];
 const SHAPE: readonly (readonly [number, number, number])[] = (() => {
   const h = HIGH + 2 * PAD.y;

@@ -144,7 +144,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (a) a.textContent = text;
     };
     const over = page.createOver({ lang, calm: () => view.reduced, of: lane ? IN_THE_LANE : ON_EKEBERG, turned: (n) => once?.turned(n), closing: () => once?.closing(), hidden: o.holdSound });
-    const kit = { ...o, say, lang, over, told: () => tell(id), still: q.has("debug") && q.has("still") };
+    const kit = { ...o, say, lang, over, told: () => tell(id), bar: () => where().bar, still: q.has("debug") && q.has("still") };
     once = "createAgain" in m ? m.createAgain({ ...kit, back: (i) => raven?.take(play!, i) }) : m.createOnce(kit);
     once.visit(play);
     once.look();
