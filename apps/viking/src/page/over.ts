@@ -222,6 +222,12 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
     clearTimeout(settle);
     settle = window.setTimeout(() => open && look(), 60);
   };
+  /** A tap too many, while the page goes, was for the page: what is under it has only his buttons till it is his again. (He walked to where it fell.) */
+  let many = false;
+  const extra = (e: Event) => {
+    if (e.type === "pointerdown") many = goes >= 0 && !(e.target as Element | null)?.closest?.("#pad, button");
+    if (many) e.stopImmediatePropagation(), e.cancelable && e.preventDefault();
+  };
   const listen = (yes: boolean, what: "keys" | "rest") => {
     const f = yes ? window.addEventListener : window.removeEventListener;
     if (what === "keys") for (const t of ["keydown", "keyup"] as const) f.call(window, t, keys as EventListener, true);
@@ -229,6 +235,8 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
       for (const t of ["blur", "visibilitychange"]) f.call(window, t, sight, true);
       f.call(window, "popstate", back as EventListener);
       f.call(window, "resize", resized);
+      if (yes) many = false;
+      for (const t of ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup", "click"]) f.call(window, t, extra, { capture: true, passive: false });
     }
   };
   button.addEventListener("click", on);
