@@ -4,7 +4,7 @@ import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { ICE } from "@larshansen/pixelkit/surface";
-import { ALL_FRAMES, BREATH_AFTER, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION, MOTION94, MOTION_FRAMES, STRIDE, dressed, motionFrame, outOfWalls, pompomInk, strideFrame, type Motion } from "./him";
+import { ALL_FRAMES, BREATH_AFTER, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION, MOTION94, MOTION_FRAMES, SHEET, STRIDE, belt, dressed, motionFrame, outOfWalls, pompomInk, quilled, strideFrame, worn, type Motion } from "./him";
 import { dressed as kitDressed } from "@larshansen/pixelkit/him";
 import { shadowOn } from "./shadows";
 import { pixels, type Frame } from "./frames";
@@ -585,5 +585,45 @@ describe("the hero in motion (order 94)", () => {
     expect(round({})).toEqual(new Set([HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink]));
     expect(round({ threat: true })).toEqual(new Set([HIM.stand]));
     expect(round({ stood: BREATH_AFTER - 1 })).toEqual(new Set([HIM.stand]));
+  });
+});
+
+describe("the feather in his belt (order 154)", () => {
+  const all = Object.values(SHEET).flat();
+  const has = (f: Frame) => {
+    const at: string[] = [];
+    pixels(f, 1, PLAYER.w, (c, r, ink) => at.push(`${c} ${r} ${ink}`));
+    return at;
+  };
+  test("sits by his buckle in every pose, the same six pixels, and his own are as they were", () => {
+    const from = new Set<string>();
+    let bare = 0;
+    for (const f of all) {
+      const q = quilled(f);
+      const own = f.runs.length;
+      if (q === f) {
+        bare++;
+        continue;
+      }
+      expect([...q.runs.slice(0, own)], f.name).toEqual([...f.runs]);
+      const mine = [...q.runs.slice(own)];
+      expect(mine.length, f.name).toBe(6 * 4);
+      for (let i = 0; i < mine.length; i += 4) {
+        expect(mine[i], f.name).toBeGreaterThanOrEqual(-MARGIN);
+        expect(mine[i + 1], f.name).toBeLessThan(PLAYER.h);
+      }
+      from.add(Array.from({ length: 6 }, (_, k) => `${mine[k * 4] - mine[0]},${mine[k * 4 + 1] - mine[1]}`).join(" "));
+      expect(quilled(f)).toBe(q);
+    }
+    // One shape, and it does not stir. Without it: his helmet on its way off him, four quarters of it, and flat on his back, for he lies on it.
+    expect(from.size).toBe(1);
+    expect(bare).toBe(5);
+  });
+  test("is not there but for whoever has been told of Ekeberg", () => {
+    expect(belt.feather).toBe(false);
+    expect(worn(HIM.stand)).toBe(HIM.stand);
+    belt.feather = true;
+    expect(has(worn(HIM.stand)).length).toBe(has(HIM.stand).length + 6);
+    belt.feather = false;
   });
 });

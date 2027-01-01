@@ -6,8 +6,9 @@ import type { Play } from "../game/play";
 import { crackle } from "../game/score/places";
 import type { Laid } from "../raven/once";
 import type { Loki, Raven } from "../raven/raven";
-import { TALKS, along, tell, told, untold } from "../raven/story";
+import { TALKS, along, feathered, tell, told, untold } from "../raven/story";
 import type { Talk } from "../raven/talk";
+import { belt } from "./him";
 import { clock } from "./parts";
 import { cellNow } from "../render/lettering";
 
@@ -157,6 +158,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       // Where he is to be stopped and spoken to, the level is another from its first picture (order 154).
       const again = p.def.ravens?.again;
       const first = !!again && !alone && untold(p.def.id);
+      belt.feather = feathered();
       again?.begins(p, first);
       o.voices(first ? 1 : null);
       raven?.visit(p);
