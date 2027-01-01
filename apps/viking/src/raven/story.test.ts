@@ -12,7 +12,8 @@ function at(search: string, kept?: string[]) {
 afterEach(() => void Object.assign(globalThis, had));
 const lane = () => ({ now: untold("nabolaget"), there: along("nabolaget"), feather: feathered() });
 
-describe("Gamle Oslo after Ekeberg (order 154)", () => {
+// (With `nabolaget` taken out of `TALKS` there is nothing of this, and nothing to hold.)
+describe.skipIf(!TALKS.nabolaget)("Gamle Oslo after Ekeberg (order 154)", () => {
   test("to whoever has runes and not the story, nothing of it: no raven, no feather, and nobody stops him", () => {
     for (const kept of [[], ["langkaia", "slottet"]]) (at("", kept), expect(lane()).toEqual({ now: false, there: false, feather: false }));
   });
