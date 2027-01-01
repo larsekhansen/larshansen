@@ -39,7 +39,7 @@ const BACK_BY = 40;
 /** Steps the viking has stood still by him before he speaks: a breath before a jump is shorter. */
 export const STANDS = 40;
 /** To the viking's belt (order 155): how long he has stood still first, a hop's steps, how far he comes in each of them, and how near. */
-export const HOPS = { after: 10, steps: 9, v: 1.4, to: 15 } as const;
+export const HOPS = { after: 6, steps: 6, v: 2.6, to: 15 } as const;
 /** Not where moving ground comes for him sooner than this, in steps: a short talk is over by then. */
 export const PEACE = 240;
 /** How near, across and up or down, is by him. */
