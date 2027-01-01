@@ -32,6 +32,7 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
     first: TALKS[scene] === "call" ? 1 : 0,
     rests,
     fire: place === "fire",
+    every: !(scene in TALKS),
     lang: o.lang,
     calm: o.calm,
     // The street is where the camera has it as the raven speaks: the whole of it stands that much higher or lower than it was painted for.
@@ -41,6 +42,7 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
       if (a) a.textContent = text;
     },
     told: () => {
+      if (!(scene in TALKS)) return;
       tell(scene);
       // Where they sit on a while without a word, their faces for it may still be on their way.
       if (!rests) stop();

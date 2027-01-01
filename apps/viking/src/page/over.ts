@@ -2,6 +2,7 @@ import { drawMark } from "../raven/mark";
 import { TURN } from "./heard";
 import type { Pages } from "./pages";
 import type { Job, Painted } from "./painter";
+import type { Homeward, Went } from "./homeward";
 import type { Lang } from "./said";
 import { snowfall } from "./snow";
 import { createTurning } from "./turning";
@@ -17,6 +18,8 @@ const SWALLOWS = ["pointerdown", "pointerup", "pointermove", "touchstart", "touc
 /** Steps the page has gone before the level is his again: a press too many was meant for the page. It is seen through the page for as long again (`FADES`, in milliseconds). */
 const LEAVES = 16;
 const FADES = 420;
+/** One that is played comes up as slowly as that, out of a level where nothing happens any more. */
+const COMES = 700;
 const WAYS: Record<string, "left" | "right"> = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
 
 export interface Over {
@@ -34,6 +37,8 @@ export interface Over {
   step(): boolean;
   /** Which way he is held when it is: by a key he has pressed since the page went, or by a game pad. (What he held before that he has to let go of first; a thumb on the glass tells of itself.) */
   held(): { left: boolean; right: boolean };
+  /** The one that is played (order 157): what it is at; null for one that is only turned. */
+  readonly home?: Homeward | null;
   /** Away, for another level: at once, and nothing more is painted. */
   leave(): void;
 }
@@ -55,6 +60,9 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
   heard.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
 
   const turning = createTurning(o.of.ids.length, o.of.opens);
+  /** Since order 157 a page may be played: then the pictures, their order and the button are `playing.ts`'s. */
+  const played = o.of.plays?.({ root, picture, lang: o.lang, calm: o.calm, press: () => on() }) ?? null;
+  const at = () => played?.home.at ?? turning.at;
   const kept = new Map<number, ImageData>();
   let key = "";
   let size = { w: 0, h: 0, k: 1, dpr: 1 };
@@ -84,8 +92,9 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
     worker = null;
     by++;
   };
-  const whole = () => kept.size === o.of.ids.length + (o.of.opens ? 1 : 0);
+  const whole = () => played?.whole ?? kept.size === o.of.ids.length + (o.of.opens ? 1 : 0);
   const take = (p: Painted) => {
+    if (played) return played.take(p), open && played.draw(), void (whole() && stop());
     kept.set(p.n, new ImageData(p.px, size.w, size.h));
     if (open && p.n === turning.at) draw();
     if (whole()) stop();
@@ -105,6 +114,7 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
   const paint = () => {
     stop();
     kept.clear();
+    played?.empty(size);
     const mine = by;
     const job: Job = { w: size.w, h: size.h, lang: o.lang() };
     try {
@@ -126,9 +136,10 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
   };
 
   const draw = () => {
-    const n = turning.at;
+    const n = at();
     const lang = o.lang();
     const image = kept.get(n);
+    played?.draw();
     if (image) {
       for (const c of flakes ? [picture, flakes] : [picture]) {
         if (c.width !== size.w || c.height !== size.h) (c.width = size.w), (c.height = size.h);
@@ -152,7 +163,16 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
   let held = 0;
   const snows = () => flakes && snowfall(flakes.getContext("2d")!, size, o.of.snow!(size, turning.at), o.calm() ? 0 : held / 60);
   const on = () => {
-    if (open && goes < 0) did(turning.press(performance.now()));
+    if (open && goes < 0) played ? went(played.home.press()) : did(turning.press(performance.now()));
+  };
+  /** The one that is played has gone on: by a press, and then it is one more to go back over; or by itself, and then it is the same one. */
+  const went = (how: Went) => {
+    if (how === "over") return close();
+    if (how !== "turned" && how !== "itself") return;
+    if (how === "turned") deep++, history.pushState({ picture: at(), deep }, "");
+    else history.replaceState({ picture: at(), deep }, "");
+    draw();
+    o.turned(at());
   };
   const did = (what: ReturnType<typeof turning.step>) => {
     if (what === "over") return close();
@@ -174,6 +194,14 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
     else free = false;
   };
   const back = (e: PopStateEvent) => {
+    if (played) {
+      const was = e.state as { picture?: number; deep?: number } | null;
+      deep = was?.deep ?? 0;
+      // What he has called he has called: behind that, and behind the first picture, there is nothing to go back to, and the page stays as it is.
+      if (played.home.back(was?.picture ?? 0) !== was?.picture) history.pushState({ picture: at(), deep: ++deep }, "");
+      draw();
+      return o.turned(at());
+    }
     const to = (e.state as { picture?: number } | null)?.picture;
     turning.back(to ?? null);
     deep = (to ?? -1) + 1;
@@ -288,13 +316,16 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
   };
   return {
     get ready() {
-      return kept.has(o.of.opens ? -1 : 0);
+      return played?.ready ?? kept.has(o.of.opens ? -1 : 0);
     },
     get open() {
       return open;
     },
     get at() {
-      return turning.at;
+      return at();
+    },
+    get home() {
+      return played?.home ?? null;
     },
     look: () => void (!open && look()),
     begin() {
@@ -315,17 +346,20 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
       fresh.clear();
       listen(true, "keys");
       listen(true, "rest");
-      history.pushState({ picture: 0 }, "");
+      history.pushState({ picture: 0, deep: 1 }, "");
       deep = 1;
       turning.begin(performance.now());
+      played?.begin();
+      if (played && !o.calm()) root.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: COMES, easing: "linear" });
       look();
       draw();
-      o.turned(turning.at);
+      o.turned(at());
     },
     press: on,
     step() {
-      if (open && goes < 0) did(turning.step()), walked();
-      if (open && goes < 0 && turning.tells() !== marked) (marked = !marked), draw();
+      if (played && open && goes < 0) went(played.home.step(played.there)), played.step();
+      if (!played && open && goes < 0) did(turning.step()), walked();
+      if (!played && open && goes < 0 && turning.tells() !== marked) (marked = !marked), draw();
       if (open && ++held % 5 === 0 && !o.calm()) snows();
       if (open && goes >= 0 && --goes < 0) gone();
       return open;
@@ -336,6 +370,7 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
       away();
       stop();
       kept.clear();
+      played?.clear();
       key = "";
     }
   };

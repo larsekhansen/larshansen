@@ -401,6 +401,12 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
   // `?debug&gift=pole|shield|feather|gold` (order 109) on a running page: that gift's moment on its own, now, whatever was given before
   // (and not remembered as given). With `steps` and `film`, at the film's first step (`film`).
   if (params.has("gift") && !params.has("steps")) void askGift(params.get("gift")).then((k) => staged.push(`gift:${k}`));
+  // `?debug&talk&level=encore&last&x=236` (order 157): two pieces of Loki are off already, and he stands at his mark at the back of the stage, as he does
+  // when the viking has lost a life then: the next stomp is the last.
+  if (params.has("last")) {
+    const boss = (window as unknown as { __game: Game }).__game.play.boss?.state as { hits?: number } | undefined;
+    if (boss?.hits === 0) (boss.hits = 2), staged.push("last");
+  }
   if (params.has("layers")) return layers(params, help);
   // `?debug&live=<frames>` (order 37): after the stepped start, that many frames as the page draws them when it runs, a sixtieth
   // of a second each (the camera easing, as a stepped page's does not: it snaps), so what shows only from frame to frame can be

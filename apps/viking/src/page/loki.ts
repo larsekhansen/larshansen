@@ -20,6 +20,15 @@ export interface LokiHead {
   blow?: number;
   /** What the shades have in them: the sky over us, or nothing. */
   shades?: "sky" | "dark";
+  /** He has taken those off too (order 157): there are eyes behind them. */
+  eyes?: Eyes;
+}
+/** His eyes, which nobody has seen: how open, which way (1 is where his nose points, and down), how far the inner ends of his brows have gone up, and what his mouth is open. */
+export interface Eyes {
+  open: number;
+  look: readonly [number, number];
+  worry: number;
+  gape: number;
 }
 
 const tones = (l: Lit) => {
@@ -123,6 +132,13 @@ export function lokiHead(pen: Pen, o: LokiHead, l: Lit): Shape {
   plate.edge(nose, 1, -0.4, pen.s * 3, t.lit);
   pen.stroke([[18, 15], [22, 19.5], [28, 19.6]], [1.2, 2, 1], t.line);
   pen.stroke([[35.4, 12], [36.6, 16.5], [32, 20]], [0.5, 1.3, 0.8], t.deep);
+  if (o.eyes) {
+    eyes(pen, o.eyes, t, skull);
+    says(pen, o.eyes, t, skull);
+    const all = own(pen, l, skull.or(neck).or(nose).or(ear), 0);
+    plate.edge(skull.or(ear), l.light[0], l.light[1], (x, yy) => Math.max(1, pen.s * (0.9 + rnd(x >> 2, yy >> 2) * 0.7)), l.rim);
+    return all;
+  }
   mouth(pen, o.mouth, t, skull);
   // The shades: one dark band across his face, the arm back to his ear, whatever is before him lying in the glass.
   const y = -9;
@@ -173,6 +189,79 @@ export function lokiHead(pen: Pen, o: LokiHead, l: Lit): Shape {
   }
   plate.edge(o.hair === "wig" ? ear : skull.or(ear), l.light[0], l.light[1], (x, yy) => Math.max(1, pen.s * (0.9 + rnd(x >> 2, yy >> 2) * 0.7)), l.rim);
   return all;
+}
+
+/** A man of some years who has slept badly: pale eyes with nothing on them any more, the marks of the shades' pads at his nose, and under each a fold. */
+function eyes(pen: Pen, e: Eyes, t: ReturnType<typeof tones>, skull: Shape) {
+  const { plate } = pen;
+  const lash = mix(t.line, t.deep, 0.15);
+  const [white, grey, dark] = [t.c(hex("#eadfd6")), t.c(hex("#7e97a8")), t.c(hex("#2c2a38"))];
+  const one = (x: number, y: number, k: number, near: boolean) => {
+    const q = (dx: number, dy: number, n?: 1): Pt => (n ? [x + dx * k, y + dy, n] : [x + dx * k, y + dy]);
+    plate.fill(pen.shape([q(-13, -5), q(-4, -11), q(8, -10), q(13, -3), q(8, 7), q(-5, 8)]), t.shade, skull);
+    const up = -6.4 * e.open;
+    const ball = pen.shape([q(-10.5, 0.8, 1), q(-5, up * 0.8), q(1.5, up), q(7, up * 0.72), q(10.5, 0, 1), q(5, 3.1), q(-4, 3.6)]);
+    plate.fill(ball, white);
+    plate.edge(ball, 0, -1, Math.max(1, pen.s * 1.5), t.c(mix(hex("#eadfd6"), DUSK, 0.45)));
+    const [ix, iy] = [x + (0.4 + e.look[0] * 5) * k, y - 1.6 + e.look[1] * 3];
+    plate.fill(pen.oval(ix, iy, 4.1 * Math.max(0.82, k)), grey, ball);
+    plate.fill(pen.oval(ix, iy, 1.9 * Math.max(0.82, k)), dark, ball);
+    plate.fill(pen.oval(ix + 1.5, iy - 1.7, 0.95), t.c(hex("#fff6e2")), ball);
+    pen.stroke([q(-11.5, 1.6), q(-5, up * 0.8 - 0.4), q(1.5, up - 0.6), q(7, up * 0.72 - 0.4), q(11.4, 0.4)], [0.5, 2.1, 0.6], lash);
+    pen.stroke([q(-8, 3.4), q(0, 4.6), q(7, 2.8)], [0, 0.8, 0], t.deep);
+    // The lid over it, and the fold under.
+    pen.stroke([q(-10, -4.4), q(0, up - 4.4), q(9, -4.6)], [0, 1, 0], t.deep);
+    pen.stroke([q(-7, 8.4), q(1, 10.4), q(8, 7.6)], [0, 1.1, 0], t.deep, skull);
+    if (near) for (const d of [-1, 1.4, 3.8]) pen.stroke([q(-14, 0.6 + d), q(-19, -1 + d * 2.4)], [0.8, 0.5, 0], t.deep, skull);
+    const w = e.worry * 6;
+    const brow = near ? [q(-13, -12.5 + w * 0.3), q(-2, -16.5 - w * 0.4), q(11, -13 - w)] : [q(-10, -13 - w), q(2, -16 - w * 0.4), q(10, -12 + w * 0.3)];
+    pen.stroke(brow, [0.5, 2, 0.7], t.c(hex("#7a6654")));
+  };
+  one(0, -7, 1, true);
+  one(28, -7.4, 0.66, false);
+  pen.stroke([[14, -7], [15.4, -2]], [0.8, 1.4, 0.4], t.deep, skull);
+  // One line over them, when they go up.
+  if (e.worry > 0.3) pen.stroke([[-8, -31], [6, -33 - e.worry * 2], [22, -31]], [0, 1.1, 0], t.shade, skull);
+}
+/** His mouth with nobody to hold it up for. */
+function says(pen: Pen, e: Eyes, t: ReturnType<typeof tones>, skull: Shape) {
+  const { plate } = pen;
+  const lip = t.c(mix(neon.plum, neon.pink, 0.35));
+  if (e.gape > 0.05) {
+    const d = e.gape * 11;
+    // (The corners hang: with them up it is a smile.)
+    const hole = pen.shape([[1, 33, 1], [5, 29.8], [11, 28.8], [16, 29.8], [19, 32.6, 1], [15, 32 + d], [9, 33 + d], [4, 32 + d]]);
+    plate.fill(hole, t.line);
+    plate.fill(pen.shape([[4, 29], [16, 29], [14, 31], [6, 31]]), t.c(hex("#fff6e2")), hole);
+    pen.stroke([[3, 34 + d], [9, 35 + d], [15, 33.8 + d]], [0.3, 1.8, 0.3], lip);
+  } else {
+    pen.stroke([[-3, 33], [8, 31.2], [20, 32.4]], [0.8, 1.7, 0.8], t.line);
+    pen.stroke([[2, 35.4], [10, 36], [17, 35]], [0.3, 1.5, 0.3], lip);
+  }
+  pen.stroke([[-7, 24], [-9, 30], [-7, 35]], [0.2, 1.2, 0.2], t.deep, skull);
+}
+/** What he has on under all of it: a grey wool sweater somebody has knitted him, a little too large at the neck. */
+export function sweater(pen: Pen, l: Lit, foot: number): Shape {
+  const { plate } = pen;
+  const c = (i: string) => mix(hex(i), l.over, l.much);
+  const wool = pen.shape([[-29, 70], [-8, 80], [12, 78], [26, 66], [52, 84], [72, 104], [80, foot], [-96, foot], [-86, 108], [-58, 84]]);
+  plate.fill(wool, c("#85858c"));
+  plate.edge(wool, -l.light[0], 0.3, pen.s * 18, c("#62626c"));
+  // Row on row of the same stitch.
+  for (let j = 0; j < 12; j++)
+    for (let i = -14; i < 13; i++) {
+      const [x, y] = [i * 7, 86 + j * 9 + (i * i) / 16];
+      pen.stroke([[x - 2.6, y - 2.4], [x, y + 1.6], [x + 2.6, y - 2.4]], [0.5, 1.2, 0.5], (i + j) % 5 === 0 ? c("#a3a3a8") : c("#6e6e78"), wool);
+    }
+  const neck = pen.shape([[-32, 62], [-14, 74], [6, 75], [25, 62], [30, 68], [14, 84], [-10, 86], [-36, 74]]);
+  plate.fill(neck, c("#9a9aa0"));
+  for (let k = 0; k < 13; k++) {
+    const a = k / 12;
+    const [x, y] = [-32 + a * 58, 64 + Math.sin(a * Math.PI) * 12];
+    pen.stroke([[x, y - 2], [x + (a - 0.5) * 3, y + 9]], 1.5, c("#6a6a74"), neck);
+  }
+  plate.edge(wool, l.light[0], l.light[1], Math.max(1, pen.s * 1.6), l.rim);
+  return wool;
 }
 
 /** His mouth. It is the only thing in his face that moves: the rest is behind the glass. */

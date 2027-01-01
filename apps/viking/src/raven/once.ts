@@ -15,7 +15,7 @@ import { OVER_LEVEL } from "../page/turns";
 import { outlined } from "../render/sprite";
 import { BROTHER, BROTHER_MID } from "./brother";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE as TURNS } from "./frames";
-import { WINGS } from "./voices";
+import { ANSWER, WINGS } from "./voices";
 import { OVER, drawAnswer, drawFallen, drawLeaves, TALL } from "./wind";
 import { TIRED, WORD } from "./word";
 
@@ -46,12 +46,6 @@ export const FALLS = 150;
 const CRY: readonly Voice[] = [
   ["t", "sawtooth", 233, 262, 0.14, 0.05], ["t", "square", 117, 131, 0.14, 0.026], ["n", 1300, 900, 0.14, 0.045],
   ["t", "sawtooth", 262, 156, 0.42, 0.055, 0.16], ["t", "square", 131, 78, 0.42, 0.03, 0.16], ["n", 1300, 500, 0.4, 0.045, 0.16]
-];
-/** The one who answers: a bird too, a third higher and quicker, three small knocks and a tail, and the wind has taken the bottom out of it. */
-export const ANSWER: readonly Voice[] = [
-  ["t", "triangle", 392, 523, 0.09, 0.05], ["t", "sawtooth", 784, 1046, 0.08, 0.012], ["n", 2200, 2600, 0.1, 0.02],
-  ["t", "triangle", 587, 494, 0.1, 0.055, 0.13], ["t", "sawtooth", 1175, 988, 0.09, 0.012, 0.13],
-  ["t", "triangle", 523, 330, 0.34, 0.05, 0.25], ["t", "sawtooth", 1046, 660, 0.26, 0.011, 0.25], ["n", 2400, 1200, 0.42, 0.026, 0.2]
 ];
 const softer = (v: readonly Voice[], k: number): readonly Voice[] => v.map((p) => (p[0] === "t" ? ["t", p[1], p[2], p[3], p[4], p[5] * k, p[6]] : ["n", p[1], p[2], p[3], p[4] * k, p[5]]) as Voice);
 const FAINTER = softer(ANSWER, 0.45);

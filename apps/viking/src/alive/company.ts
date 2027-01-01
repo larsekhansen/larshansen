@@ -6,7 +6,7 @@ import type { Play } from "../game/play";
 import { PLIP, crackle, laps } from "../game/score/places";
 import type { Laid } from "../raven/once";
 import type { Loki, Raven, Says } from "../raven/raven";
-import { TALKS, along, calledOut, feathered, talksOf, tell, told, untold } from "../raven/story";
+import { TALKS, along, calledOut, feathered, over, talksOf, tell, told, untold } from "../raven/story";
 import type { Talk } from "../raven/talk";
 import { belt } from "./him";
 import { clock } from "./parts";
@@ -39,6 +39,10 @@ type Company = {
   wait(input: Pick<Input, "pressed"> & Partial<Input>): number | null;
   /** The rune's flight is over: `then` at once, or when he has said it. */
   atEnd(then: () => void): void;
+  /** Loki has gone for good: `then` (his level's card) at once, or when they are home (order 157). */
+  atLast(then: () => void): void;
+  /** The last piece of him is off: whether he has one thing to ask, and so does not say his leaving line (order 157). */
+  asks(): boolean;
   /** What happens once (order 153): the page is up, over everything; the camera is to be where the viking is, at once; and the wind has stopped, and nothing is to cheer. */
   readonly page: boolean;
   jumps(): boolean;
@@ -51,6 +55,8 @@ const QUIET = 120;
 const LONG_QUIET = 420;
 const HUSHED = 200;
 
+/** What Loki asks when he has nothing left to take off (`raven/scenes.ts`). */
+const ASKS = "encore/asks";
 export function createCompany(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** How many of the music's voices there are (order 154). */ voices(n: number | null): void; taken(): boolean; /** After dark. */ night(): boolean; /** Every effect to nothing, and back; the whole sound held, and let go. */ mute(on: boolean): void; holdSound(on: boolean): void }): Company {
   const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
   const alone = q.has("debug") && q.has("alone");
@@ -61,6 +67,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   const open = () => [...talks.values()].find((t) => t.open);
   /** What happens in this level once and never again, while it has not happened. */
   let once: Laid | null = null;
+  /** The same, where it is the last of it (order 157). */
+  let home: ReturnType<typeof import("../raven/home").createHome> | null = null;
   /** This visit is the one where something is to happen from the first picture on (order 154). */
   let first = false;
   /** The level they are of; and Loki's show on the balcony, once it is here. */
@@ -91,7 +99,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     for (const t of talks.values()) t.leave();
     talks.clear();
     once?.leave();
-    once = null;
+    once = home = null;
     scene = id;
     const due = untold(id);
     wants = talksOf(id).filter((name) => TALKS[name] !== "once" && TALKS[name] !== "passing" && untold(name));
@@ -140,19 +148,29 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   /** What happens here once: laid over the level from now on. */
   const happens = async (id: string) => {
     const lane = !!play?.def.ravens?.again;
-    const [m, page, { IN_THE_LANE, ON_EKEBERG }] = await Promise.all([lane ? import("../raven/again") : import("../raven/once"), import("../page/over"), import("../page/pages")]);
+    const last = !!play?.def.last;
+    const [m, page, of] = await Promise.all([
+      last ? import("../raven/home") : lane ? import("../raven/again") : import("../raven/once"),
+      import("../page/over"),
+      last ? import("../page/playing").then((h) => h.HOMEWARD) : import("../page/pages").then((h) => (lane ? h.IN_THE_LANE : h.ON_EKEBERG))
+    ]);
     if (scene !== id || !play) return;
     const say = (text: string) => {
       const a = document.getElementById("announce");
       if (a) a.textContent = text;
     };
-    const over = page.createOver({ lang, calm: () => view.reduced, of: lane ? IN_THE_LANE : ON_EKEBERG, turned: (n) => once?.turned(n), closing: () => once?.closing(), hidden: o.holdSound });
+    const over = page.createOver({ lang, calm: () => view.reduced, of, turned: (n) => once?.turned(n), closing: () => once?.closing(), hidden: o.holdSound });
     const kit = { ...o, say, lang, over, told: () => tell(id), bar: () => where().bar, still: q.has("debug") && q.has("still") };
-    once = "createAgain" in m ? m.createAgain({ ...kit, back: (i) => raven?.take(play!, i) }) : m.createOnce(kit);
+    once = "createHome" in m ? (home = m.createHome({ ...kit, question: () => talks.get(ASKS) })) : "createAgain" in m ? m.createAgain({ ...kit, back: (i) => raven?.take(play!, i) }) : m.createOnce(kit);
     once.visit(play);
     once.look();
+    if (!last) return;
+    const { stageTalk } = await import("../raven/stage");
+    if (scene === id && home) talks.set(ASKS, stageTalk(ASKS, { where, lang, calm: () => view.reduced, night: o.night }));
   };
   const fetchAll = async () => {
+    // At the last show he has no places to be ahead of the viking in: only what happens there.
+    if (play?.def.last) return need(play);
     const r = await import("../raven/raven");
     raven = r.createRaven({
       sound: o.sound,
@@ -185,28 +203,29 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       const again = p.def.ravens?.again;
       first = !!again && !alone && untold(p.def.id);
       belt.feather = feathered();
+      belt.stirs = over();
       again?.begins(p, first);
       o.voices(first ? 1 : null);
       raven?.visit(p);
-      if (!raven) return;
+      if (!raven && !once) return;
       // Told by now, or another level: the level is as it always is.
-      if (once && (p.def.id !== scene || told(scene))) once.leave(), (once = null);
+      if (once && (p.def.id !== scene || told(scene))) once.leave(), (once = home = null);
       once?.visit(p);
-      if (p.def.ravens) return void need(p).catch(() => void (scene = ""));
+      if (p.def.ravens || p.def.last) return void need(p).catch(() => void (scene = ""));
       for (const t of talks.values()) t.leave();
       talks.clear();
       scene = "";
     },
     drawn() {
-      if (alone || !play?.def.ravens || !along(play.def.id) || ++drawn < 3) return;
+      if (alone || !(play?.def.ravens || play?.def.last) || !along(play.def.id) || ++drawn < 3) return;
       if (!asked) {
         asked = true;
         void fetchAll().catch(() => void (asked = false));
       } else if (drawn % 30 === 4) {
         // One at a time, as he comes to them (order 155): the next is painted when that is there, or is over. What he sat by once and has left is not: he
         // would be painting it while the viking runs, and nobody can have it any more.
-        const to = play.def.ravens.perches.slice(raven?.state.i).flatMap(({ talk }) => (talk ? [talk === true ? scene : `${scene}/${talk}`] : []));
-        for (const name of [...to, scene]) {
+        const to = (play.def.ravens?.perches ?? []).slice(raven?.state.i).flatMap(({ talk }) => (talk ? [talk === true ? scene : `${scene}/${talk}`] : []));
+        for (const name of [...to, scene, ASKS]) {
           const t = talks.get(name);
           if (t && (t.look(), t.due && !t.painted)) break;
         }
@@ -264,6 +283,10 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     atEnd(then) {
       if (!raven?.atEnd(then)) then();
     },
+    atLast(then) {
+      if (!home?.atEnd(then)) then();
+    },
+    asks: () => !!home?.asks(),
     get page() {
       return !!once?.open;
     },

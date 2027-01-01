@@ -415,6 +415,21 @@ export interface Ravens {
   /** Here somebody stops him and talks to him, one time and never again (order 154, `raven/again.ts`): laid over the level, as `once`. */
   again?: Again;
 }
+/** The last show (order 157, ADR 0156). */
+export interface Last {
+  /** The two chairs from Ekeberg, in front of the stage: the middle of each one's feet, and what they stand on. The first is the one somebody has been propped up in. */
+  chairs: readonly [number, number];
+  floor: number;
+  /** Where the raven stands before he sits down in the second. */
+  perch: number;
+  /** What the stage's own drawing is told of it (`raven/front.ts`): where they are while they are there, or null; who draws them, among the crowd; and that Loki is to do nothing but stand there, when he has asked. */
+  house: House;
+}
+export interface House {
+  at: number | null;
+  draw: (() => void) | null;
+  quiet: boolean;
+}
 /** Where the raven stops him in the middle of a step, once (order 154, ADR 0147): the level's own places for it, in its pixels. */
 export interface Again {
   /** What he sits on when the page goes: where his feet are. */
@@ -483,6 +498,8 @@ interface Perch {
 export interface LevelDef {
   /** The raven's places here (order 150). */
   ravens?: Ravens;
+  /** The story ends here, one time (order 157, `raven/home.ts`): laid over the level, which knows nothing of it. */
+  last?: Last;
   id: string;
   /** Which of the ten runes of LARS HANSEN it ends at, 0 to 9. */
   rune: number;

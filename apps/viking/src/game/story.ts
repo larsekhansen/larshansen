@@ -241,3 +241,9 @@ export const ENCORE_FACES: Partial<Record<keyof EncoreWords, { loki: "smug" | "d
   shout3: { loki: "shout", hero: "calm" },
   shout4: { loki: "shout", hero: "calm" }
 };
+
+/** The two endings as they were before anybody was missing (order 27), line 1's and line 2's: so again when it is over (order 157, ADR 0159). */
+export const HOME_AGAIN: Record<"nb" | "en", readonly [one: string, two: string]> = {
+  en: ["Line 1 is plain Oslo again. A beer still costs what it costs.", "The glamour lifts. Loki keeps the money. Somebody will have to explain the invoice."],
+  nb: ["Linje 1 er vanlige Oslo igjen. En pils koster fortsatt det den koster.", "Synkvervingen letter. Loke beholder pengene. Noen må forklare fakturaen."]
+};

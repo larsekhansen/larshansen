@@ -2,6 +2,7 @@ import { R, ctx, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { CLOSING, LOKI, LOKI_RING, LOKI_STEPS, LOKI_WAVE, closing, jawsUp, lokiWave, type Loki } from "../game/loki";
+import type { House } from "../levels/types";
 import { glowing, outlined, plain } from "./sprite";
 import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
 
@@ -499,6 +500,10 @@ const PLAIN_POSES = {
   })
 };
 
+/** His head forward and down: he looks at somebody under the edge of the stage. */
+function bent(p: Pose): Pose {
+  return { ...p, name: `${p.name}, looking down at the front row`, head: [p.head[0] + 2, p.head[1] + 2] };
+}
 /** Every frame, by stage: the fight's poses under the glamour (stages 0 to 2) and plain, and the plain poses. */
 const STAGES = [0, 1, 2, 3].map((st) => ({
   stand: POSES.stand.map((p) => build(p, st)),
@@ -514,12 +519,16 @@ const STAGES = [0, 1, 2, 3].map((st) => ({
   struck: build(POSES.struck, st),
   stagger: POSES.stagger.map((p) => build(p, st)),
   struckLit: build(POSES.struck, st, true),
-  reelLit: build(POSES.reel, st, true)
+  reelLit: build(POSES.reel, st, true),
+  // Order 157: the same pose, and the same man on his feet, with his head bent over the edge of the stage.
+  over: POSES.pose.map((p) => build(bent(p), st)),
+  overs: build(bent(POSES.stand[0]), st)
 }));
 const PLAINLY = {
   stand: PLAIN_POSES.stand.map((p) => build(p, 3)),
   shrug: build(PLAIN_POSES.shrug, 3),
   walk: PLAIN_POSES.walk.map((p) => build(p, 3)),
+  over: build(bent(PLAIN_POSES.stand[0]), 3),
   end: [PLAIN_POSES.down, PLAIN_POSES.stand[0], PLAIN_POSES.shrug, PLAIN_POSES.lid, PLAIN_POSES.sip, PLAIN_POSES.nod].map((p) => build(p, 3))
 };
 /** His end (order 99): the steps into `plain` each of `PLAINLY.end` begins, the plain phase's 150 as before. */
@@ -530,9 +539,26 @@ export function lokiFrames(): Frame[] {
   return [...STAGES.flatMap((s) => [...s.stand, ...s.strut, s.club, s.slam, s.rev, s.charge, s.conjure, ...s.pose, s.reel, s.struck, ...s.stagger]), ...PLAINLY.stand, PLAINLY.shrug, ...PLAINLY.end.slice(3), PLAINLY.end[0], ...PLAINLY.walk];
 }
 
+/** The front row, while somebody sits there (order 157, ADR 0158): only how he is drawn is changed by it. */
+export const HOUSE: House = { at: null, draw: null, quiet: false };
+/** He looks down there: as he bids them good evening, whenever he stands in his pose, and as a piece of him comes off, before he looks at who took it. */
+const looksDown = (s: Loki, age: number) =>
+  HOUSE.at !== null && ((s.phase === "waking" && age > 40) || s.phase === "pose" || (s.phase === "reel" && age >= DOWN[0] && age < DOWN[1]) || (s.phase === "plain" && HOUSE.quiet));
+const DOWN = [34, 62] as const;
+/** Which way he is turned in the picture. */
+const turnedTo = (s: Loki, t: number) => {
+  const age = t - s.since;
+  if (looksDown(s, age)) return HOUSE.at! < s.x ? -1 : 1;
+  return s.dir;
+};
+
 /** The frame he is in now. */
 export function lokiFrame(s: Loki, t: number): Frame {
   const age = t - s.since;
+  if (looksDown(s, age)) {
+    const st = STAGES[Math.min(3, s.hits)];
+    return s.phase === "plain" ? PLAINLY.over : s.phase === "reel" ? st.overs : st.over[s.phase === "waking" || view.reduced ? 0 : Math.floor(age / 30) % 2];
+  }
   const st = STAGES[Math.min(3, s.hits)];
   switch (s.phase) {
     case "asleep":
@@ -593,7 +619,7 @@ function body(s: Loki, t: number) {
   // (Order 99: knocked back from the blow and swinging back, 2 px, none with reduced motion.)
   const x = Math.round(s.x) - LOKI_FRAME.mid - (s.phase === "reel" ? s.dir * knock(2, 16, t - s.since) : 0);
   const y = s.def.floor - LOKI_FRAME.h;
-  paint(f, x, y, s.dir, LOKI_FRAME.w);
+  paint(f, x, y, turnedTo(s, t), LOKI_FRAME.w);
   const at = (dx: number) => (s.dir > 0 ? x + dx : x + LOKI_FRAME.w - dx);
   const age = t - s.since;
   if (s.phase === "club") {

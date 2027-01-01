@@ -4,7 +4,7 @@ import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { ICE } from "@larshansen/pixelkit/surface";
-import { ALL_FRAMES, BREATH_AFTER, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION, MOTION94, MOTION_FRAMES, SHEET, STRIDE, belt, dressed, motionFrame, outOfWalls, pompomInk, quilled, strideFrame, worn, type Motion } from "./him";
+import { ALL_FRAMES, BREATH_AFTER, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION, MOTION94, MOTION_FRAMES, SHEET, STRIDE, belt, dressed, motionFrame, outOfWalls, pompomInk, quilled, stirsAt, strideFrame, worn, type Motion } from "./him";
 import { dressed as kitDressed } from "@larshansen/pixelkit/him";
 import { shadowOn } from "./shadows";
 import { pixels, type Frame } from "./frames";
@@ -618,6 +618,23 @@ describe("the feather in his belt (order 154)", () => {
     // One shape, and it does not stir. Without it: his helmet on its way off him, four quarters of it, and flat on his back, for he lies on it.
     expect(from.size).toBe(1);
     expect(bare).toBe(5);
+  });
+  test("stirs when it is over (order 157), a breath now and then, in every pose and inside the same room; never before, and not with less motion", () => {
+    const shape = (f: Frame, how: 0 | 1 | 2) => {
+      const mine = [...quilled(f, how).runs.slice(f.runs.length)];
+      for (let i = 0; i < mine.length; i += 4) expect(mine[i], f.name).toBeGreaterThanOrEqual(-MARGIN);
+      return mine.join();
+    };
+    for (const f of all) if (quilled(f) !== f) expect(new Set([0, 1, 2].map((how) => shape(f, how as 0))).size).toBe(3);
+    const seen = () => Array.from({ length: 2400 }, (_, t) => stirsAt(t));
+    expect(new Set(seen())).toEqual(new Set([0]));
+    belt.stirs = true;
+    const still = seen().filter((k) => !k).length / 2400;
+    expect(new Set(seen()).size).toBe(3);
+    expect(still).toBeGreaterThan(0.6);
+    view.reduced = true;
+    expect(new Set(seen())).toEqual(new Set([0]));
+    view.reduced = belt.stirs = false;
   });
   test("is not there but for whoever has been told of Ekeberg", () => {
     expect(belt.feather).toBe(false);

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
 import { AWAY, CRANES, EARS, HUSH, LAKE, LANGKAIA, LISTENS, SLOTTET, THINKS, celAt, celsOf, type Acted } from "./acts";
-import { RAVEN, VIKING, lookOf, paintWords, type RavenLook } from "./cast";
+import { LOKI, RAVEN, VIKING, lookOf, paintWords, type RavenLook } from "./cast";
 import type { Mien } from "../page/viking";
 import { paintTalk, type Painted } from "./painter";
 import { NOT_YET, ON } from "./panel";
@@ -47,7 +47,7 @@ function stood(over: { calm?: boolean } = {}) {
 }
 
 /** What the script calls a level by another name. */
-const ID: Record<string, string> = { vigelandsparken: "vigeland" };
+const ID: Record<string, string> = { vigelandsparken: "vigeland", encore: "show" };
 describe("the words", () => {
   test("are the script's, to the letter, in both languages, and nobody else's", () => {
     const script = JSON.parse(readFileSync(join(import.meta.dir, "../../../../docs/games/story/script.json"), "utf8")) as { id: string; say: [string, string, string][] }[];
@@ -55,14 +55,15 @@ describe("the words", () => {
     for (const id of new Set(Object.keys(SCENES).map((name) => name.split("/")[0]))) {
       // (Gamlebyen's first line is said by his bill, in letters of its own.)
       const first: Scene = { lines: [{ who: "raven", said: { nb: OR_MAYBE.nb.join(" "), en: OR_MAYBE.en.join(" ") } }], acts: [] };
-      const own = TALKS[id] === "passing" ? first : SCENES[id];
+      const own: Scene = TALKS[id] === "passing" ? first : SCENES[id] ?? { lines: [], acts: [] };
       const all = [own, ...Object.entries(SCENES).filter(([name]) => name.startsWith(`${id}/`)).map(([, s]) => s)].flatMap((s) => s.lines);
       expect(all.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === (ID[id] ?? id))!.say.filter(([who]) => who).slice(own.after ?? 0).map(([who, nb, en]) => [who as "raven", nb, en]));
     }
   });
   test("each scene there is a name for has its lines and its faces, and no other; the first line of one that begins with his call is the call", () => {
     // (`once` is no talk: it happens, `once.ts`; nor is `passing`, which is said by his bill.)
-    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).filter((id) => TALKS[id] !== "once" && TALKS[id] !== "passing").sort());
+    // (And Loki's question, order 157, is no scene by itself: it is asked again of whoever did not get home after it.)
+    expect(Object.keys(SCENES).filter((id) => id !== "encore/asks").sort()).toEqual(Object.keys(TALKS).filter((id) => TALKS[id] !== "once" && TALKS[id] !== "passing").sort());
     for (const [id, how] of Object.entries(TALKS)) if (how === "call") expect(SCENES[id].lines[0].said).toEqual({ nb: NAME, en: NAME });
     expect(FIRST).toBe(SCENES.langkaia.lines);
   });
@@ -82,9 +83,10 @@ describe("the faces", () => {
   test("every look a line names there is, each line begins with one for each, and speaks from the first step", () => {
     for (const { lines, acts } of Object.values(SCENES)) expect(acts.length).toBe(lines.length);
     for (const { lines, acts } of Object.values(SCENES)) acts.forEach((act, n) => {
-      expect(act.who).toBe(lines[n].who);
+      // (Loki has the viking's place in the picture, order 157, and his own looks.)
+      expect<string>(act.who).toBe(lines[n].who === "loki" ? "viking" : lines[n].who);
       for (const [step, look] of act.raven) (expect(/^ring\d$/.test(look) || look in RAVEN, look).toBe(true), expect(step).toBeLessThan(act.round));
-      for (const [step, look] of act.viking) (expect(VIKING).toHaveProperty(look), expect(step).toBeLessThan(act.round));
+      for (const [step, look] of act.viking) (expect(look.startsWith("l_") ? LOKI : VIKING).toHaveProperty(look), expect(step).toBeLessThan(act.round));
       expect(act.raven[0][0] + act.viking[0][0]).toBe(0);
     });
   });
@@ -122,6 +124,12 @@ describe("the faces", () => {
       for (const { who, cel } of all) if (who !== "near") for (const v of Object.values(lookOf(who, cel))) expect(v).not.toBeNaN();
     }
   });
+  test("what Loki asks is painted to its end: every look of his, and what is between two of them (order 157)", () => {
+    const { lines, acts, place } = SCENES["encore/asks"];
+    const done: number[] = [];
+    for (const p of paintTalk(jobOf(lines, acts, "nb", setFor({ w: 360, h: 780, dpr: 1, ground: 468, bar: 60, cell: 6 }), false, false, place))) if (p.kind === "line") done.push(p.n);
+    expect(done).toEqual([0, 1, 2]);
+  }, 30000);
   test("the painter has the first line's words and both faces ready before anything else", () => {
     const set = setFor({ w: 360, h: 780, dpr: 3, ground: 468, bar: 60, cell: 6 });
     const pieces = paintTalk(jobOf(FIRST, LANGKAIA, "nb", set, false, false));

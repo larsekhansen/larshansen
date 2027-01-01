@@ -1,5 +1,22 @@
 # For Lars, when you are back
 
+## Was that important (157, #503)
+
+On the phone, upright, with sound. The story has its end now: the
+last show in Middelalderparken, and the way home. Best is to play
+the show as you would play it, and not to look here first. It
+happens only once.
+*When you had called, and nobody answered: how long did you believe
+it?*
+Each place by itself, as if the story had come that far (saves
+nothing):
+Before the stage (go right):
+https://larshansen.dev/viking/?debug&talk&level=encore&x=150
+Before the last of the fight (go right; one stomp is left):
+https://larshansen.dev/viking/?debug&talk&level=encore&last&x=236
+Straight at the page:
+https://larshansen.dev/viking/?debug&talk&level=encore&homeward
+
 ## And who would have fetched me (156, #503)
 
 On the phone, upright, with sound. The last three stops of line 2
