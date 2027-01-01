@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 157: was that important?
+
+Order 157 (`orders/157-was-that-important.md`; branch `was-that-important`; built and reviewed on 1 January, PR #530; ADR 0156 to 0159). The story has its end. In front of the stage in Middelalderparken stand the two chairs from Ekeberg. The dead brother has been propped up in one of them, the raven sits down in the other, and Loki plays to them; the fight is the same to the step. With nothing left to take off he asks whether he was being watched. "The whole time."
+
+Then a page that is played and not only turned. The raven opens his bill and nothing comes, and the button says *Call*. After seven seconds of nothing somebody answers from under the stage's floor. The wind is back, and the brother wakes: "Did it work?" The two bend over the board, the button says *Sit*, and the viking sits down on it. When it is over the map's sign and the two endings have their old words, the raven calls again, and the feather in the belt stirs.
+
+Who answers was wrong until somebody was asked: with the balloon's tail beside the button six readers of six gave the word to the viking, the player or somebody off the screen. With a hole in the floor, and shown the call as well, six of six heard somebody under the stage. Two newcomers had Ekeberg, the lane, the ship, the cranes and the end, one after the other, from the last stomp of the fight on. "It paid off everything since the first level." Neither was sure whether the brother meant to die. Both found the silence long, and both stayed.
+
+At the review the viking got out of the picture of his belt, where he had had a rounded jumper and no head, and the end was played through in an ordinary save.
+
+What it left is in #531. What the opening page and playing it all again need from it: `apps/viking/tools/review/o157/after.md`, section 12.
+
 ## Order 156: and who would have fetched me
 
 Order 156 (`orders/156-and-who-would-have-fetched-me.md`; branch `who-would-have-fetched-me`; built and reviewed on 1 January, PR #528; ADR 0153 to 0155). The last three stops of line 2 have their talks, and with them the raven is on all of it. By the lake the viking asks with his hands over his ears, and the raven says that one gets used to it. In the cranes in Bjørvika he says to the town that he could have kept quiet; the wind sock falls, and after four seconds and a half he asks who would have fetched him. In Gamlebyen he is in the middle of a sentence as the viking comes out of the T-bane, and by the board in the market street it worked once.

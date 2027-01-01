@@ -3856,7 +3856,8 @@ Before: `tools/review/o157/before.md`; after, with every number and every reader
 - **Only for whoever has been told of Gamle Oslo, and only once.** Whoever closes the page before the last picture has all of it to come. For everybody else the level is as it was.
 - **To take it out:** the word `encore` out of `TALKS` in `raven/story.ts`. To take out one part: see the records.
 - **Addresses:** in `handbook/for-lars.md`: `?debug&talk&level=encore` with `&x=150`, `&last&x=236` or `&homeward`.
-- **Next:** the opening page, and what it is to play it all again. What they need from here is in `after.md`, section 12.
+- **At the review:** upright the viking goes up out of the picture of his belt (`top` in `hisBelt`, `page/viking.ts`).
+- **Next:** the opening page, and what it is to play it all again. What they need from here is in `after.md`, section 12. What it left: #531.
 
 ## Order 152: the fire
 
