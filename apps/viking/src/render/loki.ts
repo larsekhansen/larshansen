@@ -500,11 +500,11 @@ const PLAIN_POSES = {
   })
 };
 
-/** Every frame, by stage: the fight's poses under the glamour (stages 0 to 2) and plain, and the plain poses. */
 /** His head forward and down: he looks at somebody under the edge of the stage. */
 function bent(p: Pose): Pose {
   return { ...p, name: `${p.name}, looking down at the front row`, head: [p.head[0] + 2, p.head[1] + 2] };
 }
+/** Every frame, by stage: the fight's poses under the glamour (stages 0 to 2) and plain, and the plain poses. */
 const STAGES = [0, 1, 2, 3].map((st) => ({
   stand: POSES.stand.map((p) => build(p, st)),
   strut: POSES.strut.map((p) => build(p, st)),

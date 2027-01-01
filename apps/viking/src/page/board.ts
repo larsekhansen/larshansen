@@ -27,7 +27,7 @@ export function stirs(plate: Plate, r: Box, a: number, o: { lifts?: number; wake
   const w = o.wakes ?? 0;
   propped(pen, FROM_LEFT, w ? { face: { open: w > 1 ? 1 : 0.34, low: 0.1, brow: 0.3, tilt: 0.3, pupil: 0.5, look: [0.1, -0.2], white: w > 1 ? 0 : 0.4, gape: 0, throat: 0, crown: 1.3, glint: w > 1 } } : { lifts: o.lifts });
   const [hx, hy, s] = at.him;
-  hisBelt(new Pen(plate, at.X(hx), at.Y(hy), s * at.u), LATE, (q) => void feather(q.from(-46, 24, 1.3, -1.46 - a), plumage(mix(LAMP, DUSK, 0.1), [-0.4, -1]), LINE));
+  hisBelt(new Pen(plate, at.X(hx), at.Y(hy), s * at.u), LATE, (q) => void feather(q.from(-46, 24, 1.3, -1.46 - a), plumage(mix(LAMP, DUSK, 0.1), [-0.4, -1]), LINE), at.side ? undefined : -400);
 }
 
 /** The two of them from near, awake, each in his chair. */

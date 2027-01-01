@@ -267,3 +267,12 @@ Read out of the code. Nothing of it is built or tried.
 - keyboard instructions on a phone;
 - a fight tip still showing after I had died;
 - the walk and Dash buttons lying over the comic pictures.
+
+## 17. At the review (the lead)
+
+Two things were done after the hand-back, with no change to what happens or when.
+
+- **Upright, the picture of the feather in his belt** had the rounded top of a jumper in it and nobody's head above it. He goes up out of the picture now (`top` in `hisBelt`, `page/viking.ts`). On its side, and in the two other places the belt is drawn, it is as it was.
+- **The end in a real save has been played through** (section 14 had it as not checked): without the debug word in the address, told up to Gamlebyen, along the scripted route from the bench. The three lines, *Call*, the silence, *Sit*, the bottle cap, the card. The list in `viking.story` had no `encore` in it till the last picture came up, and had it then. From Loki's last step till the page opens it is 171 steps, a little under three seconds.
+
+Two comments that had come to stand over the wrong function were moved.

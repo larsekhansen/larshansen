@@ -393,22 +393,21 @@ export function stride(pen: Pen, l: Lit): void {
   pompom(pen.from(-1, -114), 7.4, l, -2);
 }
 
-/** The middle of him, near: the sweater's edge, the belt and its buckle, the cape behind, his hand that does not know where to be. `feathers` draws what is stuck in the belt, under it. (0, 0) is in the middle of the belt. */
-export function hisBelt(pen: Pen, l: Lit, feathers: (pen: Pen) => void) {
+/** The middle of him, near: the sweater's edge, the belt and its buckle, the cape behind, his hand that does not know where to be. `feathers` draws what is stuck in the belt, under it. (0, 0) is in the middle of the belt; `top` is how far up he goes, which is to be out of the picture: he has no shoulders here. */
+export function hisBelt(pen: Pen, l: Lit, feathers: (pen: Pen) => void, top = -240) {
   const { plate } = pen;
   const c = (i: Ink) => mix(i, l.over, l.much);
-  const cape = pen.shape([[-60, -240], [-96, -120], [-112, 0], [-128, 240], [160, 240], [150, 0], [140, -240]]);
+  const cape = pen.shape([[-60, top], [-96, -120], [-112, 0], [-128, 240], [160, 240], [150, 0], [140, top]]);
   plate.fill(cape, (x, y) => (dither(x, y, 0.5) ? c(mix(HIS.capeDark, LINE, 0.3)) : c(HIS.capeDark)));
   for (const x of [-92, 128]) pen.stroke([[x * 0.8, -230], [x, -20], [x * 1.12, 230]], [2, 6, 6], c(mix(HIS.capeDark, LINE, 0.65)), cape);
   const legs = pen.shape([[-82, 10], [92, 10], [104, 240], [18, 240], [8, 120], [-4, 240], [-94, 240]]);
   plate.fill(legs, c(hex("#4a3a34")));
   for (let k = 0; k < 22; k++) pen.stroke([[-92 + k * 9.4, 24], [-96 + k * 9.7, 130], [-99 + k * 10, 240]], 1.6, c(hex("#3a2c28")), legs);
-  const wool = pen.shape([[-72, -240], [-80, -90], [-86, 6], [-80, 34], [0, 42], [84, 34], [96, 4], [92, -90], [86, -240]]);
+  const wool = pen.shape([[-72, top], [-80, -90], [-86, 6], [-80, 34], [0, 42], [84, 34], [96, 4], [92, -90], [86, top]]);
   plate.fill(wool, c(HIS.tunic));
   // Its knit, stitch by stitch: rows of lozenges, dots between, the ribbing at its hem.
   const at = (x: number, y: number): [number, number] => [x, y + (x * x) / 900];
-  for (let row = 0; row < 4; row++) {
-    const y = -60 - row * 52;
+  for (let y = -60; y > top + 8; y -= 52) {
     for (let x = -84; x < 100; x += 28) for (const [dx, dy] of [[0, -14], [7, -7], [14, 0], [7, 7], [0, 14], [-7, 7], [-14, 0], [-7, -7], [0, 0]] as const) plate.fill(pen.oval(...at(x + dx, y + dy), 3.3, 3), c(HIS.wool), wool);
     for (let x = -88; x < 100; x += 9.4) plate.fill(pen.oval(...at(x, y + 26), 2.3), c(HIS.woolShade), wool);
   }
@@ -427,7 +426,7 @@ export function hisBelt(pen: Pen, l: Lit, feathers: (pen: Pen) => void) {
   pen.stroke([[36, 3], [50, 2], [64, 1]], 4, c(hex("#ffd36b")));
   plate.edge(buckle, l.light[0], l.light[1], Math.max(1, pen.s * 1.6), l.rim);
   // His arm hangs there, the fingers a little out: he has stopped with it in the air.
-  const arm = pen.shape([[72, -240], [82, -120], [92, -34], [122, -36], [136, -130], [138, -240]]);
+  const arm = pen.shape([[72, top], [82, -120], [92, -34], [122, -36], [136, -130], [138, top]]);
   plate.fill(arm, c(HIS.tunicLit));
   plate.edge(arm, -l.light[0], 0.4, pen.s * 16, c(HIS.tunic));
   plate.edge(arm, l.light[0], l.light[1], Math.max(1, pen.s * 2), l.rim);

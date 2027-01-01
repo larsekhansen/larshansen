@@ -202,7 +202,6 @@ export function calling(plate: Plate, { X, Y, u, ...at }: Wide, hands: boolean, 
   fromBehind(pen, HIM, blow);
 }
 
-/** Ours from near, at his brother's side: where he tries to call, and where he says what he thinks of it. */
 /** The evening over the water, and the grass and the lamp, for a picture taken from near. */
 export function evening(plate: Plate, r: Box, at: Ground & { horizon: number; floor: number }, wind: number, band = 30) {
   const { u, X, Y } = at;
@@ -211,6 +210,7 @@ export function evening(plate: Plate, r: Box, at: Ground & { horizon: number; fl
   ground(plate, r, at);
   lampPost(plate, X(at.lamp[0]), Y(at.lamp[1]), at.lamp[2] * u, 0.8);
 }
+/** Ours from near, at his brother's side: where he tries to call, and where he says what he thinks of it. */
 export function besideThere(plate: Plate, r: Box, at: Beside, wind: number, brother: boolean, own = true) {
   const { u, X, Y } = at;
   evening(plate, r, at, wind);
