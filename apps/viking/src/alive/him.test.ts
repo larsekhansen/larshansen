@@ -595,7 +595,7 @@ describe("the feather in his belt (order 154)", () => {
     pixels(f, 1, PLAYER.w, (c, r, ink) => at.push(`${c} ${r} ${ink}`));
     return at;
   };
-  test("sits by his buckle in every pose, the same six pixels, and his own are as they were", () => {
+  test("sits by his buckle in every pose, the same five pixels, and his own are as they were", () => {
     const from = new Set<string>();
     let bare = 0;
     for (const f of all) {
@@ -607,12 +607,12 @@ describe("the feather in his belt (order 154)", () => {
       }
       expect([...q.runs.slice(0, own)], f.name).toEqual([...f.runs]);
       const mine = [...q.runs.slice(own)];
-      expect(mine.length, f.name).toBe(6 * 4);
+      expect(mine.length, f.name).toBe(5 * 4);
       for (let i = 0; i < mine.length; i += 4) {
         expect(mine[i], f.name).toBeGreaterThanOrEqual(-MARGIN);
         expect(mine[i + 1], f.name).toBeLessThan(PLAYER.h);
       }
-      from.add(Array.from({ length: 6 }, (_, k) => `${mine[k * 4] - mine[0]},${mine[k * 4 + 1] - mine[1]}`).join(" "));
+      from.add(Array.from({ length: 5 }, (_, k) => `${mine[k * 4] - mine[0]},${mine[k * 4 + 1] - mine[1]}`).join(" "));
       expect(quilled(f)).toBe(q);
     }
     // One shape, and it does not stir. Without it: his helmet on its way off him, four quarters of it, and flat on his back, for he lies on it.
@@ -623,7 +623,7 @@ describe("the feather in his belt (order 154)", () => {
     expect(belt.feather).toBe(false);
     expect(worn(HIM.stand)).toBe(HIM.stand);
     belt.feather = true;
-    expect(has(worn(HIM.stand)).length).toBe(has(HIM.stand).length + 6);
+    expect(has(worn(HIM.stand)).length).toBe(has(HIM.stand).length + 5);
     belt.feather = false;
   });
 });
