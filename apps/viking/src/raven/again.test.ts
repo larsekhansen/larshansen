@@ -104,6 +104,36 @@ describe("he is stopped", () => {
   });
 });
 
+describe("whichever way he comes, from the last roof", () => {
+  type Hands = typeof HANDS;
+  const ways: Record<string, (p: Play, k: number) => Hands> = {
+    "runs, and hops what stands in his way": (p) => ({ ...RUNS, jumpHeld: true, jumpPressed: p.body.onGround && p.body.vx < 0.5 }),
+    "hops all the way": (p) => ({ ...RUNS, jumpHeld: true, jumpPressed: p.body.onGround }),
+    "small hops": (p, k) => ({ ...RUNS, jumpHeld: k % 9 < 3, jumpPressed: p.body.onGround && k % 9 === 0 }),
+    dashes: (p, k) => ({ ...RUNS, jumpHeld: true, jumpPressed: p.body.onGround && p.body.vx < 0.5, dash: k % 50 === 0 }) as Hands,
+    "dashes and hops": (p, k) => ({ ...RUNS, jumpHeld: true, jumpPressed: p.body.onGround, dash: k % 40 === 20 }) as Hands,
+    "stops before the stone, and goes on": (p, k) => (p.body.x > 1360 && k % 300 < 200 ? HANDS : { ...RUNS, jumpHeld: true, jumpPressed: p.body.onGround && p.body.vx < 0.5 }),
+    "goes back, and comes again": (p, k) => (k > 60 && k < 130 ? { ...HANDS, left: true } : { ...RUNS, jumpHeld: true, jumpPressed: p.body.onGround && p.body.vx < 0.5 })
+  };
+  for (const [how, hands] of Object.entries(ways))
+    test(how, () => {
+      const s = laid();
+      Object.assign(s.p.body, { x: 1216 - PLAYER.w / 2, y: 128 - PLAYER.h });
+      let k = 0;
+      let dashed = 0;
+      s.till(() => (s.p.dash && dashed++, s.over.open), () => hands(s.p, k++), 1500);
+      if (how.includes("dash")) expect(dashed).toBeGreaterThan(10);
+      expect(s.over.open).toBe(true);
+      expect(s.him()).toBeGreaterThanOrEqual(AGAIN.opens);
+      expect(s.him()).toBeLessThan(AGAIN.late);
+      expect([s.p.body.onGround, s.p.body.vx, s.p.dash, s.p.hearts]).toEqual([true, 0, null, 3]);
+      // And out again, the same way: the bird is on the flag before he is by it.
+      for (let n = 0; n <= TALK.length; n++) s.over.press();
+      s.till(() => s.state().phase === "flag" || s.him() > AGAIN.late + 8, () => hands(s.p, k++), 1500);
+      expect(s.state().phase).toBe("flag");
+    });
+});
+
 describe("what he hears", () => {
   test("one voice of the music till he is stopped, none while they talk, and nothing at all under the first word", () => {
     const s = laid();

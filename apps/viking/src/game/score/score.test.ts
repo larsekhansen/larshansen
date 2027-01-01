@@ -6,7 +6,7 @@ import { ITEMS, WORDS } from "../../listen";
 import { BEDS, WEATHER_WORDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, MUTED_KEY, STILL, TAKEN_UP, TASTE, UNDER, choice, falls, heard, musicTo, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
+import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, MUTED_KEY, STILL, TAKEN_UP, TASTE, UNDER, choice, falls, heard, musicTo, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, voices, type Heard, type Scored, type Seen } from "./heard";
 import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./stings";
 import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, TUNE_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
@@ -277,6 +277,23 @@ describe("the player (order 79, G13)", () => {
     const n = ql.notes.length;
     schedule(q, clock + 3);
     for (const [, t] of ql.notes.slice(n)) expect(t).toBeGreaterThanOrEqual(clock + 3);
+  });
+
+  test("of the snow's piece as few voices as the level asks for, its ground first, and then all of it again (order 154)", () => {
+    const notes = (n: number | null, id: Scored = "line1-snow") => {
+      const { bus } = fakeBus();
+      voices(n);
+      const p = start(bus, id, 1, 0)!;
+      for (let t = 0; t < p.loop.loop; t += 1 / 10) schedule(p, t);
+      voices(null);
+      return [p.layer, ...(p.top ? [p.top] : [])].flatMap((l) => (l as FakeLayer).notes).filter(([, t]) => t < p.origin + p.loop.loop).length;
+    };
+    const of = (...who: string[]) => loopOf("line1-snow").notes.filter((n) => who.includes(n.voice)).length;
+    expect([0, 1, 2, 3, null].map((n) => notes(n))).toEqual([0, of("drone"), of("drone", "still"), loopOf("line1-snow").notes.length, loopOf("line1-snow").notes.length]);
+    expect(of("drone")).toBeGreaterThan(0);
+    expect(of("still")).toBeGreaterThan(0);
+    // The theme on the map has nothing to do with it.
+    expect(notes(1, "theme")).toBe(notes(null, "theme"));
   });
 
   test("the map plays the theme, line 1's levels line 1's piece, line 2's line 2's in its mood, the encore none of the score's (its own tune)", () => {
