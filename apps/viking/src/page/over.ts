@@ -83,10 +83,11 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
     worker = null;
     by++;
   };
+  const whole = () => kept.size === o.of.ids.length + (o.of.opens ? 1 : 0);
   const take = (p: Painted) => {
     kept.set(p.n, new ImageData(p.px, size.w, size.h));
     if (open && p.n === turning.at) draw();
-    if (kept.size === o.of.ids.length + (o.of.opens ? 1 : 0)) stop();
+    if (whole()) stop();
   };
   const alone = (job: Job, mine: number) =>
     void o.of.alone().then(({ paintPage }) => {
@@ -272,6 +273,8 @@ export function createOver(o: { lang(): Lang; calm(): boolean; of: Pages; /** An
   const gone = () => {
     open = false;
     goes = -1;
+    // He is running again: what he did not stay for is not painted.
+    if (!whole()) stop(), (key = "");
     listen(false, "rest");
     if (!down.size) listen(false, "keys");
     clearTimeout(settle);
