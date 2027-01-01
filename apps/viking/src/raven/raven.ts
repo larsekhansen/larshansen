@@ -13,7 +13,7 @@ import { outlined } from "../render/sprite";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE, type Sit } from "./frames";
 import { createSock } from "./sock";
 import { WINGS } from "./voices";
-import { CALLED, MUTTER, WORD, muttered } from "./word";
+import { CALLED, MUTTER, WORD, beside, muttered } from "./word";
 
 // The raven who comes along (order 150, ADR 0136). He is there before the viking, sees him and flies on ahead. He reads the play and never writes to
 // it: nothing he does can be felt, he hurts nobody, and nobody can stand on him or take him. Everything he does goes by the level's own steps, never
@@ -139,7 +139,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   let lives = 0;
   const sock = createSock();
   /** The step he began to say what he is in the middle of, and its letters; how long it stands. */
-  const mut = { at: -1, till: 0, heard: false, x: 0, of: null as ReturnType<typeof muttered> | null };
+  const mut = { at: -1, till: 0, heard: false, x: 0, y: 0, of: null as ReturnType<typeof muttered> | null };
   const mutters = () => mut.at >= 0 && t < mut.till;
   /** To nobody's hindrance: he begins as soon as there is a picture with him in it, goes on while he flies beside whoever runs, and stays at it for whoever stands. */
   const muttering = () => {
@@ -800,11 +800,13 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   function saying(x: number, y: number) {
     if (!mutters() || !mut.of) return;
     const { w, h, runs } = mut.of;
-    const to = b.mode === "sit" ? (b.dir > 0 ? 12 : -12 - w) : -w / 2;
+    const { dx, dy } = beside(x, y, w, h, b.mode === "sit", b.dir, { x: view.camX, y: view.camY, w: view.w }, view.dpr / view.k);
     // From his bill to over his back it goes by itself, not at once.
-    mut.x = mut.x < -1e8 || view.reduced ? to : mut.x + Math.max(-4, Math.min(4, to - mut.x));
+    const first = mut.x < -1e8 || view.reduced;
+    mut.x = first ? dx : mut.x + Math.max(-4, Math.min(4, dx - mut.x));
+    mut.y = first ? dy : mut.y + Math.max(-3, Math.min(3, dy - mut.y));
     const wx = Math.round(Math.max(view.camX + 3, Math.min(view.camX + view.w - w - 3, x + mut.x)));
-    const wy = y - 24 - h;
+    const wy = Math.round(y + mut.y);
     const gone = Math.floor((1 - Math.min(1, (mut.till - t) / 14)) * w);
     const left = runs.filter(([cx, , n]) => cx + n > gone).map(([cx, cy, n]) => [wx + Math.max(cx, gone), wy + cy, n - Math.max(0, gone - cx)] as const);
     for (const [cx, cy, n] of left) R(cx - 1, cy - 1, n + 2, 3, WORD.dark);

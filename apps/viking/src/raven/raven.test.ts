@@ -14,7 +14,7 @@ import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
 import { serpentAwake, type Serpent } from "../game/serpent";
-import { MUTTER, muttered } from "./word";
+import { MUTTER, SIGN, beside, muttered } from "./word";
 import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
@@ -780,6 +780,19 @@ describe("line 2 (order 155)", () => {
     expect(stands.shown).toBeGreaterThan(MUTTER.stays);
     expect(stands.shown).toBeLessThanOrEqual(MUTTER.most);
     for (const lang of ["nb", "en"] as const) expect(muttered(lang).w).toBeLessThan(90);
+  });
+  test("what he is in the middle of never stands behind the level's name on a phone on its side: where it would he has it at his back, under the name; else by his bill, and over him where he flies (order 156)", () => {
+    for (const lang of ["nb", "en"] as const) {
+      const { w, h } = muttered(lang);
+      for (const [wide, css, low] of [[320, 320 / 780, true], [180, 0.5, false]] as const)
+        for (const sits of [true, false]) for (const dir of [1, -1] as const) for (let x = 0; x < wide; x += 3) for (let y = low ? 45 : 110; y < 160; y += 5) {
+          const { dx, dy } = beside(x, y, w, h, sits, dir, { x: 0, y: 0, w: wide }, css);
+          const [half, foot] = [SIGN.half * css, SIGN.foot * css];
+          const under = x + dx < wide / 2 + half && x + dx + w > wide / 2 - half && y + dy < foot;
+          expect(under, `${lang} at ${x}, ${y}`).toBe(false);
+          if (!low) expect(dy).toBe(-24 - h);
+        }
+    }
   });
   test("by the serpent he sits on the dragon's head, looks the way it is, and makes himself small when it comes up; once it is beaten he is as ever (order 156)", () => {
     let small = 0;
