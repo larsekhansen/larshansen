@@ -8,7 +8,7 @@ import { width } from "../render/letters";
 import { overEars } from "./ears";
 import { Sitter, UNLIT, byFire, unlit, wood } from "./firelight";
 import { deck, edge, hall, park, slope } from "./near";
-import { cranes, lake } from "./places";
+import { cranes, lake, market } from "./places";
 import type { Set } from "./set";
 
 // The two faces of a talk in a level (order 150, ADR 0137): what each of them does while a line stands, and how a face is painted. Nothing here knows
@@ -101,6 +101,9 @@ export const RAVEN = {
   edgeof: { face: f(OURS.dry, { open: 0.52, low: 0.34, brow: 0.3, tilt: -0.1, pupil: 0.5, look: [0.62, 0.58], throat: 0.25, crown: 0.15 }), turn: 0.18, at: [3, 4] },
   // «Idiot.», as one says it of somebody one has said it of for a very long time.
   idiot: { face: f(OURS.dry, { open: 0.5, low: 0.5, brow: 0.45, tilt: 0.25, pupil: 0.6, look: [0.45, 0.55], gape: 0.17, throat: 0.5, crown: 0.3 }), turn: 0.1, at: [1, 3] },
+  // (Gamlebyen, order 156: it worked once. He was there.)
+  itdid: { face: f(OURS.dry, { open: 0.74, low: 0.26, brow: 0.5, tilt: 0.34, pupil: 0.68, look: [0.52, 0.5], gape: 0.2, throat: 0.35, crown: 0.3 }), turn: 0.1, at: [2, 2] },
+  atpiece: { face: f(OURS.dry, { open: 0.72, low: 0.28, brow: 0.55, tilt: 0.4, pupil: 0.72, look: [0.55, 0.54], throat: 0.35, crown: 0.3 }), turn: 0.15, at: [3, 4] },
   fondly: { face: f(OURS.dry, { open: 0.5, low: 0.52, brow: 0.45, tilt: 0.28, pupil: 0.62, look: [0.45, 0.58], throat: 0.35, crown: 0.25 }), turn: 0.13, at: [1, 5] },
   // By the ship (order 155): nothing has happened. He says it out in front of him, and then he sees whether it was noticed.
   usually: { face: f(OURS.dry, { open: 0.6, low: 0.12, brow: 0.05, tilt: 0.02, pupil: 0.54, look: [0.32, 0.02], gape: 0.17, throat: 0.15 }), turn: -0.02, at: [0, 1] },
@@ -189,6 +192,7 @@ export const VIKING = {
   there: m(MIENS.sees, { open: 0.76, brow: 0.3, tilt: 0.36, look: [0.5, 0.62], curve: -0.04, gape: 0, wide: 0.7, nod: 0.05 }),
   // Bygdøy (order 155): there is something on the bench where he would have sat. What it is; and what the rules may be.
   sits: m(MIENS.hm, { open: 0.96, brow: 0.55, tilt: 0.45, one: 0, look: [0.42, 0.8], curve: -0.3, gape: 0, wide: 0.7, nod: 0.05 }),
+  hmedge: m(MIENS.hm, { open: 0.9, brow: 0.35, tilt: -0.1, one: 0.95, look: [0.42, 0.72], curve: 0.02, gape: 0.3, wide: 0.5, nod: 0.03 }),
   board: m(MIENS.hm, { open: 0.84, brow: 0.35, tilt: 0.1, one: 0.1, look: [0.48, 0.78], curve: 0.02, gape: 0, wide: 0.66, nod: 0.06 }),
   rules: m(MIENS.hm, { open: 0.86, brow: 0.3, tilt: -0.15, one: 0.95, look: [0.42, 0.74], curve: -0.14, gape: 0, wide: 0.62, nod: 0.03 }),
   // The feather is in his own belt: he looks down at it. And then he does not quite know whether he may smile.
@@ -285,9 +289,9 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
 
 /** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them; or a station under the ground, its tiles and its lamps. */
 /** And (order 155) the hall the ship from the grave lies in, and the one the polar ship stands in. */
-/** And (order 156) the lake early in the morning, and the town from high up in the cranes. */
-export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck" | "park" | "slope" | "cranes" | "lake";
-const PLACES = { street, station, hall, deck, park, slope, cranes, lake, fjord: behind };
+/** And (order 156) the lake early in the morning, the town from high up in the cranes, and the market street at night. */
+export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck" | "park" | "slope" | "cranes" | "lake" | "market";
+const PLACES = { street, station, hall, deck, park, slope, cranes, lake, market, fjord: behind };
 const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
 function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   const x0 = side < 0 ? 0 : w;

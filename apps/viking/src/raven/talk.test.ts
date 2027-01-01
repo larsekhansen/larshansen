@@ -7,11 +7,11 @@ import { RAVEN, VIKING, lookOf, paintWords, type RavenLook } from "./cast";
 import type { Mien } from "../page/viking";
 import { paintTalk, type Painted } from "./painter";
 import { ON } from "./panel";
-import { SCENES } from "./scenes";
+import { SCENES, type Scene } from "./scenes";
 import { setFor } from "./set";
 import { TALKS } from "./story";
 import { GRACE, READ, UNSEEN, createTalk, jobOf, readBy, type Panel, type Press, type Rests } from "./talk";
-import { NAME } from "./word";
+import { NAME, OR_MAYBE } from "./word";
 import { FIRST, type Line } from "./words";
 
 // The first talk (order 150, ADR 0137): its words to the letter, and how it is turned and left.
@@ -53,14 +53,16 @@ describe("the words", () => {
     const script = JSON.parse(readFileSync(join(import.meta.dir, "../../../../docs/games/story/script.json"), "utf8")) as { id: string; say: [string, string, string][] }[];
     // (A level's own talk first, then what else there is in it, as the script has them: the board on the bench comes after the ship there.)
     for (const id of new Set(Object.keys(SCENES).map((name) => name.split("/")[0]))) {
-      const own = SCENES[id];
+      // (Gamlebyen's first line is said by his bill, in letters of its own.)
+      const first: Scene = { lines: [{ who: "raven", said: { nb: OR_MAYBE.nb.join(" "), en: OR_MAYBE.en.join(" ") } }], acts: [] };
+      const own = TALKS[id] === "passing" ? first : SCENES[id];
       const all = [own, ...Object.entries(SCENES).filter(([name]) => name.startsWith(`${id}/`)).map(([, s]) => s)].flatMap((s) => s.lines);
       expect(all.map((l) => [l.who, l.said.nb, l.said.en]), id).toEqual(script.find((s) => s.id === (ID[id] ?? id))!.say.filter(([who]) => who).slice(own.after ?? 0).map(([who, nb, en]) => [who as "raven", nb, en]));
     }
   });
   test("each scene there is a name for has its lines and its faces, and no other; the first line of one that begins with his call is the call", () => {
-    // (`once` is no talk: it happens, `once.ts`.)
-    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).filter((id) => TALKS[id] !== "once").sort());
+    // (`once` is no talk: it happens, `once.ts`; nor is `passing`, which is said by his bill.)
+    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(TALKS).filter((id) => TALKS[id] !== "once" && TALKS[id] !== "passing").sort());
     for (const [id, how] of Object.entries(TALKS)) if (how === "call") expect(SCENES[id].lines[0].said).toEqual({ nb: NAME, en: NAME });
     expect(FIRST).toBe(SCENES.langkaia.lines);
   });

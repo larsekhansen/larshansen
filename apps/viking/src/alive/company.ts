@@ -94,7 +94,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     once = null;
     scene = id;
     const due = untold(id);
-    wants = talksOf(id).filter((name) => TALKS[name] !== "once" && untold(name));
+    wants = talksOf(id).filter((name) => TALKS[name] !== "once" && TALKS[name] !== "passing" && untold(name));
     if (p.def.ravens?.loki && !loki) void import("../show/balcony").then((m) => void (loki = { state: m.state, gone: m.AT.gone }));
     if (due && TALKS[id] === "once") return happens(id);
     if (!wants.length) return;
@@ -161,6 +161,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       loki: () => loki,
       about: (id) => along(id) && (!play?.def.ravens?.again || !untold(id) || "given"),
       spent: calledOut,
+      mutters: () => (TALKS[scene] === "passing" && untold(scene) ? lang() : null),
+      muttered: () => tell(scene),
       says: saying(() => scene)
     });
     if (!play) return;

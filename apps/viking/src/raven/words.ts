@@ -69,5 +69,11 @@ export const FETCHED: readonly Line[] = [
   { who: "raven", said: { nb: "Jeg kunne ha holdt nebbet.", en: "I could have kept quiet." } },
   { who: "raven", said: { nb: "Og hvem skulle ha hentet meg?", en: "And who would have fetched me?" } }
 ];
+/** Gamlebyen, by the bench with the same board (order 156). What he says as the level begins is `OR_MAYBE` in `word.ts`. */
+export const ONCE: readonly Line[] = [
+  { who: "raven", said: { nb: "Han har prøvd det trekket elleve ganger.", en: "He's tried that move eleven times." } },
+  { who: "viking", said: { nb: "Hm?", en: "Hm?" } },
+  { who: "raven", said: { nb: "Det virket én gang.", en: "It worked once." } }
+];
 /** Who says it, for one who hears the page read out. The viking does not know the bird's name, so nor does the page. */
 export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" }, speaker: { nb: "Høyttaleren", en: "The loudspeaker" } } as const;

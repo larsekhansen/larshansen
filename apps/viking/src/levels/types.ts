@@ -391,6 +391,8 @@ export interface Ravens {
   call?: number;
   /** Line 2 (order 155, ADR 0149): he does not call here, does not look when a crow is landed on, and is not put out when he is run past. */
   quiet?: true;
+  /** He is in the middle of a sentence as the level begins (order 156, `word.ts`): at his first place, and on his way from it. */
+  mutters?: true;
   /** It rains on him: now and then he shakes himself. */
   wet?: true;
   /** What he has to say belongs where he says it, and is not said at the rune instead: it waits for another time (order 152). */
@@ -450,6 +452,8 @@ export interface Once {
   stop(at: number | null): void;
 }
 interface Perch {
+  /** Something large goes on here (order 156: the serpent), and he looks on: where it is just now, across, and whether it is up; null while there is nothing. */
+  watches?: (boss: unknown) => { x: number; up: boolean } | null;
   /** He has flown in from ahead when the viking comes: he was not sitting there. */
   lands?: true;
   /** Here he says what he has to say, if it is not said: the level's own (`true`), or another of its talks by its name (order 155). */

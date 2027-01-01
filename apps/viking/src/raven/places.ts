@@ -93,3 +93,43 @@ export function lake(plate: Plate, w: number, h: number, side: -1 | 1, a: Air, r
     }
   }
 }
+
+/** The market street in the old town at night: gables against Loki's sky, windows somebody sits behind, and a string of lamps over the street. */
+export function market(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
+  const far = (c: Ink) => mix(c, a.over, a.much * 0.5);
+  const [top, low, wall, lit, beam, roof, lamp, wire] = [hex("#2c1f4a"), hex("#a24a78"), hex("#3a2c44"), hex("#ffcf7a"), hex("#54405a"), hex("#241b33"), hex("#ffe2a0"), hex("#1b1528")];
+  const x0 = side < 0 ? 0 : w;
+  const bulbs: [number, number][] = [];
+  const hang = (X: number) => h * 0.13 + Math.sin(((((X % 92) + 92) % 92) / 92) * Math.PI) * h * 0.085;
+  for (let X = Math.floor(x0 / 15) * 15; X < x0 + w + 15; X += 15) bulbs.push([X - x0, hang(X)]);
+  for (let x = 0; x < w; x++) {
+    const X = x + x0;
+    const n = Math.floor((X + 20) / 62);
+    const u = (X + 20) % 62;
+    const gable = h * (0.34 + 0.1 * rnd(n, 5)) + Math.abs(u - 31) * 0.75;
+    for (let y = 0; y < h; y++) {
+      const t = Math.min(1, y / (h * 0.62));
+      let c: Ink = mix(top, low, Math.floor(t * 7 + (dither(x, y, (t * 7) % 1) ? 1 : 0)) / 7);
+      if (y >= gable) {
+        c = y < gable + 5 ? roof : wall;
+        const v = y - h * 0.5;
+        if (y >= gable + 5) {
+          if (u < 3 || u > 58 || (v > 0 && v % 34 < 3) || Math.abs(u - 31) < 1.5) c = beam;
+          const [pu, pv] = [(u - 9) % 24, v - 8 - Math.floor((v - 8) / 34) * 34];
+          const on = rnd(n * 7 + Math.floor((u - 9) / 24), Math.floor((v - 8) / 34) + 2) < 0.62;
+          if (v > 8 && u > 9 && u < 53 && pu < 12 && pv < 16) c = pu === 5 || pu === 6 || pv === 7 ? roof : on ? (dither(x, y, 0.75) ? lit : mix(lit, low, 0.3)) : roof;
+        }
+      }
+      plate.set(x, y, far(c));
+    }
+    const y = Math.round(hang(X));
+    plate.set(x, y, far(wire));
+  }
+  for (const [bx, by] of bulbs) for (let y = -11; y <= 11; y++) for (let x = -11; x <= 11; x++) {
+    const [px, py] = [Math.round(bx + x), Math.round(by + 3 + y)];
+    if (px < 0 || py < 0 || px >= w || py >= h) continue;
+    const d = Math.hypot(x, y);
+    if (d < 2.6) plate.set(px, py, lamp);
+    else if (d < 10 && dither(px, py, 0.5 - d * 0.045)) plate.set(px, py, mix(lamp, low, 0.45));
+  }
+}

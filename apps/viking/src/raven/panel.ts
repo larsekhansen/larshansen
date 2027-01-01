@@ -35,10 +35,9 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
     c.setAttribute("aria-hidden", "true");
     return c;
   };
-  /** The pad's slot for up (a door's, a bench's) has nothing to say while they talk, and lies over his chin: a touch there turns the line, as anywhere. */
+  /** The pad's slot for up (a door's, a bench's), which the shield shares, has nothing to say while they talk, and lies over his chin: a touch there turns the line, as anywhere. */
   const slot = (shown: boolean) => {
-    const b = document.querySelector<HTMLElement>('.pad [data-action="enter"]');
-    if (b) b.style.visibility = shown ? "" : "hidden";
+    for (const b of document.querySelectorAll<HTMLElement>('.pad [data-action="enter"], .pad .shield')) b.style.visibility = shown ? "" : "hidden";
   };
   /** The large button: its own word, which the game has given it, and ours while there is one (the pad draws whatever it says, `render/pad.ts`). */
   let large: { word: string; aria: string; ours: string } | null = null;

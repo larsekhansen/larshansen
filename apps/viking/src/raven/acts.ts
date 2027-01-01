@@ -131,6 +131,13 @@ export const LAKESIDE: readonly Acted[] = [
   }
 ];
 
+/** Gamlebyen, by the board on the bench in the market street (order 156): the same game. The viking asks with his eye on the piece at the edge; and the raven looks at it as at somebody he knows. */
+export const TRIED: readonly Acted[] = [
+  { who: "raven", raven: [[0, "tellsit"], [46, "atboard"], [104, "edgeof"], [168, "atboard"]], viking: [[0, "heeds"], [30, "board"], [100, "rules"], [176, "board"]], back: 104, round: 330 },
+  { who: "viking", raven: [[0, "atboard"], [26, "edgeof"], [110, "heeds"], [142, "edgeof"]], viking: [[0, "hmedge"], [38, "rules"], [112, "heeds"], [150, "rules"]], back: 110, round: 270 },
+  { who: "raven", raven: [[0, "itdid"], [42, "atpiece"], [170, "fondly"], [226, "atpiece"]], viking: [[0, "rules"], [24, "looked"], [66, "soft"], [112, "smiles"]], back: 112, round: 340 }
+];
+
 /** How long it is quiet in Bjørvika between what he says and what he asks: four seconds and a half, and in it he begins to say something and does not. */
 export const THINKS = 270;
 /**

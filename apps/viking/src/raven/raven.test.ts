@@ -13,6 +13,8 @@ import type { LevelDef } from "../levels/types";
 import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
+import { serpentAwake, type Serpent } from "../game/serpent";
+import { MUTTER, muttered } from "./word";
 import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
@@ -21,7 +23,7 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika"] as const;
+const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"] as const;
 /** Where he has stopped calling (order 155). */
 const LINE2: readonly string[] = ["bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"];
 const defs = new Map<string, LevelDef>();
@@ -749,6 +751,51 @@ describe("line 2 (order 155)", () => {
       if (!says.open) expect([raven.state.i, raven.state.dir]).toEqual([i, q.out]);
     }
     expect(says.open).toBe(true);
+  });
+  /** Gamlebyen from its first step, by `keys`, with what he is in the middle of saying not yet said. */
+  const comesOut = (keys: (p: Play) => Parameters<typeof stepPlay>[1], n: number) => {
+    const p = newPlay(defs.get("gamlebyen")!, { feel: SNAPPY, pole: true });
+    Object.assign(view, { w: 216, camX: 0 });
+    const at = { told: -1, shown: 0, near: 0, out: 0 };
+    const raven = createRaven({ sound: () => {}, hush: () => {}, mutters: () => (at.told < 0 ? "nb" : null), muttered: () => void (at.told = p.t) });
+    raven.visit(p);
+    for (let k = 0; k < n; k++) {
+      stepPlay(p, keys(p));
+      view.camX = Math.max(0, p.body.x - 90);
+      raven.step(p);
+      if (!raven.speaks) continue;
+      at.shown++;
+      if (Math.abs(raven.state.x - p.body.x) < 130) at.near++;
+      if (raven.state.x > view.camX + view.w + 4) at.out++;
+    }
+    return at;
+  };
+  test("out of the T-bane in Gamlebyen he is in the middle of a sentence: whoever runs has him beside him till it can have been read, and whoever stands has it longer; it is said once (order 156)", () => {
+    const go = pilot("gamlebyen");
+    const runs = comesOut((p) => go(p) ?? STILL, 700);
+    expect(runs.shown).toBe(MUTTER.stays);
+    expect([runs.told > 0, runs.out]).toEqual([true, 0]);
+    expect(runs.near).toBeGreaterThan(MUTTER.stays - 12);
+    const stands = comesOut(() => STILL, 900);
+    expect(stands.shown).toBeGreaterThan(MUTTER.stays);
+    expect(stands.shown).toBeLessThanOrEqual(MUTTER.most);
+    for (const lang of ["nb", "en"] as const) expect(muttered(lang).w).toBeLessThan(90);
+  });
+  test("by the serpent he sits on the dragon's head, looks the way it is, and makes himself small when it comes up; once it is beaten he is as ever (order 156)", () => {
+    let small = 0;
+    let wrong = 0;
+    let steps = 0;
+    const last = defs.get("gamlebyen")!.ravens!.perches.length - 1;
+    along(false, (p, { raven }) => {
+      const s = p.boss!.state as Serpent;
+      if (raven.state.i !== last || raven.state.mode !== "sit" || !serpentAwake(s)) return;
+      steps++;
+      if (raven.state.act === "flat") small++;
+      if (raven.state.dir !== -1) wrong++;
+    }, "gamlebyen");
+    expect(steps).toBeGreaterThan(200);
+    expect(small).toBeGreaterThan(20);
+    expect(wrong).toBe(0);
   });
   test("whoever comes running has the sledge to himself", () => {
     const p = newPlay(defs.get("korketrekkeren")!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });
