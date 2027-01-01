@@ -35,7 +35,7 @@ export function stageTalk(scene: string, o: { where: Where; lang: () => Lang; ca
     lang: o.lang,
     calm: o.calm,
     // The street is where the camera has it as the raven speaks: the whole of it stands that much higher or lower than it was painted for.
-    panel: createPanel(stage, () => set, () => setFor(o.where()).raven.y - set.raven.y, o.calm),
+    panel: createPanel(stage, () => set, () => setFor(o.where()).raven.y - set.raven.y, o.calm, o.lang),
     say: (text) => {
       const a = document.getElementById("announce");
       if (a) a.textContent = text;

@@ -348,7 +348,7 @@ export interface Balloon {
   plate: Plate;
   x: number;
   y: number;
-  /** Where there is room in it for a small mark: under the end of its last line. */
+  /** Its lower corner, where a small mark says that there is more. */
   mark: Two;
 }
 const BLARE = { edge: hex("#e0218a"), ink: hex("#8f0f58"), lit: hex("#aeb4c4"), steel: hex("#7c8397"), shade: hex("#4c5165"), mouth: hex("#262638") } as const;
@@ -401,5 +401,8 @@ export function paintWords(set: Set, who: "raven" | "viking" | "speaker", text: 
   for (let y = 0; y < plate.h; y++) plate.px.set(whole.px.subarray((y + y0) * set.w + x0, (y + y0) * set.w + x0 + plate.w), y * plate.w);
   const { cell, most } = set.words;
   const rows = lines(text, most / cell);
-  return { plate, x: x0, y: y0, mark: [set.words.x + (Math.max(...rows.map(width)) / 2 - 3) * cell, set.words.y + (rows.length * 6 - 0.5) * cell] };
+  const half = Math.max(...rows.map(width)) / 2;
+  // Clear of its tail, which goes down from it on an upright screen, and out from its corners on one on its side.
+  const across = set.w > set.h ? Math.max(half - 10, half / 2) : half + 2;
+  return { plate, x: x0, y: y0, mark: [set.words.x + across * cell, set.words.y + (rows.length * 6 + 3) * cell] };
 }

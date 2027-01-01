@@ -2,15 +2,16 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Action } from "@larshansen/pixelkit/input";
-import { HUSH, LANGKAIA, SLOTTET, celAt, celsOf } from "./acts";
+import { HUSH, LANGKAIA, SLOTTET, celAt, celsOf, type Acted } from "./acts";
 import { RAVEN, VIKING, lookOf, paintWords } from "./cast";
 import { paintTalk, type Painted } from "./painter";
+import { ON } from "./panel";
 import { SCENES } from "./scenes";
 import { setFor } from "./set";
 import { TALKS } from "./story";
-import { GRACE, UNSEEN, WAITS, createTalk, jobOf, type Panel } from "./talk";
+import { GRACE, READ, UNSEEN, createTalk, jobOf, readBy, type Panel, type Press, type Rests } from "./talk";
 import { NAME } from "./word";
-import { FIRST } from "./words";
+import { FIRST, type Line } from "./words";
 
 // The first talk (order 150, ADR 0137): its words to the letter, and how it is turned and left.
 
@@ -28,7 +29,8 @@ function stood(over: { calm?: boolean } = {}) {
   const log: string[] = [];
   const said: string[] = [];
   let touch = false;
-  const panel: Panel = { open: () => void log.push("open"), show: () => void log.push("show"), more: () => void log.push("more"), close: () => void log.push("close"), touched: () => { const t = touch; touch = false; return t; } };
+  const does: Press[] = [];
+  const panel: Panel = { open: () => void log.push("open"), show: () => void log.push("show"), more: () => void log.push("more"), press: (d) => void does.push(d), close: () => void log.push("close"), touched: () => { const t = touch; touch = false; return t; } };
   const talk = createTalk({ lines: FIRST, acts: LANGKAIA, lang: () => "nb", calm: () => !!over.calm, panel, say: (t) => void said.push(t), told: () => void log.push("told") });
   LANGKAIA.forEach((act, n) => {
     talk.take(painted("words", { n, turned: true }));
@@ -40,7 +42,7 @@ function stood(over: { calm?: boolean } = {}) {
     for (let i = 0; i < n && g === "holds"; i++) g = talk.step(input);
     return g;
   };
-  return { talk, input, log, said, run, touch: () => void (touch = true) };
+  return { talk, input, log, said, does, run, touch: () => void (touch = true) };
 }
 
 /** What the script calls a level by another name. */
@@ -146,8 +148,11 @@ describe("how it is turned and left", () => {
   test("nothing turns by itself, and it stands as long as he likes", () => {
     const s = stood();
     s.talk.begin({ left: true });
-    expect(s.run(WAITS - 1)).toBe("holds");
+    const read = readBy(FIRST[0].said.nb);
+    expect(s.run(read - 1)).toBe("holds");
     expect(s.log).not.toContain("more");
+    expect(s.run(1)).toBe("holds");
+    expect(s.log).toContain("more");
     expect(s.run(60 * 60)).toBe("holds");
     expect(s.talk.at.n).toBe(0);
     // It says once that there is more.
@@ -229,6 +234,52 @@ describe("how it is turned and left", () => {
     expect(talk.ready).toBe(true);
     talk.begin({ left: true });
     for (let i = 0; i < 400; i++) (talk.step(input), expect(last.slice(0, 3).every(Boolean)).toBe(true));
+  });
+});
+
+describe("what the large button says (order 156)", () => {
+  const over = (lines: readonly Line[], acts: readonly Acted[], rests?: Rests) => {
+    const input = createInput();
+    let now: Press | null = null;
+    let words: Painted | null = null;
+    const talk = createTalk({ lines, acts, rests, lang: () => "nb", calm: () => false, say: () => {}, told: () => {}, panel: { open() {}, show: (_r, _v, w) => void (words = w), more() {}, press: (d) => void (now = d), close: () => void (now = "jumps"), touched: () => false } });
+    acts.forEach((act, n) => {
+      talk.take(painted("words", { n, turned: true }));
+      for (const { who, cel } of celsOf(act, false)) talk.take(painted("cel", { who, cel }));
+      talk.take(painted("line", { n }));
+    });
+    talk.begin({ left: true });
+    return { talk, input, does: () => now, words: () => words };
+  };
+  test("what the next press comes to, at each step of every talk there is: a jump in the first steps, then the next line, and nothing where nothing is said", () => {
+    for (const [scene, { lines, acts, rests }] of Object.entries(SCENES)) {
+      const s = over(lines, acts, rests);
+      const seen = new Set<Press>();
+      const near = !!acts[0].near;
+      for (let k = 1, g = "holds"; k < 6000 && g === "holds"; k++) {
+        const was = s.talk.at;
+        const said = s.does()!;
+        seen.add(said);
+        const press = k % 130 === 0;
+        if (press) (s.input.hold("jump", true), s.input.hold("jump", false));
+        g = s.talk.step(s.input);
+        if (said === "turns") expect([scene, !!s.words() || was.t < 2 || press]).toEqual([scene, true]);
+        if (press && g === "holds") expect([scene, k, s.talk.at.n > was.n]).toEqual([scene, k, said === "turns" && was.n < lines.length - 1]);
+        if (said === "jumps") expect(was.age).toBeLessThan(GRACE);
+      }
+      expect([scene, s.does()]).toEqual([scene, "jumps"]);
+      expect([scene, seen.has("jumps")]).toEqual([scene, !near]);
+      expect([scene, seen.has("nothing")]).toEqual([scene, near || !!rests || acts.some((a) => a.late)]);
+    }
+  });
+  test("it says «Videre» in Norwegian and Next in English, and a line says that it waits as soon as it can have been read, and never after three seconds", () => {
+    expect(ON).toEqual({ nb: "Videre", en: "Next" });
+    for (const { lines } of Object.values(SCENES)) for (const { said } of lines) for (const lang of ["nb", "en"] as const) {
+      const r = readBy(said[lang]);
+      expect(r).toBeLessThanOrEqual(READ.most);
+      // Twenty-four letters a second and half a second to find it: nobody has been told before they have read it.
+      expect(r).toBeGreaterThanOrEqual(Math.min(READ.most, 30 + (said[lang].length / 25) * 60));
+    }
   });
 });
 
