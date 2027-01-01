@@ -420,6 +420,15 @@ export interface Last {
   /** The two chairs from Ekeberg, in front of the stage: the middle of each one's feet, and what they stand on. The first is the one somebody has been propped up in. */
   chairs: readonly [number, number];
   floor: number;
+  /** Where the raven stands before he sits down in the second. */
+  perch: number;
+  /** What the stage's own drawing is told of it (`raven/front.ts`): where they are while they are there, or null; who draws them, among the crowd; and that Loki is to do nothing but stand there, when he has asked. */
+  house: House;
+}
+export interface House {
+  at: number | null;
+  draw: (() => void) | null;
+  quiet: boolean;
 }
 /** Where the raven stops him in the middle of a step, once (order 154, ADR 0147): the level's own places for it, in its pixels. */
 export interface Again {

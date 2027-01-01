@@ -2,6 +2,7 @@ import { R, ctx, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { CLOSING, LOKI, LOKI_RING, LOKI_STEPS, LOKI_WAVE, closing, jawsUp, lokiWave, type Loki } from "../game/loki";
+import type { House } from "../levels/types";
 import { glowing, outlined, plain } from "./sprite";
 import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
 
@@ -529,6 +530,9 @@ const PLAIN99 = [0, 20, 40, 90, 105, 130];
 export function lokiFrames(): Frame[] {
   return [...STAGES.flatMap((s) => [...s.stand, ...s.strut, s.club, s.slam, s.rev, s.charge, s.conjure, ...s.pose, s.reel, s.struck, ...s.stagger]), ...PLAINLY.stand, PLAINLY.shrug, ...PLAINLY.end.slice(3), PLAINLY.end[0], ...PLAINLY.walk];
 }
+
+/** The front row, while somebody sits there (order 157, ADR 0158): only how he is drawn is changed by it. */
+export const HOUSE: House = { at: null, draw: null, quiet: false };
 
 /** The frame he is in now. */
 export function lokiFrame(s: Loki, t: number): Frame {

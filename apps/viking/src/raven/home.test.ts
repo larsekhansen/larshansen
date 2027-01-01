@@ -46,7 +46,7 @@ test("when Loki has gone the page comes, and when it has gone the card; told whe
   const l = laid();
   let cards = 0;
   expect(l.scene.atEnd(() => void cards++)).toBe(true);
-  l.scene.step(l.p);
+  l.scene.step(l.p, () => null);
   expect([l.scene.open, cards, l.told]).toEqual([true, 0, 0]);
   read(l, "cap");
   expect([l.home.id, cards, l.told]).toEqual(["cap", 0, 1]);
@@ -60,7 +60,7 @@ test("when Loki has gone the page comes, and when it has gone the card; told whe
 test("there is no sound but the page's own till the wind is back, and then the level's music is let be", () => {
   const l = laid();
   l.scene.atEnd(() => {});
-  l.scene.step(l.p);
+  l.scene.step(l.p, () => null);
   read(l, "wind");
   const was = l.hushed;
   expect(was).toBeGreaterThan(900);
@@ -73,12 +73,12 @@ test("closed at any picture the card comes, and he has it to come, whole, unless
     const l = laid();
     let cards = 0;
     l.scene.atEnd(() => void cards++);
-    l.scene.step(l.p);
+    l.scene.step(l.p, () => null);
     read(l, id);
     expect(l.home.id).toBe(id);
     l.close();
     // (The page is not open; the next held step is the one that finds it out.)
-    l.scene.step(l.p);
+    l.scene.step(l.p, () => null);
     expect([cards, l.told]).toEqual([1, id === "cap" ? 1 : 0]);
   }
 });
@@ -87,9 +87,9 @@ test("a phone that has not painted it in four seconds gets the card, and the res
   const l = laid({ ready: false });
   let cards = 0;
   l.scene.atEnd(() => void cards++);
-  for (let k = 0; k < 240; k++) l.scene.step(l.p);
+  for (let k = 0; k < 240; k++) l.scene.step(l.p, () => null);
   expect([cards, l.scene.open]).toEqual([0, false]);
-  l.scene.step(l.p);
+  l.scene.step(l.p, () => null);
   expect([cards, l.scene.open, l.told]).toEqual([1, false, 0]);
   const other = laid({ p: newPlay(NABOLAGET) });
   expect(other.scene.atEnd(() => void cards++)).toBe(false);

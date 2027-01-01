@@ -39,6 +39,32 @@ export const BROTHER = {
   tips: make("his head on one side", BODY, [TIPPED, 5, 4]),
   up: make("he has seen who comes", BODY, [HEAD, 5, 3])
 } as const;
+/**
+ * Propped up in a chair, dead (order 157): nobody sits like that who has sat down himself. His back is against the chair's, and not one thing in him holds: his
+ * head has gone over the edge of his breast and hangs by the neck, bill straight down, his crown's feathers after it; a wing has come open and hangs down past the
+ * seat; his feet stick out over the edge of it, side by side, and touch nothing. (0, 13) is the back corner of the seat. Nothing in him moves till it is over.
+ */
+export const PROPPED = make("propped up in a chair", [[
+  "...kkkk.........",
+  "..kSssskkk......",
+  ".kSssskkkkkk....",
+  ".kSssdkkkkkkk...",
+  ".kSsdkkk.kkkkk..",
+  ".kssdkkk...kSkk.",
+  ".kssdkkk..kkkkk.",
+  ".kssdkkk..kcckkk",
+  ".kssdkkkk.kkkkkk",
+  ".kkddkkkk.kkkk.k",
+  "..kkdkkkk..gg.k.",
+  "..kkkkkkk..gg..k",
+  "...kkkkkcccc....",
+  "...kSk....cc....",
+  "...ksk....c.....",
+  "..kSsk..........",
+  "..ksdk..........",
+  ".k.dk...........",
+  ".k..k..........."
+], 0, 0]);
 /** The middle of his feet. */
 export const BROTHER_MID = 5;
 export { FEET };

@@ -3,6 +3,7 @@ import { view } from "@larshansen/pixelkit/paint";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import type { Play } from "../game/play";
 import type { Sound } from "../page/homeward";
+import { createFront } from "./front";
 import type { Laid, OnceKit } from "./once";
 import { CROAK } from "./raven";
 import { ANSWER } from "./voices";
@@ -46,9 +47,13 @@ const SOUNDS: Readonly<Record<Sound, readonly Voice[]>> = {
   cap: [["t", "triangle", 1560, 1180, 0.035, 0.05], ["n", 3000, 1800, 0.02, 0.026], ["t", "triangle", 1180, 980, 0.05, 0.02, 0.03]]
 };
 
+/** Up off the planks and down on a chair. */
+const RUFFLE: readonly Voice[] = [["n", 1500, 900, 0.07, 0.02], ["n", 1200, 800, 0.07, 0.016, 0.1], ["t", "triangle", 190, 120, 0.04, 0.014, 0.28]];
+
 type Phase = /** nothing of it yet */ "waits" | /** Loki has gone */ "gone" | "page" | "done" | "none";
 
 export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolean } {
+  const front = createFront({ ruffle: (x) => o.sound(RUFFLE, x) });
   let play: Play | null = null;
   let phase: Phase = "none";
   let then: (() => void) | null = null;
@@ -81,8 +86,10 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
       phase = p.def.last ? "waits" : "none";
       then = null;
       waited = 0;
+      phase === "waits" ? front.visit(p) : front.leave();
     },
     leave() {
+      front.leave();
       o.over.leave();
       play = null;
       phase = "none";
@@ -91,6 +98,7 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
     look: () => o.over.look(),
     step(p) {
       if (p !== play) return;
+      if (phase === "waits") front.step(p);
       if (phase === "waits" && straight && o.over.ready) begin();
       // Closed between two held steps (the phone's own back): that is an end too.
       if (phase === "page" && !o.over.open) ends();
@@ -126,12 +134,14 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
       return 1;
     },
     turned(n) {
-      if (o.over.home && n === o.over.home.last) o.told();
+      if (o.over.home && n === o.over.home.last) o.told(), front.leave();
     },
     closing() {},
     still: false,
     jumps: () => false,
-    looked: null,
+    get looked() {
+      return phase === "waits" ? front.looked : null;
+    },
     get speaks() {
       return phase === "page" || phase === "gone";
     },
@@ -139,7 +149,7 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
     draw() {},
     get state() {
       const h = o.over.home;
-      return { phase, n: o.over.at, beat: h?.id, t: h?.t, word: h?.word, ready: o.over.ready, open: o.over.open, held, him: play ? play.body.x + PLAYER.w / 2 : 0 };
+      return { phase, front: front.state, n: o.over.at, beat: h?.id, t: h?.t, word: h?.word, ready: o.over.ready, open: o.over.open, held, him: play ? play.body.x + PLAYER.w / 2 : 0 };
     }
   };
 }

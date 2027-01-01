@@ -17,7 +17,7 @@ import { LOKI_STEPS, lokiBoss, type Loki, type LokiDef } from "../game/loki";
 import { encoreMusic, shoutFrom } from "../game/tune";
 import { drawOsloHills } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
-import { drawLoki, drawRing, drawWave } from "../render/loki";
+import { HOUSE, drawLoki, drawRing, drawWave } from "../render/loki";
 import { drawPanel, measured, placePanel, screenNow } from "../render/talk";
 import { mapBuilder } from "./build";
 import type { LevelDef, Talk, View } from "./types";
@@ -599,6 +599,7 @@ function stageFront() {
   // Order 59: the wing's velvet in its folds, as the backdrop's (it was a flat black with dashes).
   drawProp(cloth("encore wing", 2 * TILE - 8, ground - ROOF - 7), X1 + 8, ROOF + 7, 2 * TILE - 8);
   crowd();
+  HOUSE.draw?.();
   if (fallOf(ENCORE, show.phase)) onHeads();
 }
 
@@ -609,17 +610,23 @@ function stageFront() {
  * moves, with motion or without), and never above the deck, so nothing of the play is behind them. A few pieces, copied.
  */
 const CROWD_TOP = ground + 1;
+/** How far from the two chairs the nearest of them stand, on their left and (the raven stands there at first) on their right. */
+const FREE = [34, 46] as const;
+/** Which piece of the crowd stands at x: one of its four; or, where the two chairs are (order 157), that one with nobody in the gap, which its number says too. */
+const crowdNo = (k: number, x: number) => (HOUSE.at === null || HOUSE.at + FREE[1] < x || HOUSE.at - FREE[0] > x + 128 ? k % 4 : (k % 4) + 4 * (Math.round(HOUSE.at) - FREE[0] - x + 200));
 const COATS = ["#2e3a52", "#34503c", "#55565e", "#6e5a44", "#3e5470", "#4a3d4e", "#5e6a52"];
 const HAIR = ["#3a2a1e", "#6b5236", "#b59a64", "#8c8880", "#1f1b1a"];
 const HATS = ["#7a2e38", "#2f4f6a", "#c9c2b0", "#4c6b44", "#8a6a3a"];
 /** A row of the crowd, 128 wide: nine people, each a head (from behind) on shoulders, `top` rows down from the deck's line or more. */
 const audience = (k: number) => custom(`encore crowd ${k}`, 128, 30, crowdAt(k));
-const crowdAt = (k: number) => (x: number, y: number): string | null => {
+const crowdAt = (n: number) => (x: number, y: number): string | null => {
+    const k = n % 4;
+    const from = n < 4 ? 1e9 : Math.floor(n / 4) - 200;
     let out: string | null = null;
     for (let i = 0; i < 9; i++) {
       const cx = 7 + i * 14 + Math.floor(hash(k, i, 1) * 5) - 2;
       const dx = x - cx;
-      if (Math.abs(dx) > 6) continue;
+      if (Math.abs(dx) > 6 || (cx > from && cx < from + FREE[0] + FREE[1])) continue;
       // His head's top: 7 to 10 rows under the deck's line; a child on her father's shoulders over one in a row.
       const head = 7 + Math.floor(hash(k, i, 2) * 4);
       const child = i === (k * 4 + 2) % 9;
@@ -679,7 +686,7 @@ function crowd() {
   for (let x = x0, k = 0; x < X1 + 8; x += 128, k++)
     if (seen(x, x + 128)) {
       drawProp(jetty(k % 2), x, CROWD_TOP + 30, 128);
-      drawProp(audience(k % 4), x, CROWD_TOP, 128);
+      drawProp(audience(crowdNo(k, x)), x, CROWD_TOP, 128);
     }
 }
 
@@ -863,7 +870,7 @@ function onHeads() {
       const [l, r] = [Math.max(a, x, view.camX), Math.min(b, x + 128, view.camX + view.w)];
       if (r <= l) continue;
       g.globalAlpha = strong;
-      g.drawImage(headRim(k % 4, colour), l - x, 0, r - l, 30, l - view.camX, CROWD_TOP - view.camY, r - l, 30);
+      g.drawImage(headRim(crowdNo(k, x), colour), l - x, 0, r - l, 30, l - view.camX, CROWD_TOP - view.camY, r - l, 30);
     }
     g.globalAlpha = 1;
   };
@@ -964,7 +971,7 @@ export const ENCORE: LevelDef = {
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   boss: lokiBoss(LOKI_DEF),
   // Order 157 (ADR 0156): the two chairs in the front row, for whoever the story has come so far with.
-  last: { chairs: [352, 378], floor: 223 },
+  last: { chairs: [314, 340], floor: CROWD_TOP + 31, perch: 363, house: HOUSE },
   // Order 99: his burst when a stomp lands, in his glam's hot pink.
   bossFlash: ENEMY.hotPink,
   // Order 83 (ADR 0065): the stage framed while Loki is on (his entrance is his band's and his own line, never held: no plate).
