@@ -30,7 +30,7 @@ import type { Again, LevelDef, Ravens, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import { hanging, hisNabolaget, northern } from "./nabolagetHis";
+import { grins, hanging, hisNabolaget, northern } from "./nabolagetHis";
 import { blade as leaving, drawBank, load } from "./nabolagetFight";
 import { EDGE, drawProp, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
@@ -265,6 +265,7 @@ export const AGAIN: Again = {
   late: 98 * TILE,
   to: FLAG.lane,
   begins(p, first) {
+    grins(!first);
     if (first) for (const e of p.enemies) if (e.home >= BARE[0] && e.home < BARE[1]) (e.x -= 1e5), (e.home -= 1e5);
   }
 };
