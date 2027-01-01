@@ -10,6 +10,14 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 155: it usually works
+
+Order 155 (`orders/155-it-usually-works.md`; branch `it-usually-works`; built on 1 January; ADR 0149 to 0152). Line 2 of the story begins. The raven is on Bygdøy, Vigelandsparken and Korketrekkeren for whoever has been told of Gamle Oslo, and he does not call at the flags. By the ship from the grave he calls for the last time, into the feather in the viking's belt, and there is nothing for two and a half seconds. "It usually works." After that he calls from no first flag on line 1 either.
+
+Somebody has left a game on all seven benches of line 2, and the viking sits down on the ground beside it. Two short talks: by the bench in Vigelandsparken, and on the sledge. At Ekeberg the word that comes back stands in a balloon as thin as air, whose tail goes out of the picture: six of six readers had given it to the raven, and six of six now say that somebody else says it. Five signs more keep quiet.
+
+What the next three levels need from it: `apps/viking/tools/review/o155/after.md`, section 11.
+
 ## Order 154: again
 
 Order 154 (`orders/154-again.md`; branch `again`; built and reviewed on 1 January, PR #524; ADR 0146 to 0148). The minute after Ekeberg. Gamle Oslo is quiet when he comes, and there is a feather in his belt. In the lane behind the church somebody stops him in the middle of a step, and it is the talk order 147 drew: «Igjen.» When it is over the raven flies past him and sits down on the next flag.

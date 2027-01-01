@@ -158,6 +158,10 @@ Lars before reversing one of his.
 | [0146](0146-the-feather-in-his-belt.md) | The feather in his belt: from Ekeberg on, in every level, five pixels at the same place in every pose; it does not stir; the tools' pictures are without it | implementer (order 154) | holds |
 | [0147](0147-the-talk-that-stops-him.md) | The talk that stops him: in the lane in Gamle Oslo, once, in the middle of a step; nobody speaks, and then somebody does; a way pressed anew leaves it, a tap turns; afterwards the raven flies past and is there again (one exception to 0137, builds on 0144) | implementer (order 154) | holds |
 | [0148](0148-a-sky-without-a-mouth.md) | A sky without a mouth: the first time anybody comes to Gamle Oslo from Ekeberg the head in the northern lights does not grin (amends 0115 for one visit) | implementer (order 154) | holds |
+| [0149](0149-the-last-call.md) | He calls for the last time: into the feather, by the ship from the grave on Bygdøy, and nobody answers; two and a half seconds of nothing that no press makes shorter; on line 2 he calls from no flag, and after this from none on line 1 either (amends 0136) | implementer (order 155) | holds |
+| [0150](0150-the-answer-is-somebodys.md) | The answer is somebody's: «Váfuðr.» stands in a balloon as thin as air whose tail goes out of the picture to the right; the quietest of four that six of six understood (amends 0143) | implementer (order 155) | holds |
+| [0151](0151-a-board-on-the-bench.md) | A board on the bench, and the viking beside it: somebody has left a game on all seven of line 2's benches; he rests as ever, and sits on the ground with his back against the end of it; the rules know nothing of it (by 0139) | implementer (order 155) | holds |
+| [0152](0152-two-talks-in-one-level.md) | Two talks in one level: each has a name and is told by itself; at the rune only the level's own (amends 0137) | implementer (order 155) | holds |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".

@@ -1,5 +1,23 @@
 # For Lars, when you are back
 
+## It usually works (155, #503)
+
+On the phone, upright, with sound. The raven comes along on line 2
+now. Best is to play Bygdøy as you would play it, and to stop where
+he sits low by the old ship, and not to look here first.
+*When it was quiet by the ship: did you wait with him, or did you
+think that the game had stopped?*
+Each place by itself, as if the story had come that far (saves
+nothing):
+By the ship (up the oars, and stop on the deck):
+https://larshansen.dev/viking/?debug&talk&level=bygdoy&x=2545&y=290
+The bench in the park (go right to it, and sit down):
+https://larshansen.dev/viking/?debug&talk&level=vigelandsparken&x=1740
+The sledge (go right to it, and stop):
+https://larshansen.dev/viking/?debug&talk&level=korketrekkeren&x=400
+The word at Ekeberg, as it is now (go right):
+https://larshansen.dev/viking/?debug&talk&level=ekeberg&cleared=before&x=3226
+
 ## Again (154, #503)
 
 On the phone, upright, with sound. The level after Ekeberg is

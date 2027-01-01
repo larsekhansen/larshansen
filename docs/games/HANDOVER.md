@@ -3826,6 +3826,23 @@ Before: `tools/review/o154/before.md`; after, with every number and every reader
 - **Quiet signs:** the church and Kruttverket.
 - **Addresses:** in `handbook/for-lars.md`. `&talk&level=nabolaget` counts Ekeberg as told.
 
+## Order 155: it usually works
+
+Order 155 (`orders/155-it-usually-works.md`; [ADR 0149](../adr/0149-the-last-call.md), [ADR 0150](../adr/0150-the-answer-is-somebodys.md), [ADR 0151](../adr/0151-a-board-on-the-bench.md), [ADR 0152](../adr/0152-two-talks-in-one-level.md)).
+Before: `tools/review/o155/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "Line 2: he does not call".
+
+- **The raven is on Bygdøy, Vigelandsparken and Korketrekkeren,** seven places in each, for whoever has been told of Gamle Oslo. He calls from no flag there (`quiet` in a level's `ravens`) and no longer looks when a crow is stomped.
+- **By the ship from the grave, on Bygdøy, he calls for the last time:** down by the viking's belt, into the feather. One picture in place of the two faces (`raven/near.ts`), two and a half seconds of nothing that no press makes shorter, and then his two lines. Whoever stops there for a third of a second has it, and a press that was on its way before the picture came does not shut it (`UNSEEN` in `raven/talk.ts`). After that he calls from no first flag on line 1 either (`calledOut` in `raven/story.ts`).
+- **Two talks in one level:** `bygdoy` and `bygdoy/bench` (ADR 0152). At the rune only the level's own is said.
+- **Two short ones:** in the bronze tree over the bench in Vigelandsparken, and on the nose of the sledge on Korketrekkeren.
+- **Three new words for a place of his:** `soon`, `far`, `slips` (ADR 0152).
+- **At Ekeberg «Váfuðr.» is somebody's:** it stands in a balloon as thin as air, whose tail goes out of the picture to the right (`raven/wind.ts`).
+- **On all seven benches of line 2 lies a game somebody has left** (`alive/rests.ts`). The viking rests there as ever, and sits on the ground with his back against the end of the bench. The rules know nothing of it.
+- **Quiet signs:** Bygdøy, Fram, Vigelandsparken, the Angry Boy, Midtstuen. The Oseberg ship's speaks: the raven's talk there stands on it.
+- **To take a talk out:** its word out of `TALKS` in `raven/story.ts`. To take him out of a level: `ravens` out of the level. The boards: `boarded` to `() => false`.
+- **Addresses:** in `handbook/for-lars.md`. `?debug&talk&level=<one of the three>` counts all before the level as told.
+- **Next:** Østensjøvannet, Bjørvika and Gamlebyen, which have their boards and nothing else. What they need from here is in `after.md`, section 11.
+
 ## Order 152: the fire
 
 Order 152 (`orders/152-the-fire.md`; [ADR 0141](../adr/0141-by-the-fire.md), [ADR 0142](../adr/0142-no-hole-he-cannot-get-out-of.md)).
