@@ -3830,7 +3830,7 @@ Before: `tools/review/o155/before.md`; after, with every number and every reader
 Order 156 (`orders/156-and-who-would-have-fetched-me.md`; [ADR 0153](../adr/0153-the-button-says-what-it-does.md), [ADR 0154](../adr/0154-silences-on-line-2.md), [ADR 0155](../adr/0155-in-the-middle-of-a-sentence.md)).
 Before: `tools/review/o156/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "Line 2, the last three stops".
 
-- **In every talk the large button says what it does:** «Videre», *Next*, or nothing and dim in a silence. Without a pad a small key at the balloon's edge says that it waits.
+- **In every talk the large button says what it does:** «Videre», *Next*, or three dots and dim in a silence. Without a pad a small key at the balloon's edge says that it waits.
 - **The raven is on Østensjøvannet, Bjørvika and Gamlebyen,** and so on all of line 2.
 - **Østensjøvannet, on the island's bench:** the viking asks with his hands over his ears. Nearly four seconds of the lake, and «Nei.»
 - **Bjørvika, on the hut's roof:** he says it to the town. A pause of four seconds and a half, in which the wind sock hangs, and after the last line the viking's face alone.
@@ -3841,7 +3841,8 @@ Before: `tools/review/o156/before.md`; after, with every number and every reader
 - **What a picture costs after a talk, cold** (#527, item 5), is the standing still and not the talk: `after.md`, section 10.
 - **To take a talk out:** its word out of `TALKS` in `raven/story.ts`. To take him out of a level: `ravens` out of the level.
 - **Addresses:** in `handbook/for-lars.md`.
-- **Next:** the last show and the way home. What they need from here is in `after.md`, the last section.
+- **At the review:** the three dots (it stood empty), and the raven no longer turns his head for a tenth of a second between two looks straight at one (`lookOf` in `raven/cast.ts`; so it had been in Langkaia's first talk since order 150).
+- **Next:** the last show and the way home. What they need from here is in `after.md`, section 15.
 
 ## Order 152: the fire
 

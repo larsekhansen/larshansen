@@ -9,6 +9,8 @@ import type { Panel, Press } from "./talk";
 
 /** What the pad's large button says while it turns a line (order 156): what it does. Here and not among the game's words, for only a talk needs it. */
 export const ON: Record<Lang, string> = { nb: "Videre", en: "Next" };
+/** And while nobody is to hurry them: not yet. (It stood empty, and one newcomer of two took the silences for a picture that had stuck.) */
+export const NOT_YET = "…";
 
 export function createPanel(stage: HTMLElement, set: () => Set, down: () => number, calm: () => boolean, lang: () => Lang): Panel {
   let root: HTMLElement | null = null;
@@ -49,11 +51,11 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       if (large && now === large.ours) (b.textContent = large.word), b.setAttribute("aria-label", large.aria);
       large = null;
     } else {
-      const ours = does === "turns" ? ON[lang()] : "";
+      const ours = does === "turns" ? ON[lang()] : NOT_YET;
       // Given its word anew while they talk (the language changed): that is the one it gets back.
       if (!large || now !== large.ours) large = { word: now, aria: b.getAttribute("aria-label") ?? now, ours: now };
       if (ours !== now) b.textContent = large.ours = ours;
-      b.setAttribute("aria-label", ours || large.aria);
+      b.setAttribute("aria-label", does === "turns" ? ours : large.aria);
     }
     b.classList.toggle("dim", does === "nothing");
   };

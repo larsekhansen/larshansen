@@ -6,7 +6,7 @@ import { AWAY, CRANES, EARS, HUSH, LAKE, LANGKAIA, LISTENS, SLOTTET, THINKS, cel
 import { RAVEN, VIKING, lookOf, paintWords, type RavenLook } from "./cast";
 import type { Mien } from "../page/viking";
 import { paintTalk, type Painted } from "./painter";
-import { ON } from "./panel";
+import { NOT_YET, ON } from "./panel";
 import { SCENES, type Scene } from "./scenes";
 import { setFor } from "./set";
 import { TALKS } from "./story";
@@ -277,6 +277,8 @@ describe("what the large button says (order 156)", () => {
   });
   test("it says «Videre» in Norwegian and Next in English, and a line says that it waits as soon as it can have been read, and never after three seconds", () => {
     expect(ON).toEqual({ nb: "Videre", en: "Next" });
+    // In a silence: not yet. (Empty, one newcomer of two took it for a picture that had stuck.)
+    expect(NOT_YET).toBe("…");
     for (const { lines } of Object.values(SCENES)) for (const { said } of lines) for (const lang of ["nb", "en"] as const) {
       const r = readBy(said[lang]);
       expect(r).toBeLessThanOrEqual(READ.most);
@@ -534,6 +536,15 @@ describe("with his back to him (order 156)", () => {
       const [a, b] = cel.replace(/:\d~?$/, "").split(">");
       expect([cel, AWAY.has(a)]).toEqual([cel, AWAY.has(b)]);
     }
+  });
+  test("a picture between two looks faces as they do: straight at one, with his back to him, or from the side (it was from the side between two that were straight at one)", () => {
+    let ahead = 0;
+    for (const [name, { acts }] of Object.entries(SCENES)) for (const act of acts) for (const { who, cel } of celsOf(act, false)) if (who === "raven" && cel.includes(">")) {
+      const faces = (n: string) => { const l = lookOf("raven", n) as RavenLook; return l.both ? "ahead" : l.away ? "away" : "side"; };
+      for (const end of cel.replace(/:\d~?$/, "").split(">")) expect([name, cel, faces(cel)]).toEqual([name, cel, faces(end)]);
+      if (faces(cel) === "ahead") ahead++;
+    }
+    expect(ahead).toBeGreaterThan(0);
   });
   test("Bjørvika: he says it to the town; then it is quiet for longer than by the ship, no press shortens it, and he looks at whoever presses; he begins to say something and does not", () => {
     const s = told("bjorvika");

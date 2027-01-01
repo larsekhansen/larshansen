@@ -244,7 +244,7 @@ export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien {
   if (who === "raven") {
     const of = (n: string): RavenLook => ({ ...NO_TURN, ...(n.startsWith("ring") ? ringing(Number(n[4])) : RAVEN[n as keyof typeof RAVEN]) });
     const [p, q] = [of(a), of(b ?? a)];
-    const l: RavenLook = b ? { away: p.away && q.away, ...between({ turn: p.turn!, at: p.at!, ring: p.ring ?? q.ring ?? 0 }, { turn: q.turn!, at: q.at!, ring: q.ring ?? p.ring ?? 0 }, ease[Number(k)]), face: between(p.face, q.face, ease[Number(k)]) } : p;
+    const l: RavenLook = b ? { away: p.away && q.away, both: p.both && q.both, ...between({ turn: p.turn!, at: p.at!, ring: p.ring ?? q.ring ?? 0 }, { turn: q.turn!, at: q.at!, ring: q.ring ?? p.ring ?? 0 }, ease[Number(k)]), face: between(p.face, q.face, ease[Number(k)]) } : p;
     return blink ? { ...l, face: { ...l.face, open: 0, low: 0.1, glint: false } } : l;
   }
   const of = (n: string): Mien => VIKING[n as keyof typeof VIKING];

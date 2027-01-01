@@ -1776,14 +1776,14 @@ Order 156 ([ADR 0153](../../../docs/adr/0153-the-button-says-what-it-does.md) to
 | `raven/places.ts` | The lake, the town from the cranes and the market street behind the faces. `lake()` has the ring |
 | `raven/sock.ts` | The wind sock on the hut's roof. It hangs while they talk |
 | `raven/word.ts` | `OR_MAYBE`, its two rows, the five-pixel letters, how long it stands (`MUTTER`), and where (`beside`: by his bill, or at his back where the level's name hangs on a phone on its side) |
-| `raven/mark.ts`, `slot()` in `raven/panel.ts` | The key at the balloon's edge; the large button's word, and the two small buttons away |
+| `raven/mark.ts`, `slot()` in `raven/panel.ts` | The key at the balloon's edge; the large button's word (`ON`, and `NOT_YET` in a silence), and the two small buttons away |
 | `watches` on a place in `ravens` | He looks on at something large (the serpent), and ducks when it comes up |
 | `keyed` in `alive/padpause.ts` | The keys on a card |
 
 **Keep in mind**
 
 - **The look for a silence must be told apart from a stuck picture in its first second.** In the cranes it is the sock, and that he breathes; by the lake the water.
-- **A look with his back to the other** stands in `AWAY` (`acts.ts`) and has `away: true` (`cast.ts`). A test holds the two together. Between one of those and any other it is a cut.
+- **A look with his back to the other** stands in `AWAY` (`acts.ts`) and has `away: true` (`cast.ts`). A test holds the two together. Between one of those and any other it is a cut. The pictures between two looks face as they do (`lookOf`), and a test holds that too.
 - **At night the whole picture is darkened after the world is drawn.** Words in the street are drawn with `light(...)`, or they are dark grey.
 - **The viking's hands over his ears** shut his eyes first and then open them at the raven. Upright hands are a hare's ears.
 - `?debug&talk&level=<one of the three>` has everything before the level told.

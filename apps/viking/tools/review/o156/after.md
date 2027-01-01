@@ -282,3 +282,11 @@ Read out of the code on the last commit. Nothing of it was built or tried in thi
 - **The large button can say any word** while somebody talks (`button` in `raven/panel.ts`): «Rop» and «Sit» can stand where «Videre» does.
 - **Nobody who came in at line 2 knew what he blames himself for.** The last show leans on Ekeberg harder than anything here. Let the newcomers play Ekeberg first.
 - **Only the encore plays its own band,** whose notes are scheduled ahead (`main.ts`, by the life's beat). Whether `hush` takes that down as it does the score I have not tried.
+
+## 16. At the review (the lead)
+
+Everything was read, the films were looked at as sheets, and the four places were filmed again on the branch's build, in Bokmål: the cranes and the market street upright, the lake and Gamlebyen's start on its side. All the lines fit.
+
+- **Three dots on the button in a silence** (`NOT_YET` in `raven/panel.ts`), as section 6 proposes. All six readers knew that one waits for the game; only the three with the dots were sure of it. ADR 0153 says why. No newcomer has played it so.
+- **The raven no longer turns his head between two looks straight at one.** In the cranes, after «Og hvem skulle ha hentet meg?», he was drawn from the side for six steps each time his look changed, two seconds after the line and then every second or two; and so in Langkaia's first talk since order 150. The pictures between two looks did not know that both were from the front (`lookOf` in `raven/cast.ts`). A test now asks every picture between two looks, in every talk, whether it faces as they do; it fails without the mend.
+- **Not changed:** «Nei.» by the lake is «Nei.» in English too, as the script has it. One newcomer of two did not understand what it answered.

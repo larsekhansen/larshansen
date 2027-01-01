@@ -14,7 +14,7 @@ what it did, then what it left. The roadmap keeps only the round in flight and t
 
 Order 156 (`orders/156-and-who-would-have-fetched-me.md`; branch `who-would-have-fetched-me`; built on 1 January; ADR 0153 to 0155). The last three stops of line 2 have their talks, and with them the raven is on all of it. By the lake the viking asks with his hands over his ears, and the raven says that one gets used to it. In the cranes in Bjørvika he says to the town that he could have kept quiet; the wind sock falls, and after four seconds and a half he asks who would have fetched him. In Gamlebyen he is in the middle of a sentence as the viking comes out of the T-bane, and by the board in the market street it worked once.
 
-In every talk the large button says what it does, and nothing in a silence. The rafts by the Kon-Tiki are drawn so that what sinks no longer looks like what holds; no rule is changed. On a card the arrows move and Enter chooses. Four signs more keep quiet.
+In every talk the large button says what it does, and «…» in a silence. The rafts by the Kon-Tiki are drawn so that what sinks no longer looks like what holds; no rule is changed. On a card the arrows move and Enter chooses. Four signs more keep quiet.
 
 Two newcomers played parts of it. Both sat through the pause in the cranes: "The raven's eye is narrowing, so maybe this is a deliberate silent beat." "«And who would have fetched me?» That's rather sweet." "A silent panel where he smiles. Lovely."
 
