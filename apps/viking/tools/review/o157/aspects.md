@@ -13,6 +13,6 @@ The lead moves the scores. **No person has played it, and nobody has heard it.**
 | A1, A2 Sound | as they were | The call, the answer, the wind that comes back. Only an ear can say |
 | S6 Progression, reward and replay | a little up | There is something at the end of it that is not a rune. Playing it all again is not in this round |
 
-**What could pull it down again.** The silence. Every reader of a picture a second thought it a little too long, at all three lengths. If Lars thinks that the game has stopped, the whole ending has.
+**What could pull it down again.** The silence. Every reader of a picture a second thought it a little too long, at each of four lengths. If Lars thinks that the game has stopped, the whole ending has.
 
 **Not touched, though one could think so:** the fight (the same to the step), the difficulty, the card.

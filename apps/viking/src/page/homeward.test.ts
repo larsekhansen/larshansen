@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import script from "../../../../docs/games/story/script.json";
 import { HOME_HEARD, TITLES } from "./heard";
+import { width } from "../render/letters";
 import { paintPage } from "./homepainter";
-import { BEATS, CELS, MEANT, NOTHING, PLAYS, createHomeward, type BeatId, type Cel } from "./homeward";
 import { HOME } from "./said";
+import { cut } from "./where";
+import { BEATS, CELS, MEANT, NOTHING, PLAYS, createHomeward, type BeatId, type Cel } from "./homeward";
 
 // The way home (order 157, ADR 0156): the two presses that say something else, and the long time in which nothing comes.
 
@@ -125,5 +127,26 @@ test("it is painted whole on a phone both ways and on a small one; each picture'
     expect(whole).toBeGreaterThanOrEqual(scenes.size);
     // What it takes of a phone's memory while it is up.
     expect(bytes / 1e6).toBeLessThan(24);
+  }
+}, 60000);
+
+test("the leaves go behind what is said: what they are kept out of is the balloon as it is painted", () => {
+  for (const [w, h, lang] of [[360, 780, "nb"], [780, 360, "en"]] as const) {
+    const all = [...paintPage({ w, h, lang } as Parameters<typeof paintPage>[0])];
+    for (const beat of ["worked", "what", "forget", "important", "nei", "again"] as const) {
+      const box = cut({ x: 0, y: 0, w, h }, beat, width(HOME[beat][lang]))!;
+      const p = all.find((q) => q.n === CELS.indexOf(PLAYS[beat].plays[0][1]))!;
+      const px = new Uint32Array(p.px.buffer, p.px.byteOffset, p.px.byteLength / 4);
+      const [pw, x0, y0] = [p.w ?? w, p.x ?? 0, p.y ?? 0];
+      const at = (x: number, y: number) => px[(Math.round(y) - y0) * pw + Math.round(x) - x0];
+      // Its paper, just over the line: and as far as it goes each way from there.
+      const paper = at(box.x, box.y - box.ry + 5);
+      const ends = [-1, 1].map((way) => {
+        let n = 0;
+        while (at(box.x + way * (n + 1), box.y - box.ry + 5) === paper) n++;
+        return n;
+      });
+      for (const n of ends) expect(n).toBeWithin(box.rx * 0.6, box.rx + 3);
+    }
   }
 }, 60000);

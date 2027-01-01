@@ -4,7 +4,8 @@ import { BEATS, CELS, createHomeward } from "./homeward";
 import { SPRITES, live } from "./live";
 import type { Pages } from "./pages";
 import type { Painted } from "./painter";
-import { DO, NOT_YET, ON, type Lang } from "./said";
+import { DO, HOME, NOT_YET, ON, type Lang } from "./said";
+import { cut } from "./where";
 
 // A page that is played and not only turned (order 157, ADR 0156): its pictures laid down piece by piece, what moves over them on a canvas of its own, and the
 // button, in the place the pad's large one has, which says what it does. `over.ts` has the page itself: when it opens and goes, and what is under it.
@@ -125,10 +126,15 @@ export function createPlaying(o: Room) {
       c.style.height = `${(size.h * size.k) / size.dpr}px`;
     }
   };
+  /** The balloon in this picture. */
+  const said = () => {
+    const line = home.id in HOME && HOME[home.id as keyof typeof HOME];
+    return line ? cut({ x: 0, y: 0, w: size.w, h: size.h }, home.id, width(line[o.lang()])) : null;
+  };
   const moves = () => {
     const g = over.getContext("2d")!;
     if (moved) g.clearRect(0, 0, size.w, size.h);
-    moved = live(g, size, home, piece, o.calm());
+    moved = live(g, size, home, piece, o.calm(), said());
   };
   return {
     home,

@@ -19,7 +19,7 @@ Loki saved somebody a seat. At the last show he has kept his word, and plays to 
 
 ## Why
 
-Six were shown it. Six of six: limp, dead or worse than asleep. Three of three who had seen Ekeberg's page: it is his brother, and Loki has put him there. One of them: «"I saved you a seat" sounds friendly at first and nasty afterwards.»
+Six were shown it. Six of six: one of them is limp and was put there. They said dead first, or dead or badly hurt; most would not swear that he was not asleep. Three of three who had seen Ekeberg's page: it is his brother, and Loki has put him there. One of them: «"I saved you a seat" sounds friendly at first and nasty afterwards.»
 
 ## Consequences
 

@@ -3,7 +3,7 @@ import { Plate, Shape } from "./ink";
 import type { Job, Painted } from "./painter";
 import { besideThere, caller, CALLED, CALLS, near, row, type Sits } from "./park";
 import { MIENS, type Mien } from "./viking";
-import { beside, bench, pair, wide } from "./where";
+import { beside, bench, cellOf, hung, wide } from "./where";
 import { over, seat, sits, stirs, talks, two, hip, whole } from "./board";
 import { BROTHERS, OURS, type Face } from "./ravens";
 import { HOME, type Lang } from "./said";
@@ -56,10 +56,10 @@ const HIP: Readonly<Record<string, readonly [number, { lifts?: number; wakes?: n
 };
 /** One who has slept in a chair, and one who will not say what he has been doing. */
 const SLEPT: Face = { ...G.tipped, open: 0.72, low: 0.2, brow: 0.5, crown: 1.9, look: [0.5, -0.1] };
-const PAIR: Readonly<Record<string, readonly [brother: Sits, ours: Sits, who: "brother" | "ours" | null, said: keyof typeof HOME | null]>> = {
-  worked: [{ face: { ...SLEPT, gape: 0.16 }, turn: -0.04 }, { face: { ...F.worried, open: 1.3, look: [0.55, 0.15] }, turn: 0.03, at: [-5, 2] }, "brother", "worked"],
-  what: [{ face: { ...G.tipped, crown: 1.6, look: [0.45, -0.1] }, turn: 0.1, at: [0, 2] }, { face: { ...F.dry, look: [-0.55, -0.35], gape: 0.1 }, turn: -0.12, at: [0, -3] }, "ours", "what"],
-  forget: [{ face: { ...G.glad, crown: 1.4, look: [-0.5, -0.35], gape: 0.12 }, turn: -0.16, at: [-3, -2] }, { face: { ...F.dry, look: [0.5, 0.05], open: 0.5 }, turn: 0.02 }, "brother", "forget"]
+const PAIR: Readonly<Record<string, readonly [brother: Sits, ours: Sits, said: keyof typeof HOME | null]>> = {
+  worked: [{ face: { ...SLEPT, gape: 0.16 }, turn: -0.04 }, { face: { ...F.worried, open: 1.3, look: [0.55, 0.15] }, turn: 0.03, at: [-5, 2] }, "worked"],
+  what: [{ face: { ...G.tipped, crown: 1.6, look: [0.45, -0.1] }, turn: 0.1, at: [0, 2] }, { face: { ...F.dry, look: [-0.55, -0.35], gape: 0.1 }, turn: -0.12, at: [0, -3] }, "what"],
+  forget: [{ face: { ...G.glad, crown: 1.4, look: [-0.5, -0.35], gape: 0.12 }, turn: -0.16, at: [-3, -2] }, { face: { ...F.dry, look: [0.5, 0.05], open: 0.5 }, turn: 0.02 }, "forget"]
 };
 const BOARD: Readonly<Record<string, readonly [Sits, Sits]>> = {
   both: [{ face: { ...G.glad, look: [0.5, 0.55], open: 0.92, low: 0.1, crown: 1 }, turn: 0.62 }, { face: { ...F.dry, look: [0.5, 0.6], open: 0.72 }, turn: 0.66 }],
@@ -70,12 +70,12 @@ const BOARD: Readonly<Record<string, readonly [Sits, Sits]>> = {
 const WELL: Mien = { open: 0.6, brow: 0.35, tilt: 0.2, look: [0.1, -0.35], curve: 0.62, gape: 0, wide: 0.92, nod: -0.05 };
 const AT_HIM: Sits = { face: { ...G.tipped, open: 1.3, look: [0.6, -0.4], crown: 1.5 }, turn: -0.3, at: [0, -2] };
 const NOT_HIM: Sits = { face: { ...F.worried, open: 1.3, brow: 0.4, tilt: -0.1, look: [0.6, -0.4], crown: 0.3 }, turn: -0.28, at: [0, -2] };
-const BENCH: Readonly<Record<string, readonly [Mien, Sits, Sits, said?: readonly [keyof typeof HOME, "brother" | "ours" | "viking"]]>> = {
+const BENCH: Readonly<Record<string, readonly [Mien, Sits, Sits, said?: keyof typeof HOME]>> = {
   sits: [WELL, AT_HIM, NOT_HIM],
   blinks: [WELL, { ...AT_HIM, face: { ...AT_HIM.face, open: 0.05 } }, NOT_HIM],
-  important: [{ ...MIENS.hm, look: [0.7, 0.45], brow: 0.8, tilt: 0.5, gape: 0.42, curve: 0 }, AT_HIM, NOT_HIM, ["important", "viking"]],
-  nei: [{ ...MIENS.hm, gape: 0, look: [0.7, 0.4], brow: 0.5, tilt: 0.3 }, { ...AT_HIM, face: { ...AT_HIM.face, look: [0.6, 0.1] }, turn: 0 }, { face: { ...F.dry, gape: 0.1 }, turn: 0.02 }, ["nei", "ours"]],
-  again: [{ ...MIENS.hm, gape: 0, look: [-0.5, 0.4], brow: 0.5, tilt: 0.3 }, { face: { ...G.glad, open: 1, low: 0.1, crown: 1.7, look: [0.6, 0], gape: 0.22 }, turn: -0.06, at: [3, -2] }, { face: F.dry, turn: 0.02 }, ["again", "brother"]],
+  important: [{ ...MIENS.hm, look: [0.7, 0.45], brow: 0.8, tilt: 0.5, gape: 0.42, curve: 0 }, AT_HIM, NOT_HIM, "important"],
+  nei: [{ ...MIENS.hm, gape: 0, look: [0.7, 0.4], brow: 0.5, tilt: 0.3 }, { ...AT_HIM, face: { ...AT_HIM.face, look: [0.6, 0.1] }, turn: 0 }, { face: { ...F.dry, gape: 0.1 }, turn: 0.02 }, "nei"],
+  again: [{ ...MIENS.hm, gape: 0, look: [-0.5, 0.4], brow: 0.5, tilt: 0.3 }, { face: { ...G.glad, open: 1, low: 0.1, crown: 1.7, look: [0.6, 0], gape: 0.22 }, turn: -0.06, at: [3, -2] }, { face: F.dry, turn: 0.02 }, "again"],
 };
 
 /** And the last: the cap in his bill, and the cap on its first square. */
@@ -124,11 +124,9 @@ Object.assign(SCENES, {
   pair: {
     there: (p) => two(p, all(p)),
     cel(p, c, lang) {
-      const [brother, ours, who, said] = PAIR[c.slice(5)];
+      const [brother, ours, said] = PAIR[c.slice(5)];
       talks(p, all(p), brother, ours);
-      const at = pair(all(p));
-      const where = at.side ? { brother: [64, 74, 60, 168], ours: [286, 62, 290, 142] } : { brother: [112, 332, 126, 462], ours: [226, 300, 226, 416] };
-      if (who && said) says(p, HOME[said][lang], at, where[who]);
+      if (said) says(p, said, lang);
     }
   },
   board: { there: (p) => whole(p, all(p)), cel: (p, c) => over(p, all(p), ...BOARD[c.slice(6)]) },
@@ -138,8 +136,7 @@ Object.assign(SCENES, {
       const [m, brother, ours, said] = BENCH[c.slice(6)];
       const at = bench(all(p));
       sits(p, at, m, { brother, ours });
-      const where = at.side ? { brother: [16, 50, 46, 104], ours: [360, 50, 322, 104], viking: [296, 26, 214, 100] } : { brother: [84, 326, 74, 420], ours: [280, 348, 292, 424], viking: [232, 244, 210, 420] };
-      if (said) says(p, HOME[said[0]][lang], at, where[said[1]]);
+      if (said) says(p, said, lang);
     }
   },
   last: {
@@ -150,9 +147,11 @@ Object.assign(SCENES, {
     }
   }
 } satisfies Record<string, Scene>);
-/** A line in its balloon, its middle and the end of its tail as the picture has them. */
-function says(p: Plate, text: string, at: { u: number; X(x: number): number; Y(y: number): number }, [x, y, tx, ty]: readonly number[]) {
-  balloon(p, { text, x: at.X(x), y: at.Y(y), cell: Math.max(2, Math.round(at.u * 2)), most: 300 * at.u, to: [at.X(tx), at.Y(ty)] });
+/** A line in its balloon, where it hangs (`hung`, which the leaves ask too: they go behind it). */
+function says(p: Plate, said: keyof typeof HOME, lang: Lang) {
+  const at = hung(all(p), said)!;
+  const [x, y, tx, ty] = at.line;
+  balloon(p, { text: HOME[said][lang], x: at.X(x), y: at.Y(y), cell: cellOf(at.u), most: 300 * at.u, to: [at.X(tx), at.Y(ty)] });
 }
 
 /** What is different in `p` from `was`: its box, and its pixels. */

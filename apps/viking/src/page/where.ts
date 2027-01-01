@@ -64,3 +64,20 @@ export function bench(r: Room, near = false) {
     : { ...at, z: 1, horizon: 372, shore: 482, floor: 494, seat: 570, deep: 26, him: [184, 396, 0.8], brother: [46, 560, 0.6], ours: [318, 560, 0.6], lamp: [330, 520, 1.1], half: 240 } as const;
 }
 export type Bench = ReturnType<typeof bench>;
+
+/** Where a line's balloon hangs, its middle and the end of its tail, in the pictures where the wind blows; null where nothing is said. */
+export function hung(r: Room, beat: string): { u: number; X(x: number): number; Y(y: number): number; line: readonly [number, number, number, number] } | null {
+  const at = on(r);
+  const line = at.side
+    ? ({ worked: [64, 74, 60, 168], what: [286, 62, 290, 142], forget: [64, 74, 60, 168], important: [296, 26, 214, 100], nei: [360, 50, 322, 104], again: [16, 50, 46, 104] } as const)
+    : ({ worked: [112, 332, 126, 462], what: [226, 300, 226, 416], forget: [112, 332, 126, 462], important: [232, 244, 210, 420], nei: [280, 348, 292, 424], again: [84, 326, 74, 420] } as const);
+  return beat in line ? { ...at, line: line[beat as keyof typeof line] } : null;
+}
+/** How large a letter of it is, in the picture's pixels. */
+export const cellOf = (u: number) => Math.max(2, Math.round(u * 2));
+/** The balloon itself, as `balloon` in `words.ts` cuts it: its middle, and half of it each way. `long`: its line in cells. */
+export function cut(r: Room, beat: string, long: number): { x: number; y: number; rx: number; ry: number } | null {
+  const at = hung(r, beat);
+  const c = at && cellOf(at.u);
+  return at && c ? { x: at.X(at.line[0]), y: at.Y(at.line[1]), rx: (long * c) / 2 + 6 * c, ry: 9.5 * c } : null;
+}

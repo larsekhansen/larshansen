@@ -1,5 +1,5 @@
 import { PLAYS, type Homeward } from "./homeward";
-import { wide } from "./where";
+import { type cut, wide } from "./where";
 
 // What moves over the pictures of the way home (order 157, ADR 0156), step by step: the word that goes out over the park and gets small, and the one that comes up
 // from below. The words themselves are painted by the worker, once (`SPRITES`); here they are only moved.
@@ -23,7 +23,7 @@ const over = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.3 * (t - 1) ** 3 + 
 export const FLIES = 120;
 
 /** Draws what there is for this step; false, there is nothing (and the canvas is clean). `w` and `h` are the picture's pixels. */
-export function live(g: CanvasRenderingContext2D, size: { w: number; h: number }, home: Homeward, piece: Piece, calm: boolean): boolean {
+export function live(g: CanvasRenderingContext2D, size: { w: number; h: number }, home: Homeward, piece: Piece, calm: boolean, said?: ReturnType<typeof cut>): boolean {
   const { id, t } = home;
   if (id === "silence") {
     moth(g, size, t, calm);
@@ -32,7 +32,18 @@ export function live(g: CanvasRenderingContext2D, size: { w: number; h: number }
     return true;
   }
   if (id === "answer") return moth(g, size, PLAYS.silence.lasts, calm, t), answer(g, size, t, piece, calm), true;
-  if (home.blows > 0) return leaves(g, size, home.blows, calm);
+  if (home.blows > 0) {
+    if (!said) return leaves(g, size, home.blows, calm);
+    // Behind what somebody says: a leaf on a letter makes another word of it.
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, size.w, size.h);
+    g.rect(Math.round(said.x - said.rx), Math.round(said.y - said.ry), Math.round(2 * said.rx), Math.round(2 * said.ry));
+    g.clip("evenodd");
+    leaves(g, size, home.blows, calm);
+    g.restore();
+    return true;
+  }
   return false;
 }
 
