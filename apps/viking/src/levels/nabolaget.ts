@@ -1951,6 +1951,8 @@ export const NABOLAGET: LevelDef = {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
     return Math.min(ROWS * TILE, Math.max(surfaceRow(c) + 3, S + 2) * TILE);
   },
+  // Kept quiet (order 154, ADR 0138): the church, which tells of the tower he sees, and stands where the raven has just sat down; and Kruttverket, a joke. Not the
+  // first, which says what carries him and what throws him, nor the plough's.
   signs: [
     {
       label: { nb: "Vålerenga", en: "Vålerenga" },
@@ -1958,10 +1960,12 @@ export const NABOLAGET: LevelDef = {
     },
     {
       label: { nb: "Vålerenga kirke", en: "Vålerenga kirke" },
+      quiet: true,
       lines: { nb: ["Tårnet er det siste du klatrer i kveld.", "Ovenfra ser du det gule huset på Kværnertoppen."], en: ["The tower is the last thing you climb tonight.", "From the top you can see the yellow house on Kværnertoppen."] }
     },
     {
       label: { nb: "Kruttverket", en: "Kruttverket" },
+      quiet: true,
       lines: { nb: ["Her laget de krutt.", "Nå lager de kaffe. Det smeller sjeldnere."], en: ["They made gunpowder here.", "Now they make coffee. Fewer bangs."] }
     },
     {
