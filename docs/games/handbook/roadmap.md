@@ -17,11 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 154, again** (`orders/154-again.md`, branch `again`): the minute after Ekeberg goes into Gamle Oslo (#503). Nobody sits on the flags, there is a feather in his belt, and in the dark lane behind the church a voice stops him: «Igjen.»
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene is in the level all the same since order 153, on his word of 30 December to go ahead and rewrite afterwards; one line takes it out. Whether it was quiet or broken when he had the game back (#503). What the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, what he thinks has happened at Akershus, Rådhuset and Slottet, and whether «Jeg bar ham.» hits (#503).
 
-Next in line, not written: the lane in Gamle Oslo («Igjen.»), after Ekeberg; animals that answer him in more levels (#515).
+Next in line, not written: Bygdøy, where he calls once more and nobody answers, and the board by the bench; animals that answer him in more levels (#515).
 
 ## Next
 
