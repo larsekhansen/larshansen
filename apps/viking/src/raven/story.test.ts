@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { STORY_KEY, TALKS, along, calledOut, feathered, talksOf, tell, told, untold } from "./story";
+import { STORY_KEY, TALKS, along, calledOut, feathered, over, talksOf, tell, told, untold } from "./story";
 
 // What has been told, and in what order (orders 150 and 154, ADRs 0137 and 0147). A name told on this page stays told, so each test has its own way in.
 
@@ -39,6 +39,22 @@ describe("line 2, after Gamle Oslo (order 155)", () => {
     expect(calledOut()).toBe(true);
     at("?debug&level=slottet", ["bygdoy"]);
     expect(calledOut()).toBe(false);
+  });
+});
+
+describe("when it is over (order 157)", () => {
+  const before = "langkaia,akershus,radhuset,slottet,nordmarka,stortinget,ekeberg,nabolaget,bygdoy,bygdoy/bench,vigelandsparken,korketrekkeren,ostensjovannet,bjorvika,gamlebyen";
+  test("nothing goes on saying that somebody is missing: he calls from the first flags again, and it is not told twice", () => {
+    at(`?debug&new&level=encore&cleared=${before}`);
+    expect([over(), untold("encore"), calledOut(), feathered()]).toEqual([false, true, true, true]);
+    at(`?debug&new&level=encore&cleared=${before},encore`);
+    expect([over(), untold("encore"), calledOut(), feathered()]).toEqual([true, false, false, true]);
+  });
+  test("the last show knows nothing of any of it for whoever has not been told of Gamle Oslo", () => {
+    at("?debug&new&level=encore&cleared=langkaia,ekeberg");
+    expect([untold("encore"), along("encore")]).toEqual([false, false]);
+    at("", ["langkaia", "ekeberg"]);
+    expect([untold("encore"), along("encore"), over()]).toEqual([false, false, false]);
   });
 });
 

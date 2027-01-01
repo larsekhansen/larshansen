@@ -2529,7 +2529,7 @@ export function createFeel(host: Host) {
       // What of him reaches out of his box into a wall is not drawn (order 74: the cape streaming up by a wall as he drops).
       const wx = Math.round(body.x);
       const wy = Math.round(body.y - (seated ? 3 : 0));
-      const f = arriving ? null : outOfWalls(dressed(worn(pose(p, body, walk)), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
+      const f = arriving ? null : outOfWalls(dressed(worn(pose(p, body, walk), p.t), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
       drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && !still && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
       // The place's light on him, and he in its wet stone (order 124).

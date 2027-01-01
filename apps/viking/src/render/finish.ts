@@ -1,7 +1,8 @@
+import { over } from "../raven/story";
 import type { Lang } from "@larshansen/pixelkit/i18n";
 import { formatTime, type Play } from "../game/play";
 import type { Progress } from "../game/progress";
-import { STORY } from "../game/story";
+import { HOME_AGAIN, STORY } from "../game/story";
 import { BUILT, LINE_1, LINE_2, ORDER } from "../levels/index";
 import type { LevelDef } from "../levels/types";
 
@@ -138,7 +139,7 @@ export function fillFinish(r: CardResult, def: LevelDef, progress: Progress, lan
   else if (def.id === "nabolaget") more.textContent = t.runesLeft(of(LINE_1));
   else more.textContent = def.cardLine?.[lang](of(LINE_2), ORDER.length - progress.bracteates.length) ?? "";
   // The story's end (order 27): line 1 is lifted with the tenth rune, all of Oslo with the last of line 2.
-  const end = r.home ? STORY[lang].endOne : def.id === lastOfTwo && of(LINE_2) === LINE_2.length ? STORY[lang].endTwo : "";
+  const end = r.home ? (over() ? HOME_AGAIN[lang][0] : STORY[lang].endOne) : def.id === lastOfTwo && of(LINE_2) === LINE_2.length ? (over() ? HOME_AGAIN[lang][1] : STORY[lang].endTwo) : "";
   if (end) {
     more.hidden = false;
     more.appendChild(document.createElement("span")).textContent = ` ${end}`;

@@ -18,7 +18,7 @@ import { DIP, DOWN, ENCORE_COL, ENCORE_COLS, GATE_COL, KART_COLS, LINE_1_END, LI
 import { FAR_SNOW, LIES, boardsWinter, capWinter, daysMost, dressed, farWinter, firesMidsummer, flagsMay, iceWinter, julAir, julLit, laid, lineWinter, midWinter, outdoorsJul, pieceWinter, piersWinter, platesWinter, porridge, gleam, skylineWinter, warmWinter, windowsJul, year, type Shown } from "./kartDays";
 import type { Art, LevelDef, View } from "./types";
 import { STORY } from "../game/story";
-import { happened } from "../raven/story";
+import { happened, over } from "../raven/story";
 import { mirrorBall } from "../alive/invasion";
 import { rockets } from "../alive/rockets";
 import { ownLight } from "../alive/things";
@@ -32,7 +32,8 @@ STORY_SIGN.label = { nb: STORY.nb.signLabel, en: STORY.en.signLabel };
 // Whoever has been told more by the raven reads that on it too (order 154), in place of what he knows by then: four lines, as it always had.
 const signs = ({ sign, missing, taken }: (typeof STORY)["nb"]) => [sign, [...sign.slice(0, 3), missing], [...sign.slice(0, 2), missing, taken]];
 const [NB, EN] = [signs(STORY.nb), signs(STORY.en)];
-const told = () => (happened("ekeberg") ? 2 : happened("langkaia") ? 1 : 0);
+// (And when he has been brought home it says what it always said, order 157.)
+const told = () => (over() ? 0 : happened("ekeberg") ? 2 : happened("langkaia") ? 1 : 0);
 STORY_SIGN.lines = { get nb() { return NB[told()]; }, get en() { return EN[told()]; } };
 
 // How the line map looks, fetched on its own (see kart.ts for what it is): the skyline of each place

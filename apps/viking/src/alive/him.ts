@@ -1,5 +1,6 @@
 // Him, drawn as frames: the kit's since order 36 (`packages/pixelkit/src/him.ts`), so the maze draws the same man.
 export * from "@larshansen/pixelkit/him";
+import { view } from "@larshansen/pixelkit/paint";
 import { frame, turned, type Frame, type Piece } from "@larshansen/pixelkit/frames";
 import { HIM, HIM_INK, LAND_STEPS, STRIDE, dressed as kitDressed, type HimState } from "@larshansen/pixelkit/him";
 import type { Body } from "@larshansen/pixelkit/physics";
@@ -278,26 +279,37 @@ export function dressed(f: Frame, phase: string, gold: boolean, pompom?: string)
 // --- The feather in his belt (order 154, ADR 0146) ---------------------------------------------------------------------------------
 
 /** Whether he has it: from Ekeberg on, in every level (`feathered` in `raven/story.ts`); asked as a level begins, so it never comes or goes while he plays. */
-export const belt = { feather: false };
+export const belt = { feather: false, /** The wind is back (order 157): it stirs. */ stirs: false };
 /**
  * The other raven's, tucked in at his back: a pale quill and a black vane, up and out behind him past the cape, five pixels. It sits by his belt and
- * nowhere else, the same in every pose: it does not stir, whatever he does and whatever blows. From the buckle, in pixels; where a pose hides the buckle, from
+ * nowhere else, the same in every pose: it does not stir, whatever he does and whatever blows, till the brother is home; then it goes with the wind as anything
+ * does that is light, over (1) and up again (2). From the buckle, in pixels; where a pose hides the buckle, from
  * where it would be.
  */
-const QUILL: readonly (readonly [x: number, y: number, ink: keyof typeof QUILL_INK])[] = [[-6, -1, "q"], [-7, -2, "k"], [-8, -3, "k"], [-7, -3, "S"], [-8, -4, "k"]];
+const QUILL: readonly (readonly (readonly [x: number, y: number, ink: keyof typeof QUILL_INK])[])[] = [
+  [[-6, -1, "q"], [-7, -2, "k"], [-8, -3, "k"], [-7, -3, "S"], [-8, -4, "k"]],
+  [[-6, -1, "q"], [-7, -1, "k"], [-8, -2, "k"], [-7, -2, "S"], [-8, -3, "k"]],
+  [[-6, -1, "q"], [-7, -2, "k"], [-7, -3, "k"], [-6, -3, "S"], [-7, -4, "k"]]
+];
+/** A breath of wind now and then: of four seconds the feather stirs in a little more than one, and never in two alike. */
+const BREATH = { every: 240, blows: 76, beat: 9 } as const;
+export function stirsAt(t: number): 0 | 1 | 2 {
+  const k = (t + 40 * Math.sin(Math.floor(t / BREATH.every) * 2.3)) % BREATH.every;
+  return !belt.stirs || view.reduced || k < 0 || k >= BREATH.blows ? 0 : ([1, 0, 1, 2, 1, 0, 2, 1, 0] as const)[Math.floor(k / BREATH.beat) % 9];
+}
 /** Its vane, the light in it, and the bare quill: as on the boards of the deck (`raven/once.ts`). */
 export const QUILL_INK = { k: "#14121a", S: "#8f97c4", q: "#e6e0ee" } as const;
 const HID = new Map<Frame, readonly [number, number]>([[HIM.sit, [6, 13]], [HIM.sitBack, [6, 13]], [HIM.sitForward, [6, 13]], [MOTION.crouch, [5, 11]], ...[MOTION.ground, MOTION.groundBreath, MOTION.groundGlance].map((f) => [f, [6, 13]] as const)]);
-const quills = new Map<Frame, Frame>();
-export function quilled(f: Frame): Frame {
-  let d = quills.get(f);
+const quills = [new Map<Frame, Frame>(), new Map<Frame, Frame>(), new Map<Frame, Frame>()] as const;
+export function quilled(f: Frame, how: 0 | 1 | 2 = 0): Frame {
+  let d = quills[how].get(f);
   // (Flat on his back he lies on it.)
-  if (!d) quills.set(f, (d = f === DOWN.flat ? f : tuck(f)));
+  if (!d) quills[how].set(f, (d = f === DOWN.flat ? f : tuck(f, how)));
   return d;
 }
 /** A frame as he wears it now. */
-export const worn = (f: Frame) => (belt.feather ? quilled(f) : f);
-function tuck(f: Frame): Frame {
+export const worn = (f: Frame, t = 0) => (belt.feather ? quilled(f, stirsAt(t)) : f);
+function tuck(f: Frame, how: 0 | 1 | 2): Frame {
   let at = HID.get(f) ?? null;
   for (let i = 0; i < f.runs.length && !at; i += 4) if (f.ink[f.runs[i + 3]] === HIM_INK.n) at = [f.runs[i], f.runs[i + 1]];
   if (!at) return f;
@@ -305,7 +317,7 @@ function tuck(f: Frame): Frame {
   const ink = [...f.ink, ...Object.values(QUILL_INK)];
   // (Inside the room the page keeps round him, `MARGIN`: a skid leans his belt back a pixel.)
   const [x, y] = [Math.max(at[0], 5), at[1]];
-  const runs = [...f.runs, ...QUILL.flatMap(([dx, dy, k]) => [x + dx, y + dy, 1, f.ink.length + of.indexOf(k)])];
+  const runs = [...f.runs, ...QUILL[how].flatMap(([dx, dy, k]) => [x + dx, y + dy, 1, f.ink.length + of.indexOf(k)])];
   return { ...f, ink, runs: Int16Array.from(runs), x0: Math.min(f.x0, x - 8), y0: Math.min(f.y0, y - 4) };
 }
 /** Both tables as one, for his sheet on the page of every figure (`HIM_ROWS` names its rows). */

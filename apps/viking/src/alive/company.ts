@@ -6,7 +6,7 @@ import type { Play } from "../game/play";
 import { PLIP, crackle, laps } from "../game/score/places";
 import type { Laid } from "../raven/once";
 import type { Loki, Raven, Says } from "../raven/raven";
-import { TALKS, along, calledOut, feathered, talksOf, tell, told, untold } from "../raven/story";
+import { TALKS, along, calledOut, feathered, over, talksOf, tell, told, untold } from "../raven/story";
 import type { Talk } from "../raven/talk";
 import { belt } from "./him";
 import { clock } from "./parts";
@@ -203,6 +203,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       const again = p.def.ravens?.again;
       first = !!again && !alone && untold(p.def.id);
       belt.feather = feathered();
+      belt.stirs = over();
       again?.begins(p, first);
       o.voices(first ? 1 : null);
       raven?.visit(p);
