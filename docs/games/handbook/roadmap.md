@@ -17,11 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 156, and who would have fetched me** (`orders/156-and-who-would-have-fetched-me.md`, branch `who-would-have-fetched-me`): the last three levels of line 2 get their talks (#503): Østensjøvannet, Bjørvika and Gamlebyen, with the long silences. In every talk the large button says what it does. The rafts by the Kon-Tiki are to be told from each other.
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene is in the level all the same since order 153, on his word of 30 December to go ahead and rewrite afterwards; one line takes it out. Whether it was quiet or broken when he had the game back, whether he smiled in the lane in Gamle Oslo, and at which line, and whether he waited with the raven by the old ship or thought that the game had stopped (#503). What the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, what he thinks has happened at Akershus, Rådhuset and Slottet, and whether «Jeg bar ham.» hits (#503).
 
-Next in line, not written: Østensjøvannet, Bjørvika and Gamlebyen, the long silences; then the last show and the return; animals that answer him in more levels (#515).
+Next in line, not written: the last show and the way home, which ends the story; then the opening page; animals that answer him in more levels (#515).
 
 ## Next
 
