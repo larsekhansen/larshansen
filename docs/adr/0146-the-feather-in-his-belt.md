@@ -16,7 +16,7 @@ After Ekeberg one feather is left. The viking has it with him until the wind com
 
 ## Consequences
 
-- At this size nobody can name it: of six who were shown the small viking alone none said feather, they said an axe, a handle or a tail. All six who had seen the deck first said it was the thing from the boards, and all three who had seen the lane's large picture said it was the same feather, or probably.
+- At this size nobody can name it: of six who were shown the small viking alone none said feather, they said an axe, a handle or a tail. All six who had seen the deck first said it was the thing from the boards, and all six who had seen the lane's large picture said it was the same feather, or probably.
 - The order asked for three or four pixels. With four it was a hook.
 - The day the wind comes back it must stir. That is one frame more, and the only one it will ever have.
 
@@ -24,4 +24,5 @@ After Ekeberg one feather is left. The viking has it with him until the wind com
 
 - **In front, or on his hip.** In front it was something in his hand. On the hip it was a stain on his trousers.
 - **Flat along his back, as it was in the large picture.** Three of six took it for a wing under the cape.
+- **Straight, in the large picture.** Readers who were asked said feather, or a blade; a newcomer who was not asked said sword. It is bent, broad and blunt now.
 - **A longer one.** The page keeps three pixels round him.

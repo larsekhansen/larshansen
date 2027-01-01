@@ -24,6 +24,7 @@ A minute after Ekeberg nobody has said a word. Then somebody does. It has to com
 - It is laid over the level. No tile, coin or count is another, and the kept runs are the same to the byte. The fox and the owl are moved out of reach, and stay in their lists.
 - **Taking `nabolaget` out of `TALKS` in `raven/story.ts` takes the stop, the quiet and the sky of 0148 out,** in one line.
 - `page/over.ts` takes its pictures from `page/pages.ts`, so a third page needs an entry there and a painter.
+- What he did not stay for is not painted: the worker stops when he leaves the page.
 - No other talk may stop him. STORY.md has one exception, and this is it.
 
 ## Considered and not chosen
