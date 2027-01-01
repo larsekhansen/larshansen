@@ -1375,10 +1375,12 @@ export const VIGELANDSPARKEN: LevelDef = {
   signs: [
     {
       label: { nb: "Vigelandsparken", en: "Vigelandsparken" },
+      quiet: true,
       lines: { nb: ["Parken er stille i dag.", "Det er den alltid."], en: ["The park is quiet today.", "It always is."] }
     },
     {
       label: { nb: "Sinnataggen", en: "The Angry Boy" },
+      quiet: true,
       lines: { nb: ["Sinnataggen har stampet her siden 1940.", "Broen holder. Stort sett."], en: ["The Angry Boy has stamped here since 1940.", "The bridge holds. Mostly."] }
     },
     {
@@ -1387,6 +1389,9 @@ export const VIGELANDSPARKEN: LevelDef = {
     }
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
+  // The raven (order 155): two of the flags on the bridge, where he says nothing; in the bronze tree by the bench, on the back of the one who lies over the
+  // bough, and there he has something to say: it is where one sits down after the bridge; two flags more; and the top of the Wheel of Life.
+  ravens: { quiet: true, perches: [{ flag: 0 }, { flag: 1 }, { flag: 2 }, { x: 1856, y: FLOOR - 54, talk: true, reach: 60 }, { flag: 4 }, { flag: 8 }, { x: 3848, y: 210 }] },
   art: {
     dressed: (his) => hisVigeland(his, HIS_PLACES),
     hangs: { 0.12: () => -climbed(ROWS * TILE, 9 * TILE) },

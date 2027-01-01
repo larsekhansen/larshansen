@@ -11,6 +11,18 @@ export interface Acted {
   /** While the line stands, each track goes back from `round` to `back`. */
   back: number;
   round: number;
+  /** One picture of the two of them in place of the faces (order 155, `near.ts`): which look of it from which step. */
+  near?: Track;
+  /** Its words go at this step. */
+  gone?: number;
+  /** And then nothing turns it, and at this step it goes on by itself. */
+  goes?: number;
+  /** The look of its one picture for whoever presses in that silence, for `HUSH` steps: a press is seen, and shortens nothing. */
+  hushes?: string;
+  /** A breath before its words: the step they come. */
+  late?: number;
+  /** So many of its steps are without music, and without the place's own sounds. */
+  hush?: number;
 }
 
 /** The looks that are straight at one: there is nothing between them and a face from the side, so it is a cut. */
@@ -53,6 +65,42 @@ export const NORDMARKA: readonly Acted[] = [
   { who: "raven", raven: [[0, "bore"], [46, "carried"]], viking: [[0, "grins"], [18, "stays"], [76, "goes"], [128, "starts"], [160, "leaves"], [204, "there"]], back: 204, round: 420 }
 ];
 
+/** Bygdøy, by the board on the bench (order 155): all three lines are said to the board. The viking looks at it too, and then at him; he would have liked to sit there. */
+export const BOARD: readonly Acted[] = [
+  { who: "raven", raven: [[0, "tellsit"], [40, "atboard"], [118, "along"], [160, "atboard"]], viking: [[0, "sits"], [46, "board"], [120, "heeds"], [172, "board"]], back: 160, round: 330 },
+  { who: "raven", raven: [[0, "corner"], [52, "atboard"], [74, "edgeof"], [126, "atboard"], [188, "edgeof"]], viking: [[0, "board"], [70, "rules"], [132, "heeds"], [176, "rules"]], back: 126, round: 320 },
+  { who: "raven", raven: [[0, "idiot"], [34, "fondly"], [140, "atboard"], [190, "fondly"]], viking: [[0, "rules"], [18, "looked"], [64, "soft"], [150, "board"]], back: 64, round: 330 }
+];
+/** Without the music, for as long as the line stands. */
+const ALL = 1e9;
+/** How long he listens after he has called into the feather: two seconds and a half. He blinks once in it: a picture where nothing at all stirs was taken for one that had stuck. */
+export const LISTENS = 150;
+/** How long he looks at whoever presses while he listens, and how long he leaves it at least before he does it again. */
+export const HUSH = { looks: 42, again: 40 } as const;
+/** How long his word is up before that: one has to find it in a picture that has only just come. */
+const SAID = 76;
+/**
+ * Bygdøy, by the ship that was dug out of a grave (order 155, ADR 0149). He calls into the feather, and listens, and nobody can hurry it. Then his face
+ * again, and it is as if nothing had been; only that he looks once more.
+ */
+export const SHIP: readonly Acted[] = [
+  { who: "raven", raven: [[0, "usual"]], viking: [[0, "feather"]], near: [[0, "calls"], [SAID, "listens"], [SAID + 82, "shuts"], [SAID + 90, "listens"]], hushes: "hushes", gone: SAID, goes: SAID + LISTENS, hush: ALL, back: 0, round: SAID + LISTENS },
+  { who: "raven", raven: [[0, "usually"], [44, "usual"], [110, "notes"], [140, "usual"]], viking: [[0, "feather"], [34, "sees"], [124, "feather"], [176, "sees"]], back: 140, round: 320, hush: ALL },
+  { who: "raven", raven: [[0, "usual"], [40, "deaf"], [82, "flat"], [150, "atfeather"], [210, "usual"]], viking: [[0, "sees"], [58, "wall"], [104, "crooked"], [176, "feather"]], back: 104, round: 340, late: 40, hush: 40 }
+];
+
+/** Korketrekkeren, on the sledge (order 155). The viking waits for the rest of it; there is no more. Then he looks down the hill, and that is where it is left. */
+export const SLEDGE: readonly Acted[] = [
+  { who: "raven", raven: [[0, "askedhim"], [44, "once"], [112, "heeds"], [160, "once"]], viking: [[0, "heeds"], [56, "rest"]], back: 112, round: 300 },
+  { who: "raven", raven: [[0, "onsdag"], [38, "flatter"], [96, "well"]], viking: [[0, "rest"], [30, "blank"], [112, "hill"], [188, "looked"], [226, "hill"]], back: 188, round: 400 }
+];
+/** Vigelandsparken (order 155): it sounds nice, and the viking thinks so too, till he sees how the raven says it. */
+export const STONE: readonly Acted[] = [
+  { who: "raven", raven: [[0, "wrong"], [44, "wronged"], [120, "heeds"], [160, "wronged"]], viking: [[0, "heeds"], [52, "hears"], [130, "heeds"]], back: 120, round: 320 },
+  { who: "raven", raven: [[0, "careful"], [30, "pleasant"], [52, "careful"], [84, "pleasant"]], viking: [[0, "heeds"], [34, "nice"], [112, "stays"], [150, "goes"]], back: 150, round: 360 },
+  { who: "raven", raven: [[0, "again"], [42, "anew"], [136, "wronged"], [190, "anew"]], viking: [[0, "goes"], [60, "starts"], [92, "leaves"], [150, "goes"]], back: 92, round: 340 }
+];
+
 /** Steps from one face to the next: two pictures between them, three steps each. */
 export const TWEEN = 6;
 /** A blink: when in a track's life, and for how long. His white lid comes from the front, the viking's come down. */
@@ -78,8 +126,11 @@ export function celAt(act: Acted, who: "raven" | "viking", t: number, calm: bool
   if (before && before !== now && since < TWEEN && !calm && AHEAD.has(before) === AHEAD.has(now)) return `${before}>${now}:${since < TWEEN / 2 ? 0 : 1}`;
   return blinksAt(who, t) ? `${now}~` : now;
 }
+/** The look of its one picture at step `t`: a cut, and nobody blinks in it. */
+export const nearAt = (near: Track, t: number) => near.reduce((now, [from, look]) => (from <= t ? look : now), near[0][1]);
 /** Every cel a line can show, the ones it begins with first. */
-export function celsOf(act: Acted, calm: boolean): { who: "raven" | "viking"; cel: string }[] {
+export function celsOf(act: Acted, calm: boolean): { who: "raven" | "viking" | "near"; cel: string }[] {
+  if (act.near) return [...new Set([...act.near.map(([, look]) => look), ...(act.hushes ? [act.hushes] : [])])].map((cel) => ({ who: "near", cel }));
   const out: { who: "raven" | "viking"; cel: string }[] = [];
   const add = (who: "raven" | "viking", cel: string) => void (out.some((o) => o.who === who && o.cel === cel) || out.push({ who, cel }));
   for (const who of ["raven", "viking"] as const) add(who, act[who][0][1]);

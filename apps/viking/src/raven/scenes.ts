@@ -1,7 +1,7 @@
-import { LANGKAIA, NORDMARKA, SLOTTET, STORTINGET, type Acted } from "./acts";
+import { BOARD, LANGKAIA, NORDMARKA, SHIP, SLEDGE, SLOTTET, STONE, STORTINGET, type Acted } from "./acts";
 import type { Job } from "./painter";
 import type { Rests } from "./talk";
-import { ANSWERED, FIRE, FIRST, WIND, type Line } from "./words";
+import { ANSWERED, ASKED, FIRE, FIRST, GAME, NOBODY, PLEASANT, WIND, type Line } from "./words";
 
 // What is said in which level (order 151): its lines and the faces that go with them. `TALKS` in `story.ts` has the names alone, for the page to
 // ask before any of this is fetched.
@@ -20,5 +20,9 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   langkaia: { lines: FIRST, acts: LANGKAIA },
   slottet: { lines: WIND, acts: SLOTTET, place: "street" },
   nordmarka: { lines: FIRE, acts: NORDMARKA, place: "fire", rests: { least: 100, quiet: 110 } },
-  stortinget: { lines: ANSWERED, acts: STORTINGET, after: 1, place: "station" }
+  stortinget: { lines: ANSWERED, acts: STORTINGET, after: 1, place: "station" },
+  "bygdoy/bench": { lines: GAME, acts: BOARD, place: "deck" },
+  bygdoy: { lines: NOBODY, acts: SHIP, place: "hall" },
+  vigelandsparken: { lines: PLEASANT, acts: STONE, place: "park" },
+  korketrekkeren: { lines: ASKED, acts: SLEDGE, place: "slope" }
 };

@@ -9,12 +9,18 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
   let root: HTMLElement | null = null;
   let faces: HTMLCanvasElement;
   let words: HTMLCanvasElement;
-  let was: { raven: Painted | null; viking: Painted | null; words: Painted | null };
+  let was: { raven: Painted | null; viking: Painted | null; words: Painted | null; near?: Painted | null };
   let s: Set;
   let hit = false;
   /** How the fire burns, where they sit by one: lower (0) or higher (1) than it mostly does, or as it mostly does. */
   let fire: 0 | 1 | null = null;
   let top = 0;
+  /** Enter turns a line too, as on the pages (the game itself has no use for it); a button that has the keyboard keeps it. */
+  const key = (e: KeyboardEvent) => {
+    if (e.key !== "Enter" || e.repeat || (e.target instanceof Element && e.target.closest("a, button"))) return;
+    hit = true;
+    e.preventDefault();
+  };
   const canvas = () => {
     const c = document.createElement("canvas");
     c.width = s.w;
@@ -61,18 +67,21 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
       was = { raven: null, viking: null, words: null };
       fire = null;
       stage.append(root);
+      window.addEventListener("keydown", key);
       slot(false);
       if (!calm() && root.animate) root.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 130, easing: "ease-out" });
     },
-    show(raven, viking, said) {
+    show(raven, viking, said, near = null) {
       if (!root) return;
+      // The one picture is laid where the two faces are, and they where it was.
+      if (near !== (was.near ?? null)) (faces.getContext("2d")!.clearRect(0, 0, s.w, s.h), lay(faces, near, s.near.x, s.near.y), (was.raven = was.viking = null));
       if (raven !== was.raven) lay(faces, raven, s.raven.x, s.raven.y);
       if (viking !== was.viking) lay(faces, viking, s.viking.x, s.viking.y);
       if (said !== was.words) {
         words.getContext("2d")!.clearRect(0, 0, s.w, s.h);
         if (said?.kind === "words") lay(words, said, said.x, said.y);
       }
-      was = { raven, viking, words: said };
+      was = { raven, viking, words: said, near };
     },
     burn(as) {
       if (!root || as === fire) return;
@@ -92,6 +101,7 @@ export function createPanel(stage: HTMLElement, set: () => Set, down: () => numb
     close(slowly) {
       const r = root;
       root = null;
+      window.removeEventListener("keydown", key);
       if (!r) return;
       slot(true);
       // It takes no more touches from here on, and is gone before he has landed from the jump that closed it.

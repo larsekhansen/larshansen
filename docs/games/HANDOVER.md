@@ -3791,27 +3791,6 @@ Before: `tools/review/o153/before.md`; after, with every number and every reader
 - **At the review:** a small mark comes on the first picture after four seconds (`TELLS` in `page/turning.ts`), and Loki is gone from his roof when the page closes, whichever way one came.
 - **Next:** the lane in Gamle Oslo. What it needs from here is in `after.md`, section 9. What it left: #523.
 
-
-- **At the review, on Ekeberg:** from the flag till the word has gone nobody else has the words, and a quiet sign shows no dots while the raven has them. The height of the view goes by where the viking is, not by how far it looks on for the raven (`floor` in `render/feel.ts`).
-- **Next:** Bygdøy. What it needs from here is in `after.md`, section 12. What it left: #525.
-
-## Order 153: the right answer
-
-Order 153 (`orders/153-the-right-answer.md`; [ADR 0143](../adr/0143-the-right-word-once.md), [ADR 0144](../adr/0144-how-a-page-is-come-to-and-left.md), [ADR 0145](../adr/0145-the-rune-that-does-not-help.md)).
-Before: `tools/review/o153/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "The right word, once".
-
-- **The page is in the game.** The first time somebody comes to the last flag on Ekeberg the raven calls «Vindr.», and «Váfuðr.» comes back out of the wind. He is off before it is over. At the end of the deck a chair stands with a small black bird in it, and there the page of still pictures opens over the level by itself.
-- **It happens once,** and is laid over the level: no tile, coin or count is another. The scene is `raven/once.ts`; the level's own places for it are `ONCE` in `levels/ekeberg.ts`. **Taking `ekeberg` out of `TALKS` in `raven/story.ts` takes all of it out.**
-- **It is told when the rune is taken.** Whoever goes before that has it to come, whole.
-- **The page over the level** (`page/over.ts`) is painted in a worker while he plays. A press turns, Back turns back, Escape leaves. From the hand on nothing is heard.
-- **Afterwards the wind has stopped,** in the rules too. The rune has its one note and no cheer, the lights of the places he has been come on one by one, and the card says the name of the place.
-- **The raven has seven places on the way there,** from the tram stop's sign to the last flag. At the fourth flag he looks out at the town a little too long. He does not call at the first flag here.
-- **Quiet signs:** Skulpturparken and the view.
-- **The page's pictures lie on dark paper** out to the edge of the screen now (`page/paper.ts`, #513).
-- **Addresses:** in `handbook/for-lars.md`. `&cleared=before` is new: every place before the level counts as cleared. `?debug&talk&still&level=ekeberg` begins where the page has just closed.
-- **At the review:** a small mark comes on the first picture after four seconds (`TELLS` in `page/turning.ts`), and Loki is gone from his roof when the page closes, whichever way one came.
-- **Next:** the lane in Gamle Oslo. What it needs from here is in `after.md`, section 9. What it left: #523.
-
 ## Order 154: again
 
 Order 154 (`orders/154-again.md`; [ADR 0146](../adr/0146-the-feather-in-his-belt.md), [ADR 0147](../adr/0147-the-talk-that-stops-him.md), [ADR 0148](../adr/0148-a-sky-without-a-mouth.md)).
@@ -3825,6 +3804,26 @@ Before: `tools/review/o154/before.md`; after, with every number and every reader
 - **Words:** the two endings in `game/story.ts` say that somebody is missing. The map's sign by Langkaia says so too to whoever has been told, in the four lines it had.
 - **Quiet signs:** the church and Kruttverket.
 - **Addresses:** in `handbook/for-lars.md`. `&talk&level=nabolaget` counts Ekeberg as told.
+- **At the review, on Ekeberg:** from the flag till the word has gone nobody else has the words, and a quiet sign shows no dots while the raven has them. The height of the view goes by where the viking is, not by how far it looks on for the raven (`floor` in `render/feel.ts`).
+- **Next:** Bygdøy. What it needs from here is in `after.md`, section 12. What it left: #525.
+
+## Order 155: it usually works
+
+Order 155 (`orders/155-it-usually-works.md`; [ADR 0149](../adr/0149-the-last-call.md), [ADR 0150](../adr/0150-the-answer-is-somebodys.md), [ADR 0151](../adr/0151-a-board-on-the-bench.md), [ADR 0152](../adr/0152-two-talks-in-one-level.md)).
+Before: `tools/review/o155/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "Line 2: he does not call".
+
+- **The raven is on Bygdøy, Vigelandsparken and Korketrekkeren,** seven places in each, for whoever has been told of Gamle Oslo. He calls from no flag there (`quiet` in a level's `ravens`) and no longer looks when a crow is stomped.
+- **By the ship from the grave, on Bygdøy, he calls for the last time:** down by the viking's belt, into the feather. One picture in place of the two faces (`raven/near.ts`), two and a half seconds of nothing that no press makes shorter, and then his two lines. Whoever stops there for a third of a second has it, and a press that was on its way before the picture came does not shut it (`UNSEEN` in `raven/talk.ts`). After that he calls from no first flag on line 1 either (`calledOut` in `raven/story.ts`).
+- **Two talks in one level:** `bygdoy` and `bygdoy/bench` (ADR 0152). At the rune only the level's own is said.
+- **Two short ones:** in the bronze tree over the bench in Vigelandsparken, and on the nose of the sledge on Korketrekkeren.
+- **Three new words for a place of his:** `soon`, `far`, `slips` (ADR 0152).
+- **At Ekeberg «Váfuðr.» is somebody's:** it stands in a balloon as thin as air, whose tail goes out of the picture to the right (`raven/wind.ts`).
+- **On all seven benches of line 2 lies a game somebody has left** (`alive/rests.ts`). The viking rests there as ever, and sits on the ground with his back against the end of the bench. The rules know nothing of it.
+- **Quiet signs:** Bygdøy, Fram, Vigelandsparken, the Angry Boy, Midtstuen. The Oseberg ship's speaks: the raven's talk there stands on it.
+- **To take a talk out:** its word out of `TALKS` in `raven/story.ts`. To take him out of a level: `ravens` out of the level. The boards: `boarded` to `() => false`.
+- **Addresses:** in `handbook/for-lars.md`. `?debug&talk&level=<one of the three>` counts all before the level as told.
+- **At the review:** whoever presses in the silence is looked at (`hushes`, `HUSH` in `raven/acts.ts`), and Enter turns a line in every talk.
+- **Next:** Østensjøvannet, Bjørvika and Gamlebyen, which have their boards and nothing else. What they need from here is in `after.md`, section 11. What it left: #527.
 
 ## Order 152: the fire
 

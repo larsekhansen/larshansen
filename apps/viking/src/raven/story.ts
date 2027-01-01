@@ -8,10 +8,16 @@ export const STORY_KEY = "viking.story";
  * call at the first flag, and its first line is the call. `once` (order 153): it is not a talk, it happens (`once.ts`); take the word out here and the
  * level is as it always was. A new talk: its lines (`words.ts`), its faces (`acts.ts`), both in `scenes.ts`, and here.
  * (In Gamle Oslo, `nabolaget`, he is stopped and talked to, order 154: `again.ts`.)
+ * A level may have more than one (order 155): `bygdoy/bench` is another talk in `bygdoy`, and each is told by itself. At the rune it is the level's own that is said.
  */
-export const TALKS: Readonly<Record<string, "stands" | "call" | "once">> = { langkaia: "stands", slottet: "call", nordmarka: "stands", stortinget: "stands", ekeberg: "once", nabolaget: "once" };
-/** What must have been told before it: till then the level is as if nobody knew of it (order 154). */
-const AFTER: Readonly<Record<string, string>> = { nabolaget: "ekeberg" };
+export const TALKS: Readonly<Record<string, "stands" | "call" | "once">> = { langkaia: "stands", slottet: "call", nordmarka: "stands", stortinget: "stands", ekeberg: "once", nabolaget: "once", "bygdoy/bench": "stands", bygdoy: "stands", vigelandsparken: "stands", korketrekkeren: "stands" };
+/** What must have been told before there is anything of him in a level: till then it is as if nobody knew of it (order 154). */
+const AFTER: Readonly<Record<string, string>> = { nabolaget: "ekeberg", bygdoy: "nabolaget", vigelandsparken: "nabolaget", korketrekkeren: "nabolaget", ostensjovannet: "nabolaget", bjorvika: "nabolaget", gamlebyen: "nabolaget" };
+/** Where he calls for the last time (order 155, ADR 0149): told of that, he calls from no first flag. */
+const LAST_CALL = "bygdoy";
+const levelOf = (scene: string) => scene.split("/")[0];
+/** What there is to tell in a level, by name, in the order it is come to. */
+export const talksOf = (level: string) => Object.keys(TALKS).filter((scene) => levelOf(scene) === level);
 
 /** Told on this page, where nothing can be kept, and under `?debug`, where nothing is. */
 const here = new Set<string>();
@@ -26,16 +32,21 @@ export const asNew = () => {
 /** Under `?debug`, whether the story had come past `scene` already: with `&talk` all that comes before the level of the address, with `&new` what it has in `cleared`; `&quill` (`&feather` is the second jump). */
 const before = (scene: string) => {
   const q = new URLSearchParams(location.search);
-  return q.has("quill") || (q.has("talk") && AFTER[q.get("level") ?? ""] === scene) || (q.has("new") && (q.get("cleared") ?? "").split(",").includes(scene));
+  const past = (level: string): boolean => !!AFTER[level] && (AFTER[level] === scene || past(AFTER[level]));
+  return (q.has("quill") && scene !== LAST_CALL) || (q.has("talk") && past(q.get("level") ?? "")) || (q.has("new") && (q.get("cleared") ?? "").split(",").includes(scene));
 };
 /** This scene is to be told now: it has not been, and what comes before it has. */
-export const untold = (scene: string) => !!TALKS[scene] && !told(scene) && (!AFTER[scene] || happened(AFTER[scene]));
+export const untold = (scene: string) => !!TALKS[scene] && !told(scene) && (!AFTER[levelOf(scene)] || happened(AFTER[levelOf(scene)]));
 /** It has been told to whoever plays; under `?debug`, where all counts as told for the levels' sake, only if the address says so. */
 export const happened = (scene: string) => here.has(scene) || (debugging() ? before(scene) : told(scene));
 /** Whether there is anything of him in a level: not where what comes before it has not been told. */
-export const along = (scene: string) => !AFTER[scene] || (debugging() && !asNew()) || happened(AFTER[scene]);
+export const along = (level: string) => !AFTER[level] || (debugging() && !asNew()) || happened(AFTER[level]);
 /** The feather is in his belt: from Ekeberg on, wherever he is, till the wind comes back (order 154, ADR 0146). */
 export const feathered = () => happened("ekeberg");
+/** There is a game on the benches (order 155, `alive/rests.ts`): on line 2, which comes after Gamle Oslo. */
+export const boarded = (level: string) => AFTER[level] === "nabolaget" && happened("nabolaget");
+/** He has called into the feather, and got no answer. */
+export const calledOut = () => happened(LAST_CALL);
 
 export function told(scene: string): boolean {
   if (here.has(scene)) return true;

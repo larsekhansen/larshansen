@@ -6,6 +6,7 @@ import { WATCHED, view } from "@larshansen/pixelkit/paint";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { autopilot, type Move } from "../game/bot";
 import { newPlay, stepPlay, type Play } from "../game/play";
+import { SHIELD_RULES } from "../game/shield";
 import { BUILT, loadLevel } from "../levels/index";
 import * as R from "../levels/routes";
 import type { LevelDef } from "../levels/types";
@@ -20,7 +21,9 @@ const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const was = { ...view };
 let def: LevelDef;
 /** Where he is (order 151). */
-const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg"] as const;
+const HAUNTS = ["langkaia", "nabolaget", "akershus", "radhuset", "slottet", "nordmarka", "stortinget", "holmenkollen", "akerselva", "ekeberg", "bygdoy", "vigelandsparken", "korketrekkeren"] as const;
+/** Where he has stopped calling (order 155). */
+const LINE2: readonly string[] = ["bygdoy", "vigelandsparken", "korketrekkeren"];
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of HAUNTS) defs.set(id, await loadLevel(id));
@@ -43,7 +46,7 @@ function company(due: boolean, calls = false, loki: (() => Loki | null) | undefi
 }
 /** The level by its route, with what is asked of him each step. */
 function along(due: boolean, each: (p: Play, c: ReturnType<typeof company>) => void, id = "langkaia") {
-  const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true });
+  const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true, ...(LINE2.includes(id) && { shield: SHIELD_RULES, hasShield: defs.get(id)!.rune > 10 }) });
   const c = company(due, id === "slottet");
   c.raven.visit(p);
   const go = pilot(id);
@@ -61,16 +64,17 @@ describe("his places", () => {
     for (const st of BUILT) if ((await loadLevel(st.id)).ravens) has.push(st.id);
     expect(has.sort()).toEqual([...HAUNTS].sort());
   });
-  for (const id of HAUNTS) test(`${id}: five to seven, one after another`, () => {
+  for (const id of HAUNTS) test(`${id}: five to seven (four at the least on line 2), one after another`, () => {
     const def = defs.get(id)!;
     const p = newPlay(def);
     const xs = def.ravens!.perches.map((q) => (q.flag === undefined ? q.x : p.flags[q.flag].x));
-    expect(xs.length).toBeGreaterThanOrEqual(5);
+    expect(xs.length).toBeGreaterThanOrEqual(def.ravens!.quiet ? 4 : 5);
     expect(xs.length).toBeLessThanOrEqual(7);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     // He calls from the first flag; at Rådhuset from the one under the towers, where something answers.
-    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody. Nor Ekeberg (order 153): there it is at the last flag, once (`once.ts`). Nor Gamle Oslo after it (order 154).
-    expect(def.ravens!.call).toBe(["holmenkollen", "ekeberg", "nabolaget"].includes(id) ? undefined : id === "radhuset" ? 3 : 0);
+    // Holmenkollen has no call (order 152): he has just had an answer, and there is nobody. Nor Ekeberg (order 153): there it is at the last flag, once (`once.ts`). Nor Gamle Oslo after it (order 154). Nor any of line 2 (order 155).
+    expect(!!def.ravens!.quiet).toBe(LINE2.includes(id));
+    expect(def.ravens!.call).toBe(["holmenkollen", "ekeberg", "nabolaget", ...LINE2].includes(id) ? undefined : id === "radhuset" ? 3 : 0);
     if (def.ravens!.call !== undefined) expect(def.ravens!.perches.some((q) => q.flag === def.ravens!.call)).toBe(true);
     // Never on a flag an enemy crow flies at.
     for (const q of def.ravens!.perches) if (q.flag !== undefined) for (const e of p.enemies) if (e.def.look === "crow") expect(Math.abs(e.home - p.flags[q.flag].x)).toBeGreaterThan(80);
@@ -704,6 +708,44 @@ describe("what he finds (order 151)", () => {
     })();
     expect(film).not.toContain("chase");
     expect(film.at(-2)).toBe("sit");
+  });
+});
+
+describe("line 2 (order 155)", () => {
+  /** Somebody who comes to `from` and then stands at `x`, his feet on `y`: after how many steps the raven speaks; 0, if he has not in five seconds. */
+  const stands = (id: string, from: number, x: number, y: number) => {
+    const p = newPlay(defs.get(id)!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });
+    const at = (to: number) => (Object.assign(p.body, { x: to - PLAYER.w / 2, y: y - PLAYER.h, vx: 0, vy: 0, onGround: true }), (p.lastGround = { x: p.body.x, bottom: y }));
+    const c = company(true);
+    at(from);
+    c.raven.visit(p);
+    const step = () => (stepPlay(p, STILL), c.raven.step(p));
+    for (let n = 0; n < 30; n++) (at(from + (n % 2)), step());
+    at(x);
+    for (let n = 1; n <= 300; n++) if ((step(), c.says.begun.length)) return n;
+    return 0;
+  };
+  test("by the ship whoever comes up on deck has hardly to stop, and a little past him is near enough; from the floor under it he is not heard", () => {
+    for (const x of [2748, 2762, 2800, 2850]) (expect(stands("bygdoy", 2760, x, 224)).toBeGreaterThan(10), expect(stands("bygdoy", 2760, x, 224)).toBeLessThan(20));
+    expect(stands("bygdoy", 2700, 2748, 304)).toBe(0);
+  });
+  test("in Vigelandsparken he speaks from the bronze tree to whoever is by the bench, on either side of it", () => {
+    for (const x of [1802, 1834, 1860]) expect(stands("vigelandsparken", 1770, x, 320)).toBeGreaterThanOrEqual(STANDS - 2);
+  });
+  test("whoever comes running has the sledge to himself", () => {
+    const p = newPlay(defs.get("korketrekkeren")!, { feel: SNAPPY, pole: true, shield: SHIELD_RULES, hasShield: true });
+    Object.assign(p.body, { x: 440, y: 192 - PLAYER.h, onGround: true });
+    const c = company(true);
+    c.raven.visit(p);
+    let on = 0;
+    for (let n = 0; n < 200; n++) {
+      stepPlay(p, { ...STILL, right: n > 20 });
+      c.raven.step(p);
+      const { mode, x, i } = c.raven.state;
+      if (i === 1 && mode === "sit") (on++, expect(Math.abs(p.body.x + PLAYER.w / 2 - x)).toBeGreaterThan(8));
+    }
+    expect(on).toBeGreaterThan(0);
+    expect(c.says.begun.length).toBe(0);
   });
 });
 

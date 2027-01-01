@@ -1628,7 +1628,7 @@ lies it is calm, and what can be stood on has its edge (`standTop`, "gives" wher
 ## The raven who comes along
 
 Order 150 ([ADR 0136](../../../docs/adr/0136-the-raven-comes-along.md), [ADR 0137](../../../docs/adr/0137-how-a-talk-is-turned-and-left.md)), order 151 ([ADR 0139](../../../docs/adr/0139-the-trail-is-found-not-shown.md), [ADR 0140](../../../docs/adr/0140-what-gives-way-to-the-raven.md)) and order 152 ([ADR 0141](../../../docs/adr/0141-by-the-fire.md)).
-In all ten levels of line 1. What happens at the end of Ekeberg has [a section of its own](#the-right-word-once), and so has [the lane in Gamle Oslo](#again-once). The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
+In all ten levels of line 1. What happens at the end of Ekeberg has [a section of its own](#the-right-word-once), and so have [the lane in Gamle Oslo](#again-once) and [line 2](#line-2-he-does-not-call). The story he is in: [`STORY.md`](../../../docs/games/STORY.md).
 
 | File in `src/raven/` | What it has |
 |---|---|
@@ -1678,6 +1678,11 @@ something is not told.
 | `reach` on a place | one waits a little way off there (the ledge by a departure board), and is spoken to there too |
 | `here: true` | what he has to say is said in the level or not at all, never at the rune |
 | `chair: { x, y, faces, stage? }` | the chair with its cap, drawn by him (`alive/chair.ts`), before a stage of Loki's if there is one |
+| `quiet: true` | line 2: he calls from no flag, does not look when a crow is stomped, and is not put out when he is run past |
+| `talk: "bench"` on a place | he has a talk by that name to say there, beside the level's own ([ADR 0152](../../../docs/adr/0152-two-talks-in-one-level.md)) |
+| `far: 60` on a place | one comes to stand a little *past* him there (up over a ship's side): whoever stops is spoken to from so far beyond, and he does not fly on before that |
+| `soon: 12` on a place | so many steps of standing still are enough there, and not forty: for places one comes up at and goes on from |
+| `slips: true` on a place | what he sits on is about to be sat on: he is off as soon as somebody comes running |
 | `loki: { x, y }` | when Loki steps back on the balcony (`CHASE.off`) he flies straight at him from wherever he is, comes too late, and sits down in the chair |
 
 **The chair is for the last scene too.** Mode `chair` and the poses `small`, `smalldry`, `smallshut` and `smallup` are how he sits in it; `CHASE.sits` how long. The last scene wants the same drawing and the same poses, and no new ones.
@@ -1736,6 +1741,30 @@ Order 154 ([ADR 0146](../../../docs/adr/0146-the-feather-in-his-belt.md), [ADR 0
 - A tap while the page goes is the page's, but for his buttons (`extra` in `over.ts`). He walked to where it fell.
 - He may come down the lane in seven ways, and `again.test.ts` goes them all.
 - **Nothing in the inks' file (`page`) may read `over.ts`, `turning.ts`, `pages.ts` or `snow.ts`.** Every talk fetches the inks, and would fetch those with them. So `show.ts` has a file of its own (`manualChunks` in `vite.config.ts`).
+
+## Line 2: he does not call
+
+Order 155 ([ADR 0149](../../../docs/adr/0149-the-last-call.md) to [0152](../../../docs/adr/0152-two-talks-in-one-level.md)). Bygdøy, Vigelandsparken and Korketrekkeren, for whoever has been told of Gamle Oslo.
+
+| Where | What it has |
+|---|---|
+| `AFTER` in `raven/story.ts` | What must have been told before there is anything of him in a level. Line 2's six all wait for `nabolaget`. `boarded`: whether there is a game on the benches. `calledOut`: whether he has called for the last time |
+| `raven/near.ts` | The one picture in place of the two faces: the belt, the feather, his bill. Two looks, `calls` and `listens`, and `hushes` for whoever presses while he listens. Behind the faces there too: `hall`, `deck`, `slope`, `park` |
+| `SHIP`, `BOARD`, `SLEDGE`, `STONE` in `raven/acts.ts` | The four talks' faces. `LISTENS` is how long he listens; `near` on a line which look stands when; `goes` when the line goes on by itself; `gone` when its balloon is away; `hush: ALL` no music |
+| `alive/rests.ts` | The board, and the viking on the ground beside it. The rules have him on the bench |
+
+**Keep in mind**
+
+- **The silence is a line of its own,** the first of three, and it goes on by itself. A press in it shortens nothing and is not kept, but it is seen: his eye goes to whoever pressed, and back to the feather (`hushes` on the line, `HUSH`). Left and right leave it; but a press that began before its 24th step was on its way before anybody saw the picture, and is not heard (`UNSEEN` in `raven/talk.ts`).
+- **He is at the belt fast** (`HOPS` in `raven/raven.ts`): after six steps of standing still he is on his way, in long hops, and it is quiet from the first. Nobody stands by him for longer than they stand anywhere.
+- On a phone on its side the page's bar hangs over the sky at Ekeberg's last flag: the answer's height is asked of it (`bar` in `raven/once.ts`).
+- One thing at a time is big in the near picture: the eye. Where it looks is what he speaks to. With the balloon over the feather three of three said that he spoke to the viking.
+- **What he says at a place, the place has said first**: the sign by the ship speaks («Det har ikke vært rodd siden.») and so does not keep quiet, the bronzes stand still, the sledge is waited for. The joke needs it.
+- In Vigelandsparken he sits in the bronze tree over the bench, on the back of the one who lies along the bough. It was on the bridge first, where one waits for the slab; but there the Angry Boy is at one's heels, and a newcomer never stood still. At the bench they sat down and waited for him. The figure behind the viking in the picture stands nowhere in the level, and nobody looks at it.
+- **In the silence he blinks once.** Without it the first newcomer took the picture for one that had stuck.
+- On Korketrekkeren he sits on the sledge's nose. Whoever comes running has the sledge, and hears it at Midtstuen.
+- `?debug&talk&level=<one of the three>` has everything before the level told: the feather, the board, the raven, and what he has to say.
+- The next three (Østensjøvannet, Bjørvika, Gamlebyen) have their boards already, and nothing else: places with `quiet: true`, the lines, the tracks, a word each in `TALKS`.
 
 ## No hole he cannot get out of
 

@@ -28,6 +28,7 @@ import { NETS, across, cast, cover, farRow, foot, glow, lay, net, onlyWater, ove
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, View } from "./types";
 import { FIELDFARE, answers, drawAnswers, flock, ropes } from "../alive/answers";
+import { clock } from "../alive/parts";
 import { quiet } from "../alive/ramp";
 import { crown } from "../alive/crown";
 import { ALDER } from "../alive/craft";
@@ -1940,11 +1941,13 @@ const FALLS: LevelDef["falls"] = {
       for (let x = SHIP_HALL.x0 + 30; x < SHIP_HALL.x1 - 20; x += 96) {
         lay(g, glow("high window", 26, stepsOf("#fff6da", 4, 0.5), 1.5, 0.2), x + 9 - 26 - view.camX, 5 * TILE + 20 - 39 - view.camY, 1, false);
         lay(g, pane(HIGH_WINDOW), x - paneLeft(HIGH_WINDOW) - view.camX, 5 * TILE + 22 - view.camY, 1, false);
+        // (The dust sinks on through the light while the two of them stand there and nobody says anything: order 155.)
+        const t = l.t + clock.held;
         if (l.lively)
           for (let i = 0; i < 14; i++) {
-            const u = (rnd(i, x) + l.t * 0.00022 * (0.5 + rnd(i, x + 1))) % 1;
-            g.fillStyle = rgba("#fffbe6", 0.35 + 0.35 * Math.sin(l.t * 0.03 + i * 2));
-            g.fillRect(Math.round(x - view.camX + u * 70 + rnd(i, x + 2) * 22), Math.round(5 * TILE + 26 + u * 160 - view.camY + Math.sin(l.t * 0.02 + i) * 2), 1, 1);
+            const u = (rnd(i, x) + t * 0.00022 * (0.5 + rnd(i, x + 1))) % 1;
+            g.fillStyle = rgba("#fffbe6", 0.35 + 0.35 * Math.sin(t * 0.03 + i * 2));
+            g.fillRect(Math.round(x - view.camX + u * 70 + rnd(i, x + 2) * 22), Math.round(5 * TILE + 26 + u * 160 - view.camY + Math.sin(t * 0.02 + i) * 2), 1, 1);
           }
       }
     },
@@ -1999,10 +2002,12 @@ export const BYGDOY: LevelDef = {
   signs: [
     {
       label: { nb: "Bygdøy", en: "Bygdøy" },
+      quiet: true,
       lines: { nb: ["Skip som har vært lenger enn de fleste.", "Ingen av dem skal noe sted nå."], en: ["Ships that have been further than most.", "None of them is going anywhere now."] }
     },
     {
       label: { nb: "Fram", en: "Fram" },
+      quiet: true,
       lines: { nb: ["Fram har vært lenger nord og lenger sør enn noe annet treskip.", "Dekket har ikke glemt det."], en: ["Fram has been further north and further south than any other wooden ship.", "The deck has not forgotten."] }
     },
     {
@@ -2016,6 +2021,9 @@ export const BYGDOY: LevelDef = {
     }
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
+  // The raven (order 155): the first flag, where he says nothing; the back of the bench on Fram's foredeck, over the board; the flag by the
+  // rafts; and then on the ship's own deck, as low as the viking's belt, by the stem he comes up at and once more before the prow; and the last flag.
+  ravens: { quiet: true, perches: [{ flag: 0 }, { x: 95 * TILE + 12, y: 11 * TILE - 13, talk: "bench" }, { flag: 3 }, { x: 2796, y: 14 * TILE, talk: true, far: 60, soon: 12 }, { x: 3064, y: 14 * TILE, talk: true, far: 60, soon: 12 }, { flag: 6 }, { x: 4082, y: 9 * TILE }] },
   art: {
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the peninsula's villas and trees, a ship off the shore.
     midground: { kinds: ["tree", "house", "birch", "ship", "tree"], seed: 60 },

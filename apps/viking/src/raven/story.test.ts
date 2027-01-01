@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { STORY_KEY, TALKS, along, feathered, tell, told, untold } from "./story";
+import { STORY_KEY, TALKS, along, calledOut, feathered, talksOf, tell, told, untold } from "./story";
 
 // What has been told, and in what order (orders 150 and 154, ADRs 0137 and 0147). A name told on this page stays told, so each test has its own way in.
 
@@ -11,6 +11,36 @@ function at(search: string, kept?: string[]) {
 }
 afterEach(() => void Object.assign(globalThis, had));
 const lane = () => ({ now: untold("nabolaget"), there: along("nabolaget"), feather: feathered() });
+
+describe("line 2, after Gamle Oslo (order 155)", () => {
+  const LINE2 = ["bygdoy", "vigelandsparken", "korketrekkeren"];
+  test("to whoever has not been told of Gamle Oslo there is nothing of him there; told of it there is, and each talk by itself", () => {
+    for (const level of LINE2) {
+      at("", ["langkaia", "ekeberg"]);
+      expect([along(level), ...talksOf(level).map(untold)]).toEqual([false, ...talksOf(level).map(() => false)]);
+      at("", ["ekeberg", "nabolaget"]);
+      expect([along(level), ...talksOf(level).map(untold)]).toEqual([true, ...talksOf(level).map(() => true)]);
+    }
+    expect(talksOf("bygdoy")).toEqual(["bygdoy/bench", "bygdoy"]);
+    for (const [kept, left] of [["bygdoy", "bygdoy/bench"], ["bygdoy/bench", "bygdoy"]]) (at("", ["ekeberg", "nabolaget", kept]), expect(talksOf("bygdoy").filter(untold)).toEqual([left]));
+  });
+  test("the addresses: what comes before is told, the feather is in his belt, and under ?debug alone nothing is to come", () => {
+    for (const level of LINE2) {
+      at(`?debug&talk&level=${level}`, []);
+      expect([along(level), feathered(), calledOut(), talksOf(level).every(untold)]).toEqual([true, true, false, true]);
+      at(`?debug&level=${level}`, ["ekeberg", "nabolaget"]);
+      expect([along(level), feathered(), talksOf(level).some(untold)]).toEqual([true, false, false]);
+    }
+  });
+  test("he has called for the last time when it is told by the ship, and not before", () => {
+    at("", ["ekeberg", "nabolaget", "bygdoy/bench"]);
+    expect(calledOut()).toBe(false);
+    at("", ["bygdoy"]);
+    expect(calledOut()).toBe(true);
+    at("?debug&level=slottet", ["bygdoy"]);
+    expect(calledOut()).toBe(false);
+  });
+});
 
 // (With `nabolaget` taken out of `TALKS` there is nothing of this, and nothing to hold.)
 describe.skipIf(!TALKS.nabolaget)("Gamle Oslo after Ekeberg (order 154)", () => {
@@ -63,6 +93,6 @@ describe.skipIf(!TALKS.nabolaget)("Gamle Oslo after Ekeberg (order 154)", () => 
     expect([untold("ekeberg"), untold("nabolaget"), feathered()]).toEqual([false, true, true]);
     tell("nabolaget");
     expect(lane()).toEqual({ now: false, there: true, feather: true });
-    expect(Object.keys(TALKS).length).toBe(6);
+    expect(Object.keys(TALKS).length).toBe(10);
   });
 });

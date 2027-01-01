@@ -1557,12 +1557,16 @@ function drawThings(v: View) {
   }
   if (p.rune && runeFree(p)) drawRune(p.rune.x, p.rune.y, RUNE_CHARS[p.def.rune], p.runeAt === null ? "lit" : "ghost", p.t, p.def.rune);
   if (v.flourish !== null) art.flourish?.(v.flourish, v);
+  // (By a bench that is taken he is drawn at its end, and what he carries with him: order 155.)
+  const aside = feel?.aside() ?? 0;
+  shown.x += aside;
   if (p.pole && !p.loaded && !p.ducking) skiPole(v);
   // The shield: where the level gives it, leaning; once his, on his back, or up in front of him; never into a wall (order 75).
   if (shieldKit) {
     if (p.gift && p.giftAt === null) shieldKit.drawShieldFace(p.gift.x, p.gift.y + 1);
     if (p.shield?.has && !p.loaded && !p.ducking) shieldKit.drawShieldOn(shown, p.shield.raise > 0 ? p.shield.facing : p.body.facing, shieldKit.shieldDrawn(p.shield.raise, view.reduced), !!p.sitting || p.riding, p.map);
   }
+  shown.x -= aside;
 }
 
 /**
@@ -1590,7 +1594,7 @@ function skiPole(v: View) {
   const b = shown;
   const side = scene.play.body.facing > 0 ? -1 : 1;
   const x = Math.round(b.x + PLAYER.w / 2 + side * 5);
-  const top = Math.round(b.y + (scene.play.sitting || scene.play.riding ? 9 : 6));
+  const top = Math.round(b.y + ((scene.play.sitting && !feel?.aside()) || scene.play.riding ? 9 : 6));
   if (LOOKS.pole) LOOKS.pole(x, top, PLAYER.h - 4);
   else R(x, top, 1, PLAYER.h - 4, METAL.lampPost);
   void v;
@@ -1718,12 +1722,13 @@ function render(alpha: number) {
   const seen = p.loaded || p.ducking ? 0 : state.alpha * (1 - state.fade);
   const seated = p.sitting || p.riding;
   const body = seated ? { ...shown, y: shown.y + 3 } : shown;
+  const by = feel?.rests(lang) ?? t;
   const lift = bench !== null && feel ? feel.clears(shown.x + PLAYER.w / 2, shown.y) : 0;
   const hint =
     door && !fingers() && !speaking && !frozen() && !state.bubble
       ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↑  ${door.soon && !scene.map ? t.locked : t.goIn}` }
       : bench !== null && !fingers() && !bubble && lift !== null
-        ? { x: shown.x + PLAYER.w / 2, y: shown.y - lift, text: `↑  ${t.sit}` }
+        ? { x: shown.x + PLAYER.w / 2, y: shown.y - lift, text: `↑  ${by.sit}` }
         : lesson && !fingers() && !bubble
           ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↓  ${shieldKit?.SHIELD_WORDS[lang].shield}` }
           : null;
@@ -1751,7 +1756,7 @@ function render(alpha: number) {
   drawFlight();
   follows(door ?? (bench !== null ? benchStop : null), !touch && state.moved && state.steps > state.helpUntil); // on a touch screen the pad puts its note away (`noteTurn`)
   // The touch pad's button says what up does here: go in at a door, sit at a bench.
-  const label = !door && bench !== null ? t.sitButton : t.enter;
+  const label = !door && bench !== null ? by.sitButton : t.enter;
   if (enterButton.textContent !== label) {
     enterButton.textContent = label;
     enterButton.setAttribute("aria-label", label);

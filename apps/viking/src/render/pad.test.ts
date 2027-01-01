@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { REST_WORDS } from "../alive/rests";
 import { readFileSync } from "node:fs";
 import type { Action } from "@larshansen/pixelkit/input";
 import { strings } from "../game/i18n";
@@ -752,7 +753,7 @@ describe("the pad in the game's own hand (order 87, #284)", () => {
     const t = strings(lang);
     WORDS.jump.push(t.jump);
     WORDS.dash.push(t.dash);
-    WORDS.shield.push(t.enter, t.sitButton, SHIELD_WORDS[lang].shield, SHIELD_WORDS[lang].duck);
+    WORDS.shield.push(t.enter, t.sitButton, REST_WORDS[lang].sitButton, SHIELD_WORDS[lang].shield, SHIELD_WORDS[lang].duck);
   }
 
   test("every word on the pad, in both languages, has its letters drawn in pixels", () => {

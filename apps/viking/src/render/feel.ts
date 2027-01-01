@@ -69,6 +69,8 @@ import { glide, glideOn } from "./glide";
 import { langkaiaFalls } from "../alive/falls";
 import { drawFoeLook } from "../alive/foes";
 import { BLOW99, clock } from "../alive/parts";
+import * as rest from "../alive/rests";
+import { rests } from "../alive/rests";
 import { bench, bracteate, bracteateOutline, cheese, feather, flag, runeStone, sheep, skiPole, skilling } from "../alive/things";
 import { DEPTH } from "./backdrop";
 import { fjord, lap } from "../alive/depth";
@@ -163,7 +165,7 @@ Object.assign(LOOKS, {
   enemy: drawFoeLook,
   skilling,
   cheese,
-  bench: (x: number, bottom: number, sitting: boolean) => void (ground.p?.def.art.bench?.(x, bottom) || bench(x, bottom, sitting)),
+  bench: (x: number, bottom: number, sitting: boolean) => void (ground.p?.def.art.bench?.(x, bottom) || (bench(x, bottom, sitting && !rests.board), rest.draw(x, bottom))),
   bracteate,
   bracteateOutline,
   rune: runeStone,
@@ -1223,6 +1225,8 @@ export function createFeel(host: Host) {
    */
   function pose(p: Play, body: Body, walk: number): Frame {
     const b = p.body;
+    const by = rest.resting(p);
+    if (by) return by;
     return motionFrame(body, {
       t: p.t,
       walking: walk > 0,
@@ -1296,6 +1300,7 @@ export function createFeel(host: Host) {
       level = p.def.id;
       begun = p;
       company.visit(p);
+      rest.begins(p.def.id);
       // What answers him in the level (order 54): every branch, flock, tuft and print at rest.
       resetAnswers(p.def.id);
       resetChimes(p.def.id);
@@ -1669,6 +1674,7 @@ export function createFeel(host: Host) {
     step(p: Play, steps: number) {
       quay.step(p);
       company.step(p);
+      rest.step(p, view.reduced);
       now = steps;
       const story = wayIn();
       story?.step();
@@ -1860,7 +1866,7 @@ export function createFeel(host: Host) {
     shadows(p: Play, body: { x: number; y: number } | null, alpha: number) {
       clock.t = p.t;
       drawChimes(p);
-      shadows(p, body, alpha);
+      shadows(p, body && rests.x ? { x: body.x + rests.x, y: body.y } : body, alpha);
       company.draw(p, alpha);
     },
 
@@ -2421,6 +2427,9 @@ export function createFeel(host: Host) {
     perched: () => company.onFlag(),
     /** Where the raven sits on the bench, its label stands over him, and not at all while he speaks (order 151): it lay on top of him. */
     clears: (x: number, y: number) => company.lifts(x, y),
+    /** By a bench with a game on it: what the button and the label say there, and how far from where the rules have him he is drawn (order 155). */
+    rests: (lang: "nb" | "en") => (rests.board ? rest.REST_WORDS[lang] : null),
+    aside: () => rests.x,
 
     /** Where a sign's words are drawn now, CSS pixels: for the pad's note, and `?debug`. */
     words: () => telling.box,
@@ -2496,6 +2505,8 @@ export function createFeel(host: Host) {
      * evening's water).
      */
     him(p: Play, body: Body, walk: number, phase: "day" | "evening" | "twilight" | "night", look: Look, alpha: number) {
+      // (By a bench that is taken he is at its end: `alive/rests.ts`.)
+      if (rests.x) body = { ...body, x: body.x + rests.x };
       // Where he stands on the screen, for the way in's view that starts on him (order 108).
       wayIn()?.him(sx(body.x + PLAYER.w / 2), sy(body.y + PLAYER.h / 2));
       if (alpha <= 0) return;
