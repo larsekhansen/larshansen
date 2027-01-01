@@ -5,7 +5,7 @@ import type { Lang } from "../page/said";
 
 export interface Line {
   /** `speaker`: a loudspeaker in the level (order 152): it has a balloon and no face. */
-  who: "raven" | "viking" | "speaker";
+  who: "raven" | "viking" | "speaker" | "loki";
   said: Readonly<Record<Lang, string>>;
 }
 export const FIRST: readonly Line[] = [
@@ -75,5 +75,11 @@ export const ONCE: readonly Line[] = [
   { who: "viking", said: { nb: "Hm?", en: "Hm?" } },
   { who: "raven", said: { nb: "Det virket én gang.", en: "It worked once." } }
 ];
+/** Middelalderparken, when he has nothing left to take off (order 157): the one thing he asks anybody. */
+export const WATCHED: readonly Line[] = [
+  { who: "loki", said: { nb: "Han kom hver gang.", en: "He came every time." } },
+  { who: "loki", said: { nb: "Så han på meg?", en: "Was he watching me?" } },
+  { who: "raven", said: { nb: "Hele tiden.", en: "The whole time." } }
+];
 /** Who says it, for one who hears the page read out. The viking does not know the bird's name, so nor does the page. */
-export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" }, speaker: { nb: "Høyttaleren", en: "The loudspeaker" } } as const;
+export const WHO = { raven: { nb: "Ravnen", en: "The raven" }, viking: { nb: "Vikingen", en: "The viking" }, speaker: { nb: "Høyttaleren", en: "The loudspeaker" }, loki: { nb: "Loke", en: "Loki" } } as const;

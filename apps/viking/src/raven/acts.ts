@@ -39,6 +39,18 @@ const rnd = (a: number, b: number) => {
   return v - Math.floor(v);
 };
 
+/** Before he answers Loki (order 157): he looks at the one beside him, and up again; nobody hurries that. */
+export const LIES = 168;
+/**
+ * Middelalderparken, when Loki has nothing left to take off (order 157, ADR 0157). His face is where the viking's is in every other talk; the looks with `l_` are his
+ * (`cast.ts`). The first line is for the chair. The second is the only time in the story that he asks to be told something, and he looks at the one who would know.
+ */
+export const QUESTION: readonly Acted[] = [
+  { who: "viking", raven: [[0, "front"], [150, "aside"], [190, "front"]], viking: [[0, "l_chair"], [26, "l_came"], [84, "l_chair"]], back: 190, round: 420, hush: 1e9 },
+  { who: "viking", raven: [[0, "front"], [34, "upat"]], viking: [[0, "l_chair"], [16, "l_up"], [36, "l_asks"], [92, "l_waits"], [210, "l_chairs"], [244, "l_waits"]], back: 92, round: 420, hush: 1e9 },
+  { who: "raven", raven: [[0, "upat"], [26, "beside"], [118, "upat"], [LIES, "tellshim"], [LIES + 54, "upat"], [LIES + 150, "beside"]], viking: [[0, "l_waits"], [LIES + 30, "l_heard"], [LIES + 96, "l_lets"]], back: LIES + 150, round: LIES + 420, late: LIES, hushes: "asideat", hush: 1e9 }
+];
+
 /** What each does while each line stands, in the order of the script (`words.ts`). */
 export const LANGKAIA: readonly Acted[] = [
   { who: "raven", raven: [[0, "over"], [10, "tells"], [46, "over"], [84, "glances"], [122, "over"]], viking: [[0, "bird"], [56, "talks"], [150, "round"], [186, "talks"]], back: 122, round: 300 },

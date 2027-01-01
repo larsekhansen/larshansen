@@ -973,7 +973,7 @@ export function createFeel(host: Host) {
     // The place's name has gone first; a sign he stands at is read first; one he has gone on from gives way, and comes back if it was not read.
     taken: () => telling.named || (!!telling.up && telling.by0 === telling.up.sign.i && telling.up.seen < wholeOf(telling.up.sign.lines))
   });
-  lastly = company.atLast;
+  lastly = company;
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
@@ -2951,7 +2951,7 @@ const WAFFLE = [".oo.oo.", "odcocdo", "ocdcdco", "odcdcdo", ".ocdco.", "..odo.."
  * which are their levels'. Only levels after Langkaia have them, and every such level's file brings this one with it.
  */
 /** What `gone` asks before it shows the card (`company.atLast`). */
-let lastly: ((then: () => void) => void) | null = null;
+let lastly: Pick<ReturnType<typeof createCompany>, "atLast" | "asks"> | null = null;
 
 /**
  * The encore over (order 29): he has gone. No rune and nothing counted: its best time, kept under `key` (`timeKey`: by body, and apart
@@ -2963,7 +2963,7 @@ export function gone(p: Play, progress: Progress, key: string, save: (p: Progres
   if (newBest) save({ ...progress, best: { ...progress.best, [key]: ms } });
   // Since order 157 there may be something before it, once: then the card comes when that is over.
   const show = () => card({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
-  lastly ? lastly(show) : show();
+  lastly ? lastly.atLast(show) : show();
 }
 
 /** Where a thing at world x is heard (order 119, `game/score/pan.ts`), in the view as it is now. */
@@ -2991,7 +2991,10 @@ export function bossHeard(p: Play, ev: Events, lang: "nb" | "en", sfx: Pick<Sfx,
   if (ev.boss) {
     const sound: Record<string, SfxName> = { wake: "gate", slam: "cannon", line: "stomp", beaten: "fanfare" };
     if (sound[ev.boss]) sfx.play(sound[ev.boss], 0, there(bossAt(p)));
-    const words = p.def.bossWords?.[ev.boss];
+    // (His last line not when he has something to ask, order 157: then he says that in its place.)
+    const asks = ev.boss === "beaten" && !!lastly?.asks;
+    const words = asks ? undefined : p.def.bossWords?.[ev.boss];
+    if (asks) says([], 0);
     if (words) says(words[lang].split("\n"), /^miss|^rest/.test(ev.boss) ? BOSS_HINT_STEPS : BOSS_LINE_STEPS, ev.boss);
   }
 }

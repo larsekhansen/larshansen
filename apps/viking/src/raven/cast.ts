@@ -1,7 +1,8 @@
 import { LINE, PAPER, plumage } from "../page/colours";
 import { frame } from "../page/frame";
-import { Pen, Plate, cut, hex, mix, rnd, wander, type Ink } from "../page/ink";
+import { Pen, Plate, cut, dither, hex, mix, rnd, wander, type Ink } from "../page/ink";
 import { OURS, front, head, type Face } from "../page/ravens";
+import { lokiHead, sweater, type Eyes } from "../page/loki";
 import { MIENS, hisHead, hisShoulders, type Lit, type Mien } from "../page/viking";
 import { balloon, letters, lines, outline } from "../page/words";
 import { width } from "../render/letters";
@@ -27,6 +28,12 @@ export interface RavenLook {
   away?: boolean;
   /** On the lake behind him a ring has spread so far, 0 to 1 (order 156). */
   ring?: number;
+}
+/** Loki, when he has nothing on (order 157): his eyes, how far his head is bent, and where it is. */
+export interface LokiLook {
+  eyes: Eyes;
+  nod: number;
+  at: Two;
 }
 const f = (of: Face, more: Partial<Face>): Face => ({ ...of, ...more });
 const m = (of: Mien, more: Partial<Mien>): Mien => ({ ...of, ...more });
@@ -71,6 +78,14 @@ export const RAVEN = {
   shut: { face: f(OURS.annoyed, { open: 0.5, low: 0.3, brow: -0.4, tilt: -0.2, pupil: 0.52, look: [0.05, -0.2], throat: 0, crown: 0 }), turn: 0, at: [-2, 1] },
   jotner: { face: f(OURS.dry, { open: 0.36, low: 0.22, brow: -0.2, tilt: -0.1, pupil: 0.52, look: [0.62, 0.1], gape: 0.26, throat: 0.35, crown: 0.2 }), turn: -0.1, at: [2, -2] },
   sour: { face: f(OURS.dry, { open: 0.42, low: 0.24, brow: -0.25, tilt: -0.15, pupil: 0.54, look: [-0.35, 0.05], throat: -0.1, crown: -0.2 }), turn: 0.06, at: [-3, 3] },
+  // Middelalderparken (order 157). He sits in the front row, and what he looks at is not the stage. Then up, at the one who asks; and it costs him nothing to say
+  // it but that it is not so: he remembers where his brother looked.
+  front: { face: f(OURS.far, { open: 0.6, low: 0.16, brow: 0.05, tilt: 0.1, pupil: 0.6, look: [-0.5, 0.1], throat: -0.1, crown: -0.2 }), turn: 0.02, at: [-2, 3] },
+  aside: { face: f(OURS.far, { open: 0.62, low: 0.16, brow: 0.1, tilt: 0.15, pupil: 0.6, look: [-0.72, 0.32], throat: -0.1, crown: -0.2 }), turn: 0.06, at: [-2, 4] },
+  upat: { face: f(OURS.dry, { open: 0.84, low: 0.04, brow: 0.2, tilt: 0.2, pupil: 0.58, look: [0.6, -0.45], throat: 0, crown: -0.1 }), turn: -0.14, at: [0, -1] },
+  asideat: { face: f(OURS.dry, { open: 0.6, low: 0.1, brow: 0.05, tilt: 0.05, pupil: 0.56, look: [0.15, -0.1], throat: 0, crown: -0.1 }), turn: 0.06, at: [-1, 3] },
+  beside: { face: f(OURS.quiet, { open: 0.66, low: 0.12, brow: 0.6, tilt: 0.5, pupil: 0.72, look: [-0.7, 0.45], throat: -0.3, crown: -0.3 }), turn: 0.14, at: [-4, 6] },
+  tellshim: { face: f(OURS.quiet, { open: 0.86, low: 0.04, brow: 0.35, tilt: 0.3, pupil: 0.66, look: [0.62, -0.42], gape: 0.2, throat: 0.15, crown: 0 }), turn: -0.12, at: [1, -1] },
   // Nordmarka, by the fire (order 152). He is warm, he has somebody to tell it to, and it is his best story. All of him goes with it but at the end.
   embers: { face: f(OURS.dry, { open: 0.6, low: 0.1, brow: 0.05, tilt: 0, pupil: 0.6, look: [0.5, 0.52], throat: 0, crown: 0 }), turn: 0.07, at: [1, 3] },
   boasts: { face: f(OURS.dry, { open: 0.76, brow: 0.2, tilt: 0.05, pupil: 0.52, look: [0.45, -0.2], gape: 0.22, throat: 0.5, crown: 0.2 }), turn: -0.12, at: [0, -2] },
@@ -218,6 +233,19 @@ export const VIKING = {
   keepsit: m(MIENS.held, { open: 0.96, brow: 0.48, tilt: 0.6, one: 0, look: [0.5, 0.03], curve: 0.24, gape: 0, wide: 0.82, nod: 0.02 })
 } as const satisfies Record<string, Mien>;
 
+/** Loki with nothing left to take off (order 157). He is looking down into the front row, and not at anybody who can look back. */
+export const LOKI: Readonly<Record<string, LokiLook>> = {
+  l_chair: { eyes: { open: 0.5, look: [0.35, 1.35], worry: 0.35, gape: 0 }, nod: 0.2, at: [1, 6] },
+  l_came: { eyes: { open: 0.54, look: [0.35, 1.3], worry: 0.5, gape: 0.3 }, nod: 0.17, at: [1, 5] },
+  l_up: { eyes: { open: 0.9, look: [0.85, 0.5], worry: 0.4, gape: 0 }, nod: 0.02, at: [0, 0] },
+  // It is asked quickly, and he would like to have it back.
+  l_asks: { eyes: { open: 1.02, look: [0.9, 0.45], worry: 0.95, gape: 0.4 }, nod: -0.02, at: [2, -1] },
+  l_waits: { eyes: { open: 1, look: [0.9, 0.45], worry: 1, gape: 0 }, nod: 0, at: [2, 0] },
+  l_chairs: { eyes: { open: 0.58, look: [0.35, 1.3], worry: 0.8, gape: 0 }, nod: 0.12, at: [1, 3] },
+  l_heard: { eyes: { open: 1.04, look: [0.9, 0.4], worry: 0.6, gape: 0.12 }, nod: -0.03, at: [1, -2] },
+  // And then all of it goes down a little, as in one who has put something heavy on the floor.
+  l_lets: { eyes: { open: 0.4, look: [0.35, 1.35], worry: 0.15, gape: 0 }, nod: 0.2, at: [1, 8] }
+};
 const ease = [0.36, 0.78] as const;
 const between = <T extends object>(a: T, b: T, t: number): T => {
   const out: Record<string, unknown> = {};
@@ -237,7 +265,7 @@ const ringing = (k: number): RavenLook => {
 };
 const NO_TURN = { turn: 0, at: [0, 0] as Two };
 /** The numbers behind a cel's name. */
-export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien {
+export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien | LokiLook {
   const blink = cel.endsWith("~");
   const [names, k] = (blink ? cel.slice(0, -1) : cel).split(":");
   const [a, b] = names.split(">");
@@ -246,6 +274,11 @@ export function lookOf(who: "raven" | "viking", cel: string): RavenLook | Mien {
     const [p, q] = [of(a), of(b ?? a)];
     const l: RavenLook = b ? { away: p.away && q.away, both: p.both && q.both, ...between({ turn: p.turn!, at: p.at!, ring: p.ring ?? q.ring ?? 0 }, { turn: q.turn!, at: q.at!, ring: q.ring ?? p.ring ?? 0 }, ease[Number(k)]), face: between(p.face, q.face, ease[Number(k)]) } : p;
     return blink ? { ...l, face: { ...l.face, open: 0, low: 0.1, glint: false } } : l;
+  }
+  if (a.startsWith("l_")) {
+    const [p, q] = [LOKI[a], LOKI[b ?? a]];
+    const l: LokiLook = b ? { ...between({ nod: p.nod, at: p.at }, { nod: q.nod, at: q.at }, ease[Number(k)]), eyes: between(p.eyes, q.eyes, ease[Number(k)]) } : p;
+    return blink ? { ...l, eyes: { ...l.eyes, open: 0.04 } } : l;
   }
   const of = (n: string): Mien => VIKING[n as keyof typeof VIKING];
   const l = b ? between({ one: 0, nod: 0, ...of(a) }, { one: 0, nod: 0, ...of(b) }, ease[Number(k)]) : of(a);
@@ -290,8 +323,30 @@ function behind(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
 /** What stands behind them (order 151): the fjord, or a street's housefronts, pale with the distance, the park's trees before them; or (order 152) the forest at night, and a small fire between the two of them; or a station under the ground, its tiles and its lamps. */
 /** And (order 155) the hall the ship from the grave lies in, and the one the polar ship stands in. */
 /** And (order 156) the lake early in the morning, the town from high up in the cranes, and the market street at night. */
-export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck" | "park" | "slope" | "cranes" | "lake" | "market";
-const PLACES = { street, station, hall, deck, park, slope, cranes, lake, market, fjord: behind };
+export type Place = "fjord" | "street" | "station" | "fire" | "hall" | "deck" | "park" | "slope" | "cranes" | "lake" | "market" | "show";
+/** In front of the last stage, at evening (order 157): over the raven the park and the red sky, over Loki his own curtain, with the lights out. */
+const EVENING: Air = { ...DARK_AIR, rim: mix(hex("#ffd98a"), hex("#5a4868"), 0.25), over: hex("#3a2f4e"), much: 0.14 };
+function show(plate: Plate, w: number, h: number, side: -1 | 1) {
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let c: Ink;
+      if (side < 0) {
+        const band = (y + Math.sin(x * 0.021 + 1) * 7) / h;
+        const k = Math.floor(band * 11);
+        const sky = [hex("#3a2c48"), hex("#4a3048"), hex("#5c3646"), hex("#633c44"), hex("#6a4a4a"), hex("#6c5650"), hex("#5d3a44"), hex("#4c3a4c")];
+        const wood = h * 0.66 - 5 * wander((x + 7) * 0.05, 4) - 3 * wander(x * 0.15, 8);
+        c = y > wood ? (y > h * 0.84 ? hex("#26262e") : rnd(x >> 1, y >> 1) < 0.02 ? hex("#c8a860") : hex("#241f38")) : mix(sky[Math.min(7, Math.max(0, k))], hex("#1b1528"), 0.16);
+      } else {
+        const fold = (((x + 9 + Math.sin(y * 0.02) * 2) / 21) % 1 + 1) % 1;
+        const [velvet, deep, lit] = [hex("#33203c"), hex("#1c1428"), hex("#4a2f4a")];
+        c = fold < 0.14 ? deep : fold > 0.84 ? (dither(x, y, 0.45) ? lit : velvet) : dither(x, y, fold * 0.8) ? deep : velvet;
+        // A tube of his neon along the top, with nothing in it.
+        if (y > h * 0.1 && y < h * 0.1 + 6) c = y === Math.floor(h * 0.1) + 1 ? hex("#6a6478") : hex("#2a2638");
+      }
+      plate.set(x, y, c);
+    }
+}
+const PLACES = { show, street, station, hall, deck, park, slope, cranes, lake, market, fjord: behind };
 const FRONTS = [hex("#e6dcc0"), hex("#d3b8a8"), hex("#c9cfd6"), hex("#ddd0a8")] as const;
 function street(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
   const x0 = side < 0 ? 0 : w;
@@ -328,13 +383,15 @@ function station(plate: Plate, w: number, h: number, side: -1 | 1, a: Air) {
 }
 
 /** One face in its frame, `w` by `h` pixels; `speaks` is in the light. */
-export function paintFace(who: "raven" | "viking", look: RavenLook | Mien, w: number, h: number, a: Air, place: Place = "fjord"): Plate {
-  if (place === "fire") return paintByFire(who, look, w, h).plate;
+export function paintFace(who: "raven" | "viking", look: RavenLook | Mien | LokiLook, w: number, h: number, a: Air, place: Place = "fjord"): Plate {
+  if (place === "fire") return paintByFire(who, look as RavenLook | Mien, w, h).plate;
+  if (place === "show") a = EVENING;
   const plate = new Plate(w, h);
   // The hand-cut frame, with a dark line round it, the same for every face of his.
   frame(plate, { x: 3, y: 3, w: w - 6, h: h - 6 }, who === "raven" ? 21 : 22, () => {
     PLACES[place](plate, w, h, who === "raven" ? -1 : 1, a, who === "raven" ? (look as RavenLook).ring : 0);
     if (who === "raven") raven(plate, w, h, look as RavenLook, a);
+    else if ("eyes" in look) loki(plate, w, h, look, a);
     else viking(plate, w, h, look as Mien, a);
   });
   edge(plate);
@@ -397,6 +454,13 @@ function raven(plate: Plate, w: number, h: number, o: RavenLook, a: Air, p = plu
   const pen = new Pen(plate, w * 0.36 + x * u, h * 0.46 + y * u, s, o.turn ?? 0);
   head(pen, "ours", o.face, p);
   return pen;
+}
+function loki(plate: Plate, w: number, h: number, o: LokiLook, a: Air) {
+  const u = sizeOf(w, h);
+  const l: Lit = { over: a.over, much: a.much, rim: a.rim, light: [1, -0.5] };
+  const low = new Pen(plate, w * 0.5, h * 0.43 + o.at[1] * 0.3 * u, 1.02 * u, 0, true);
+  sweater(low, l, 150);
+  lokiHead(new Pen(plate, w * 0.5 - o.at[0] * u, h * 0.5 + o.at[1] * u, 1.02 * u, o.nod, true), { hair: "own", mouth: "still", brows: 0, eyes: o.eyes }, l);
 }
 function viking(plate: Plate, w: number, h: number, mien: Mien, a: Air, l: Lit = { over: a.over, much: a.much, rim: a.rim, light: [-1, -0.5] }): Pen {
   const u = sizeOf(w, h);

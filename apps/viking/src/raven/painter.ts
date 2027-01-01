@@ -1,4 +1,5 @@
 import { celAt, celsOf, type Acted } from "./acts";
+import type { Mien } from "../page/viking";
 import { DARK_AIR, DAY, lookOf, paintByFire, paintFace, paintWords, type Place, type RavenLook } from "./cast";
 import { paintNear, type Near } from "./near";
 import type { Set } from "./set";
@@ -51,7 +52,7 @@ export function* paintTalk(job: Job): Generator<Painted> {
         }
         const look = lookOf(one, cel);
         if (job.place === "fire") {
-          const { plate, burns } = paintByFire(one, look, w, h);
+          const { plate, burns } = paintByFire(one, look as RavenLook | Mien, w, h);
           yield { kind: "cel", who: one, cel, w, h, px: px(plate), burns };
         } else yield { kind: "cel", who: one, cel, w, h, px: px(paintFace(one, look, w, h, air, job.place)) };
       }

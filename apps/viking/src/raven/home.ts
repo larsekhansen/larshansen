@@ -3,9 +3,11 @@ import { view } from "@larshansen/pixelkit/paint";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import type { Play } from "../game/play";
 import type { Sound } from "../page/homeward";
+import type { Loki } from "../game/loki";
 import { createFront } from "./front";
 import type { Laid, OnceKit } from "./once";
 import { CROAK } from "./raven";
+import type { Talk } from "./talk";
 import { ANSWER } from "./voices";
 
 // The last show (order 157, ADR 0156), once: laid over the level as `once.ts` is over Ekeberg, and like that it changes nothing in it: no tile, no count, no
@@ -49,11 +51,14 @@ const SOUNDS: Readonly<Record<Sound, readonly Voice[]>> = {
 
 /** Up off the planks and down on a chair. */
 const RUFFLE: readonly Voice[] = [["n", 1500, 900, 0.07, 0.02], ["n", 1200, 800, 0.07, 0.016, 0.1], ["t", "triangle", 190, 120, 0.04, 0.014, 0.28]];
+/** So long he stands there plain, in the quiet after the last of the lights, before he says anything. */
+const ASKS = 70;
 
 type Phase = /** nothing of it yet */ "waits" | /** Loki has gone */ "gone" | "page" | "done" | "none";
 
-export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolean } {
+export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () => Pick<Talk, "ready" | "open" | "begin"> | undefined }): Laid & { atEnd(then: () => void): boolean; readonly asks: boolean } {
   const front = createFront({ ruffle: (x) => o.sound(RUFFLE, x) });
+  let asked = false;
   let play: Play | null = null;
   let phase: Phase = "none";
   let then: (() => void) | null = null;
@@ -86,6 +91,7 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
       phase = p.def.last ? "waits" : "none";
       then = null;
       waited = 0;
+      asked = false;
       phase === "waits" ? front.visit(p) : front.leave();
     },
     leave() {
@@ -98,7 +104,12 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
     look: () => o.over.look(),
     step(p) {
       if (p !== play) return;
-      if (phase === "waits") front.step(p);
+      if (phase === "waits") {
+        front.step(p);
+        const s = p.boss!.state as Loki;
+        const q = o.question?.();
+        if (s.phase === "plain" && !asked && p.t - s.since >= ASKS && q?.ready) (asked = true), q.begin({ left: s.x < p.def.last!.chairs[1] });
+      }
       if (phase === "waits" && straight && o.over.ready) begin();
       // Closed between two held steps (the phone's own back): that is an end too.
       if (phase === "page" && !o.over.open) ends();
@@ -112,6 +123,12 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
       if (phase !== "waits") return false;
       then = f;
       phase = "gone";
+      return true;
+    },
+    /** He is about to ask it: then he says nothing else as the last of it comes off, and does nothing but stand there. */
+    get asks() {
+      if (phase !== "waits" || !o.question?.()?.ready) return false;
+      front.quiet(true);
       return true;
     },
     get open() {
@@ -149,7 +166,7 @@ export function createHome(o: OnceKit): Laid & { atEnd(then: () => void): boolea
     draw() {},
     get state() {
       const h = o.over.home;
-      return { phase, front: front.state, n: o.over.at, beat: h?.id, t: h?.t, word: h?.word, ready: o.over.ready, open: o.over.open, held, him: play ? play.body.x + PLAYER.w / 2 : 0 };
+      return { phase, asked, front: front.state, n: o.over.at, beat: h?.id, t: h?.t, word: h?.word, ready: o.over.ready, open: o.over.open, held, him: play ? play.body.x + PLAYER.w / 2 : 0 };
     }
   };
 }

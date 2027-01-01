@@ -68,6 +68,8 @@ export function createTalk(o: {
   rests?: Rests;
   /** They sit by a fire. */
   fire?: boolean;
+  /** It comes straight after a fight, and each time he gets there (order 157): what was pressed before it was there is not for it, however long it is held; and it is never done with. */
+  every?: boolean;
   lang: () => Lang;
   calm: () => boolean;
   panel: Panel;
@@ -109,7 +111,7 @@ export function createTalk(o: {
   /** The button says what it does: nothing while nobody is to hurry them, also where a press would end the quiet after the last line, for it asks for none. */
   const press = () => {
     const { goes: by, late = 0 } = o.acts[n];
-    const now: Press = by !== undefined || goes >= 0 || (age <= UNSEEN.till && !!o.acts[0].near) ? "nothing" : age < GRACE ? "jumps" : t < late ? "nothing" : "turns";
+    const now: Press = by !== undefined || goes >= 0 || (age <= UNSEEN.till && (o.every || !!o.acts[0].near)) ? "nothing" : age < GRACE ? "jumps" : t < late ? "nothing" : "turns";
     if (now !== does) o.panel.press?.((does = now));
   };
   const lay = () => {
@@ -199,10 +201,10 @@ export function createTalk(o: {
       if (o.fire && !o.calm()) o.panel.burn?.(burning(age));
       const touched = o.panel.touched();
       const on = hand.held.left || hand.held.right || hand.pressed("left") || hand.pressed("right") || hand.pressed("dash");
-      const unseen = !!o.acts[0].near && age <= UNSEEN.till;
+      const unseen = (o.every || !!o.acts[0].near) && age <= UNSEEN.till;
       if (!on) early = 0;
       else if (unseen) early ||= age;
-      if ((on && (!early || age - early >= UNSEEN.long)) || ((hand.pressed("jump") || hand.pressed("up")) && age <= GRACE && !unseen)) return (left = age > GRACE), shut(), "moves";
+      if ((on && (!early || (age - early >= UNSEEN.long && !o.every))) || ((hand.pressed("jump") || hand.pressed("up")) && age <= GRACE && !unseen)) return (left = age > GRACE), shut(), "moves";
       const turns = touched || hand.pressed("jump") || hand.pressed("up") || hand.pressed("enter");
       // What turned a line does nothing else.
       hand.endStep?.();
@@ -215,11 +217,11 @@ export function createTalk(o: {
         return "holds";
       }
       if (t === late && late) aloud();
-      if (turns && age > GRACE && t >= late) {
+      if (turns && age > (o.every ? UNSEEN.till : GRACE) && t >= late) {
         if (n === o.lines.length - 1) {
           // It is let be quiet; and whoever does not want that has only to press once more, or to go.
           const waits = !!o.rests && goes < 0;
-          if (!done) (done = true), o.told();
+          if (!done && goes < 0) (done = !o.every), o.told();
           if (waits) return (goes = Math.max(t, o.rests!.least)), lay(), "holds";
           shut();
           return "over";
@@ -271,4 +273,4 @@ export function createTalk(o: {
 export type Talk = ReturnType<typeof createTalk>;
 
 /** The job for the painter. */
-export const jobOf = (lines: readonly Line[], acts: readonly Acted[], lang: Lang, set: Set, night: boolean, calm: boolean, place?: Job["place"]): Job => ({ set, acts, night, calm, place, lines: lines.map(({ who, said }) => ({ who, text: said[lang] })) });
+export const jobOf = (lines: readonly Line[], acts: readonly Acted[], lang: Lang, set: Set, night: boolean, calm: boolean, place?: Job["place"]): Job => ({ set, acts, night, calm, place, lines: lines.map(({ who, said }) => ({ who: who === "loki" ? "viking" : who, text: said[lang] })) });
