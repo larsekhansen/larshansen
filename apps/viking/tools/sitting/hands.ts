@@ -11,7 +11,7 @@ import * as R from "../../src/levels/routes";
 export type Manner = "reads" | "runs" | "passes";
 /** Something he has met. `t`: the level's own clock, in steps; `play`: steps played in all till now; `stood`: steps the clock has stood while somebody had the word. */
 export interface Met {
-  what: "level" | "map" | "page" | "talk" | "aloud" | "call" | "flag" | "rune" | "card" | "told" | "way in" | "lost" | "stands" | "broke";
+  what: "level" | "map" | "page" | "talk" | "aloud" | "call" | "flag" | "rune" | "card" | "told" | "way in" | "lost" | "stands" | "trace" | "broke";
   of: string;
   text?: string;
   level: string;
@@ -23,6 +23,16 @@ export interface Met {
 
 const ORDER = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"];
 const ROUTES: Record<string, Move[]> = { langkaia: R.LANGKAIA_ROUTE, akershus: R.AKERSHUS_ROUTE, radhuset: R.RADHUSET_ROUTE, slottet: R.SLOTTET_ROUTE, holmenkollen: R.HOLMENKOLLEN_ROUTE, akerselva: R.AKERSELVA_ROUTE, nordmarka: R.NORDMARKA_ROUTE, stortinget: R.STORTINGET_ROUTE, ekeberg: R.EKEBERG_ROUTE, nabolaget: R.NABOLAGET_ROUTE, bygdoy: R.BYGDOY_ROUTE, vigelandsparken: R.VIGELANDSPARKEN_ROUTE, korketrekkeren: R.KORKETREKKEREN_ROUTE, ostensjovannet: R.OSTENSJOVANNET_ROUTE, bjorvika: R.BJORVIKA_ROUTE, gamlebyen: R.GAMLEBYEN_ROUTE, encore: R.ENCORE_ROUTE };
+
+/** What there is of him and of Loki on the way that nobody says a word about, and where he passes it: for the clock (`clock.ts`). */
+const TRACES: Record<string, [x: number, what: string][]> = {
+  langkaia: [[150, "Loki on the quay, and his hair"]],
+  akershus: [[542, "the dent in the wall"], [3660, "the chair with a cap on it"]],
+  radhuset: [[3120, "Loki's poster"]],
+  slottet: [[3640, "Loki on the balcony, and his chair"]],
+  holmenkollen: [[3345, "the footprints on the inrun"]],
+  akerselva: [[3582, "the raven bathes"]]
+};
 
 /** Where the rides wait for him (`levels/waits.ts`) the way asks the level where they are, and here it asks a copy: the copy is told what the page's own run says. */
 const COPIES = [RADHUSET];
@@ -76,7 +86,7 @@ export function sitting(manner: Manner) {
   const done = new Set<string>();
   /** The step of the level's clock the way was last asked about. */
   let asked = -1;
-  let was = { aloud: "", page: "", talk: "", told: new Set(story()), called: -1, card: "", lives: 0, flags: 0, rune: false, wayIn: false };
+  let was = { aloud: "", page: "", talk: "", told: new Set(story()), called: -1, card: "", lives: 0, flags: 0, rune: false, wayIn: false, passed: new Set<string>() };
   const write = (what: Met["what"], of: string, text?: string) => void met.push({ what, of, text, level: play?.def.id ?? "", x: play ? Math.round(cx(play)) : 0, t: play?.t ?? 0, play: steps, stood });
   const since = (what: string) => (up.what === what ? pumps - up.since : ((up = { what, since: pumps }), 0));
 
@@ -111,6 +121,7 @@ export function sitting(manner: Manner) {
     if (flags > was.flags) write("flag", String(play.raisedAt.reduce<number>((a, f, i) => (f !== null && f === play!.t ? i : a), flags - 1)));
     was.flags = flags;
     if (play.runeAt !== null && !was.rune) (was.rune = true), write("rune", play.def.id);
+    for (const [x, what] of TRACES[play.def.id] ?? []) if (play.def.id !== "kart" && !was.passed.has(what) && cx(play) >= x) was.passed.add(what), write("trace", what);
     const title = card().hidden ? "" : card().innerText.replace(/\s+/g, " ").trim();
     if (!!title !== !!was.card) title && write("card", document.getElementById("finish-title")?.textContent ?? "", title);
     was.card = title;
@@ -142,7 +153,8 @@ export function sitting(manner: Manner) {
       return void (manner === "passes" ? age === 40 && tap("Escape") : undefined);
     }
     if (c.talk?.open) {
-      const age = since(`talk ${was.talk}`);
+      // (Some begin with a silence: a line is read from when it is said.)
+      const age = since(`talk ${was.talk} ${was.aloud}`);
       free();
       if (manner === "passes") return void (age === 30 && tap("ArrowRight"));
       return void (age > 0 && age % reading(was.aloud.replace(/^.*?:/, "")) === 0 && tap("Space", " "));

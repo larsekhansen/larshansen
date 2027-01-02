@@ -92,7 +92,7 @@ for (;;) {
     if (m.what === "lost") await stop("he lost a life on a way that loses none");
     // What has just come up is let come all the way up before its picture is taken.
     if (pics && ["page", "talk", "call", "way in", "card", "level", "map"].includes(m.what)) {
-      if (m.what !== "call") met.push(...(await go(m.what === "level" ? 40 : 30)));
+      met.push(...(await go(m.what === "level" ? 40 : m.what === "call" ? 20 : 30)));
       await snap(`${m.level}-${m.what}-${m.of}`);
     }
     if (m.what === "map") {
