@@ -465,6 +465,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         return go(p);
       }
       if (says()!.into && near(p)) return;
+      // What is said here or not at all reaches also whoever runs by (order 159, ADR 0166): as he passes the fire, his feet on the ground.
+      if (def!.here && q.talk && pass > 8 && him.goes > 0 && says()!.ready && by(p, 0)) return speak();
       if (says()!.ready && by(p) && t - b.since > 20) return speak();
       return ways(p, true);
     }

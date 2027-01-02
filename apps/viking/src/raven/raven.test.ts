@@ -549,9 +549,12 @@ describe("what he finds (order 151)", () => {
       run(4);
       expect(c.raven.state.i).toBe(i + 1);
     }
-    // Run past, he keeps it: at the rune there is no fire.
-    const { c } = along(true, () => {}, "nordmarka");
-    if (!c.says.begun.length) (expect(c.raven.atEnd(() => {})).toBe(false), expect(c.says.due).toBe(true));
+    // Whoever runs is told it as he passes (order 159, ADR 0166), and the run is the same run. At the rune there is no fire: what is left by then he keeps.
+    const { p: ran, c } = along(true, () => {}, "nordmarka");
+    expect(c.says.begun.map((b) => b.i)).toEqual([i]);
+    expect(kept(ran)).toBe(kept(along(false, () => {}, "nordmarka").p));
+    c.says.due = true;
+    expect(c.raven.atEnd(() => {})).toBe(false);
     // Begun again at the bench there after a lost life, he is by the fire, and not past the troll.
     const b = newPlay(def).benches.at(-1)!;
     expect(at("nordmarka", b.x, b.bottom).c.raven.state.i).toBe(i);
