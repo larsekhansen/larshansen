@@ -3844,6 +3844,20 @@ Before: `tools/review/o156/before.md`; after, with every number and every reader
 - **At the review:** the three dots (it stood empty), and the raven no longer turns his head for a tenth of a second between two looks straight at one (`lookOf` in `raven/cast.ts`; so it had been in Langkaia's first talk since order 150).
 - **Next:** the last show and the way home. What they need from here is in `after.md`, section 15. What it left: #529.
 
+## Order 158: keep up
+
+Order 158 (`orders/158-keep-up.md`; [ADR 0160](../adr/0160-the-first-page.md), [ADR 0161](../adr/0161-again.md), [ADR 0162](../adr/0162-somebody-answers.md)).
+Before: `tools/review/o158/before.md`; after, with every number and every reader's and newcomer's answer: `after.md`; what each aspect did: `aspects.md`. How it is made: DESIGN, "The first page, and playing it all again". **The story has its beginning now, and can be told again.**
+
+- **Whoever comes for the first time sees them both first:** two ravens over a board on the top of Barcode, at night; the lights come; the one to the left moves a piece nobody has put there, says «Følg med.», and goes. In the morning there is one, and Langkaia begins in that morning.
+- **Nobody waits for it.** It is up before Langkaia's first picture would have been, or it does not come at all. It is passed with one press. Under it the game has not begun.
+- **Only for whoever has nothing** at the plain address. No address in use meets it.
+- **On the card after the last show there is «Igjen»,** every time it comes while they are both home. It brings the page and then Langkaia, and everything is told again. Nothing that has been won is touched (`retell` in `raven/story.ts`; `viking.again` remembers that it has been over once).
+- **The second time somebody answers** at Langkaia's first flag, out of the water under the boards. The raven looks, and goes on as he always does.
+- **To take it out:** the page: `page` in `start()` in `main.ts` set to null. The button: the one line in `alive/company.ts` that calls `offer`. The answer: `below` in `levels/langkaia.ts`.
+- **Addresses:** in `handbook/for-lars.md`: `?debug&new&first&level=langkaia` and `?debug&new&again&level=langkaia`.
+- **Not in it:** what it is to play the levels when it is over; a second raven in them; the caps on line 1.
+
 ## Order 157: was that important
 
 Order 157 (`orders/157-was-that-important.md`; [ADR 0156](../adr/0156-the-way-home.md), [ADR 0157](../adr/0157-one-question.md), [ADR 0158](../adr/0158-the-front-row.md), [ADR 0159](../adr/0159-when-it-is-over.md)).

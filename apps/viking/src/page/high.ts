@@ -62,6 +62,6 @@ export interface Near extends High {
 export function near(r: Room): Near {
   const v = high(r);
   return v.side
-    ? { ...v, cx: 300, horizon: 96, focal: 720, foot: 360, wide: 260, eye: [30, 176, 1.72], other: [402, 262, 1.04], says: [206, 44, 170, 141, 135] }
-    : { ...v, cx: 268, horizon: 268, focal: 1010, foot: 780, wide: 200, jump: [330, 256, 1.5], eye: [112, 432, 1.9], other: [322, 566, 1.2], says: [206, 176, 220, 230, 387] };
+    ? { ...v, cx: 300, horizon: 96, focal: 720, foot: 360, wide: 260, eye: [30, 176, 1.72], other: [402, 262, 1.04], says: [206, 44, 170, 138, 140] }
+    : { ...v, cx: 268, horizon: 268, focal: 1010, foot: 780, wide: 200, jump: [330, 256, 1.5], eye: [112, 432, 1.9], other: [322, 566, 1.2], says: [206, 176, 220, 224, 394] };
 }

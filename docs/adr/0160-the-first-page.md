@@ -13,7 +13,7 @@ The story had an end and no beginning. Three places in the game look back at a p
 - **Who gets it:** a browser with no progress, no story, no kept run and nothing seen on the quay, at the plain address. Nobody else meets it by themselves, and no address in use does. Where nothing can be kept it does not come: it would come every time.
 - **Nobody waits.** It is fetched beside the game, in two small files with nothing of the game's in them, and painted in a worker; its first picture is the cheapest. Where the level has been ready for half a second and the page is not, the game begins without it, and nothing is said. Whoever missed it so has not been told, and has by then a game begun: it does not come later.
 - **Under it nothing has begun.** The level is made ready beneath it and takes its first step as the page goes. So no run is moved by it, and no clock.
-- **It is turned by a press.** The lights and the dive go by themselves. A press while they go is kept, and makes what is left go by five times as fast.
+- **It is turned by a press,** each picture, but for the one where he goes: it goes over into the morning by itself. A press while the lights still come, or while he goes, is kept, and makes what is left of it go by five times as fast.
 - **It can be passed at once:** «Hopp over» beside the button that goes on, Esc, B. Passed is told. Closed, or gone back from, is not: then it comes again from its first picture, for nothing else has been done here.
 - **It is the same morning.** Whoever has read it to the morning begins Langkaia by day, whatever the clock says, that once. Whoever passes it has the sky of the hour, as before.
 - **The opening text** about the prize stands where it stood, at the first arrival on the map, to the letter.
