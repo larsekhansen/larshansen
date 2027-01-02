@@ -28,7 +28,7 @@ Four newcomers (a language model that plays from the screen, upright, and is tol
 | In the way before they could play | the opening, which both pressed through. "I liked it." | no |
 | The opening text about the prize, on the map | one skipped it at its first picture ("Still a slideshow"), one read it whole | one skipped it after one picture, one read it whole |
 
-**The difference, said plainly.** All four want the brother back, with the page and without it: the talk on the bollard does that by itself. What the page does is that there is somebody to find. With it he is one they have seen, and he comes first. Without it he is a word. Neither of the two was held up by it, and neither passed it. It took them 7 and 8.5 seconds of the game's time.
+**The difference, said plainly.** All four want the brother back, with the page and without it: the talk on the bollard does that by itself. What the page does is that there is somebody to find. With it he is one they have seen, and he comes first. Without it he is a word. Neither of the two was held up by it, and neither passed it. It took them between 5 and 7.5 seconds of the game's time.
 
 **What it does not do.** Neither of them said for certain that the one who went is the brother. They guess it, and say that they guess. Nobody tells them, and the order wants it so.
 
@@ -50,21 +50,22 @@ They were told nothing. Three for each picture by itself, three for the second a
 - **The king.** All three of the whole row saw in the second round that he moved it: "he made his move", "like a last move". In the first round two of three had hardly seen it.
 - **Where it is:** Oslo, every one of them. Most named the Opera, the City Hall, the Palace and the ski jump.
 - **How long they have played:** "over a hundred games", "months or years".
-- **«Følg med.»** To the other bird, to the player, or both: nobody is certain. Three of three in the row say that it can mean *pay attention* and *come along* as well. It is Lars's line, and it is said again at Nordmarka, where one learns whose it was. English *Keep up.* was taken as it is meant.
+- **«Følg med.»** To the other bird, to the player, or both: nobody is certain. Three of three in the row say that it can mean more than one thing: *pay attention*, *watch this*, *come along*. It is Lars's line, and it is said again at Nordmarka, where one learns whose it was. English *Keep up.* was taken as it is meant.
 - **Why the city turns pink** nobody knows, and all three of the row ask.
 - **What they remember:** the morning with one bird (one), the city as it is lit (two).
 - **The tail of the balloon** ended a little above the bill. It reaches it now; nobody has been asked since.
 
 ## 4. The answer at the first flag
 
-Four who had been given the whole story were shown the second telling's Langkaia, the talk and then the flag.
+**Played, by two who had been given the whole story** and told that they had just pressed «Again» (upright, no sound).
 
-- **Four of four understood it:** it is the brother, from below, with the word he learned there.
-- **Four of four thought it funny first, and then a little sad or strange.** All four put it down to nobody saying anything about it.
-- **Four of four want the talk before the flag,** as it is. The other way about the raven would seem deaf.
-- All four thought that they would hear it, and that whoever runs or has the sound off could miss the letters.
+- **The first had nothing of it:** "'Vindr!' from the flag, and no answer; knowing why, that's a bit sad." They had run out on the rafts. The letters stood under the boards, and were drawn only while the raven was in the picture. That was a fault, and it is mended: the word comes up in the water under whoever walks by, and keeps up with them while it stands there.
+- **The second,** after that, ran on too: **"Something down in the water said 'Hviðuðr!'. That's the word from the very end, and I'm hearing it at the start. I love that."** Afterwards: "strange and lovely, a bit funny, and a little sad, as if something down there had remembered when it wasn't meant to yet." And: "the best moment of the replay". They did not see the raven look for it, since he was out of the picture.
+- Both say that "It happens" is better the second time. "The raven means it literally."
+- The second took the tally marks under the board for a count of how many times this has happened. That is nobody's intention, and it is a good one.
+- **What the second telling wants:** the raven's talk is word for word the same, and one has to go through it line by line. "A way to skip the speech would help on a replay." (Left, right and the dash close a talk, as always. They did not find that.) Both say that they would stop if the next two levels were exactly as before.
 
-It was a read one and not a played one. Nobody has come to it from the button.
+**Read, by four others** who had been given the whole story and were shown the talk and five pictures from the flag, before it was mended. Four of four understood that it is the brother, from below, with the word he learned there. Four of four thought it funny first, and then a little sad or strange, and put it down to nobody saying anything about it. Four of four want the talk before the flag, as it is; the other way about the raven would seem deaf.
 
 ## 5. «Igjen»: what it takes away, and what not
 
@@ -78,7 +79,7 @@ Tried on a real save, without `?debug`: two lines cleared, the story told to Gam
 | Everything else, letter by letter | | the same | the same |
 
 - **The card** has «Til kartet», which is ready, and «Igjen». The arrows go from one to the other and Enter takes it. A tap beside the card does nothing, and it does not go by itself while there is a choice on it.
-- **Nothing is taken away before the page is turned or passed.**
+- **Nothing is taken away before the page is turned or passed,** and nothing if it is left with Back.
 - **`raven/story.test.ts`** fills every key the code has, tells it again and wants the others back to the letter.
 - **Starting over** (among the settings) clears `viking.again` too.
 
@@ -100,7 +101,7 @@ Each in a browser of its own, at the plain address unless something else is said
 | Passed at the board, in the lights, at the line, as he goes, in the morning | Langkaia, told, clock at 0:00.0. Five of five |
 | Escape | the same |
 | Loaded again in the middle | the page from its first picture; nothing written |
-| Left with Back | leaves the game, as it does today from Langkaia's first picture. Not tried in a browser: the page writes nothing in the history |
+| Left by the address, which is what Back does | the map, the page gone at once, and nothing told. The same from the page that «Igjen» brings: he is where he was, and nothing has been taken away. (It stayed up over the map till this was tried.) Back out of a first visit leaves the game altogether, as it does today |
 | With no workers | the same pictures, to the morning |
 | Less motion | nothing flies or creeps: the lights are on, he has moved, he has gone. Five pictures, each turned by a press |
 | One level cleared; line 1; line 1 and nothing told; everything, and over; over and begun again | the map, no page |
@@ -112,7 +113,56 @@ Each in a browser of its own, at the plain address unless something else is said
 
 `/viking/#langkaia` from an empty browser does meet the page: it is a first visit, and the first visit has always been written so.
 
-@@NUMBERS@@
+## 7. The numbers
+
+On the Pi, headless Firefox, upright at 360 by 780. The builds: main at `5cdc6bfa` and the branch.
+
+**From the address till he can walk, an empty browser, turn about.** Milliseconds, the middle one of so many; the files come from the machine itself, or through a made-up line.
+
+| | Something to look at | The level's first picture | kB, files |
+|---|---|---|---|
+| Main (4) | 2664 | 2664 | 327.8 in 12 |
+| With the page, passed a third of a second after it came (4) | **2501** | **2813** | 357.4 in 14 |
+| With the page, read at an ordinary pace (3) | 2550 | **17,172**, which is 14.6 seconds after the page came | the same |
+| Main, 1.6 Mbit and 150 ms (3) | 4393 | 4393 | |
+| With the page, the same line, passed (3) | 4570 | 4882 | |
+| Main, 400 kbit and 400 ms (2) | 10,200 | 10,200 | |
+| With the page, the same line, passed (2) | 10,731 | 11,045 | |
+
+- **In time:** the page was up before the level's own first picture would have been, on the Pi, and 0.2 to 0.5 seconds after it on a slow line. It came in every one of the twelve cold visits. Twice, with the machine busy with other things, it did not come in time at the address under `?debug`, and the game began without it.
+- "At an ordinary pace" is: 3.0 seconds for the board, 1.2 after the lights, 1.3 after the line, 1.6 after the morning. The newcomers went through it in 5 to 7.5 seconds of the game's time.
+- **The sound** begins with the first press, as everywhere. So the lights are heard, and the board is silent.
+
+**The clocks,** the whole frame, step and drawing, ms. Turn about, alone on the machine.
+
+| | Main | The branch | The branch, after the page |
+|---|---|---|---|
+| Langkaia's first ten seconds, warm (2 passes of 600) | 31.2 | 30.7 | 26.3 |
+| The same, cold | 28.1 (2) | 27.5 (1) | 25.7 (1) |
+| Akershus, for the noise, warm | 33.0 | 32.6 | |
+| Akershus, cold | 27.9 (2) | 28.2 (1) | |
+
+The page's own frames cost 0.1 to 0.4 ms in the middle, and 6 at most. (The level after the page is quicker to draw, perhaps since it is morning there; the other two were at night.) One cold session of the branch never got as far as loading the page in the browser and was given up after 500 seconds; nothing of the game had run.
+
+**Weight.** `gzip -9`:
+
+| | Main | The branch | |
+|---|---|---|---|
+| The first script | 54,188 | 54,369 | **+181** |
+| `feel`, every level | 196,466 | 196,788 | +322 |
+| `raven`, every level with him | 10,879 | 11,471 | +592 |
+| `langkaia` | 8,964 | 8,986 | +22 |
+| `first` and `openpainter`, a first visit alone, and after «Igjen» | | 5,656 and 22,858 | |
+| `firstpainted`, where there are no workers | | 11,776 | |
+| `retell`, the last show | | 990 | |
+
+An ordinary level (Akershus) and the map fetch the same files as on main, by name.
+
+**Nothing in the levels is moved.**
+
+- Run files: all 51 (17 levels, three bodies) the same to the byte. Langkaia's three were taken again on the last commit that touched it.
+- Pictures at step 240, all 17 levels, each one way up, day: not a pixel differs.
+- The front page: no file of it, nor of `packages/`, has been touched, and it takes nothing from here.
 
 ## 8. Departures from the order, and why
 
@@ -126,10 +176,11 @@ Each in a browser of its own, at the plain address unless something else is said
 ## 9. Tried and dropped
 
 - **The page as the other pages are,** over the level while it runs. It waited for the game's own files, and a step taken under it moved Langkaia's run.
-- **The lights over four seconds and a bit** with a press that did nothing. Now 3.8, and a press hurries them.
+- **The lights over more than four seconds.** Now 3.8, and a press hurries them.
 - **The king moved one square.** Two of three did not see it.
 - **The ski jump as one white line on the ridge.** It was taken for a scratch.
 - **The flag's answer before the talk.** Four of four would not have it.
+- **The answer in one place under the boards.** Whoever ran had it behind them.
 - **«Igjen» among the settings,** and a board on the map to sit down by. See ADR 0161.
 
 ## 10. Found and not mended, worst first
@@ -143,14 +194,14 @@ Each in a browser of its own, at the plain address unless something else is said
 
 ## 11. To undo it
 
-| | One line |
-|---|---|
-| The page | `const page = null` in `start()` in `src/main.ts` |
-| «Igjen» | take out the line with `offer = m.offer(` in `src/alive/company.ts` |
-| The answer at the flag | take out `below` in `src/levels/langkaia.ts` |
-| Langkaia by day after the page | take out `scene.skies = skyControl("day"` in `start()` in `src/main.ts` |
+Each was made by itself on the last commit, with the types and the tests of the raven, the pages and Langkaia after it.
 
-@@UNDO@@
+| | One line | |
+|---|---|---|
+| The page | `const page = (debug ?` to `const page = false && (debug ?`, in `start()` in `src/main.ts` | all pass |
+| «Igjen» | `if (over()) void more` to `if (false) void more`, in `src/alive/company.ts` | the types hold; the tests were run with the line taken out, and passed |
+| The answer at the flag | take out `below` in `src/levels/langkaia.ts` | its own two tests fail, as they are to |
+| Langkaia by day after the page | take out `scene.skies = skyControl("day", now)` after `?.gone)`, in `start()` in `src/main.ts` | all pass |
 
 ## 12. For the next round
 
@@ -166,7 +217,7 @@ Each in a browser of its own, at the plain address unless something else is said
 - Whether the answer at the flag is funny when one has waited weeks for it.
 - Whether the first picture is there in time on a phone on a train.
 
-## 14. What was asked
+## 14. What was asked, and the answers, whole
 
 The newcomers, after they had played: *What is this about? Who is missing, and who was he? What do you want to do next? Was anything in the way before you could play? Which picture do you remember?*
 
@@ -218,6 +269,37 @@ The newcomers, after they had played: *What is this about? Who is missing, and w
 >
 > **The picture I remember:** the raven turning to face straight out, with two round white eyes, saying "Vi må hente ham" ("We have to fetch him"), while the man beside him looks worried.
 
+**Who pressed «Igjen», the first, before the answer was mended** (the page did not come: the machine was busy with three other things, and the game began without it, as it is to)
+
+> **The same:** the Opera quay, Loki in the pink wig, the raven landing at the bench, its whole speech with the viking's "Hm?", "Vindr!" from the flag with no answer, and the saunas.
+>
+> **Not the same:** I pressed "Again" and was straight on the roof, with no night scene of the two birds and the board. I don't remember Loki's glitter leaving the wig hanging here either, but I may have missed it. Doors like "Hjem" and "Runesmia" aren't in my memory of the story, but that doesn't show they're new.
+>
+> **Anything new in the story:** nothing I saw. So I can't say where it came from, and the raven did nothing different. In one minute of the first level, I can't tell whether something changes later.
+>
+> **Anything wrong, knowing the ending:** no. "It happens" got better, because now I know it really does, over and over. The viking being puzzled again is a bit odd after all he went through, but it didn't bother me. It could be that he has forgotten, or that this is simply a replay; I don't know which.
+>
+> **Would I play on?** A little further, yes, mostly to see whether the raven ever lets on that it has done this before. The jumping was pleasant enough. If the next level or two were word for word the same, I'd stop there.
+
+**Who pressed «Igjen», the second**
+
+> **The same:** the board, the neon, "Keep up", Loki with his wig and glitter, the raven landing where I wanted to sit, and its lines about the brother, word for word as far as I remember them.
+>
+> **Not the same, or possibly not:**
+> - **"Hviðuðr!"** appeared in small letters low down in the water while I was on the first sauna rafts. At the end it came from below after the viking called. This time I had seen nobody call. I don't know who said it. The raven did nothing about it that I saw, and wasn't in the picture just then. I found it strange and lovely, a bit funny, and a little sad, as if something down there had remembered when it wasn't meant to yet.
+> - **The tally marks** under the board were new to me. I took them as a count of how many times this has happened, but that's my guess.
+> - **Two black birds** seemed to be at the quay at once, just before one landed on the bench. I noticed it then and didn't follow it up. If it was the brother, the raven never mentioned him.
+> - **Smaller things:** he has a helmet where I remembered a woolly hat. I saw no "Vindr!" at the first flag, but I may have missed it, and I can't hear.
+>
+> **Was anything wrong?** Knowing the ending, "It happens" lands much better: the raven means it literally. It tells it all as if for the first time, which suits someone who has to keep doing this. The one thing that would be wrong is the second bird, if it really was the brother, since he's supposed to be missing. I can't say for sure that it was.
+>
+> **Would I play on?** Yes, for a while. Not for the jumping or the speeches I've read, but to find out whether "Hviðuðr" was a one-off and what else has slipped. If the next two levels were exactly as before, I'd stop there.
+
 ## 15. Not checked
 
-@@NOT@@
+- **No person has seen it,** and nobody has heard any of it.
+- **No touch screen and no phone.** The taps and the buttons were pressed by a tool; a pad has not been tried on the page or on the card.
+- **Nobody has played from the fight with Loki through the way home to «Igjen» in one go.** The card was reached by sending Loki off, and the way home was pressed through.
+- **Nobody has played further than Langkaia** in the second telling. That the other talks come again is only what the test says, and that the list is empty.
+- **The front page's 28 pictures** were not taken again: none of its files, nor of the shared ones, has changed.
+- **The pictures of the levels** are one each, at step 240, and not along the whole of them.

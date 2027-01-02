@@ -12,7 +12,7 @@ look here first.
 The page, and then Langkaia in the same morning (saves nothing):
 https://larshansen.dev/viking/?debug&new&first&level=langkaia
 Langkaia when it has been over once and is told again, a little
-before the first flag (go right, and stop on the boards; saves
+before the first flag (go right, as you would have gone; saves
 nothing):
 https://larshansen.dev/viking/?debug&new&again&level=langkaia&x=930
 The button is on the card after the last show, and there it is real

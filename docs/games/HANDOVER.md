@@ -3853,7 +3853,7 @@ Before: `tools/review/o158/before.md`; after, with every number and every reader
 - **Nobody waits for it.** It is up before Langkaia's first picture would have been, or it does not come at all. It is passed with one press. Under it the game has not begun.
 - **Only for whoever has nothing** at the plain address. No address in use meets it.
 - **On the card after the last show there is «Igjen»,** every time it comes while they are both home. It brings the page and then Langkaia, and everything is told again. Nothing that has been won is touched (`retell` in `raven/story.ts`; `viking.again` remembers that it has been over once).
-- **The second time somebody answers** at Langkaia's first flag, out of the water under the boards. The raven looks, and goes on as he always does.
+- **The second time somebody answers** at Langkaia's first flag, out of the water, under whoever walks by. The raven looks, and goes on as he always does. Whoever has pressed once has it every time.
 - **To take it out:** the page: `page` in `start()` in `main.ts` set to null. The button: the one line in `alive/company.ts` that calls `offer`. The answer: `below` in `levels/langkaia.ts`.
 - **Addresses:** in `handbook/for-lars.md`: `?debug&new&first&level=langkaia` and `?debug&new&again&level=langkaia`.
 - **Not in it:** what it is to play the levels when it is over; a second raven in them; the caps on line 1.
