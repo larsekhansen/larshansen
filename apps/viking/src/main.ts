@@ -2097,9 +2097,9 @@ async function start() {
     }
   }
 
-  // Half a second, no more: whoever has come to play is not kept waiting for a story.
+  // Half a second, no more: whoever has come to play is not kept waiting for a story. (At the address to look at it by, longer.)
   // (Read to its end, it is the same morning down here, whatever the clock says.)
-  if (await (await Promise.race([page, new Promise<null>((r) => setTimeout(r, 500, null))]))?.gone) scene.skies = skyControl("day", now);
+  if (await (await Promise.race([page, new Promise<null>((r) => setTimeout(r, debug ? 4000 : 500, null))]))?.gone) scene.skies = skyControl("day", now);
   late = true;
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
   // `?debug&steps=N&broken` / `&paused`: the card a step or a draw that threw puts up, or the pause's (order 78), to look at; the stepped
