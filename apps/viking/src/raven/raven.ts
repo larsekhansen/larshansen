@@ -866,7 +866,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const from = a > CALL.shut + 4 ? Math.floor(((a - CALL.shut - 4) / (CALL.hears - CALL.shut - 4)) * WORD.w) : 0;
     const left = CALLED.filter(([cx, , n]) => cx + n > from).map(([cx, cy, n]) => [wx + Math.max(cx, from), wy + cy, n - Math.max(0, from - cx)] as const);
     for (const [cx, cy, n] of left) (R(cx - 1, cy, n + 2, 1, WORD.dark), R(cx, cy - 1, n, 3, WORD.dark));
-    for (const [cx, cy, n] of left) R(cx, cy, n, 1, WORD.ink);
+    for (const [cx, cy, n] of left) (R(cx, cy, n, 1, WORD.ink), light(cx, cy, n, 1, "window", WORD.ink));
   }
 }
 export type Raven = ReturnType<typeof createRaven>;
