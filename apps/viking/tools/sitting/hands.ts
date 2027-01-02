@@ -174,6 +174,8 @@ export function sitting(manner: Manner) {
     since("");
     const p = play;
     if (!p) return;
+    // (He takes the feather: nobody has asked for anything, and whoever does not pass things looks at it.)
+    if (manner !== "passes" && p.runeAt !== null && ((c.once as { takes?: { age: number } } | null)?.takes?.age ?? 0) > 0) return free();
     if (p.def.id === "kart") return walks(p);
     const r = c.raven;
     const here = r && `${p.def.id} ${r.i}`;

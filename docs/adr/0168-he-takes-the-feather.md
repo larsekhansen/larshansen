@@ -11,7 +11,7 @@ On Ekeberg a feather lies on the boards, and in Gamle Oslo it is in his belt. No
 > When the card after the rune on Ekeberg goes, and before the map: he goes the five steps back, gets down by the feather, has it in his hand, turns from the chairs with it, looks at it, and puts it in his belt behind him. Two and a half seconds and the steps there.
 
 - **Nobody asks him and nobody sees it.** No word, no sound but his boots on the planks, no light. The raven is gone.
-- **The press that takes the card away is the player's own** (or its six seconds, as for every card). A press after that passes it, and he has the feather all the same.
+- **The press that takes the card away is the player's own** (or its six seconds, as for every card). From three quarters of a second after it a press passes what he does, and he has the feather all the same. (Any key is a press, as for the card. Before that it is from somebody who thinks the game is back and wants to walk: the sitting that plays the whole game did just that, and never saw him take it.)
 - **While the rune is taken it lies where it lay.** The rune that does not help, and its card, are as they were (0145).
 - **He gets down on his heels.** Three ways were filmed at the size he is on a phone and shown to readers: bent with straight legs he had fallen over; gone past it and turned back, it was a shovel; down on his heels it was a feather, and he kept it for somebody.
 - It is moved and drawn by the page (`raven/takes.ts`, in the file of what happens once on Ekeberg). The level is over, and the rules know nothing of it.

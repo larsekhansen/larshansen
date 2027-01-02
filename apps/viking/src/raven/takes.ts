@@ -74,8 +74,11 @@ export const DOES: readonly Does[] = [
 ];
 /** Where he stops: so far past it, on the side he comes from; and how fast he goes there, a step. It is no run. */
 const [BY, GOES] = [4, 1.5];
-/** So long he stands there when the card is gone, before he turns; and a press this soon after it is the one that took the card away. */
-export const [WAITS, GRACE] = [10, 20];
+/**
+ * So long he stands there when the card is gone, before he turns; and how long no press passes it: three quarters of a second. The first of them is the one that took the
+ * card away, pressed twice; the next is from somebody who thinks the game is back and wants to walk, till they see that he walks by himself.
+ */
+export const [WAITS, GRACE] = [10, 45];
 /** A boot on a plank, and no more than that. */
 const STEP: readonly Voice[] = [["t", "triangle", 130, 78, 0.05, 0.03], ["n", 700, 300, 0.03, 0.008]];
 
