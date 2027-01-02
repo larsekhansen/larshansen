@@ -81,3 +81,5 @@ export const TIRED: Runs = runs("Vindr.");
 /** And what somebody far down says to the first one, to whoever has had the end and has it told again (order 158): his name there. */
 export const BELOW: Runs = runs("Hviðuðr!");
 export const WORD = { w: Math.max(...CALLED.map(([x, , n]) => x + n)) + 1, h: 7, ink: "#fff8e8", dark: INK } as const;
+/** Where it begins: by his bill, and never outside the picture. Whoever has run on sees at its edge where he was called from (order 159, ADR 0165). */
+export const calledAt = (x: number, dir: 1 | -1, camX: number, w: number) => Math.max(camX + 5, Math.min(camX + w - WORD.w - 5, dir > 0 ? x + 12 : x - 12 - WORD.w));

@@ -13,7 +13,7 @@ import { outlined } from "../render/sprite";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE, type Sit } from "./frames";
 import { createSock } from "./sock";
 import { SHOUTS, WINGS } from "./voices";
-import { BELOW, CALLED, MUTTER, WORD, beside, muttered } from "./word";
+import { BELOW, CALLED, MUTTER, WORD, beside, calledAt, muttered } from "./word";
 
 // The raven who comes along (order 150, ADR 0136). He is there before the viking, sees him and flies on ahead. He reads the play and never writes to
 // it: nothing he does can be felt, he hurts nobody, and nobody can stand on him or take him. Everything he does goes by the level's own steps, never
@@ -746,7 +746,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const f = view.reduced ? 1 : alpha;
       const x = Math.round(b.px + (b.x - b.px) * f);
       const y = Math.round(b.py + (b.y - b.py) * f);
-      if (x < view.camX - 40 || x > view.camX + view.w + 40) return;
+      // (His call is seen at the edge towards him by whoever has run on: order 159, ADR 0165.)
+      if (x < view.camX - 40 || x > view.camX + view.w + 40) return word(x, y);
       saying(x, y);
       if (b.mode === "sit" || b.mode === "chair") {
         // «Jeg bar ham.»: he looks into the fire here too.
@@ -857,7 +858,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const a = t - called;
     if (a < CALL.open || a >= CALL.hears) return;
     const up = view.reduced ? 0 : a < CALL.open + 4 ? 1 : 0;
-    const wx = b.dir > 0 ? x + 12 : x - 12 - WORD.w;
+    const wx = calledAt(x, b.dir, view.camX, view.w);
     const wy = y - 30 + up;
     // It goes from the end it began at.
     const from = a > CALL.shut + 4 ? Math.floor(((a - CALL.shut - 4) / (CALL.hears - CALL.shut - 4)) * WORD.w) : 0;

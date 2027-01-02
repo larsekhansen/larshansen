@@ -14,7 +14,7 @@ import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
 import { serpentAwake, type Serpent } from "../game/serpent";
-import { MUTTER, SIGN, beside, muttered } from "./word";
+import { MUTTER, SIGN, WORD, beside, calledAt, muttered } from "./word";
 import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, KIN, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
@@ -288,6 +288,15 @@ describe("he calls from the first flag", () => {
     expect(calls[0] - up).toBeLessThan(80);
     expect(after).toBe(90);
     expect(frames.size).toBe(1);
+  });
+  test("and sees at the edge of the picture where it came from (order 159)", () => {
+    const [camX, w] = [1000, 181];
+    for (const dir of [1, -1] as const) {
+      expect(calledAt(700, dir, camX, w)).toBe(camX + 5);
+      expect(calledAt(1700, dir, camX, w)).toBe(camX + w - WORD.w - 5);
+    }
+    // With him in it, by his bill as ever.
+    expect([calledAt(1080, 1, camX, w), calledAt(1080, -1, camX, w)]).toEqual([1092, 1080 - 12 - WORD.w]);
   });
   test("whoever runs on hears it behind him, once, and has him ahead again at the next place", () => {
     let heard = 0;
