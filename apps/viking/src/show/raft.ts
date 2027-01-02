@@ -1,6 +1,6 @@
 import { ENEMY as E, ROLES } from "@larshansen/pixelkit/palette";
 import { R, mix, view } from "@larshansen/pixelkit/paint";
-import { paint, stamp, type Frame } from "@larshansen/pixelkit/frames";
+import { frame, paint, stamp, type Frame } from "@larshansen/pixelkit/frames";
 import { SEAT, drawChair } from "../alive/chair";
 import { BROTHER, BROTHER_MID, FEET } from "../raven/brother";
 import { outlined } from "../render/sprite";
@@ -32,25 +32,39 @@ const WATER = "#c9a9b0";
 const HALF = 34;
 const [HE, SEATED] = [-16, 13];
 /** The glove he points with, over the pose's hand. */
-const GLOVE = ["...WW", "WWWw.", "WWWw.", ".ww.."];
+const GLOVE = [[3, 0, 2, 1, E.white], [0, 1, 3, 2, E.white], [3, 1, 1, 2, E.whiteShade], [1, 3, 2, 1, E.whiteShade]] as const;
 
-function raft(x: number, y: number, t: number) {
+/** The raft and what hangs upside down in the water under it, as a frame for each of the four ways the water lies (it was forty strokes a picture). Its middle is `EDGE` in, its top the boards'. */
+const [EDGE, DEEP] = [HALF + 6, 22];
+const pieces: Frame[] = [];
+function raftAt(q: number) {
+  const cells = new Map<number, string>();
+  const at = (x: number, y: number, w: number, h: number, c: string) => {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) cells.set(j * 1000 + i + EDGE, c);
+  };
   // Two barrels, and planks across them, a pale edge to the light.
-  for (const b of [-22, 20]) R(x + b - 7, y + 3, 14, 5, WOOD[0]), R(x + b - 7, y + 4, 14, 1, mix(WOOD[0], E.amber, 0.25));
-  R(x - HALF, y, HALF * 2, 1, WOOD[3]);
-  R(x - HALF, y + 1, HALF * 2, 2, WOOD[1]);
-  for (let k = -HALF + 9; k < HALF; k += 11) R(x + k, y + 1, 1, 2, WOOD[0]);
-  R(x - HALF, y + 3, HALF * 2, 1, WOOD[0]);
+  for (const b of [-22, 20]) at(b - 7, 3, 14, 5, WOOD[0]), at(b - 7, 4, 14, 1, mix(WOOD[0], E.amber, 0.25));
+  at(-HALF, 0, HALF * 2, 1, WOOD[3]);
+  at(-HALF, 1, HALF * 2, 2, WOOD[1]);
+  for (let k = -HALF + 9; k < HALF; k += 11) at(k, 1, 1, 2, WOOD[0]);
+  at(-HALF, 3, HALF * 2, 1, WOOD[0]);
   // The water round it: a line of light along its foot that is never quite the same.
-  const q = view.reduced ? 0 : Math.floor(t / 20);
-  for (let k = -HALF - 4; k < HALF + 4; k += 5) R(x + k + ((q + k) & 1), y + 8, ((k * 7 + q) & 3) + 1, 1, WATER);
+  for (let k = -HALF - 4; k < HALF + 4; k += 5) at(k + ((q + k) & 1), 8, ((k * 7 + q) & 3) + 1, 1, WATER);
   // And what hangs upside down in it, in strokes.
   for (let j = 0; j < 11; j += 2) {
     const s = ((q + j) & 2) - 1;
-    R(x - HALF + 4 + j + s, y + 10 + j, HALF * 2 - 8 - 2 * j, 1, mix(WOOD[0], "#7b6584", 0.35 + j * 0.05));
-    if (j > 1) R(x + HE - 5 + s, y + 10 + j, 9, 1, mix(E.magenta, "#7b6584", 0.5 + j * 0.03));
+    at(-HALF + 4 + j + s, 10 + j, HALF * 2 - 8 - 2 * j, 1, mix(WOOD[0], "#7b6584", 0.35 + j * 0.05));
+    if (j > 1) at(HE - 5 + s, 10 + j, 9, 1, mix(E.magenta, "#7b6584", 0.5 + j * 0.03));
   }
+  // (As a frame, and not as a prop: a prop has the light along every top edge, and then what is under the water shone.)
+  const inks = [...new Set(cells.values())];
+  const rows = Array.from({ length: DEEP }, (_, y) => Array.from({ length: EDGE * 2 }, (_, x) => { const c = cells.get(y * 1000 + x); return c ? String.fromCharCode(97 + inks.indexOf(c)) : "."; }).join(""));
+  return frame(`Loki's raft ${q}`, Object.fromEntries(inks.map((c, i) => [String.fromCharCode(97 + i), c])), [rows, 0, 0]);
 }
+const raft = (x: number, y: number, t: number) => {
+  const q = view.reduced ? 0 : Math.floor(t / 20) & 3;
+  stamp((pieces[q] ??= raftAt(q)), x - EDGE, y);
+};
 
 const rim = {};
 export function onRaft() {
@@ -79,7 +93,7 @@ export function onRaft() {
       outlined(() => paint(how, cx + SEATED - 3 * faces - BROTHER_MID, cy - lifted - SEAT.y - FEET, faces, 2 * BROTHER_MID + 1), rim, ROLES.calm);
       const k = a < AT.grips ? "regards" : a < AT.points ? "grips" : a < AT.stands ? "points" : "glad";
       stamp(him(k), cx + HE - MID, cy - FOOT);
-      if (k === "points") GLOVE.forEach((row, j) => [...row].forEach((c, i) => c !== "." && R(cx + HE + 19 + i, cy - 30 + j, 1, 1, c === "W" ? E.white : E.whiteShade)));
+      if (k === "points") for (const [i, j, w, h, c] of GLOVE) R(cx + HE + 19 + i, cy - 30 + j, w, h, c);
     },
     get age() {
       return since < 0 ? -1 : last - since;
