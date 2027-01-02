@@ -65,6 +65,8 @@ export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () =
   let asked = false;
   let play: Play | null = null;
   let phase: Phase = "none";
+  /** The last picture has come up on this visit: what comes after it says nothing more (order 159, ADR 0163). */
+  let went = false;
   let then: (() => void) | null = null;
   let held = 0;
   /** Where the page was a step ago: what stands still is not heard again. */
@@ -95,7 +97,7 @@ export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () =
       phase = p.def.last ? "waits" : "none";
       then = null;
       waited = 0;
-      asks = asked = false;
+      asks = asked = went = false;
       phase === "waits" ? front.visit(p) : front.leave();
     },
     leave() {
@@ -155,10 +157,12 @@ export function createHome(o: OnceKit & { /** What Loki asks. */ question?: () =
       return 1;
     },
     turned(n) {
-      if (o.over.home && n === o.over.home.last) o.told(), front.leave();
+      if (o.over.home && n === o.over.home.last) (went = true), o.told(), front.leave();
     },
     closing() {},
-    still: false,
+    get still() {
+      return went;
+    },
     jumps: () => false,
     get looked() {
       return phase === "waits" ? front.looked : null;

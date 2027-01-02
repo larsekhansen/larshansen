@@ -48,8 +48,11 @@ test("when Loki has gone the page comes, and when it has gone the card; told whe
   expect(l.scene.atEnd(() => void cards++)).toBe(true);
   l.scene.step(l.p, () => null);
   expect([l.scene.open, cards, l.told]).toEqual([true, 0, 0]);
+  expect(l.scene.still).toBe(false);
   read(l, "cap");
   expect([l.home.id, cards, l.told]).toEqual(["cap", 0, 1]);
+  // And the card after it says nothing (order 159, ADR 0163).
+  expect(l.scene.still).toBe(true);
   read(l);
   // The level is let go again in the same step as the card is asked for, and it is asked for once.
   expect([l.scene.open, cards, l.told]).toEqual([false, 1, 1]);
