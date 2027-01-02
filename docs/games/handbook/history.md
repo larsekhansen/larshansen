@@ -10,6 +10,12 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 160: on the way
+
+Order 160 (`orders/160-on-the-way.md`; branch `on-the-way`; ADR 0168 to 0171). Between the talks somebody who runs could not see what the story is about. Now there is something to see in five places, and not one line of text was added, changed or taken out. The viking takes the feather himself, after the card on Ekeberg. Loki is seen once on line 2, on his day off, with the one he has in the chair. The brother has left a trace in each of the two quiet levels: the hole in the landing hill, which makes the prints on the inrun understood, and a nesting box in the mill wheel. In Gamle Oslo the raven turns his back to the plough, and sits on the roof at home while the viking looks at his door.
+
+Everything was shown to new readers two at a time as strips of ten pictures, and drawn again by what they said: the feather four times, the trace at Akerselva five. What is still weak is that trace: everybody sees it, and they only guess at whose it is.
+
 ## Order 159: in one sitting
 
 Order 159 (`orders/159-in-one-sitting.md`; branch `in-one-sitting`; ADR 0163 to 0167). The whole story was played in one save from an empty browser to the button *Again*, by a tool that is kept, and read as one work by four critics, each alone; the fourth was asked what the three were wrong about. What holds and what does not is in `story/whole.md`. The ravens hold, line 2 holds, the end holds. The opening text about the prize does not: it begins a second story just after the first has begun.
