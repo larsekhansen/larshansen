@@ -124,7 +124,9 @@ const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null; /** Whether he is in this level at all: not while what comes before it is untold; and "given", where what happens once has him from the first (order 154). */ about?(level: string): boolean | "given"; /** What he is in the middle of saying as the level begins (order 156): in this language, or null where it has been said; and it has been heard. */ mutters?(): "nb" | "en" | null; muttered?(): void; /** Somebody answers him here (order 158). */ kin?(): boolean; /** He has called for the last time (order 155): from no first flag any more, but where a talk begins with it. */ spent?(): boolean }) {
   let def: Ravens | null = null;
-  const him = { x: 0, y: 0, still: 0, was: 0 };
+  const him = { x: 0, y: 0, still: 0, was: 0, goes: 0 };
+  /** Whoever is down there (order 158): when he says it, and where he comes up, which is under the one who walks by. It is his own affair from then on: he who called may have flown. */
+  const deep = { at: -1, x: 0 };
   const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, stop: -1, slow: false, sunk: -1, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
   /** The step the call began, or -1; how often he has been run past with it unsaid. */
   let called = -1;
@@ -194,7 +196,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
   /** Begun, or begun again after a lost life: he is where the viking has yet to come. */
   const place = (p: Play) => {
-    called = mut.at = -1;
+    called = mut.at = deep.at = -1;
     Object.assign(b, { sunk: -1, slow: false });
     const i = ahead(p);
     sit(p, i);
@@ -275,7 +277,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const { parts, x } = def!.answers!(k, t);
       o.sound(parts, x);
     }
-    if (a === KIN.says && kin()) o.sound(SHOUTS, b.x);
+    if (a === KIN.says - KIN.breath && kin()) (deep.at = t + KIN.breath), (deep.x = Math.max(def!.below!.x, Math.min(def!.below!.to, him.x + him.goes * 30)));
+    if (t === deep.at) o.sound(SHOUTS, deep.x);
     if (def!.wrong && a === FOOLED.hears) {
       hears();
       once.fooled = true;
@@ -662,6 +665,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const [x, y] = [p.body.x + PLAYER.w / 2, p.body.y + PLAYER.h];
       const back = p.t < t || p.lives < lives || Math.abs(x - him.x) > 90;
       him.still = Math.abs(x - him.x) < 0.05 && Math.abs(y - him.y) < 0.05 && p.body.onGround ? him.still + 1 : 0;
+      him.goes = x - him.x;
       him.x = x;
       him.y = y;
       t = p.t;
@@ -737,6 +741,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const c = def.chair;
       if (c && Math.max(c.x, c.stage ?? 0) + CHAIR.w > view.camX && c.x - CHAIR.w < view.camX + view.w) (c.stage !== undefined && drawStage(c.stage, c.y), drawChair(c.x, c.y, c.faces));
       if (def.sock && Math.abs(def.sock.x - view.camX - view.w / 2) < view.w / 2 + 30) sock.draw(def.sock.x, def.sock.y, p.t, !!o.says?.open);
+      below();
       if (b.mode === "away" || b.mode === "given") return;
       const f = view.reduced ? 1 : alpha;
       const x = Math.round(b.px + (b.x - b.px) * f);
@@ -761,7 +766,6 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         }
         if (def.perches[b.i].bathes) waters(x, y);
         word(x, y);
-        below();
         return;
       }
       if (b.mode === "chase") {
@@ -787,7 +791,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     },
     /** For the tests, and `?debug`. */
     get state() {
-      return { mode: b.mode, i: b.i, x: b.x, y: b.y, act: b.act, called, snubs, dir: b.dir, still: him.still, frame: b.pose.name };
+      return { mode: b.mode, i: b.i, x: b.x, y: b.y, act: b.act, called, below: deep.at < 0 ? null : deep.x, snubs, dir: b.dir, still: him.still, frame: b.pose.name };
     }
   };
 
@@ -827,12 +831,12 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   /** «Hviðuðr!», from far down in the water: first what rises from somebody who draws his breath there, and then it is there, letter by letter, and hops, pleased with itself. */
   function below() {
-    if (called < 0 || !kin()) return;
-    const a = t - called - KIN.says;
+    if (deep.at < 0) return;
+    const a = t - deep.at;
     const at = def!.below!;
     if (a < -KIN.breath || a >= KIN.stands) return;
     const w = Math.max(...BELOW.map(([cx, , n]) => cx + n)) + 1;
-    const x = Math.round(Math.max(view.camX + 4 + w / 2, Math.min(view.camX + view.w - w / 2 - 4, at.x)));
+    const x = Math.round(Math.max(view.camX + 4 + w / 2, Math.min(view.camX + view.w - w / 2 - 4, deep.x)));
     if (!view.reduced) for (let i = 0; i < 7; i++) {
       const k = a + KIN.breath - i * 5;
       if (k > 0 && k < 30) R(x + ((i * 11) % 23) - 11 + (Math.floor((k + i * 3) / 7) % 2), at.y + 24 - Math.round(k * (0.9 + (i % 3) * 0.2)), i % 3 ? 1 : 2, i % 3 ? 1 : 2, "#d8f0f6");

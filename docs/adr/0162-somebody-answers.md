@@ -13,6 +13,7 @@ The raven calls from the first flag of every level on line 1, and nobody has eve
 - **The talk on the bollard stays before it.** Four readers of four who had been given the whole story thought that the better order: he says that his brother did not come home, one thinks that one knows this round, and then somebody answers. The other way about, they said, he seems deaf. Whoever runs past the bollard gets it that way all the same, since the talk then waits at the flag.
 - **It is small:** the letters of his own call, out of the harbour under the boards, with a few bubbles first; the sound is the brother's own voice, a little higher and a little too loud.
 - **He waits for it.** Where he would have gone on after a viking who has run past, he stays the second and a half it takes.
+- **It comes up under whoever walks by,** and not in one place. One who played it ran on over the rafts, had the boards behind them when it came, and wrote that nobody answered. It is in the water below them now, and keeps up with them while it stands there.
 
 ## Consequences
 

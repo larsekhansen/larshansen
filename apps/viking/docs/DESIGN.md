@@ -1845,6 +1845,7 @@ Order 158 ([ADR 0160](../../../docs/adr/0160-the-first-page.md) to [0162](../../
 - **The one who will go** is to the left, thin and with his crest up, and does all that is done in the four pictures: he moves the piece, he speaks, he goes. Ours answers only with his eye.
 - **Nothing is taken away by *Again*** before the page has been turned or passed. `raven/story.test.ts` fills every key the code has, and whatever is not the story's must come out as it went in.
 - **The page wakes the sound with a key event of its own** («Unidentified»). Whatever listens for keys underneath must let it by.
+- **What answers from below is not drawn as a part of the raven.** He may be out of the picture, and have flown, while the word is still there (`deep` in `raven/raven.ts`).
 - **With `?debug` nothing is written,** and `again.begun` holds for that page alone.
 - Addresses: `?debug&new&first&level=langkaia` (the page, as a first visit has it) and `?debug&new&again&level=langkaia` (Langkaia in the second telling; with `&x=930` just before the flag).
 

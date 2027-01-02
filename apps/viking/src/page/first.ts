@@ -44,8 +44,8 @@ export interface Telling {
   shows?: boolean;
 }
 export interface Page {
-  /** It has begun to go: what is under it may begin. True, if it is morning. */
-  readonly gone: Promise<boolean>;
+  /** It has begun to go: what is under it may begin. True, if it is morning; null, if he has gone somewhere else from it (Back), and has not been told. */
+  readonly gone: Promise<boolean | null>;
 }
 
 /** The page, as soon as its first picture is up; null where it is not to be. */
@@ -101,8 +101,8 @@ export function tells(o: Telling): Promise<Page | null> {
   let by = 0;
   let open = false;
   let going = false;
-  let done: (morning: boolean) => void = () => undefined;
-  const gone = new Promise<boolean>((r) => (done = r));
+  let done: (morning: boolean | null) => void = () => undefined;
+  const gone = new Promise<boolean | null>((r) => (done = r));
   let up: (p: Page | null) => void = () => undefined;
   const shown = new Promise<Page | null>((r) => (up = r));
 
@@ -315,6 +315,7 @@ export function tells(o: Telling): Promise<Page | null> {
     for (const e of beneath) e.inert = true;
     for (const t of ["keydown", "keyup"] as const) addEventListener(t, keys, true);
     addEventListener("resize", resized);
+    addEventListener("hashchange", away);
     root.focus({ preventScroll: true });
     place();
     says();
@@ -322,13 +323,14 @@ export function tells(o: Telling): Promise<Page | null> {
     requestAnimationFrame(frame);
     up({ gone });
   };
+  const away = () => leave(false);
   /** Turned past the last of them, or passed: told, either way. */
-  const leave = () => {
+  const leave = (told = true) => {
     if (going) return;
     going = true;
     stop();
     if (!open) return up(null);
-    if (!o.shows)
+    if (told && !o.shows)
       try {
         const kept: unknown = JSON.parse(localStorage.getItem(STORY) ?? "[]");
         localStorage.setItem(STORY, JSON.stringify([...new Set([...(Array.isArray(kept) ? kept : []), "opening"])]));
@@ -336,6 +338,7 @@ export function tells(o: Telling): Promise<Page | null> {
         // for this visit only
       }
     removeEventListener("resize", resized);
+    removeEventListener("hashchange", away);
     if (!down.size) for (const t of ["keydown", "keyup"] as const) removeEventListener(t, keys, true);
     for (const e of beneath) e.inert = false;
     root.style.pointerEvents = "none";
@@ -343,7 +346,7 @@ export function tells(o: Telling): Promise<Page | null> {
     root.style.opacity = "0";
     (document.activeElement as HTMLElement | null)?.blur?.();
     setTimeout(() => (root.remove(), letGo(), grounds.clear(), (under.width = over.width = 1)), calm ? 0 : FADES);
-    done(play.id === "morning");
+    done(told ? play.id === "morning" : null);
   };
   // For the tools, which step it themselves.
   Object.assign(root, { first: { play, there, step, draw, press, leave, open: () => open } });

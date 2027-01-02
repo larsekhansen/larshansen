@@ -858,6 +858,8 @@ describe("the second telling (order 158)", () => {
     const p = newPlay(defs.get("langkaia")!, { feel: SNAPPY, pole: true });
     const heard: [number, number][] = [];
     const looks: string[] = [];
+    /** How far from the viking it comes up, while it stands there. */
+    const off: number[] = [];
     let since = -1;
     const raven = createRaven({ sound: (parts) => void heard.push([p.t - since, parts.length]), hush: () => {}, kin: () => kin });
     raven.visit(p);
@@ -870,10 +872,11 @@ describe("the second telling (order 158)", () => {
       if (since < 0 && raven.state.called >= 0) (since = raven.state.called), heard.splice(0);
       Object.assign(view, { camX: p.body.x - 90, camY: p.body.y - 200 });
       raven.draw(p, 1);
+      if (raven.state.below !== null && p.t - since >= KIN.says && p.t - since < KIN.says + 60) off.push(Math.abs(raven.state.below - p.body.x));
       if (since >= 0) looks[p.t - since] = raven.state.mode === "sit" ? raven.state.frame : raven.state.mode;
     }
     WATCHED.fill = fill;
-    return { heard, looks, state: raven.state };
+    return { heard, looks, off, state: raven.state };
   };
   test("somebody answers him, and he looks down where it came from, and goes on as he always does", () => {
     for (const stops of [true, false]) {
@@ -881,6 +884,10 @@ describe("the second telling (order 158)", () => {
       const at = (f: typeof one) => f.heard.map(([k]) => k);
       expect(at(one)).not.toContain(KIN.says);
       expect(at(two).filter((k) => k === KIN.says)).toHaveLength(1);
+      // It comes up by whoever walks there: a newcomer who ran had it behind them, and wrote that nobody answered.
+      expect(one.off).toEqual([]);
+      expect(two.off).toHaveLength(60);
+      expect(Math.max(...two.off)).toBeLessThan(100);
       // (Who has run on does not see him.)
       if (stops) expect(two.looks.slice(KIN.looks, KIN.till - 1).every((n) => n === SIT.down.name || n === SIT.shut.name)).toBe(true);
       if (stops) expect([two.looks.slice(0, KIN.says), two.looks.slice(KIN.till)]).toEqual([one.looks.slice(0, KIN.says), one.looks.slice(KIN.till)]);

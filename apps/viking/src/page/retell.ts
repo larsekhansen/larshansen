@@ -80,8 +80,9 @@ export function offer(o: { lang: Lang; calm: boolean; sound(v: readonly Voice[])
     late = true;
     if (left) return;
     open = !!page;
-    begins(!!(await page?.gone));
+    const morning = page ? await page.gone : false;
     open = false;
+    if (morning !== null) begins(morning);
   };
   return {
     leave,
