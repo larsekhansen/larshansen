@@ -1821,6 +1821,34 @@ Order 157 ([ADR 0156](../../../docs/adr/0156-the-way-home.md) to [0159](../../..
 - **The house is told, and does not ask.** `render/loki.ts` and the crowd know nothing of the story. They know where somebody sits.
 - Addresses: `?debug&talk&level=encore`, with `&x=150` (the chairs), `&last&x=236` (two pieces of Loki are off already) or `&homeward` (straight at the page). As to somebody for whom it is over: `?debug&new&cleared=ekeberg,nabolaget,encore&level=<id>`.
 
+## The first page, and playing it all again
+
+Order 158 ([ADR 0160](../../../docs/adr/0160-the-first-page.md) to [0162](../../../docs/adr/0162-somebody-answers.md)). Four pictures over a first visit, and «Igjen» on the card after the last show.
+
+| Where | What it has |
+|---|---|
+| `page/opening.ts` | The order of it and nothing that is drawn: five beats (`board`, `lights`, `says`, `dive`, `morning`), what each lasts, what is shown at which step, what is heard |
+| `page/first.ts` | The page in the document: when it is up, the two buttons, the keys, the sound, and that it has been told. `tells()` answers with the page or with null |
+| `page/openpainter.ts` | Who paints it, in a worker of its own. The cheapest picture comes first |
+| `page/high.ts`, `page/town.ts`, `page/ledge.ts` | Where everything stands, upright and on its side; Oslo seen from the top of Barcode; the ledge, the board, the two of them |
+| `start()` in `main.ts` | Who gets it, and how long the game waits: half a second after the level could have begun |
+| `retold()`, `retell()` in `raven/story.ts` | That it has been over once (`viking.again`), and what *Again* takes away |
+| `page/retell.ts` | The button on the card, the keys while it is there, and what comes after the press |
+| `below` in `levels/langkaia.ts`, `KIN` and `below()` in `raven/raven.ts`, `BELOW` in `raven/word.ts` | The answer at the first flag |
+
+**Keep in mind**
+
+- **The page must not import anything of the game's.** It has to be here before the level is. `first` and `firstpainted` in `vite.config.ts` are its two files. Look at what a first visit fetches when either is touched.
+- **The level takes no step while it is up.** It is made ready beneath, and its first step is the one after the page has gone. So no run file, no clock and no ghost knows of it.
+- **A press is never lost** but in a picture's first fifth of a second (`HIS`), where it was meant for the one before. While the lights come, and while he goes, it is kept and makes the rest go five times as fast (`HURRY`).
+- **The lights are two whole pictures and a number for each pixel** (`when` in `town.ts`): what is lit when. It costs one painting and not a hundred.
+- **The one who will go** is to the left, thin and with his crest up, and does all that is done in the four pictures: he moves the piece, he speaks, he goes. Ours answers only with his eye.
+- **Nothing is taken away by *Again*** before the page has been turned or passed. `raven/story.test.ts` fills every key the code has, and whatever is not the story's must come out as it went in.
+- **The page wakes the sound with a key event of its own** («Unidentified»). Whatever listens for keys underneath must let it by.
+- **What answers from below is not drawn as a part of the raven.** He may be out of the picture, and have flown, while the word is still there (`deep` in `raven/raven.ts`).
+- **With `?debug` nothing is written,** and `again.begun` holds for that page alone.
+- Addresses: `?debug&new&first&level=langkaia` (the page, as a first visit has it) and `?debug&new&again&level=langkaia` (Langkaia in the second telling; with `&x=930` just before the flag).
+
 ## No hole he cannot get out of
 
 Order 152 ([ADR 0142](../../../docs/adr/0142-no-hole-he-cannot-get-out-of.md)). When a level's map is changed, `levels/out.test.ts` asks again whether he gets out of every place he can come to, and then wants the map's new number. To look at a level by itself:

@@ -1386,7 +1386,7 @@ function stepOnce() {
     // The ski pole's moment first, where this rune gave it (order 109, feel's file).
     feel?.toCard(cardResult, showCard) ?? showCard(cardResult);
   }
-  if (cardGoes(state.card, state.steps - state.cardAt, view.reduced)) outToMap();
+  if (cardGoes(state.card, state.steps - state.cardAt, !finishEl.classList.contains("auto"))) outToMap();
   feel?.step(scene.play, state.steps);
   // A press taken in this step is clocked to the next frame; one not taken, not at all. Its kind is the help line's (order 97).
   const took = lit?.stepped(tookAt === state.steps);
@@ -2036,6 +2036,11 @@ async function start() {
     first = "kart";
     firstAt = furthest;
   }
+  // The story's first page (order 158, ADR 0160): for whoever has nothing here, and over all of it. The game begins when it goes, or without it.
+  let late = false;
+  const page = (debug ? params.has("first") : first === BUILT[0].id && !["progress", "story", "run", "quay"].some((k) => store.get(`viking.${k}`)))
+    ? import("./page/first").then((m) => m.tells({ lang, calm: view.reduced, late: () => late, sound: (v) => sfx.voice(v), shows: debug }), () => null)
+    : null;
   // The scripted routes for `?debug&auto` are fetched alongside the level, not after it, so a
   // stepped page has both before it steps.
   // The scripted player itself comes with them, on demand: no visitor's first script carries it.
@@ -2092,6 +2097,10 @@ async function start() {
     }
   }
 
+  // Half a second, no more: whoever has come to play is not kept waiting for a story. (At the address to look at it by, longer.)
+  // (Read to its end, it is the same morning down here, whatever the clock says.)
+  if (await (await Promise.race([page, new Promise<null>((r) => setTimeout(r, debug ? 4000 : 500, null))]))?.gone) scene.skies = skyControl("day", now);
+  late = true;
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
   // `?debug&steps=N&broken` / `&paused`: the card a step or a draw that threw puts up, or the pause's (order 78), to look at; the stepped
   // page has no loop to throw in, nor a pause.

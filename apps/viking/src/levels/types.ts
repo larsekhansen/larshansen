@@ -399,6 +399,8 @@ export interface Ravens {
   here?: true;
   /** What answers his call here, and is not who he called for: rung at each of `ANSWERS` in `raven.ts`; gives what is heard, and where. */
   answers?: (k: number, t: number) => { parts: readonly Voice[]; x: number };
+  /** Where somebody far down answers him, and it is who he called for (order 158): the water he may come up in, from `x` to `to`, for it is under whoever walks by; and how high the word comes. Only to whoever has had the end and has it told again. */
+  below?: { x: number; to: number; y: number };
   /**
    * What answers him here with the wrong word (order 152): heard when he has called and listened, from the loudspeaker nearest `him`; and where the one is
    * that he makes for before he has heard it out.

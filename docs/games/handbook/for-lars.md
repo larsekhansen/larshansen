@@ -1,5 +1,24 @@
 # For Lars, when you are back
 
+## Keep up (158, #503)
+
+On the phone, upright, with sound. The story has its first page now,
+for whoever comes to the game for the first time, and a button,
+«Igjen», when it is all over. You have a save, so the page does not
+come to you by itself. Best is to open the first address as somebody
+who has never seen the game, play on to the first flag, and not to
+look here first.
+*When you saw the two of them: did you know which one it was?*
+The page, and then Langkaia in the same morning (saves nothing):
+https://larshansen.dev/viking/?debug&new&first&level=langkaia
+Langkaia when it has been over once and is told again, a little
+before the first flag (go right, as you would have gone; saves
+nothing):
+https://larshansen.dev/viking/?debug&new&again&level=langkaia&x=930
+The button is on the card after the last show, and there it is real
+if you have had the end: what you have won stays, and the story
+begins again.
+
 ## Was that important (157, #503)
 
 On the phone, upright, with sound. The story has its end now: the

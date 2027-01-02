@@ -6,7 +6,7 @@ import type { Play } from "../game/play";
 import { PLIP, crackle, laps } from "../game/score/places";
 import type { Laid } from "../raven/once";
 import type { Loki, Raven, Says } from "../raven/raven";
-import { TALKS, along, calledOut, feathered, over, talksOf, tell, told, untold } from "../raven/story";
+import { TALKS, along, calledOut, feathered, over, retold, talksOf, tell, told, untold } from "../raven/story";
 import type { Talk } from "../raven/talk";
 import { belt } from "./him";
 import { clock } from "./parts";
@@ -69,6 +69,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   let once: Laid | null = null;
   /** The same, where it is the last of it (order 157). */
   let home: ReturnType<typeof import("../raven/home").createHome> | null = null;
+  /** «Igjen» on its card, when it is over (order 158, ADR 0161). */
+  let more: Promise<typeof import("../page/retell") | null> | null = null;
+  let offer: import("../page/retell").Offer | null = null;
   /** This visit is the one where something is to happen from the first picture on (order 154). */
   let first = false;
   /** The level they are of; and Loki's show on the balcony, once it is here. */
@@ -179,6 +182,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       loki: () => loki,
       about: (id) => along(id) && (!play?.def.ravens?.again || !untold(id) || "given"),
       spent: calledOut,
+      // (He has come home once; the raven who looks for him has it all before him again.)
+      kin: retold,
       mutters: () => (TALKS[scene] === "passing" && untold(scene) ? lang() : null),
       muttered: () => tell(scene),
       says: saying(() => scene)
@@ -196,6 +201,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   return {
     visit(p) {
       play = p;
+      offer?.leave();
+      offer = null;
+      if (p.def.last) more ??= import("../page/retell").catch(() => (more = null));
       drawn = after = still = clock.held = 0;
       for (const t of talks.values()) t.drop();
       p.def.ravens?.once?.stop(null);
@@ -253,8 +261,9 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (Math.abs(to - lean) < 0.05) lean = to;
       return -lean;
     },
-    hold: () => (open() || once?.open ? 1 : 0),
+    hold: () => (open() || once?.open || offer?.open ? 1 : 0),
     wait(input) {
+      if (offer?.open) return o.hush(0.25), 1;
       const page = once?.wait(input) ?? null;
       if (page !== null) return page;
       const talk = open();
@@ -284,7 +293,12 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (!raven?.atEnd(then)) then();
     },
     atLast(then) {
-      if (!home?.atEnd(then)) then();
+      const p = play;
+      const card = () => {
+        then();
+        if (over()) void more?.then((m) => p === play && m && (offer = m.offer({ lang: lang(), calm: view.reduced, sound: (v) => o.sound(v, view.camX + view.w / 2) })));
+      };
+      if (!home?.atEnd(card)) card();
     },
     asks: () => !!home?.asks(),
     get page() {

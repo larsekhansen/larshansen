@@ -345,6 +345,16 @@ export const pageCellOf = (kind: keyof typeof PAGE_CAPS, dpr: number): number =>
   return kind === "title" ? Math.max(c + 1, Math.round(1.4 * c), Math.round((PAGE_CAPS.title * dpr) / CAP)) : c;
 };
 
+/** What a card keeps of the screen's width for itself, CSS pixels: 16 outside it on each side, and its edge and padding (`.card` in the kit's `chrome.css`). */
+const CARD_KEEPS = 2 * (16 + 1 + 28);
+/** A card's title, `w` glyph pixels wide, at its size, or as much smaller as it has to be to stand in the card (never smaller than its buttons): «Ekstranummer · Middelalderparken» lost a letter at each end upright. */
+export const titleFits = (w: number, dpr: number, screen: number): number => {
+  const least = pageCellOf("button", dpr);
+  let c = pageCellOf("title", dpr);
+  while (c > least && (w * c) / dpr > screen - CARD_KEEPS) c--;
+  return c;
+};
+
 const SVG = "http://www.w3.org/2000/svg";
 /** An element's words set in the letters, at its kind's size, and kept so as the page changes them. */
 export function letterEl(el: HTMLElement, kind: keyof typeof PAGE_CAPS) {
@@ -359,8 +369,8 @@ export function letterEl(el: HTMLElement, kind: keyof typeof PAGE_CAPS) {
     had?.remove();
     if (!text) return;
     const d = window.devicePixelRatio || 1;
-    const c = pageCellOf(kind, d);
     const w = width(text);
+    const c = kind === "title" ? titleFits(w, d, window.innerWidth) : pageCellOf(kind, d);
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("class", "lt");
     svg.setAttribute("aria-hidden", "true");

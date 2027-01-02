@@ -405,6 +405,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 
 ## S5 Onboarding & teaching: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 2 January 2027 (the lead, after order 158, PR #532): 3.** The first thing anybody sees is a picture worth seeing, before the level would have been there, and one press takes it away (`apps/viking/tools/review/o158/after.md`). But it is four presses between somebody and the game, and the game teaches by text as before. Whether one leans forward or looks for the way past it only a person can say.
+
 **Held on 31 December 2026 (the lead, after order 150, PR #516): 3.** What brought it down on 28 December was that the game teaches by text. In the first level it does so less now, and the goal comes in the first half minute, from somebody who wants it (`apps/viking/tools/review/o150/after.md`). No person has been watched learning.
 
 **Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 3.5 to 3.** The words stand clear of the lane and are read to the end, but it teaches by text: a plate is up in about a third of all the pictures along the routes, and nobody has been watched learning.
@@ -445,6 +447,8 @@ Red team: uphold (3 to 3). Safe first level; controls taught in the device's wor
 
 ## S6 Progression, reward & replay: 3 of 5 (target 3, weight 2, confidence medium)
 
+**Held on 2 January 2027 (the lead, after order 158, PR #532): 3.** The story can be told again and nothing that has been won is lost by it, and there is one thing in it that was not there the first time (`apps/viking/tools/review/o158/after.md`). Both who played that would have stopped if the next two levels had been as they were. At the target.
+
 **Held on 1 January 2027 (the lead, after order 157, PR #530): 3.** There is something at the end now that is not a rune (`apps/viking/tools/review/o157/after.md`), and that is the target. What there is to come back for when it is over nobody has decided.
 
 **Held on 29 December 2026 (the lead, after order 144, PR #500): 3.** The line's map says which cleared stations still hide their gold, and what he brings back falls into its place while he looks (ADR 0124). That is a reason to go back and says where to. What the gold is for is as little as before, and nobody has been asked whether the empty rings are understood.
@@ -478,6 +482,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 - **G94** (S7.2; impact 1, effort S): No way to share a result; no decision about social play.
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 2 January 2027 (the lead, after order 158, PR #532): 3.5.** The story has its beginning, and with that it is whole. All four newcomers wanted the brother back; the two who had met him on the first page put him first, the two who had not put the next level first (`apps/viking/tools/review/o158/after.md`). The builder proposed a step up. They are machines, and no person has met any of it: the score is the first to be looked at when Lars has played it.
 
 **Held on 1 January 2027 (the lead, after order 157, PR #530): 3.5.** The story is whole, from the first flag to the bottle cap. Both newcomers told the end back, and neither was sure whether the brother meant to die, which is how it is meant (`apps/viking/tools/review/o157/after.md`). "It paid off everything since the first level." The builder proposed a step up. They are machines, both began before the last stomp, and no person has met any of it: the score is the first to be looked at when Lars has played it.
 
@@ -655,6 +661,8 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 - **G37** (V2.7; impact 1, effort S): No single rule for sub-pixel motion (camera floors to art px, layers glide at device px).
 
 ## V3 Colour, light & atmosphere: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 2 January 2027 (the lead, after order 158, PR #532): 3.5.** Oslo from above, by night, with its lights coming on, and in the morning: the one place where the glamour is seen to come (`apps/viking/tools/review/o158/after.md`). Nothing in the levels is drawn anew.
 
 **Held on 30 December 2026 (the lead, after order 146, PR #507): 3.5.** Every level keeps its colours and its hour; the ground has a lit edge in the level's own light, and Ekeberg's wood lies a step further into the dusk than its lane.
 
@@ -1010,6 +1018,8 @@ Red team: uphold (3 to 3). Both orientations, safe areas, lifecycle releases are
 - **G80** (T2.4; impact 2, effort S): No manifest or touch icon: cannot be installed or run standalone, always inside the browser's chrome.
 
 ## T3 Save, session & continuity: 4 of 5 (target 4, weight 2, confidence high)
+
+**Held on 2 January 2027 (the lead, after order 158, PR #532): 4.** What is told and what is won are two things in the save, and a test fills every key there is and wants the won ones back to the letter (`apps/viking/tools/review/o158/after.md`). At the target.
 
 **Moved after order 112 (the lead, 21 December 2026): 3.5 to 4.** Since order 112 (ADR 0094, amending 0012) the player can start over on purpose (G82): Start over on the settings card, two presses apart, the second on a question that says in the game's words what is lost, the safe answer first and focused; it clears the progress, the kept run and everything seen or won (the way in's story, the gifts, the endings, the gold helmet, the feather, the mound's marks and ghosts), keeps every setting, and opens the game as a first visit does (`apps/viking/src/game/settings.test.ts`; a real tab in `apps/viking/tools/review/o112/after.md`). With G81 closed by order 111, T3's named gaps are closed: the target. What stands is a person's check on a phone (a kill and a relaunch).
 

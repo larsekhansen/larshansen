@@ -83,6 +83,7 @@ describe("starting over", () => {
     "viking.crowned": "1",
     "viking.feather": "1",
     "viking.story": "[\"langkaia\"]",
+    "viking.again": "1",
     "viking.featherGold": "1",
     "maze.records": "{}",
     "maze.reached": "3",

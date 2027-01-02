@@ -939,6 +939,13 @@ body.gifting .feel,
 body.gifting .help {
   visibility: hidden;
 }
+/* Upright they lie over the last line of what the map's sign says by Langkaia, which is who is missing: aside while it is up (order 158). On its
+   side they are at the edges, clear of it. */
+@media (orientation: portrait) {
+  body.reading .feel {
+    visibility: hidden;
+  }
+}
 /* The pad's button a gift's moment names: lit while its plate is up, in the board's cream (the pad is furniture, ADR 0039: none of
    the roles' colours), whole, whatever it had to do before. */
 .pad .named,

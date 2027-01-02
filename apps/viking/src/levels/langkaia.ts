@@ -711,7 +711,9 @@ export const LANGKAIA: LevelDef = {
       { flag: 4, talk: true },
       { x: 216 * TILE, y: 95, talk: true }
     ],
-    call: 0
+    call: 0,
+    // Under the boards, out from the quay's wall: there is a good deal of water there.
+    below: { x: 1024, to: 1400, y: 256 + 42 }
   },
   signs: [
     {

@@ -2,6 +2,12 @@
 // the runes and the levels, so an old save has its runes and not the story, and whoever starts over has it told again.
 
 export const STORY_KEY = "viking.story";
+/** That it has been over once, and was begun again (order 158, ADR 0161): it stays, whatever is told after it. */
+export const AGAIN_KEY = "viking.again";
+/** The first page (`page/first.ts`, which writes it itself: it comes before any of this). */
+const OPENING = "opening";
+/** What else has been told and nothing more: the way in on the map, and Loki on the quay (`render/wayin.ts`, `alive/quay.ts`). */
+const TOLD_TOO = ["viking.told", "viking.quay"] as const;
 
 /**
  * The levels where he has something to say, by the scene's name in the script, which is the level's own (order 151). `call`: it grows out of his
@@ -22,6 +28,8 @@ export const talksOf = (level: string) => Object.keys(TALKS).filter((scene) => l
 
 /** Told on this page, where nothing can be kept, and under `?debug`, where nothing is. */
 const here = new Set<string>();
+/** Begun again on this page, the same (exported for the tests). */
+export const again = { begun: false };
 const debugging = () => typeof location !== "undefined" && new URLSearchParams(location.search).has("debug");
 /** `?debug&new`: as to somebody who has never been here, whatever is kept, and nothing is remembered of it. `?debug&talk`: only this untold, without Loki on the quay first. */
 export const asNew = () => {
@@ -38,10 +46,38 @@ const before = (scene: string) => {
 };
 /** This scene is to be told now: it has not been, and what comes before it has. */
 export const untold = (scene: string) => !!TALKS[scene] && !told(scene) && (!AFTER[levelOf(scene)] || happened(AFTER[levelOf(scene)]));
+/** It is the second telling, or a later one: somebody has come home once, and the raven who is looking for him does not know it. `?debug&again`: as in that. */
+export function retold(): boolean {
+  if (again.begun) return true;
+  if (debugging()) return new URLSearchParams(location.search).has("again");
+  try {
+    return localStorage.getItem(AGAIN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+/**
+ * The story from the beginning (order 158): what has been told is untold, all but its first page, which whoever asks for it has just had. Nothing that has been won is
+ * in what it takes away: runes, times, coins, what he can do and what he wears are in keys of their own, and this knows none of them.
+ */
+export function retell() {
+  here.clear();
+  again.begun = true;
+  if (debugging()) return;
+  here.add(OPENING);
+  try {
+    localStorage.setItem(AGAIN_KEY, "1");
+    localStorage.setItem(STORY_KEY, JSON.stringify([OPENING]));
+    for (const key of TOLD_TOO) localStorage.removeItem(key);
+  } catch {
+    // for this visit only
+  }
+}
+
 /** It has been told to whoever plays; under `?debug`, where all counts as told for the levels' sake, only if the address says so. */
-export const happened = (scene: string) => here.has(scene) || (debugging() ? before(scene) : told(scene));
+export const happened = (scene: string) => here.has(scene) || (debugging() ? !again.begun && before(scene) : told(scene));
 /** Whether there is anything of him in a level: not where what comes before it has not been told. */
-export const along = (level: string) => !AFTER[level] || (debugging() && !asNew()) || happened(AFTER[level]);
+export const along = (level: string) => !AFTER[level] || (debugging() && !again.begun && !asNew()) || happened(AFTER[level]);
 /** The feather is in his belt: from Ekeberg on, wherever he is (order 154, ADR 0146). He keeps it; when it is over it stirs. */
 export const feathered = () => happened("ekeberg");
 /** There is a game on the benches (order 155, `alive/rests.ts`): on line 2, which comes after Gamle Oslo. */
@@ -54,7 +90,7 @@ export const calledOut = () => happened(LAST_CALL) && !over();
 export function told(scene: string): boolean {
   if (here.has(scene)) return true;
   // (`&new` with `encore` among what is cleared: to somebody who has had all of it.)
-  if (debugging()) return !asNew() || (scene === "encore" && before(scene));
+  if (debugging()) return !again.begun && (!asNew() || (scene === "encore" && before(scene)));
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(STORY_KEY) ?? "[]");
     return Array.isArray(kept) && kept.includes(scene);
