@@ -12,6 +12,7 @@ const CELLS: Record<string, readonly string[]> = {
   r: ["..", "##", "#.", "#.", "#."],
   "!": ["#", "#", "#", ".", "#"],
   ".": [".", ".", ".", ".", "#"],
+  H: ["#..#", "#..#", "####", "#..#", "#..#"],
   E: ["###", "#..", "##.", "#..", "###"],
   O: [".##.", "#..#", "#..#", "#..#", ".##."],
   a: ["...", ".##", "#.#", "#.#", ".##"],
@@ -27,6 +28,9 @@ const CELLS: Record<string, readonly string[]> = {
   v: ["...", "#.#", "#.#", "#.#", ".#."],
   w: [".....", "#...#", "#.#.#", "#.#.#", ".#.#."],
   y: ["...", "#.#", "#.#", ".##", "##."],
+  u: ["...", "#.#", "#.#", "#.#", ".##"],
+  // (Its stem bent back over the bowl, and struck across.)
+  ð: [".#.#", "..#.", ".#.#", ".###", "#..#", ".##."],
   // (Its ring stands over the line.)
   å: [".#.", "...", ".##", "#.#", "#.#", ".##"],
   " ": ["..", "..", "..", "..", ".."]
@@ -74,4 +78,6 @@ export function beside(x: number, y: number, w: number, h: number, sits: boolean
 }
 /** On Ekeberg he has called it from eight stations (order 153): with a full stop. */
 export const TIRED: Runs = runs("Vindr.");
+/** And what somebody far down says to the first one, to whoever has had the end and has it told again (order 158): his name there. */
+export const BELOW: Runs = runs("Hviðuðr!");
 export const WORD = { w: Math.max(...CALLED.map(([x, , n]) => x + n)) + 1, h: 7, ink: "#fff8e8", dark: INK } as const;

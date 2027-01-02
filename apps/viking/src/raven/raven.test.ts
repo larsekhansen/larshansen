@@ -15,7 +15,7 @@ import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
 import { serpentAwake, type Serpent } from "../game/serpent";
 import { MUTTER, SIGN, beside, muttered } from "./word";
-import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, STANDS, createRaven, type Loki } from "./raven";
+import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, KIN, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
 
@@ -849,5 +849,46 @@ describe("his drawings", () => {
     for (const f of Object.values(SIT)) (expect(f.y1).toBe(FEET), expect(f.x0).toBeGreaterThanOrEqual(-2), expect(f.x1).toBeLessThanOrEqual(21));
     expect(SIT.level.y1 - SIT.level.y0).toBeGreaterThan(15);
     expect(new Set(ALL.map((f) => f.name)).size).toBe(ALL.length);
+  });
+});
+
+describe("the second telling (order 158)", () => {
+  /** Langkaia's first flag, by the route: what is heard of him, and what he looks like, from the call on. */
+  const flag = (kin: boolean, stops: boolean) => {
+    const p = newPlay(defs.get("langkaia")!, { feel: SNAPPY, pole: true });
+    const heard: [number, number][] = [];
+    const looks: string[] = [];
+    let since = -1;
+    const raven = createRaven({ sound: (parts) => void heard.push([p.t - since, parts.length]), hush: () => {}, kin: () => kin });
+    raven.visit(p);
+    const go = pilot();
+    const fill = WATCHED.fill;
+    WATCHED.fill = () => true;
+    for (let n = 0; n < 4000 && p.runeAt === null && (since < 0 || p.t - since < 400); n++) {
+      stepPlay(p, stops && since >= 0 ? STILL : (go(p) ?? STILL));
+      raven.step(p);
+      if (since < 0 && raven.state.called >= 0) (since = raven.state.called), heard.splice(0);
+      Object.assign(view, { camX: p.body.x - 90, camY: p.body.y - 200 });
+      raven.draw(p, 1);
+      if (since >= 0) looks[p.t - since] = raven.state.mode === "sit" ? raven.state.frame : raven.state.mode;
+    }
+    WATCHED.fill = fill;
+    return { heard, looks, state: raven.state };
+  };
+  test("somebody answers him, and he looks down where it came from, and goes on as he always does", () => {
+    for (const stops of [true, false]) {
+      const [one, two] = [flag(false, stops), flag(true, stops)];
+      const at = (f: typeof one) => f.heard.map(([k]) => k);
+      expect(at(one)).not.toContain(KIN.says);
+      expect(at(two).filter((k) => k === KIN.says)).toHaveLength(1);
+      // (Who has run on does not see him.)
+      if (stops) expect(two.looks.slice(KIN.looks, KIN.till - 1).every((n) => n === SIT.down.name || n === SIT.shut.name)).toBe(true);
+      if (stops) expect([two.looks.slice(0, KIN.says), two.looks.slice(KIN.till)]).toEqual([one.looks.slice(0, KIN.says), one.looks.slice(KIN.till)]);
+      // (Whoever runs on hears it too: he has not gone before it is said. And then he comes after, and is ahead again.)
+      expect(two.state.i).toBe(one.state.i);
+    }
+  });
+  test("in no other level, whoever asks", () => {
+    expect([...defs.values()].filter((d) => d.ravens?.below).map((d) => d.id)).toEqual(["langkaia"]);
   });
 });

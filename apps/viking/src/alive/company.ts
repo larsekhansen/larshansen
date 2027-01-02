@@ -6,7 +6,7 @@ import type { Play } from "../game/play";
 import { PLIP, crackle, laps } from "../game/score/places";
 import type { Laid } from "../raven/once";
 import type { Loki, Raven, Says } from "../raven/raven";
-import { TALKS, along, calledOut, feathered, over, talksOf, tell, told, untold } from "../raven/story";
+import { TALKS, along, calledOut, feathered, over, retold, talksOf, tell, told, untold } from "../raven/story";
 import type { Talk } from "../raven/talk";
 import { belt } from "./him";
 import { clock } from "./parts";
@@ -182,6 +182,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       loki: () => loki,
       about: (id) => along(id) && (!play?.def.ravens?.again || !untold(id) || "given"),
       spent: calledOut,
+      // (He has come home once; the raven who looks for him has it all before him again.)
+      kin: retold,
       mutters: () => (TALKS[scene] === "passing" && untold(scene) ? lang() : null),
       muttered: () => tell(scene),
       says: saying(() => scene)

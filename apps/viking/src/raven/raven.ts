@@ -12,8 +12,8 @@ import type { Ravens } from "../levels/types";
 import { outlined } from "../render/sprite";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE, type Sit } from "./frames";
 import { createSock } from "./sock";
-import { WINGS } from "./voices";
-import { CALLED, MUTTER, WORD, beside, muttered } from "./word";
+import { SHOUTS, WINGS } from "./voices";
+import { BELOW, CALLED, MUTTER, WORD, beside, muttered } from "./word";
 
 // The raven who comes along (order 150, ADR 0136). He is there before the viking, sees him and flies on ahead. He reads the play and never writes to
 // it: nothing he does can be felt, he hurts nobody, and nobody can stand on him or take him. Everything he does goes by the level's own steps, never
@@ -31,6 +31,11 @@ export const HOPES = { from: 96, till: 186, gives: 236, end: 284 } as const;
  * he stops, in the middle of the air; how long he hangs there; and how long his head is down when he is back (`sunk`). `far`: a viking who is so far past by then is flown after, and not come back to.
  */
 export const FOOLED = { hears: 92, off: 99, stops: 131, hangs: 54, v: 2.3, far: 130, sunk: 50 } as const;
+/**
+ * Somebody he called for answers (order 158), and it is not what he is looking for: he has come home, but that was the last time it was told. When it is heard, in the
+ * call's own steps, when he looks where it came from, till when; and how long it stands there. Then he goes on as he always does.
+ */
+export const KIN = { says: 88, looks: 97, till: 158, stands: 84, breath: 24 } as const;
 /** How near the viking may come, in pixels, before he goes on ahead; and how far past him he lets him get while he has something to say. */
 export const NEAR = 46;
 export const PAST = 34;
@@ -117,7 +122,7 @@ const hash = (n: number, k: number) => {
 };
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null; /** Whether he is in this level at all: not while what comes before it is untold; and "given", where what happens once has him from the first (order 154). */ about?(level: string): boolean | "given"; /** What he is in the middle of saying as the level begins (order 156): in this language, or null where it has been said; and it has been heard. */ mutters?(): "nb" | "en" | null; muttered?(): void; /** He has called for the last time (order 155): from no first flag any more, but where a talk begins with it. */ spent?(): boolean }) {
+export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null; /** Whether he is in this level at all: not while what comes before it is untold; and "given", where what happens once has him from the first (order 154). */ about?(level: string): boolean | "given"; /** What he is in the middle of saying as the level begins (order 156): in this language, or null where it has been said; and it has been heard. */ mutters?(): "nb" | "en" | null; muttered?(): void; /** Somebody answers him here (order 158). */ kin?(): boolean; /** He has called for the last time (order 155): from no first flag any more, but where a talk begins with it. */ spent?(): boolean }) {
   let def: Ravens | null = null;
   const him = { x: 0, y: 0, still: 0, was: 0 };
   const b = { mode: "away" as Mode, i: 0, x: 0, y: 0, px: 0, py: 0, dir: -1 as 1 | -1, since: 0, act: "still" as Act, actAt: 0, n: 0, last: "still" as Act, v: 0, stop: -1, slow: false, sunk: -1, from: { x: 0, y: 0 }, pose: SIT.level as Frame };
@@ -260,6 +265,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   };
 
   /** The call: only the raven, the word, and then nothing. */
+  /** Is there somebody down there who knows that he is called for? */
+  const kin = () => !!def?.below && !!o.kin?.();
   const calling = () => {
     const a = t - called;
     const { gives, end } = def!.answers ? HOPES : CALL;
@@ -268,6 +275,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const { parts, x } = def!.answers!(k, t);
       o.sound(parts, x);
     }
+    if (a === KIN.says && kin()) o.sound(SHOUTS, b.x);
     if (def!.wrong && a === FOOLED.hears) {
       hears();
       once.fooled = true;
@@ -407,7 +415,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       // His call is a name, and whoever stands there gets the rest of it.
       if (due && says()!.calls && t - called >= CALL.goes && says()!.ready && by(p)) return (called = -1), speak();
       // Whoever has run on is not called back: he has called, and goes after; where something answers, when it has, which is heard further on too.
-      if (def!.wrong || pass < 84 || t - called < (def!.answers ? ANSWERS[2] + 10 : CALL.hears)) return calling();
+      if (def!.wrong || pass < 84 || t - called < (def!.answers ? ANSWERS[2] + 10 : kin() ? KIN.till : CALL.hears)) return calling();
       called = -1;
       if (due) snubs++;
       return go(p);
@@ -574,6 +582,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       if (loki && loki.state.vis > 0 && loki.state.a < loki.gone) return "tall";
       if (called >= 0) {
         const a = t - called;
+        // (Up, at his own brother's voice; and then down, for that is where it came from.)
+        if (a >= KIN.says && a < KIN.till && kin()) return a < KIN.looks ? "tall" : blink ? "shut" : "down";
         return a < CALL.open ? "tall" : a < CALL.shut ? "call" : a < CALL.hears ? "tall" : a < CALL.gives ? "talltilt" : a < CALL.gives + 20 ? "tallfront" : blink ? "shut" : "level";
       }
       const near = Math.abs(him.x - b.x) < 100;
@@ -751,6 +761,7 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         }
         if (def.perches[b.i].bathes) waters(x, y);
         word(x, y);
+        below();
         return;
       }
       if (b.mode === "chase") {
@@ -811,6 +822,28 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const left = runs.filter(([cx, , n]) => cx + n > gone).map(([cx, cy, n]) => [wx + Math.max(cx, gone), wy + cy, n - Math.max(0, gone - cx)] as const);
     for (const [cx, cy, n] of left) R(cx - 1, cy - 1, n + 2, 3, WORD.dark);
     // (By light, or the night makes them as dark as all else.)
+    for (const [cx, cy, n] of left) (R(cx, cy, n, 1, WORD.ink), light(cx, cy, n, 1, "window", WORD.ink));
+  }
+
+  /** «Hviðuðr!», from far down in the water: first what rises from somebody who draws his breath there, and then it is there, letter by letter, and hops, pleased with itself. */
+  function below() {
+    if (called < 0 || !kin()) return;
+    const a = t - called - KIN.says;
+    const at = def!.below!;
+    if (a < -KIN.breath || a >= KIN.stands) return;
+    const w = Math.max(...BELOW.map(([cx, , n]) => cx + n)) + 1;
+    const x = Math.round(Math.max(view.camX + 4 + w / 2, Math.min(view.camX + view.w - w / 2 - 4, at.x)));
+    if (!view.reduced) for (let i = 0; i < 7; i++) {
+      const k = a + KIN.breath - i * 5;
+      if (k > 0 && k < 30) R(x + ((i * 11) % 23) - 11 + (Math.floor((k + i * 3) / 7) % 2), at.y + 24 - Math.round(k * (0.9 + (i % 3) * 0.2)), i % 3 ? 1 : 2, i % 3 ? 1 : 2, "#d8f0f6");
+    }
+    if (a < 0) return;
+    const wx = x - Math.round(w / 2);
+    const wy = at.y + (view.reduced ? 0 : Math.round(12 * (1 - Math.min(1, a / 16)) ** 2));
+    const from = a > KIN.stands - 14 ? Math.floor(((a - KIN.stands + 14) / 14) * w) : 0;
+    const to = view.reduced ? w : 4 + a * 4;
+    const left = BELOW.filter(([cx, , n]) => cx + n > from && cx < to).map(([cx, cy, n]) => [wx + Math.max(cx, from), wy + cy - (view.reduced || a > 50 ? 0 : Math.round(Math.max(0, Math.sin((a - cx / 4) * 0.5)) * 2)), n - Math.max(0, from - cx)] as const);
+    for (const [cx, cy, n] of left) (R(cx - 1, cy, n + 2, 1, WORD.dark), R(cx, cy - 1, n, 3, WORD.dark));
     for (const [cx, cy, n] of left) (R(cx, cy, n, 1, WORD.ink), light(cx, cy, n, 1, "window", WORD.ink));
   }
 
