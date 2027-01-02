@@ -169,6 +169,9 @@ Lars before reversing one of his.
 | [0157](0157-one-question.md) | One question, when he has nothing left to take off: Loki's own face, in the place of his leaving line, once; what the raven answers is not true, and nobody says so (amends 0052 for one visit) | implementer (order 157) | holds |
 | [0158](0158-the-front-row.md) | The front row: two chairs in a gap in the crowd, the dead brother propped up in one and ours in the other; Loki plays to them; the rules know nothing of it (builds on 0139 and 0143) | implementer (order 157) | holds |
 | [0159](0159-when-it-is-over.md) | When it is over nothing goes on saying that somebody is missing: the sign, the two endings and the raven's call are what they were, with no new word; the feather stays in the belt and stirs (amends 0146 and 0149) | implementer (order 157) | holds |
+| [0160](0160-the-first-page.md) | The story's first page, four pictures over a first visit: up before the level's first picture or not at all, and the level takes no step till it is gone; only for whoever has nothing; passed is told (amends 0090 for a first visit) | implementer (order 158) | holds |
+| [0161](0161-again.md) | "Igjen" on the card after the last show: what has been told is told again, what has been won is not touched, and that it has been over once is remembered (builds on 0137 and 0159) | implementer (order 158) | holds |
+| [0162](0162-somebody-answers.md) | The second time, «Hviðuðr!» comes up out of the water at Langkaia's first flag; the raven looks, and goes on as he always does | implementer (order 158) | holds |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".

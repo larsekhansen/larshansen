@@ -60,6 +60,7 @@ const OWN: Record<string, string> = {
   "alive/ground.ts": "what the light finished, kept by `alive/falling.ts`; the ground's tiles, which levels share by their material",
   "alive/props.ts": "the pieces a tool asks for, never the page",
   "alive/shelf.ts": "the shelves",
+  "page/first.ts": "the birds of one page, let go when it is gone or painted anew (`letGo`); it comes before the shelves do",
   "page/playing.ts": "the eleven words and letters that fly over one page, let go when it is gone or painted anew (`letGo`)",
   "render/glide.ts": "the page's own layers",
   "render/sprite.ts": "until `alive/pixels.ts` has come with the shelf"
