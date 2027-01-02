@@ -37,8 +37,10 @@ const TOLD: Record<string, string[]> = {
   reads: ["opening", "langkaia", "slottet", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy/bench", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen", "gamlebyen/bench", "encore"],
   runs: ["opening", "langkaia", "slottet", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "encore"],
   passes: ["opening", "ekeberg", "nabolaget"],
-  old: ["encore"]
+  old: []
 };
+// He is given all of it, from its first page on (ADR 0167).
+TOLD.old = TOLD.reads;
 /** Whoever has played line 1 before there was a story: its runes, its bracteates, and nothing of what has been told. */
 const OLD = { "viking.progress": JSON.stringify({ v: 2, cleared: ORDER.slice(0, 10), best: Object.fromEntries(ORDER.slice(0, 10).map((l) => [l, 90000])), bracteates: [], skilling: {}, clean: [] }), "viking.told": "1", "viking.crowned": "1", "viking.quay": "1" };
 

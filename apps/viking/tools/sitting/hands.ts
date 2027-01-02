@@ -195,7 +195,9 @@ export function sitting(manner: Manner) {
   let stops = 0;
   /** On the map: to the first place he has not been, and in. */
   const walks = (p: Play) => {
-    const all = won();
+    // (Whoever had the runes and was given the story goes the line over again from Langkaia.)
+    const been = met.filter((m) => m.what === "rune").map((m) => m.of);
+    const all = been.includes(ORDER[0]) ? been : won();
     const i = ORDER.findIndex((id) => !all.includes(id));
     const to = (i < 0 ? ENCORE_COL : STATIONS[i]) * 16 + 8;
     const d = to - cx(p);
