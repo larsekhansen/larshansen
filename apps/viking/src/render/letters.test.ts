@@ -8,6 +8,7 @@ import { fresh, type Progress } from "../game/progress";
 import { BUILT, ENCORE_STOP, LINE, ORDER, loadLevel } from "../levels/index";
 import { kartDef } from "../levels/kart";
 import { kartArt } from "../levels/kartArt";
+import { pageCellOf, titleFits } from "./lettering";
 import { BASELINE, CAP_TOP, CHARS, ROWS, X_TOP, edgePath, glyphCols, inkOf, inkRows, width, writes } from "./letters";
 
 // The game's own letters (order 91, ADR 0073): the face keeps its lines, the letters a reader could take for one another are told
@@ -222,5 +223,31 @@ describe("every word the game draws has its letters (order 91)", () => {
     const found = new Map<string, string>();
     gather({ sign: { nb: ["Smørbrød på ¥"], en: ["x"] } }, "made up", found, false, new Set());
     expect([...found.keys()].filter((ch) => !writes(ch))).toEqual(["¥"]);
+  });
+});
+
+// «Ekstranummer · Middelalderparken» lost a letter at each end upright on the phone it is played on most (order 158, at the review).
+describe("a card's title stands whole in its card", () => {
+  const titles = async () => {
+    const out: string[] = [];
+    for (const { id } of [...LINE, ENCORE_STOP]) {
+      const def = await loadLevel(id);
+      for (const lang of ["nb", "en"] as const) out.push(`${def.rune < 0 ? def.landmark[lang] : "ᚠ"} · ${def.name}`);
+    }
+    return out;
+  };
+  test("in every phone's width from 360 up, and no smaller than it has to be", async () => {
+    let smaller = 0;
+    for (const t of await titles())
+      for (const [w, dpr] of [[360, 2], [360, 3], [375, 2], [390, 3], [412, 2.625], [430, 3], [1280, 1]] as const) {
+        const c = titleFits(width(t), dpr, w);
+        const full = pageCellOf("title", dpr);
+        // The card: 16 px clear on each side, its edge and its padding.
+        const room = w - 2 * (16 + 1 + 28);
+        expect({ t, w, dpr, fits: (width(t) * c) / dpr <= room || c === pageCellOf("button", dpr) }).toEqual({ t, w, dpr, fits: true });
+        expect((width(t) * c) / dpr).toBeLessThanOrEqual(w - 32);
+        if (c < full) smaller++, expect((width(t) * (c + 1)) / dpr).toBeGreaterThan(room);
+      }
+    expect(smaller).toBeGreaterThan(0);
   });
 });

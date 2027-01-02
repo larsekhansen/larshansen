@@ -305,3 +305,14 @@ The newcomers, after they had played: *What is this about? Who is missing, and w
 - **Nobody has played further than Langkaia** in the second telling. That the other talks come again is only what the test says, and that the list is empty.
 - **The front page's 28 pictures** were not taken again: none of its files, nor of the shared ones, has changed.
 - **The pictures of the levels** are one each, at step 240, and not along the whole of them.
+
+## 16. At the review (the lead)
+
+Read whole, the films looked through, the departures taken as they are. Two of the faults in section 10 were on main too, lay in the way of this very round on the phone it is played on most, and are mended:
+
+- **The sign by Langkaia (10.1).** Upright the map's three buttons lay over its last line, the one that says that the raven's brother is gone. They stand aside now while a sign's words are up there, and come back when those go (`.reading` in `styles.css`, set in `read` in `render/feel.ts`). Lowered instead, which was tried first, they came down over the stations' boards on a screen under about 710 pixels tall, and a phone with the browser's own bars showing is one. On its side nothing is changed.
+- **The card after the last show (10.2).** Its title was wider than the card, lost a letter at each end, and gave the card a scroll bar in a browser that shows one. A title that does not fit is now set as much smaller as it has to be, and never smaller than the buttons (`titleFits` in `render/lettering.ts`; a test goes through every level's title in both languages from 360 pixels' width up). From 360 pixels up no other level's title is changed by it. At 320 this one is still too wide.
+
+**Back out of a first visit, in a real history** (section 15): tried. The page is there, Back leaves the game, and nothing has been written; gone on to another address and back again, the page comes from its first picture.
+
+**The two black birds** that the second player of the second telling saw at the quay are the raven and a pigeon he had just freed.
