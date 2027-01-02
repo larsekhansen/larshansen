@@ -10,7 +10,7 @@ Played on the game as it was on main (`eac7a3d6`) with `tools/sitting/sit.ts`. A
 |---|---|---|
 | whoever stops and reads (Norwegian, snappy, and English, classic) | 16:35 and 18:24, and some seven minutes of it read | everything: all the scenes, the two benches on line 2, the last show, the way home |
 | whoever sits on no bench and stops nowhere | 16:28 | the first page, Langkaia, Slottet, Stortinget, Ekeberg, Gamle Oslo, six talks on line 2, all of them by the rune just before the card, and the end. **Not the fire in Nordmarka** («Jeg bar ham.»), and neither bench. It is still a story, but the brother dies before he has become anybody |
-| whoever passes every talk and page | 15:17, and 1:13 of pages going | each is gone at one press, nothing comes back, and nothing stands in the way. They get a game with a raven in it. They see all the same: the raven fly at Loki, somebody lie still at Ekeberg, and two in the chairs |
+| whoever passes every talk and page | 15:17 from the map after Langkaia on, and 1:13 of pages going | each is gone at one press, nothing comes back, and nothing stands in the way. They get a game with a raven in it. They see all the same: the raven fly at Loki, somebody lie still at Ekeberg, and two in the chairs |
 | whoever had line 1 before there was a story | the whole of line 2 and the last show | **nothing.** No page, no raven, no talk, no «Igjen», and nowhere a word that there is a story. Loki takes his bow as he did before. This is the save of everybody who had played the game before the story came |
 
 ## The clock
