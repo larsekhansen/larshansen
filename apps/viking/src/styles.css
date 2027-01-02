@@ -749,6 +749,10 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
   color: var(--muted);
 }
 
+#finish-more.home b {
+  margin-top: 0.6em;
+}
+
 /* The help line: on one line where it fits, wrapped and centred on a narrow screen, never off its edges. */
 .help {
   width: max-content;
@@ -939,8 +943,8 @@ body.gifting .feel,
 body.gifting .help {
   visibility: hidden;
 }
-/* Upright they lie over the last line of what the map's sign says by Langkaia, which is who is missing: aside while it is up (order 158). On its
-   side they are at the edges, clear of it. */
+/* Upright they lie over the last line of what the map's sign says by Langkaia, which is who is missing, and on a short phone over what is said
+   by the mound: aside while the words are up (orders 158, 159). On its side they are at the edges, clear of them. */
 @media (orientation: portrait) {
   body.reading .feel {
     visibility: hidden;

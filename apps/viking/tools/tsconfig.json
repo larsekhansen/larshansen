@@ -8,5 +8,5 @@
   // Kept as the record of how each order measured, not as tools. Two are still run by later orders and are checked by running them:
   // `review/sloppy.ts` (the sloppy player, whose run files every order compares) and `review/rhythm.ts` (DESIGN.md's shape of each
   // level). A script taken up again as a tool moves to `tools/` and passes here first.
-  "include": ["*.ts", "hear", "glance", "player"]
+  "include": ["*.ts", "hear", "glance", "player", "sitting"]
 }

@@ -133,16 +133,19 @@ export function fillFinish(r: CardResult, def: LevelDef, progress: Progress, lan
   more.classList.toggle("home", r.home);
   more.textContent = "";
   if (r.home) {
-    const other = FINISH_WORDS[lang === "nb" ? "en" : "nb"];
-    for (const line of [t.homeLine, other.homeLine, ...(r.opened ? [t.lineTwoOpened] : [])]) more.appendChild(document.createElement("span")).textContent = line;
+    // What he has done, what is open now, and that somebody is missing (order 159, ADR 0164). His time and what he found stand on the map.
+    for (const id of ["finish-line", "finish-gold", "finish-coins", "finish-clean"]) el(id).hidden = true;
+    const [plain, missing] = over() ? [HOME_AGAIN[lang][0]] : STORY[lang].endOne.split(/(?<=\.) /);
+    for (const line of [t.homeLine, [plain, r.opened ? t.lineTwoOpened : ""].join(" ").trim()]) more.appendChild(document.createElement("span")).textContent = line;
+    if (missing) more.appendChild(document.createElement("b")).textContent = missing;
   } else if (r.opened) more.textContent = t.lineTwoOpened;
   else if (def.id === "nabolaget") more.textContent = t.runesLeft(of(LINE_1));
   else more.textContent = def.cardLine?.[lang](of(LINE_2), ORDER.length - progress.bracteates.length) ?? "";
   // The story's end (order 27): line 1 is lifted with the tenth rune, all of Oslo with the last of line 2.
-  const end = r.home ? (over() ? HOME_AGAIN[lang][0] : STORY[lang].endOne) : def.id === lastOfTwo && of(LINE_2) === LINE_2.length ? (over() ? HOME_AGAIN[lang][1] : STORY[lang].endTwo) : "";
+  const end = def.id === lastOfTwo && of(LINE_2) === LINE_2.length ? (over() ? HOME_AGAIN[lang][1] : STORY[lang].endTwo) : "";
   if (end) {
     more.hidden = false;
     more.appendChild(document.createElement("span")).textContent = ` ${end}`;
   }
-  return { say: `${def.name}. ${formatTime(r.ms)}. ${r.newBest ? t.finishNew : ""} ${toMap}.`, lifted: !!end };
+  return { say: `${def.name}. ${formatTime(r.ms)}. ${r.newBest ? t.finishNew : ""} ${toMap}.`, lifted: !!end || r.home };
 }

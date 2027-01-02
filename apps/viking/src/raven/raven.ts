@@ -13,7 +13,7 @@ import { outlined } from "../render/sprite";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE, type Sit } from "./frames";
 import { createSock } from "./sock";
 import { SHOUTS, WINGS } from "./voices";
-import { BELOW, CALLED, MUTTER, WORD, beside, muttered } from "./word";
+import { BELOW, CALLED, MUTTER, WORD, beside, calledAt, muttered } from "./word";
 
 // The raven who comes along (order 150, ADR 0136). He is there before the viking, sees him and flies on ahead. He reads the play and never writes to
 // it: nothing he does can be felt, he hurts nobody, and nobody can stand on him or take him. Everything he does goes by the level's own steps, never
@@ -465,6 +465,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
         return go(p);
       }
       if (says()!.into && near(p)) return;
+      // What is said here or not at all reaches also whoever runs by (order 159, ADR 0166): as he passes the fire, his feet on the ground.
+      if (def!.here && q.talk && pass > 8 && him.goes > 0 && says()!.ready && by(p, 0)) return speak();
       if (says()!.ready && by(p) && t - b.since > 20) return speak();
       return ways(p, true);
     }
@@ -746,7 +748,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       const f = view.reduced ? 1 : alpha;
       const x = Math.round(b.px + (b.x - b.px) * f);
       const y = Math.round(b.py + (b.y - b.py) * f);
-      if (x < view.camX - 40 || x > view.camX + view.w + 40) return;
+      // (His call is seen at the edge towards him by whoever has run on: order 159, ADR 0165.)
+      if (x < view.camX - 40 || x > view.camX + view.w + 40) return word(x, y);
       saying(x, y);
       if (b.mode === "sit" || b.mode === "chair") {
         // «Jeg bar ham.»: he looks into the fire here too.
@@ -857,13 +860,16 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const a = t - called;
     if (a < CALL.open || a >= CALL.hears) return;
     const up = view.reduced ? 0 : a < CALL.open + 4 ? 1 : 0;
-    const wx = b.dir > 0 ? x + 12 : x - 12 - WORD.w;
+    const out = x < view.camX ? -1 : x > view.camX + view.w ? 1 : 0;
+    const wx = calledAt(x, b.dir, view.camX, view.w) - out * 5;
     const wy = y - 30 + up;
     // It goes from the end it began at.
-    const from = a > CALL.shut + 4 ? Math.floor(((a - CALL.shut - 4) / (CALL.hears - CALL.shut - 4)) * WORD.w) : 0;
-    const left = CALLED.filter(([cx, , n]) => cx + n > from).map(([cx, cy, n]) => [wx + Math.max(cx, from), wy + cy, n - Math.max(0, from - cx)] as const);
+    const from = a > CALL.shut + 4 && !out ? Math.floor(((a - CALL.shut - 4) / (CALL.hears - CALL.shut - 4)) * WORD.w) : 0;
+    const left = CALLED.filter(([cx, , n]) => cx + n > from).map(([cx, cy, n]) => [wx + Math.max(cx, from), wy + cy, n - Math.max(0, from - cx)] as [number, number, number]);
+    // He who says it is out there: at the edge, a small mark toward him, or it is the viking who seems to say it.
+    if (out) for (let i = 0; i < 5; i++) left.push([out < 0 ? view.camX + 3 + Math.abs(2 - i) : view.camX + view.w - 6, wy + 1 + i, 3 - Math.abs(2 - i)]);
     for (const [cx, cy, n] of left) (R(cx - 1, cy, n + 2, 1, WORD.dark), R(cx, cy - 1, n, 3, WORD.dark));
-    for (const [cx, cy, n] of left) R(cx, cy, n, 1, WORD.ink);
+    for (const [cx, cy, n] of left) (R(cx, cy, n, 1, WORD.ink), light(cx, cy, n, 1, "window", WORD.ink));
   }
 }
 export type Raven = ReturnType<typeof createRaven>;

@@ -14,7 +14,7 @@ import { ALL, FEET, SIT } from "./frames";
 import { drawDent } from "../alive/dent";
 import { AT, begin as balconyAgain, state as balcony, step as onBalcony } from "../show/balcony";
 import { serpentAwake, type Serpent } from "../game/serpent";
-import { MUTTER, SIGN, beside, muttered } from "./word";
+import { MUTTER, SIGN, WORD, beside, calledAt, muttered } from "./word";
 import { ANSWERS, BY, CALL, BATH, FOOLED, GONE, CHASE, HOPES, KIN, STANDS, createRaven, type Loki } from "./raven";
 
 // The raven who comes along (order 150, ADR 0136): he is ahead, he is somebody, and he is never in the way.
@@ -289,6 +289,15 @@ describe("he calls from the first flag", () => {
     expect(after).toBe(90);
     expect(frames.size).toBe(1);
   });
+  test("and sees at the edge of the picture where it came from (order 159)", () => {
+    const [camX, w] = [1000, 181];
+    for (const dir of [1, -1] as const) {
+      expect(calledAt(700, dir, camX, w)).toBe(camX + 5);
+      expect(calledAt(1700, dir, camX, w)).toBe(camX + w - WORD.w - 5);
+    }
+    // With him in it, by his bill as ever.
+    expect([calledAt(1080, 1, camX, w), calledAt(1080, -1, camX, w)]).toEqual([1092, 1080 - 12 - WORD.w]);
+  });
   test("whoever runs on hears it behind him, once, and has him ahead again at the next place", () => {
     let heard = 0;
     const seen: number[] = [];
@@ -540,9 +549,12 @@ describe("what he finds (order 151)", () => {
       run(4);
       expect(c.raven.state.i).toBe(i + 1);
     }
-    // Run past, he keeps it: at the rune there is no fire.
-    const { c } = along(true, () => {}, "nordmarka");
-    if (!c.says.begun.length) (expect(c.raven.atEnd(() => {})).toBe(false), expect(c.says.due).toBe(true));
+    // Whoever runs is told it as he passes (order 159, ADR 0166), and the run is the same run. At the rune there is no fire: what is left by then he keeps.
+    const { p: ran, c } = along(true, () => {}, "nordmarka");
+    expect(c.says.begun.map((b) => b.i)).toEqual([i]);
+    expect(kept(ran)).toBe(kept(along(false, () => {}, "nordmarka").p));
+    c.says.due = true;
+    expect(c.raven.atEnd(() => {})).toBe(false);
     // Begun again at the bench there after a lost life, he is by the fire, and not past the troll.
     const b = newPlay(def).benches.at(-1)!;
     expect(at("nordmarka", b.x, b.bottom).c.raven.state.i).toBe(i);

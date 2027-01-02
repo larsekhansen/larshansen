@@ -339,6 +339,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 2 January 2027 (the lead, after order 159, PR #534): 3.** The clock of one save is known: 16 and a half minutes of faultless play and six of reading. The longest with nothing of the story is 104 seconds for whoever reads and 123 for whoever runs (`apps/viking/tools/review/o159/before.md`). Nothing has been moved yet.
+
 **Held on 1 January 2027 (the lead, after order 157, PR #530): 3.** The game has an end that is one, and a page that is played (`apps/viking/tools/review/o157/after.md`). All eleven readers of stills found the seven seconds after *Call* too long, and both newcomers wrote that it was long. Whether one holds one's breath or puts the phone down only a person can say.
 
 **Held on 1 January 2027 (the lead, after order 156, PR #528): 3.** Four short stops and two silences more (`apps/viking/tools/review/o156/after.md`). Whether they breathe or halt only a person can say.
@@ -447,6 +449,8 @@ Red team: uphold (3 to 3). Safe first level; controls taught in the device's wor
 
 ## S6 Progression, reward & replay: 3 of 5 (target 3, weight 2, confidence medium)
 
+**Held on 2 January 2027 (the lead, after order 159, PR #534): 3.** Whoever had played before there was a story is no longer shut out of it, and loses nothing (ADR 0167). All four readers were against how it is offered, by a little. At the target.
+
 **Held on 2 January 2027 (the lead, after order 158, PR #532): 3.** The story can be told again and nothing that has been won is lost by it, and there is one thing in it that was not there the first time (`apps/viking/tools/review/o158/after.md`). Both who played that would have stopped if the next two levels had been as they were. At the target.
 
 **Held on 1 January 2027 (the lead, after order 157, PR #530): 3.** There is something at the end now that is not a rune (`apps/viking/tools/review/o157/after.md`), and that is the target. What there is to come back for when it is over nobody has decided.
@@ -482,6 +486,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 - **G94** (S7.2; impact 1, effort S): No way to share a result; no decision about social play.
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 2 January 2027 (the lead, after order 159, PR #534): 3.5.** The whole of it has been read as one work, by five critics who had nothing else (`docs/games/story/whole.md`). The ravens, line 2 and the end hold, for all of them. So does this: there are two stories, and the weaker is told second; the plough comes straight after the churchyard; Loki is gone from Ekeberg to the last show; four levels on line 1 have nobody in them. What pulls it down is known by name now. Nothing of it was mended in the round but what could be without a new scene.
 
 **Held on 2 January 2027 (the lead, after order 158, PR #532): 3.5.** The story has its beginning, and with that it is whole. All four newcomers wanted the brother back; the two who had met him on the first page put him first, the two who had not put the next level first (`apps/viking/tools/review/o158/after.md`). The builder proposed a step up. They are machines, and no person has met any of it: the score is the first to be looked at when Lars has played it.
 
@@ -569,6 +575,8 @@ Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akersh
 - **G67** (W2.5; impact 2, effort M): The world is silent: no sound of place, crowd, water or weather.
 
 ## W3 Tone, humour & writing: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Held on 2 January 2027 (the lead, after order 159, PR #534): 3.** One critic listened to nothing but the Norwegian (`docs/games/story/whole.md`). The raven's, the brother's and Loki's own voice are told from each other without names. The opening text and some of the signs are heard as translated. The lines two or more stumbled over are in a table for Lars, each with two proposals.
 
 **Held on 1 January 2027 (the lead, after order 157, PR #530): 3.** The story's words are all in the game. "Did what work?" and "Forget it." amused both newcomers (`apps/viking/tools/review/o157/after.md`). The score moves when a person has laughed.
 
@@ -894,6 +902,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
 
+**Held on 2 January 2027 (the lead, after order 159, PR #534): 3.5.** The tenth rune's card has three things on it where it had up to nine, and the last card none (ADR 0163, 0164). Upright no button lies over what the map says any more. The raven's word at the edge is small.
+
 **Held on 1 January 2027 (the lead, after order 157, PR #530): 3.5.** Twice the button does something other than turn a line. Three readers of three said beforehand what each press would do (`apps/viking/tools/review/o157/after.md`). One of two newcomers pressed *Call* before it had read the word.
 
 **Held on 1 January 2027 (the lead, after order 156, PR #528): 3.5.** The large button says what it does, and both newcomers pressed «Next» in every talk (`apps/viking/tools/review/o156/after.md`). One of the two still took the silences for a picture that had stuck. The three dots are the lead's answer to that, and no newcomer has met them.
@@ -1041,6 +1051,8 @@ Red team: uphold (3 to 3). Versioned, tested, fault-tolerant saves; a killed tab
 
 ## T4 Robustness, bugs & QA: 3.5 of 5 (target 4, weight 2, confidence medium)
 
+**Held on 2 January 2027 (the lead, after order 159, PR #534): 3.5.** One command plays the whole game in one save, in five ways, and says what was told (`apps/viking/tools/sitting/`). It found a fault no test had: no raven after *Again* for whoever came straight to the last show. Not up: it takes forty minutes and is run by hand, and a phone is still tried by nobody.
+
 **Held on 29 December 2026 (the lead, after order 145, PR #504): 3.5.** Every number in the play is asked to be a number along every level's route, and a test names a file that keeps canvases nobody lets go of. The music Lars lost on his phone (#502) has a likely cause found and mended, not yet heard by him. Neither test has caught a fault in the game as it stands.
 
 **Held after order 125 (the lead, 24 December 2026): 3.5.** The score was too kind before it: since the snappy body became the page's own, a shot aimed ahead of him could be nowhere at his full run and stop the game, on 81 of 120 random runs at Bjørvika and 60 of 120 at Østensjøvannet, and no test saw it, because none draws what the random player does. Mended and held by `game/shots.test.ts`. Not up: that kind of fault (a number in the play that is not one) is still looked for by no test (order 125's backlog issue).
@@ -1173,6 +1185,8 @@ Red team: uphold (2.5 to 2.5). The number is a guess restated from other scores;
 - **G56** (Q2.3; impact 3, effort L): Absorption is thin: silent levels, a tiny hero in a mostly empty upright frame. (Same gap as G10, G23 and G47: not repeated in the gaps block.)
 
 ## Q3 Playtesting & iteration (meta): 1.5 of 5 (target 4, weight 2, confidence high)
+
+**Held on 2 January 2027 (the lead, after order 159, PR #534): 1.5.** Played by a script and read by language models. Still no person.
 
 Red team: uphold (1.5 to 1.5). Bots and the design record are exceptional; no observed human play and no feedback channel.
 

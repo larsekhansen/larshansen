@@ -2037,8 +2037,9 @@ async function start() {
     firstAt = furthest;
   }
   // The story's first page (order 158, ADR 0160): for whoever has nothing here, and over all of it. The game begins when it goes, or without it.
+  // Once also for whoever has runes from before there was a story, as he comes to the map (order 159, ADR 0167): turned to the morning, he stands by Langkaia.
   let late = false;
-  const page = (debug ? params.has("first") : first === BUILT[0].id && !["progress", "story", "run", "quay"].some((k) => store.get(`viking.${k}`)))
+  const page = (debug ? params.has("first") : (started ? first === "kart" && firstAt !== "maze" : first === BUILT[0].id) && !["story", "run", ...(started ? [] : ["progress", "quay"])].some((k) => store.get(`viking.${k}`)))
     ? import("./page/first").then((m) => m.tells({ lang, calm: view.reduced, late: () => late, sound: (v) => sfx.voice(v), shows: debug }), () => null)
     : null;
   // The scripted routes for `?debug&auto` are fetched alongside the level, not after it, so a
@@ -2099,7 +2100,7 @@ async function start() {
 
   // Half a second, no more: whoever has come to play is not kept waiting for a story. (At the address to look at it by, longer.)
   // (Read to its end, it is the same morning down here, whatever the clock says.)
-  if (await (await Promise.race([page, new Promise<null>((r) => setTimeout(r, debug ? 4000 : 500, null))]))?.gone) scene.skies = skyControl("day", now);
+  if (await (await Promise.race([page, new Promise<null>((r) => setTimeout(r, debug ? 4000 : 500, null))]))?.gone) scene.map && openScene("kart", BUILT[0].id), (scene.skies = skyControl("day", now));
   late = true;
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
   // `?debug&steps=N&broken` / `&paused`: the card a step or a draw that threw puts up, or the pause's (order 78), to look at; the stepped
