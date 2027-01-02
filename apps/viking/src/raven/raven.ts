@@ -860,11 +860,14 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     const a = t - called;
     if (a < CALL.open || a >= CALL.hears) return;
     const up = view.reduced ? 0 : a < CALL.open + 4 ? 1 : 0;
-    const wx = calledAt(x, b.dir, view.camX, view.w);
+    const out = x < view.camX ? -1 : x > view.camX + view.w ? 1 : 0;
+    const wx = calledAt(x, b.dir, view.camX, view.w) - out * 5;
     const wy = y - 30 + up;
     // It goes from the end it began at.
-    const from = a > CALL.shut + 4 ? Math.floor(((a - CALL.shut - 4) / (CALL.hears - CALL.shut - 4)) * WORD.w) : 0;
-    const left = CALLED.filter(([cx, , n]) => cx + n > from).map(([cx, cy, n]) => [wx + Math.max(cx, from), wy + cy, n - Math.max(0, from - cx)] as const);
+    const from = a > CALL.shut + 4 && !out ? Math.floor(((a - CALL.shut - 4) / (CALL.hears - CALL.shut - 4)) * WORD.w) : 0;
+    const left = CALLED.filter(([cx, , n]) => cx + n > from).map(([cx, cy, n]) => [wx + Math.max(cx, from), wy + cy, n - Math.max(0, from - cx)] as [number, number, number]);
+    // He who says it is out there: at the edge, a small mark toward him, or it is the viking who seems to say it.
+    if (out) for (let i = 0; i < 5; i++) left.push([out < 0 ? view.camX + 3 + Math.abs(2 - i) : view.camX + view.w - 6, wy + 1 + i, 3 - Math.abs(2 - i)]);
     for (const [cx, cy, n] of left) (R(cx - 1, cy, n + 2, 1, WORD.dark), R(cx, cy - 1, n, 3, WORD.dark));
     for (const [cx, cy, n] of left) (R(cx, cy, n, 1, WORD.ink), light(cx, cy, n, 1, "window", WORD.ink));
   }

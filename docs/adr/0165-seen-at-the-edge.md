@@ -8,8 +8,12 @@ The raven calls when the first flag of a level is up. On a phone held upright so
 
 ## Decision
 
-- The word stands by his bill, and never outside the picture: where he is out of it, it stands at the edge towards him, at his height, as long as it always did. Nothing points, nobody is stopped.
+- The word stands by his bill, and never outside the picture: where he is out of it, it stands at the edge towards him, at his height, with a small mark that points out to where he is. It stands whole till he listens, just under a second. Nobody is stopped.
 - After dark it is lit. It was drawn under the night.
+
+## Consequences
+
+- It is small, and gone in a second, and he looks the other way: two readers said that many will miss it. Those who see it now know that somebody behind them called. Without the mark the first two readers gave the word to the viking, who was under it.
 
 ## Considered and not chosen
 

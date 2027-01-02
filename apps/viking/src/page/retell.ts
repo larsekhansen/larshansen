@@ -20,22 +20,6 @@ export interface Offer {
   readonly open: boolean;
 }
 
-/** To Langkaia, and it is the morning that the page ended in, whatever the clock says; the next time it is the clock's. */
-function dawns(morning = true) {
-  const def = loadedLevel(FIRST);
-  if (def && morning) {
-    const sky = def.sky;
-    def.sky = "day";
-    addEventListener("hashchange", () => void (def.sky = sky), { once: true });
-  }
-  location.hash = `#${FIRST}`;
-}
-/**
- * Whoever had runes here before there was a story has had its first page over the map, and turned it to the morning (order 159, ADR 0167): then it begins where it
- * begins for everybody. Nothing is taken from him, and nothing is told again: none of it has been told.
- */
-export const joins = () => loadLevel(FIRST).then(() => dawns(), () => undefined);
-
 /** One button more on the card that has just come. With a choice on it the card does not go by itself, nor by a tap beside it: it waits, as the other cards with two ways on. */
 export function offer(o: { lang: Lang; calm: boolean; sound(v: readonly Voice[]): void }): Offer {
   const card = document.getElementById("finish")!;
@@ -75,7 +59,14 @@ export function offer(o: { lang: Lang; calm: boolean; sound(v: readonly Voice[])
   const begins = (morning: boolean) => {
     retell();
     seen.it = false;
-    dawns(morning);
+    // It is the morning that the page ended in, whatever the clock says; the next time it is the clock's.
+    const def = loadedLevel(FIRST);
+    if (def && morning) {
+      const sky = def.sky;
+      def.sky = "day";
+      addEventListener("hashchange", () => void (def.sky = sky), { once: true });
+    }
+    location.hash = `#${FIRST}`;
   };
   b.onclick = async () => {
     if (asked) return;
