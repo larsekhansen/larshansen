@@ -15,7 +15,7 @@ About forty minutes on the Pi. It ends with 0, or with 1 and the reason, `stoppe
 | `--as=reads` | stands still wherever somebody has something to say, and turns each line when it can have been read (the default) |
 | `--as=runs` | sits on no bench and stops nowhere; what comes all the same he reads. The commonest of all players |
 | `--as=passes` | is out of every talk and page as quickly as the game lets him |
-| `--as=old` | has played line 1 before there was a story: its runes, and nothing told |
+| `--as=old` | has played line 1 before there was a story: its runes, and nothing told. Is given the first page over the map (ADR 0167), and goes the line over again from Langkaia |
 | `--lang=nb`, `en` | the browser's language |
 | `--feel=snappy`, `classic` | his body |
 | `--pics`, `--every=90` | a picture of every thing that is met, and one every so many steps on the way; `pics.jsonl` says when each was |
