@@ -19,7 +19,7 @@ From Ekeberg to the last show nobody sees Loki, and whoever does not read the ta
 ## Consequences
 
 - **Who it is, is seen; what his hand does, is not.** Four readers of four named Loki and the brother in the chair, and said that he fusses with him or shows him off. None of them said that he points, nor at what; the hand has a glove on it that is lighter than what is behind it, and that did not help.
-- On a phone on its side the raft lies higher, over the sign's words.
+- Where the view lies down the raft lies higher, over the sign's words.
 
 ## Considered and not chosen
 

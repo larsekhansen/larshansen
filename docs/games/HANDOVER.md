@@ -3852,8 +3852,8 @@ Before: `tools/review/o160/before.md`; after, with every reader's answer whole a
 - **He takes the feather** when the card on Ekeberg goes (`raven/takes.ts`, in the file of what happens there once). `outToMap` in `main.ts` asks `feel.stays` first. A press passes it, and he has it all the same.
 - **Loki is seen once on line 2:** on the fjord at Bjørvika, under the first hook (`show/raft.ts`, `raft` in the level's `ravens`). The raven has a place more there, on the edge of the roof over the water.
 - **The two quiet levels** have a trace each: at Holmenkollen the hole in the landing hill (`HOLE`; the shape is the dent's, `birdIn` in `alive/dent.ts`) and larger prints; at Akerselva the nesting box in the wheel (`nestingBox`).
-- **Gamle Oslo:** the raven is on a mast with his back to the plough (`aside`), then on the roof over the door (`ends`), and does not fly off when the rune is taken. The flag at the yellow house is no place of his any more.
-- **To take one out:** each is a commit of its own. Loki alone: `raft` out of `ravens` in `levels/bjorvika.ts`.
+- **Gamle Oslo:** the raven is on a mast with his back to the plough (`aside`), then on the roof over the door (`ends`; where the view lies down, over the window, `low`), and does not fly off when the rune is taken. The flag at the yellow house is no place of his any more.
+- **To take one out:** `after.md`, section 5. The feather and Loki are a line each, the others a commit each.
 - **The sitting knows them** (`TRACES` in `tools/sitting/hands.ts`), so `clock.ts` has them in its table as things passed.
 - **Addresses:** in `handbook/for-lars.md`.
 - **Next:** the trace in Akerselva, if it is to be plainer; and what waits in #535.

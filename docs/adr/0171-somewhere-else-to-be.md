@@ -17,6 +17,7 @@ In Gamle Oslo he has just said whom they are looking for, and then comes the lon
 
 - He is there on every visit, as his flags are.
 - The mast is his alone (`aside` in `levels/types.ts`), and so is the roof (`ends`).
+- Where the view lies down, a phone on its side or a wide screen, the roof is over the picture's edge. There he is on the ledge over the window, and lower on the mast (`low`).
 
 ## Considered and not chosen
 
