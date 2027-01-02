@@ -17,11 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+**Order 160, on the way** (`orders/160-on-the-way.md`, branch `on-the-way`): what is seen of the story between the talks, by somebody who runs, without a word: the feather taken, Loki once on line 2, a trace each in Holmenkollen and Akerselva, and Gamle Oslo after the churchyard (#535).
 
 **Waiting for Lars:** whether the page on Ekeberg hits, which silence is right, and whether the story's third version sounds like Norwegian (#503). The scene is in the level all the same since order 153, on his word of 30 December to go ahead and rewrite afterwards; one line takes it out. Whether it was quiet or broken when he had the game back, whether he smiled in the lane in Gamle Oslo, and at which line, whether he waited with the raven by the old ship or thought that the game had stopped, whether he answered when the raven asked who would have fetched him, how long he believed the silence after *Call*, whether he knew on the first page which of the two it was, and whether the opening text about the prize shall go, be written anew, or stay (#503; `story/whole.md`). What the pictures left is in #513. Which of the animals makes him smile (#448); the other levels get theirs after that (#515). Whether he wants to help the raven, what he thinks has happened at Akershus, Rådhuset and Slottet, and whether «Jeg bar ham.» hits (#503).
 
-Next in line, not written: what order 159 finds missing between the talks; then animals that answer him in more levels (#515), and what it is to play the levels when it is over (#533).
+Next in line, not written: the opening text about the prize, when Lars has said what he wants with it (#503); animals that answer him in more levels (#515), and what it is to play the levels when it is over (#533).
 
 ## Next
 
