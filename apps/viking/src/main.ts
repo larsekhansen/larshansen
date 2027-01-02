@@ -1386,7 +1386,7 @@ function stepOnce() {
     // The ski pole's moment first, where this rune gave it (order 109, feel's file).
     feel?.toCard(cardResult, showCard) ?? showCard(cardResult);
   }
-  if (cardGoes(state.card, state.steps - state.cardAt, view.reduced)) outToMap();
+  if (cardGoes(state.card, state.steps - state.cardAt, !finishEl.classList.contains("auto"))) outToMap();
   feel?.step(scene.play, state.steps);
   // A press taken in this step is clocked to the next frame; one not taken, not at all. Its kind is the help line's (order 97).
   const took = lit?.stepped(tookAt === state.steps);

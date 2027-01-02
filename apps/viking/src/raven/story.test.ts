@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { STORY_KEY, TALKS, along, calledOut, feathered, over, talksOf, tell, told, untold } from "./story";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { AGAIN_KEY, STORY_KEY, TALKS, again, along, calledOut, feathered, over, retell, retold, talksOf, tell, told, untold } from "./story";
 
 // What has been told, and in what order (orders 150 and 154, ADRs 0137 and 0147). A name told on this page stays told, so each test has its own way in.
 
@@ -110,5 +112,56 @@ describe.skipIf(!TALKS.nabolaget)("Gamle Oslo after Ekeberg (order 154)", () => 
     tell("nabolaget");
     expect(lane()).toEqual({ now: false, there: true, feather: true });
     expect(Object.keys(TALKS).length).toBe(15);
+  });
+});
+
+describe("from the beginning (order 158)", () => {
+  /** Every name that anything is kept under, as the code has them. */
+  const names = () => {
+    const src = join(import.meta.dir, "..");
+    const all = (readdirSync(src, { recursive: true }) as string[]).filter((f) => f.endsWith(".ts") && !f.includes(".test")).map((f) => readFileSync(join(src, f), "utf8"));
+    return [...new Set(all.flatMap((t) => [...t.matchAll(/["'`](viking\.[a-zA-Z]+)["'`]/g)].map((m) => m[1])))].filter((k) => k !== "viking.probe");
+  };
+  const shelf = (search: string, full: [string, string][]) => {
+    const kept = new Map(full);
+    Object.assign(globalThis, { location: { search }, localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) } });
+    return kept;
+  };
+  const ended = JSON.stringify(["opening", ...Object.keys(TALKS)]);
+  const done = () => void (again.begun = false);
+
+  test("what has been won is never lost: of all that is kept, only what has been told is told again, and that it has been over once is remembered", () => {
+    const full = names().map((k): [string, string] => [k, k === STORY_KEY ? ended : `won:${k}`]).filter(([k]) => k !== AGAIN_KEY);
+    for (const k of ["viking.progress", "viking.feather", "viking.featherGold", "viking.crowned", "viking.gifts", "viking.ended", "viking.run", "viking.help"]) expect(full.map(([k]) => k)).toContain(k);
+    const kept = shelf("", full);
+    retell();
+    const told = [STORY_KEY, "viking.told", "viking.quay"];
+    for (const [k, v] of full) if (!told.includes(k)) expect([k, kept.get(k)]).toEqual([k, v]);
+    expect([kept.get(STORY_KEY), kept.get(AGAIN_KEY), kept.has("viking.told"), kept.has("viking.quay")]).toEqual(['["opening"]', "1", false, false]);
+    expect([...kept.keys()].filter((k) => !full.some(([q]) => q === k))).toEqual([AGAIN_KEY]);
+    done();
+  });
+  test("then all of it is to come, one thing after the other, as the first time; and somebody answers, now and when the page is loaded again, and when it is over once more", () => {
+    const kept = shelf("", [[STORY_KEY, ended]]);
+    expect([retold(), over(), untold("langkaia")]).toEqual([false, true, false]);
+    retell();
+    const now = () => [retold(), over(), feathered(), untold("langkaia"), untold("ekeberg"), untold("nabolaget"), along("bygdoy"), told("opening")];
+    expect(now()).toEqual([true, false, false, true, true, false, false, true]);
+    done();
+    expect(now()).toEqual([true, false, false, true, true, false, false, true]);
+    kept.set(STORY_KEY, ended);
+    expect([retold(), over(), untold("langkaia")]).toEqual([true, true, false]);
+  });
+  test("at an address nothing is kept of it; and `&again` is the second telling", () => {
+    const kept = shelf("?debug&new&level=encore&cleared=ekeberg,nabolaget,encore", [[STORY_KEY, ended]]);
+    expect([over(), retold()]).toEqual([true, false]);
+    retell();
+    expect([over(), retold(), untold("langkaia"), along("bygdoy")]).toEqual([false, true, true, false]);
+    expect([...kept]).toEqual([[STORY_KEY, ended]]);
+    done();
+    shelf("?debug&new&again&level=langkaia", []);
+    expect([retold(), untold("langkaia")]).toEqual([true, true]);
+    shelf("?debug&new&level=langkaia", [[AGAIN_KEY, "1"]]);
+    expect(retold()).toBe(false);
   });
 });

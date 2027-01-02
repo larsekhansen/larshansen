@@ -101,6 +101,8 @@ export default defineConfig({
           // comes for the first time; and its painters, which are a worker's file, for a page without workers.
           if (/\/src\/page\/(first|opening)\.ts$/.test(id)) return "first";
           if (/\/src\/page\/(openpainter|high|town|ledge)\.ts$/.test(id)) return "firstpainted";
+          // And what has it told again (ADR 0161): the button, with the last show.
+          if (/\/src\/page\/retell\.ts$/.test(id)) return "retell";
           // A page of the story (order 147, ADR 0133): its two ravens, its pictures and its turning, fetched by `?debug&page=` alone.
           if (/\/src\/page\//.test(id)) return "page";
           // The raven in a level (order 150, ADR 0136): himself, with the levels that have places for him; and what he says with its faces' clock, only
