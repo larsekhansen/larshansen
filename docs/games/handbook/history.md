@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 158: keep up
+
+Order 158 (`orders/158-keep-up.md`; branch `keep-up`; built and reviewed on 2 January, PR #532; ADR 0160 to 0162). The story has its beginning. Whoever comes for the first time sees two ravens over a board game on the edge of a roof, with Oslo at night below. The lights go neon, street by street; one of the two moves the king right out to the edge, says "Keep up." and dives. In the morning there is one, and Langkaia begins in that morning. The page is fetched beside the game, painted in a worker, and is up before the level's first picture would have been. If it is half a second late it does not come.
+
+When it is all over the card after the last show has one button more, *Again*. It brings the page and the story from the beginning, and nothing that has been won is touched. In the second telling somebody answers at Langkaia's first flag, and nobody says a word about it.
+
+Two newcomers had the page and two did not. All four wanted the brother back. With the page he was somebody they had seen, and both put "Find the brother" first; without it he was a word, and both put the next level first. Nobody can say from the first picture which of the two will go, and it was not mended with a mark on him: he is the one who does things. The first who played the second telling had run past the answer and had nothing of it. It comes up under whoever walks by now: "I love that."
+
+At the review the map's three buttons learned to stand aside while the sign by Langkaia says who is missing (three of four newcomers could not read the line), and the title of the last card was made to fit its card.
+
+What it left is in #533.
+
 ## Order 157: was that important?
 
 Order 157 (`orders/157-was-that-important.md`; branch `was-that-important`; built and reviewed on 1 January, PR #530; ADR 0156 to 0159). The story has its end. In front of the stage in Middelalderparken stand the two chairs from Ekeberg. The dead brother has been propped up in one of them, the raven sits down in the other, and Loki plays to them; the fight is the same to the step. With nothing left to take off he asks whether he was being watched. "The whole time."

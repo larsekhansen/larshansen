@@ -3856,7 +3856,8 @@ Before: `tools/review/o158/before.md`; after, with every number and every reader
 - **The second time somebody answers** at Langkaia's first flag, out of the water, under whoever walks by. The raven looks, and goes on as he always does. Whoever has pressed once has it every time.
 - **To take it out:** the page: `page` in `start()` in `main.ts` set to null. The button: the one line in `alive/company.ts` that calls `offer`. The answer: `below` in `levels/langkaia.ts`.
 - **Addresses:** in `handbook/for-lars.md`: `?debug&new&first&level=langkaia` and `?debug&new&again&level=langkaia`.
-- **Not in it:** what it is to play the levels when it is over; a second raven in them; the caps on line 1.
+- **At the review:** upright the map's buttons stand aside while a sign's words are up (`.reading` in `styles.css`, `stand` in `render/feel.ts`), and a card's title that is wider than its card is set smaller (`titleFits` in `render/lettering.ts`).
+- **Not in it:** what it is to play the levels when it is over; a second raven in them; the caps on line 1. What it left: #533.
 
 ## Order 157: was that important
 
