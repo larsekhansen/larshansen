@@ -82,7 +82,7 @@ export default defineConfig({
           if (/\/src\/debug\.ts$/.test(id) || /\/packages\/pixelkit\/src\/(safe|harness)\.ts$/.test(id)) return "debug";
           // What happens on Ekeberg once (order 153, ADR 0143), and in the lane in Gamle Oslo (order 154, ADR 0147): a file each; and the page over the
           // level they both have, without its painters, which are a worker's file each (and `page`, for a page without workers). Fetched only where it has not been told.
-          if (/\/src\/raven\/(once|wind)\.ts$/.test(id)) return "once";
+          if (/\/src\/raven\/(once|wind|takes)\.ts$/.test(id)) return "once";
           if (/\/src\/raven\/again\.ts$/.test(id)) return "again";
           // And the way home (order 157, ADR 0156): the same, with the page that is played, for the last show alone.
           // His brother, small, is in both.

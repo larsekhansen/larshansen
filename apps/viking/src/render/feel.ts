@@ -1235,7 +1235,7 @@ export function createFeel(host: Host) {
    */
   function pose(p: Play, body: Body, walk: number): Frame {
     const b = p.body;
-    const by = rest.resting(p);
+    const by = company.pose ?? rest.resting(p);
     if (by) return by;
     return motionFrame(body, {
       t: p.t,
@@ -2105,6 +2105,8 @@ export function createFeel(host: Host) {
       if (r.pole) moments.gift("pole");
       return moments.after(() => company.atEnd(() => show(r)));
     },
+    /** The card after the rune is to go (order 160): whether he has something to do first, and then goes by himself (`company.stays`). */
+    stays: company.stays,
     /** The moments of this page (order 83): what is going on, for the tests and `?debug`. */
     moments,
     /** The loop gave no hold for what has just begun (the encore's band plays): no beat, no entrance (order 83). Nought, the steps to hold. */

@@ -2,11 +2,13 @@ import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { PLAYER } from "@larshansen/pixelkit/config";
 import { view } from "@larshansen/pixelkit/paint";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
+import { belt } from "../alive/him";
 import { newPlay, stepPlay, type Play } from "../game/play";
 import { EKEBERG, ONCE } from "../levels/ekeberg";
 import { EKEBERG as PAGE } from "../page/page";
 import { OVER_LEVEL } from "../page/turns";
 import { CALLS, createOnce } from "./once";
+import { GRACE } from "./takes";
 
 // The right word comes back, once (order 153, ADR 0143): he calls, is answered and is gone, whether the viking runs or stands; and it is only laid over the level.
 
@@ -14,7 +16,8 @@ const HANDS = { left: false, right: false, jumpHeld: false, jumpPressed: false }
 const RUNS = { ...HANDS, right: true };
 const was = { ...view };
 beforeEach(() => void Object.assign(view, { w: 181, h: 391, reduced: false }));
-afterAll(() => (ONCE.stop(null), void Object.assign(view, was)));
+const page = (globalThis as { document?: unknown }).document;
+afterAll(() => (ONCE.stop(null), (belt.feather = false), ((globalThis as { document?: unknown }).document = page), void Object.assign(view, was)));
 
 /** The scene over the level, with a page that only counts, from where he stands at `x`. */
 function laid(o: { x?: number; ready?: boolean; still?: boolean; p?: Play } = {}) {
@@ -212,5 +215,58 @@ describe("and it is only laid over the level", () => {
   test("its pictures are the page's, but the first, which is another place, and the last", () => {
     const all = PAGE.map((q) => q.id);
     expect(OVER_LEVEL as readonly string[]).toEqual(all.slice(all.indexOf(OVER_LEVEL[0]), all.indexOf(OVER_LEVEL.at(-1)!) + 1));
+  });
+});
+
+describe("he takes the feather (order 160)", () => {
+  /** The rune taken and the card up, its button pressed: he is to stay, and `gone` is the map. */
+  const taken = () => {
+    const card = { hidden: false, classList: { remove() {} } };
+    (globalThis as { document?: unknown }).document = { getElementById: () => card };
+    belt.feather = false;
+    const s = laid({ still: true });
+    s.p.runeAt = s.p.t;
+    for (let i = 0; i < 300; i++) s.step();
+    const o = { gone: 0 };
+    const then = () => void o.gone++;
+    return { ...s, card, o, then };
+  };
+  /** As the page steps it when the level is over: nobody's hands. */
+  const on = (s: ReturnType<typeof taken>, most = 600) => {
+    let n = 0;
+    while (n < most && !s.o.gone) s.once.step(s.p, () => ({ x: 0, y: 0 })), n++;
+    return n;
+  };
+  test("when the card goes he goes back to it, has it, and then the map comes, once; in about two seconds and a half", () => {
+    const s = taken();
+    const said = s.said.length;
+    expect(s.once.stays!(s.then)).toBe(true);
+    expect(s.card.hidden).toBe(true);
+    const n = on(s);
+    expect(s.o.gone).toBe(1);
+    expect(belt.feather).toBe(true);
+    expect(Math.abs(s.him() - ONCE.feather)).toBeLessThan(6);
+    expect(n).toBeLessThan(260);
+    // Nobody has said a word, and the map is not asked for again.
+    expect(s.said.length).toBe(said);
+    expect(s.once.stays!(s.then)).toBe(false);
+  });
+  test("a press passes it, and he has it all the same; the press that took the card away does not", () => {
+    const s = taken();
+    s.once.stays!(s.then);
+    for (let i = 0; i < GRACE - 2; i++) s.once.step(s.p, () => ({ x: 0, y: 0 }));
+    expect(s.once.stays!(s.then)).toBe(true);
+    for (let i = 0; i < 12; i++) s.once.step(s.p, () => ({ x: 0, y: 0 }));
+    expect(belt.feather).toBe(false);
+    expect(s.once.stays!(s.then)).toBe(false);
+    expect(belt.feather).toBe(true);
+    expect(s.once.pose).toBeNull();
+  });
+  test("whoever has not heard it there has nothing to take, and it lies where it lay while the rune is taken", () => {
+    const s = laid();
+    expect(s.once.stays!(() => {})).toBe(false);
+    const t = taken();
+    expect((t.once.state as unknown as { takes: { n: number } }).takes.n).toBe(-1);
+    expect(t.once.pose).toBeNull();
   });
 });

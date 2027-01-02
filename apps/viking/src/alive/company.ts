@@ -1,4 +1,5 @@
 import type { Input } from "@larshansen/pixelkit/input";
+import type { Frame } from "@larshansen/pixelkit/frames";
 import { view } from "@larshansen/pixelkit/paint";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import { sy } from "@larshansen/pixelkit/text";
@@ -47,6 +48,9 @@ type Company = {
   readonly page: boolean;
   jumps(): boolean;
   readonly still: boolean;
+  /** The card after the rune is to go, and `then` is the map: whether he has something to do first (order 160); and how he looks while he does it. */
+  stays(then: () => void): boolean;
+  readonly pose: Frame | null;
 };
 
 /** Steps after a talk in which no sign says anything: what was said is let stand (order 151). */
@@ -257,6 +261,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       return this.speaks() ? null : raven?.lifts(x, y) ?? 0;
     },
     leans(x, w, ms, snap) {
+      if (once?.middle) return once.middle - x;
       const at = raven?.looked ?? once?.looked ?? null;
       const to = at === null ? 0 : at < x ? Math.max(0, Math.min(60, x - w / 2 + 20 - at)) : -Math.max(0, Math.min(60, at + 20 - x - w / 2));
       if (!to && !lean) return 0;
@@ -310,6 +315,10 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     jumps: () => !!once?.jumps(),
     get still() {
       return !!once?.still;
+    },
+    stays: (then) => !!once?.stays?.(then),
+    get pose() {
+      return once?.pose ?? null;
     }
   };
 }
