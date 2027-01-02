@@ -22,7 +22,7 @@ Written 2 January 2027 (order 159). One save was played from an empty browser to
 
 ## After the mending
 
-Five things were mended in the same round (`docs/adr/0163` to `0167`), and a new critic had the whole of it as it is now, with the first one's questions and not their answers. The last card, which all had stumbled over, is not mentioned; «Én mangler.» is now "a card that shows that such a card can tell something". They still stop believing at the plough, still want whoever pays Loki gone, and still do not know why it is the viking's call that works. One new thing, and it is a good one: **nobody sees him take the feather.** After Ekeberg it is in his belt, and the rest hangs on it; it would have been the first thing he chose for himself.
+Five things were mended in the same round (`docs/adr/0163` to `0167`), and a new critic had the whole of it as it is now, with the first one's questions and not their answers. The last card, which all had stumbled over, is not mentioned; «Én mangler.» is now "a card that shows that such a card can tell something". They still stop believing at the plough, still want whoever pays Loki gone, and still do not know why it is the viking's call that works. One new thing, and it is a good one: **nobody sees him take the feather.** At Ekeberg it lies on the boards when the card comes, and in the next level it is in his belt, and the rest hangs on it. It would have been the first thing he chose for himself.
 
 ## What they quarrelled over
 
