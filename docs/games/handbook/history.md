@@ -16,6 +16,10 @@ Order 159 (`orders/159-in-one-sitting.md`; branch `in-one-sitting`; ADR 0163 to 
 
 Five things were mended, chosen by what the critics stumbled over and what the saves showed: the card after the end is quiet, the tenth rune's card says three things, the raven's call is seen by whoever runs on, the fire in Nordmarka is told to them too, and whoever played before there was a story is given its first page once. It left: the opening text (a question to Lars), the plough after the churchyard, the long quiet over Holmenkollen, and Loki, who is away from Ekeberg to the last show.
 
+Built and reviewed on 2 January, PR #534. The builder said of the fifth, the page for an old save, that all four readers were against it by a little, and that they missed any word of why. At the review the sign beside him got it: from the first page on it ends with "The raven's brother is missing.", the line it has had since order 154 for whoever has met the raven. On the way a button was found lying over what is said by the mound, on a phone with its browser's bars.
+
+What it left is in #535.
+
 ## Order 158: keep up
 
 Order 158 (`orders/158-keep-up.md`; branch `keep-up`; built and reviewed on 2 January, PR #532; ADR 0160 to 0162). The story has its beginning. Whoever comes for the first time sees two ravens over a board game on the edge of a roof, with Oslo at night below. The lights go neon, street by street; one of the two moves the king right out to the edge, says "Keep up." and dives. In the morning there is one, and Langkaia begins in that morning. The page is fetched beside the game, painted in a worker, and is up before the level's first picture would have been. If it is half a second late it does not come.
