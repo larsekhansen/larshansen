@@ -253,10 +253,10 @@ export const ENEMIES: EnemyDef[] = [
 ];
 
 /**
- * The raven's places (order 154, ADR 0136): the flags. He calls from none of them, on no visit: after Ekeberg there is nobody to call. The first time he is on
+ * The raven's places (order 154, ADR 0136): the flags, as far as there is no fight. He calls from none of them, on no visit: after Ekeberg there is nobody to call. The first time he is on
  * none of the first two either, and in the lane behind the church somebody stops the viking (`raven/again.ts`).
  */
-const FLAG = { first: 0, block: 1, lane: 2, tower: 3, kruttverket: 4, yellow: 5 } as const;
+const FLAG = { first: 0, block: 1, lane: 2, tower: 3, kruttverket: 4 } as const;
 /** The lane that one time: from the last roof's eave to the flag nobody is about, by where they have their homes. */
 const BARE = [79 * TILE, 99 * TILE] as const;
 export const AGAIN: Again = {
@@ -269,7 +269,12 @@ export const AGAIN: Again = {
     if (first) for (const e of p.enemies) if (e.home >= BARE[0] && e.home < BARE[1]) (e.x -= 1e5), (e.home -= 1e5);
   }
 };
-const RAVENS: Ravens = { perches: Object.values(FLAG).map((flag) => ({ flag })), again: AGAIN };
+/** And while there is a fight, on a mast beyond the street with his back to it (order 160): it is not for this that he goes along. The last of them is the yellow house's roof. */
+const MAST: Ravens["perches"][number] = { x: 3000, y: S * TILE - 104, aside: { at: 0.4, foot: S * TILE, over: (boss) => (boss as Plough).phase === "beaten", where: (boss) => (boss as Plough).x } };
+const RAVENS: Ravens = {
+  perches: [...[FLAG.first, FLAG.block, FLAG.lane, FLAG.tower, FLAG.kruttverket].map((flag) => ({ flag })), MAST, { x: 215 * TILE + 2, y: S * TILE - 94, ends: 1 }],
+  again: AGAIN
+};
 
 export const NABOLAGET_RULES = { COLS, ROWS, CARRIERS };
 

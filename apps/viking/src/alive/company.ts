@@ -261,6 +261,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     },
     draw: (p, alpha) => (raven?.draw(p, alpha), once?.draw(p, alpha)),
     behind(t) {
+      if (play) raven?.behind(play);
       const at = play?.def.ravens?.raft;
       if (!at || !raft || !along(play!.def.id) || over()) return;
       // (Where the view is low, there is less of the water in it: he is at its foot.)
@@ -329,7 +330,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     },
     stays: (then) => !!once?.stays?.(then),
     get pose() {
-      return once?.pose ?? null;
+      return once?.pose ?? (play && raven?.at(play)) ?? null;
     }
   };
 }

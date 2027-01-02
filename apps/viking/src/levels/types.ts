@@ -493,6 +493,13 @@ interface Perch {
   soon?: number;
   /** What he sits on is about to be sat on (order 155: the sledge): whoever comes running has it to himself. */
   slips?: true;
+  /**
+   * Out of it all (order 160): while the boss is awake he sits up on a mast beyond the street, which goes this much of the picture's way, and is not to be got at; when it is over he goes on.
+   * `x` is where he is when the picture's middle is there, `foot` where the mast stands; `where` the boss is, for he has his back to it.
+   */
+  aside?: { at: number; foot: number; over(boss: unknown): boolean; where(boss: unknown): number };
+  /** The last of them, over the door (order 160): here he stays, also when the rune is taken, and looks the way he wants to go; and whoever has taken it looks at the door, and up at him. */
+  ends?: 1 | -1;
   /** There is water round it: he bathes there, till somebody sees it (order 152). */
   bathes?: true;
   /** From here the balcony is seen: he does not go on before Loki has been there, or is not. */
