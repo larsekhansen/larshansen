@@ -408,6 +408,8 @@ export interface Ravens {
   wrong?: { x: number; y: number; hears: (t: number, him: number, /** It is said again, while they talk and the clock stands: its picture is to stand too. */ held?: boolean) => { parts: readonly Voice[]; x: number } };
   /** Somebody has set out a chair here, with a bottle cap on it (order 151, `alive/chair.ts`): the middle of its feet, and the way one in it looks; `stage`, the middle of the curtain it is set out before. */
   chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
+  /** Out there, far off, Loki is, with the one he has in the chair (order 160, `show/raft.ts`): where he is when the picture's middle is `x`, and how much of its way he goes with it. */
+  raft?: { x: number; y: number; at: number };
   /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */
   loki?: { x: number; y: number };
   /** A wind sock on its pole, whose foot is here: it always blows, but while they talk (order 156, `raven/sock.ts`). */
@@ -491,6 +493,15 @@ interface Perch {
   soon?: number;
   /** What he sits on is about to be sat on (order 155: the sledge): whoever comes running has it to himself. */
   slips?: true;
+  /**
+   * Out of it all (order 160): while the boss is awake he sits up on a mast beyond the street, which goes this much of the picture's way, and is not to be got at; when it is over he goes on.
+   * `x` is where he is when the picture's middle is there, `foot` where the mast stands; `where` the boss is, for he has his back to it.
+   */
+  aside?: { at: number; foot: number; over(boss: unknown): boolean; where(boss: unknown): number };
+  /** Where he is instead when the view lies down (a phone on its side, a wide screen), and the place itself is over its edge (order 160). */
+  low?: { x: number; y: number };
+  /** The last of them, over the door (order 160): here he stays, also when the rune is taken, and looks the way he wants to go; and whoever has taken it looks at the door, and up at him. */
+  ends?: 1 | -1;
   /** There is water round it: he bathes there, till somebody sees it (order 152). */
   bathes?: true;
   /** From here the balcony is seen: he does not go on before Loki has been there, or is not. */

@@ -339,6 +339,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 2 January 2027 (the lead, after order 160, PR #536): 3.** The longest with nothing of the story is 83 seconds for whoever reads (104 before) and 113 for whoever runs (123 before). Nothing new to do, only to see.
+
 **Held on 2 January 2027 (the lead, after order 159, PR #534): 3.** The clock of one save is known: 16 and a half minutes of faultless play and six of reading. The longest with nothing of the story is 104 seconds for whoever reads and 123 for whoever runs (`apps/viking/tools/review/o159/before.md`). Nothing has been moved yet.
 
 **Held on 1 January 2027 (the lead, after order 157, PR #530): 3.** The game has an end that is one, and a page that is played (`apps/viking/tools/review/o157/after.md`). All eleven readers of stills found the seven seconds after *Call* too long, and both newcomers wrote that it was long. Whether one holds one's breath or puts the phone down only a person can say.
@@ -487,6 +489,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 2 January 2027 (the lead, after order 160, PR #536): 3.5.** What the critics missed between the talks is there now, without a word (`apps/viking/tools/review/o160/after.md`): the viking is seen to take the feather, Loki is seen with the brother on line 2, and the brother has left something in Holmenkollen and Akerselva. Readers see it on still pictures, when asked. Held, as the lead has held it since order 157, until a person has played it; and the opening text about the prize, which waits for Lars, holds it down as before.
+
 **Held on 2 January 2027 (the lead, after order 159, PR #534): 3.5.** The whole of it has been read as one work, by five critics who had nothing else (`docs/games/story/whole.md`). The ravens, line 2 and the end hold, for all of them. So does this: there are two stories, and the weaker is told second; the plough comes straight after the churchyard; Loki is gone from Ekeberg to the last show; four levels on line 1 have nobody in them. What pulls it down is known by name now. Nothing of it was mended in the round but what could be without a new scene.
 
 **Held on 2 January 2027 (the lead, after order 158, PR #532): 3.5.** The story has its beginning, and with that it is whole. All four newcomers wanted the brother back; the two who had met him on the first page put him first, the two who had not put the next level first (`apps/viking/tools/review/o158/after.md`). The builder proposed a step up. They are machines, and no person has met any of it: the score is the first to be looked at when Lars has played it.
@@ -532,6 +536,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 2 January 2027 (the lead, after order 160, PR #536): 3.5.** Three places hold something more of who has been there. The box in the mill wheel is not read as a nesting box by anybody.
 
 **Held on 28 December 2026 (the lead, after order 143, PR #497): 3.5.** Gamlebyen was ruins with blocks behind them. Now one meets a stave church, St. Clement's, a horse mill, a treadwheel crane and a wall with shields, and at the end the old town whole in the morning. Lars has not been asked again whether it feels like Oslo.
 
@@ -1185,6 +1191,8 @@ Red team: uphold (2.5 to 2.5). The number is a guess restated from other scores;
 - **G56** (Q2.3; impact 3, effort L): Absorption is thin: silent levels, a tiny hero in a mostly empty upright frame. (Same gap as G10, G23 and G47: not repeated in the gaps block.)
 
 ## Q3 Playtesting & iteration (meta): 1.5 of 5 (target 4, weight 2, confidence high)
+
+**Held on 2 January 2027 (the lead, after order 160, PR #536): 1.5.** More than twenty readers, all language models, shown strips of stills. Still no person.
 
 **Held on 2 January 2027 (the lead, after order 159, PR #534): 1.5.** Played by a script and read by language models. Still no person.
 

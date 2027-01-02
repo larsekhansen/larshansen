@@ -124,10 +124,10 @@ describe("he comes along", () => {
     expect([...seen].sort()).toContain(def.ravens!.perches.length - 1);
     expect(seen.size).toBeGreaterThanOrEqual(id === "langkaia" ? 6 : 5);
     expect(most < 40 ? "" : `${most} steps, ${where}`).toBe("");
-    // The rune is his: he is off, over the edge of the picture.
+    // The rune is his: he is off, over the edge of the picture; but from the roof of the viking's own house, where he waits (order 160).
     for (let i = 0; i < 200; i++) (stepPlay(p, STILL), c.raven.step(p));
-    expect(c.raven.state.mode).toBe("gone");
-    expect(c.raven.state.x).toBeGreaterThan(((q) => (q.flag === undefined ? q.x : p.flags[q.flag].x))(def.ravens!.perches.at(-1)!) + 100);
+    expect(c.raven.state.mode).toBe(def.ravens!.perches.at(-1)!.ends ? "sit" : "gone");
+    if (!def.ravens!.perches.at(-1)!.ends) expect(c.raven.state.x).toBeGreaterThan(((q) => (q.flag === undefined ? q.x : p.flags[q.flag].x))(def.ravens!.perches.at(-1)!) + 100);
   });
 
   test("the same run has the same raven", () => {

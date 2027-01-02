@@ -30,8 +30,10 @@ const TRACES: Record<string, [x: number, what: string][]> = {
   akershus: [[542, "the dent in the wall"], [3660, "the chair with a cap on it"]],
   radhuset: [[3120, "Loki's poster"]],
   slottet: [[3640, "Loki on the balcony, and his chair"]],
-  holmenkollen: [[3345, "the footprints on the inrun"]],
-  akerselva: [[3582, "the raven bathes"]]
+  holmenkollen: [[3345, "the footprints on the inrun"], [3900, "the hole in the landing hill"]],
+  akerselva: [[1790, "the nesting box in the wheel"], [3582, "the raven bathes"]],
+  nabolaget: [[2760, "the raven on the mast, his back to the plough"], [3440, "the raven on the roof at home"]],
+  bjorvika: [[1560, "Loki on the fjord, with the chair"]]
 };
 
 /** Where the rides wait for him (`levels/waits.ts`) the way asks the level where they are, and here it asks a copy: the copy is told what the page's own run says. */
@@ -122,6 +124,8 @@ export function sitting(manner: Manner) {
     was.flags = flags;
     if (play.runeAt !== null && !was.rune) (was.rune = true), write("rune", play.def.id);
     for (const [x, what] of TRACES[play.def.id] ?? []) if (play.def.id !== "kart" && !was.passed.has(what) && cx(play) >= x) was.passed.add(what), write("trace", what);
+    const took = (company().once as { takes?: { n: number } } | null)?.takes;
+    if (took && took.n >= 0 && !was.passed.has("he takes the feather")) was.passed.add("he takes the feather"), write("trace", "he takes the feather");
     const title = card().hidden ? "" : card().innerText.replace(/\s+/g, " ").trim();
     if (!!title !== !!was.card) title && write("card", document.getElementById("finish-title")?.textContent ?? "", title);
     was.card = title;
@@ -170,6 +174,8 @@ export function sitting(manner: Manner) {
     since("");
     const p = play;
     if (!p) return;
+    // (He takes the feather: nobody has asked for anything, and whoever does not pass things looks at it.)
+    if (manner !== "passes" && p.runeAt !== null && ((c.once as { takes?: { age: number } } | null)?.takes?.age ?? 0) > 0) return free();
     if (p.def.id === "kart") return walks(p);
     const r = c.raven;
     const here = r && `${p.def.id} ${r.i}`;

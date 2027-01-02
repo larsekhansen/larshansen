@@ -1,5 +1,19 @@
 # For Lars, when you are back
 
+## On the way (160, #503)
+
+On the phone, upright. There is not one new word in this. It is for
+whoever runs: between the talks there are now a few things to see.
+Best is to play on from your own save, and not to look here first.
+The feather at Ekeberg is what it is all about: you have to have the
+rune, and then let the card go.
+*When he picked up the feather: was that you, or was it a film?*
+Ekeberg, just after what happens there (go right, take the rune, tap
+the card away; saves nothing):
+https://larshansen.dev/viking/?debug&talk&still&level=ekeberg&cleared=before
+Loki on his day off (go right; saves nothing):
+https://larshansen.dev/viking/?debug&talk&level=bjorvika&cleared=before&x=1480
+
 ## In one sitting (159, #503)
 
 The whole story has been played in one go and read by five critics

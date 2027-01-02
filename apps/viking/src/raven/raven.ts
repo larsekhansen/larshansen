@@ -1,12 +1,12 @@
 import { PLAYER } from "@larshansen/pixelkit/config";
 import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { POLE, HOIST_STEPS } from "@larshansen/pixelkit/checkpoint";
-import type { Frame } from "@larshansen/pixelkit/frames";
-import { paint } from "@larshansen/pixelkit/frames";
+import { frame, paint, type Frame } from "@larshansen/pixelkit/frames";
 import { R, light, view } from "@larshansen/pixelkit/paint";
 import { ROLES } from "@larshansen/pixelkit/palette";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import { CHAIR, SEAT, drawChair, drawStage } from "../alive/chair";
+import { HIM_INK, MOTION } from "../alive/him";
 import type { Play } from "../game/play";
 import type { Ravens } from "../levels/types";
 import { outlined } from "../render/sprite";
@@ -122,6 +122,14 @@ const hash = (n: number, k: number) => {
 };
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+/** Out of it (order 160): a round of what he does up there, and where in it he begins: his back; over his shoulder; enough of that. */
+const ASIDE = { round: 300, first: 120, back: 190, turns: 232, huffs: 268 } as const;
+const MAST = { dark: "#171c3a", lit: "#39427a", snow: "#a9b8dc" } as const;
+/** And at the door, by the steps since the rune: whoever took it turns to the door; he looks up, and is looked down at. */
+export const AT_THE_DOOR = { turns: 165, looks: 228 } as const;
+/** His head back: up there. */
+const LOOKS_UP = frame("he looks up", HIM_INK, [["..Ww......", "..jiII....", ".rIrRRIr..", "..zsSeSe..", "..zsSSiS..", "..zssSSS..", ".cxPbPBP..", "cCxbPbPBb.", "cCxbbbBbB.", ".cxyynyy..", "..dDDDDd..", "..qd..dD..", "..qd..dD..", "..kk..KL.."], 0, 0]);
+
 export function createRaven(o: { sound(parts: readonly Voice[], x: number): void; hush(secs: number): void; /** Somebody else has the words. */ taken?(): boolean; says?: Says | null; loki?(): Loki | null; /** Whether he is in this level at all: not while what comes before it is untold; and "given", where what happens once has him from the first (order 154). */ about?(level: string): boolean | "given"; /** What he is in the middle of saying as the level begins (order 156): in this language, or null where it has been said; and it has been heard. */ mutters?(): "nb" | "en" | null; muttered?(): void; /** Somebody answers him here (order 158). */ kin?(): boolean; /** He has called for the last time (order 155): from no first flag any more, but where a talk begins with it. */ spent?(): boolean }) {
   let def: Ravens | null = null;
   const him = { x: 0, y: 0, still: 0, was: 0, goes: 0 };
@@ -170,7 +178,10 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   const perch = (p: Play, i: number) => {
     const q = def!.perches[i];
-    if (q.flag === undefined) return { x: q.x, y: q.y };
+    if (q.flag === undefined) {
+      const { x, y } = (view.h <= view.w && q.low) || q;
+      return { x: q.aside ? x + (view.camX + view.w / 2 - x) * (1 - q.aside.at) : x, y };
+    }
     const f = p.flags[q.flag];
     return { x: f.x + 1, y: f.bottom - POLE.h };
   };
@@ -400,9 +411,30 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     b.y = gone < half ? b.from.y + (cruise - b.from.y) * smooth(gone / half) : rest < half ? to.y + (cruise - to.y) * smooth(rest / half) : cruise;
   };
 
+  /** Up there, his back to all of it. He looks out over the town; now and then over his shoulder, whether they are done. */
+  const asideAs = (age: number, blink: boolean): Sit => {
+    const k = (age + ASIDE.first) % ASIDE.round;
+    return k < ASIDE.back ? (blink ? "tallshut" : "tall") : k < ASIDE.turns ? "backdry" : k < ASIDE.huffs ? "huffaway" : "dry";
+  };
   const sitting = (p: Play) => {
     if (t < b.sunk) return;
     const q = def!.perches[b.i];
+    if (q.aside) {
+      const at = perch(p, b.i);
+      Object.assign(b, { x: at.x, px: at.x });
+      if (!p.boss || q.aside.over(p.boss.state)) return go(p);
+      // Whichever way it comes: when it has gone by under him he turns round, and has his back to it again.
+      const from = b.x - q.aside.where(p.boss.state);
+      if (Math.abs(from) > 24) b.dir = from < 0 ? -1 : 1;
+      return;
+    }
+    if (q.ends) {
+      // Out the way he wants to go; and down at whoever stands at his own door.
+      const down = p.runeAt !== null && t - p.runeAt >= AT_THE_DOOR.looks;
+      b.dir = down ? (him.x < b.x ? -1 : 1) : q.ends;
+      if (b.act !== (down ? "gaze" : "still")) begin(down ? "gaze" : "still");
+      return;
+    }
     const due = !!q.talk && has();
     // Heard out, he bears no grudge.
     if (!says()?.due) snubs = 0;
@@ -444,7 +476,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       }
     }
     if (p.runeAt !== null) {
-      if (!unsaid()) leave();
+      if (def!.perches[b.i + 1]?.ends) go(p);
+      else if (!unsaid()) leave();
       return;
     }
     // From here he can see the balcony, and there is somebody on it.
@@ -572,6 +605,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
   const posed = (): Frame => {
     const age = t - b.actAt;
     const blink = (t + b.i * 31) % 127 < 4;
+    if (b.mode === "sit" && def!.perches[b.i].aside) return SIT[asideAs(t - b.since, blink)];
+    if (b.mode === "sit" && def!.perches[b.i].ends && b.act !== "gaze") return SIT[blink ? "tallshut" : "tall"];
     if (b.mode === "chair") {
       const k = t - b.since;
       // The curtain; what is on the seat; the curtain again; and then nothing.
@@ -672,6 +707,8 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
       him.y = y;
       t = p.t;
       lives = p.lives;
+      // (The door is to his left. The rules are done with him by then.)
+      if (def.perches.at(-1)?.ends && p.runeAt !== null && t - p.runeAt >= AT_THE_DOOR.turns) p.body.facing = -1;
       b.px = b.x;
       b.py = b.y;
       // Somebody else has him till the level begins again (order 153).
@@ -738,8 +775,33 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
     },
     /** How much higher a label over the viking's head goes, whose top is at (x, y), so that it is not on top of him. */
     lifts: (x: number, y: number) => (def && b.mode === "sit" && Math.abs(b.x - x) < 44 && Math.abs(b.y - y) < 24 ? Math.max(0, Math.round(y - b.y + 28)) : 0),
+    /** Whoever has the rune, at the last of his places: he looks at the door, and then up (order 160). */
+    at(p: Play): Frame | null {
+      if (!def || p.runeAt === null || !def.perches.at(-1)?.ends) return null;
+      const k = t - p.runeAt;
+      return k < AT_THE_DOOR.turns ? null : k < AT_THE_DOOR.turns + 2 ? MOTION.turn : k < AT_THE_DOOR.looks ? null : LOOKS_UP;
+    },
+    /** Behind the lane: the mast, and him on it while he is out of it. */
+    behind(p: Play) {
+      const i = def?.perches.findIndex((q) => q.aside) ?? -1;
+      if (i < 0) return;
+      const at = perch(p, i);
+      const [x, y] = [Math.round(at.x), Math.round(at.y)];
+      if (x < view.camX - 24 || x > view.camX + view.w + 24) return;
+      // The mast of a tram's wire: the post, its arm, and snow on it.
+      const foot = def!.perches[i].aside!.foot;
+      R(x - 1, y, 3, foot - y, MAST.dark);
+      R(x - 1, y, 1, foot - y, MAST.lit);
+      R(x - 9, y + 9, 19, 2, MAST.dark);
+      R(x - 9, y + 8, 19, 1, MAST.snow);
+      R(x - 2, y, 5, 1, MAST.snow);
+      for (const dx of [-8, 8]) R(x + dx, y + 11, 1, 3, MAST.dark);
+      if (b.i !== i || b.mode !== "sit") return;
+      b.pose = posed();
+      outlined(() => paint(b.pose, x - MID, y - FEET, b.dir, WIDE), b, ROLES.calm);
+    },
     draw(p: Play, alpha: number) {
-      if (!def) return;
+      if (!def || (b.mode === "sit" && def.perches[b.i].aside)) return;
       const c = def.chair;
       if (c && Math.max(c.x, c.stage ?? 0) + CHAIR.w > view.camX && c.x - CHAIR.w < view.camX + view.w) (c.stage !== undefined && drawStage(c.stage, c.y), drawChair(c.x, c.y, c.faces));
       if (def.sock && Math.abs(def.sock.x - view.camX - view.w / 2) < view.w / 2 + 30) sock.draw(def.sock.x, def.sock.y, p.t, !!o.says?.open);

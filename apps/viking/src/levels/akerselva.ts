@@ -1076,6 +1076,8 @@ function wheel(t: number) {
       R(x, y, 2, 2, rr % 9 === 0 ? RIVER.wheelDark : RIVER.wheel);
     }
   }
+  nestingBox(a0 + BOX.at);
+  spilt(a0 + BOX.at);
   // The hub and its axle on a stone pier.
   R(cx - 6, cy - 6, 12, 12, RIVER.hub);
   R(cx - 4, cy - 4, 8, 8, mix(RIVER.hub, WHITE, 0.25));
@@ -1089,6 +1091,74 @@ function wheel(t: number) {
       const y = Math.round(cy + Math.sin(a) * (r + 7));
       for (let d = 0; d < 3; d++) R(x + 1, y + 4 + ((t / 3 + d * 5 + k * 3) % 14), 1, 2, RIVER.fallShade);
     }
+}
+
+/**
+ * Somebody has moved into the wheel (order 160, line 1's trail): there is a nesting box in it, a white one with a red roof, put up where it was dry and out of the wind that
+ * day, and too small in the door for whoever it was: he has left his feathers in the hole. Then the wheel went round, as it always has done. It is inside the rim, between
+ * two buckets, where nobody can stand and nothing is in the way, and goes by him for as long as he waits and rides: down, up, and over on its head. (It was a nest, and the
+ * readers took a nest of sticks with feathers in it for the bird himself, tumbling: `tools/review/o160/after.md`.)
+ */
+const BOX = { at: Math.PI / 6, hole: 12.5, spills: 4 };
+/** Its own colours: white boards, their seams and their shaded side; the red gable, lit along its boards; what is in the hole. */
+const BOX_INK = { board: "#f8f2e4", seam: "#ddd2be", shade: "#c3b7a6", roof: "#b04a3c", dusk: "#8d3a33", top: "#e08a70", dark: "#17131a", line: "#54463f" };
+/** His feathers, out of the hole: which way (from straight up, with the clock) and how far. Both hang out of it on one side, as out of a full drawer. */
+const LEFT_IN_IT = [[2.05, 15], [2.75, 12]] as const;
+/** What is at (u, v): from its middle along the rim, and up from its floor. */
+function boxAt(u: number, v: number): string | null {
+  const side = Math.abs(u);
+  const w = v - BOX.hole;
+  for (const [turn, long] of LEFT_IN_IT) {
+    const along = u * Math.sin(turn) + w * Math.cos(turn);
+    if (along > 1 && along < long && Math.abs(u * Math.cos(turn) - w * Math.sin(turn)) <= (along > long - 3 ? 0.6 : 1.5)) return BOX_INK.dark;
+  }
+  const fromHole = Math.hypot(u, w);
+  if (fromHole < 4.4) return BOX_INK.dark;
+  // The gable, all red, well out past the walls.
+  const ridge = 34 - side * 1.1;
+  if (v > 19 && v < ridge && side <= 13) return v >= ridge - 1.6 ? BOX_INK.top : v < 20 ? BOX_INK.line : u > 5 ? BOX_INK.dusk : BOX_INK.roof;
+  if (side > 9.5 || v < 0 || v > 19) return null;
+  if (side > 8.5 || v < 1) return BOX_INK.line;
+  if (fromHole < 5.4) return BOX_INK.shade;
+  return u > 5 ? BOX_INK.shade : Math.round(v) % 6 === 0 ? BOX_INK.seam : BOX_INK.board;
+}
+/** Turned as the wheel is, a pixel of the screen at a time, each row's own colours in runs. */
+function nestingBox(a: number) {
+  const { cx, cy, r } = WHEEL;
+  const [ox, oy] = [Math.cos(a), Math.sin(a)];
+  // Its floor is on the rim's inner ring, its roof toward the hub.
+  const [fx, fy] = [cx + ox * (r - 8), cy + oy * (r - 8)];
+  const [mx, my] = [Math.round(fx - ox * 14), Math.round(fy - oy * 14)];
+  for (let y = my - 20; y <= my + 20; y++) {
+    let [from, was]: [number, string | null] = [0, null];
+    for (let x = mx - 20; x <= mx + 21; x++) {
+      const [dx, dy] = [x - fx, y - fy];
+      const c = x > mx + 20 ? null : boxAt(dx * oy - dy * ox, -(dx * ox + dy * oy));
+      if (c === was) continue;
+      if (was) R(from, y, x - from, 1, was);
+      [from, was] = [x, c];
+    }
+  }
+}
+/** What falls out of it as it goes over on its head, every time round: a little straw, and a black feather that takes its time. By how far round it is, so it is the same each time. */
+const STRAW = ["#e9d6a0", "#cbb078"];
+function spilt(a: number) {
+  if (view.reduced) return;
+  // Steps since it was so far over that nothing stays in it: on its way up, a good bit before the top. (The wheel goes against the clock: the angle falls.)
+  const over = -0.3 * Math.PI;
+  const turn = Math.PI * 2;
+  const age = ((((over - a) % turn) + turn) % turn) * (Math.abs(WHEEL.period) / turn);
+  const top = { x: WHEEL.cx + Math.cos(over) * 42, y: WHEEL.cy + Math.sin(over) * 42 };
+  for (let i = 0; i < BOX.spills; i++) {
+    const k = age - i * 9;
+    const light = i % 3 === 1;
+    const y = light ? k * 0.55 : k * 0.5 + k * k * 0.006;
+    if (k < 0 || top.y + y > WHEEL.cy + WHEEL.r) continue;
+    const x = Math.round(top.x + i * 4 - 4 - k * 0.1 + Math.sin(k / (light ? 11 : 17) + i) * (light ? 6 : 2));
+    const flat = Math.cos(k / 11 + i) > 0;
+    if (light) R(x, Math.round(top.y + y), flat ? 6 : 3, flat ? 1 : 3, "#14121a"), R(x + (flat ? 6 : 1), Math.round(top.y + y) + (flat ? 0 : 3), flat ? 2 : 1, flat ? 1 : 2, "#e6e0ee");
+    else R(x, Math.round(top.y + y), flat ? 4 : 1, flat ? 1 : 3, STRAW[i & 1]);
+  }
 }
 
 /** A bucket on the wheel: a wooden trough on a pin, level as it goes round; its top is what he stands on. */

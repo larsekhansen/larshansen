@@ -1683,6 +1683,9 @@ something is not told.
 | `far: 60` on a place | one comes to stand a little *past* him there (up over a ship's side): whoever stops is spoken to from so far beyond, and he does not fly on before that |
 | `soon: 12` on a place | so many steps of standing still are enough there, and not forty: for places one comes up at and goes on from |
 | `slips: true` on a place | what he sits on is about to be sat on: he is off as soon as somebody comes running |
+| `aside: { at, foot, over, where }` on a place | out of it while the boss is awake (order 160, [ADR 0171](../../../docs/adr/0171-somewhere-else-to-be.md)): on a mast beyond the lane that goes `at` of the picture's way, his back to `where` the boss is; he goes on when it is `over`. Drawn by `behind`, under the lane |
+| `ends: 1` on the last place | he stays there also when the rune is taken, and looks that way, and then down at whoever took it, who has looked at the door and looks up (`AT_THE_DOOR` in `raven/raven.ts`) |
+| `raft: { x, y, at }` | Loki far off with the one he has in the chair (order 160, [ADR 0169](../../../docs/adr/0169-his-day-off.md)): `show/raft.ts`, its timeline in `AT`, begun when he is well inside the picture. Not in a level where he is met |
 | `loki: { x, y }` | when Loki steps back on the balcony (`CHASE.off`) he flies straight at him from wherever he is, comes too late, and sits down in the chair |
 
 **The chair is for the last scene too.** Mode `chair` and the poses `small`, `smalldry`, `smallshut` and `smallup` are how he sits in it; `CHASE.sits` how long. The last scene wants the same drawing and the same poses, and no new ones.
@@ -1693,6 +1696,9 @@ something is not told.
 headlamp's mist (`hearthBurns`, but for where the viking stands before it). Its sound is a kind of place in `game/score/places.ts` (`fire`). `clock.held` in `alive/parts.ts` counts the steps a talk has held the game, so that it burns on while they talk.
 
 **The footprints** at Holmenkollen are part of the inrun's piece (`printed` in `levels/holmenkollen.ts`): three toes ahead and one behind, each foot turned a little toward the other. The track has no truss where they are: lines behind them made them a pattern.
+Since order 160 they are as large as his feet are beside the viking, and go out over the lip; and **the hole** he made is in the landing hill (`hole`, `HOLE`), in the shape of the dent: `birdIn` in `alive/dent.ts` says how deep he went at a point, turned as one likes, and each place has its own inks for it.
+
+**The nesting box** in the mill wheel at Akerselva (`nestingBox`, `boxAt`, `spilt` in `levels/akerselva.ts`, order 160, [ADR 0170](../../../docs/adr/0170-what-he-tried.md)) is asked for a pixel of the screen at a time, turned as the wheel is, and laid in runs of one colour: a small thing that turns can be that, and then it has no edge that swims.
 
 ## The right word, once
 
@@ -1702,6 +1708,7 @@ Order 153 ([ADR 0143](../../../docs/adr/0143-the-right-word-once.md), [ADR 0144]
 |---|---|
 | `raven/once.ts` | The scene, from the last flag to the rune: `waits`, `flag`, `calls`, `out`, `page`, `after`, and `none` when nothing came of it. It reads the play, and writes to it in three places, which its head names. No page in it: the tests give it one that only counts |
 | `ONCE` in `levels/ekeberg.ts` (`Once` in `levels/types.ts`) | Where things are: the flag, the railing, the two chairs, where the page opens and where he stands afterwards, the feather, the poster. And `stop(t)`: the wind has stopped, in the rules and in every layer that shows it |
+| `raven/takes.ts` (order 160, [ADR 0168](../../../docs/adr/0168-he-takes-the-feather.md)) | He takes the feather: what he does in which order (`DOES`), his frames for it (`TAKES`) and the feather in his hand (`HELD`). It begins when the card is to go: `outToMap` in `main.ts` asks `feel.stays`, which is `company.stays`, which is the scene's. While it goes on the scene says what he looks like (`pose`) and where the middle of the picture is (`middle`). A press passes it |
 | `raven/wind.ts`, `raven/brother.ts` | The word on the wind and the leaves; the small one in the chair |
 | `page/over.ts` | The page over a level: its canvas, its keys, the history, what is under it. `page/turning.ts` says what a press does and has no page in it; `page/painter.ts` is the worker; `page/turns.ts` which pictures |
 | `alive/company.ts` | Asks for them where `TALKS[level]` is `once` and it is not told, and passes on what the page asks: `page`, `jumps`, `still` |

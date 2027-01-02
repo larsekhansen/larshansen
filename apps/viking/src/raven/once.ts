@@ -17,6 +17,7 @@ import { BROTHER, BROTHER_MID } from "./brother";
 import { AIR_MID, CROUCH, FEET, FLY, LAND, MID, SIT, WIDE as TURNS } from "./frames";
 import { ANSWER, WINGS } from "./voices";
 import { OVER, drawAnswer, drawFallen, drawLeaves, TALL } from "./wind";
+import { createTakes } from "./takes";
 import { TIRED, WORD } from "./word";
 
 // What happens on Ekeberg the first time (order 153, ADR 0143): at the last flag he calls, and the right word comes back. He is gone before it is over, and this
@@ -84,6 +85,12 @@ export interface Laid {
   readonly speaks: boolean;
   readonly onFlag: number | null | undefined;
   draw(p: Play, alpha: number): void;
+  /** The card is to go, and `then` is the map: true while he has something to do first (order 160). */
+  stays?(then: () => void): boolean;
+  /** Him, while it is this that moves him; null while it is the rules. */
+  readonly pose?: Frame | null;
+  /** The middle of the picture meanwhile. */
+  readonly middle?: number | null;
   readonly state: unknown;
 }
 export interface OnceKit {
@@ -128,6 +135,8 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
   /** Steps the page has held the game; and whether the wind is heard under its picture. */
   let held = 0;
   let blowing = false;
+  /** He takes the feather, when the card is gone. */
+  let takes = createTakes(o);
   const him = { x: 0, y: 0, v: 0 };
   const b = { x: 0, y: 0, px: 0, py: 0, dir: 1 as 1 | -1, how: "sit" as "sit" | "fly" | "off" | "down" | "gone", since: 0, n: 1, x0: 0, y0: 0, x1: 0, y1: 0, v: 0, frame: SIT.level as Frame };
   const rim = {};
@@ -292,6 +301,7 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
       away = [];
       calls = word = again = -1;
       runeAt = null;
+      takes = createTakes(o);
       phase = "waits";
       if (muted) o.mute(false), (muted = 0);
       if (!d) return;
@@ -351,6 +361,7 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
       if (phase === "after") {
         o.hush(0.25);
         if (p.runeAt !== null && runeAt === null) (runeAt = p.runeAt), o.told();
+        takes.step(p);
       }
     },
     /** The page is up, and holds the game. */
@@ -396,6 +407,13 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
     get still() {
       return phase === "after";
     },
+    stays: (then) => phase === "after" && runeAt !== null && takes.begins(def!.feather, then),
+    get pose() {
+      return takes.pose;
+    },
+    get middle() {
+      return takes.middle;
+    },
     /** The camera is to be where he is, at once. */
     jumps() {
       const was = snaps;
@@ -425,7 +443,8 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
         if (on(d.poster)) poster(d.poster, d.floor);
         if (on(d.second)) chair(d.second, d.floor, 1);
         if (on(d.chair)) chair(d.chair, d.floor, -1);
-        feather(d.feather, d.floor);
+        if (takes.lies) feather(d.feather, d.floor);
+        takes.draw();
         drawFallen(p.t - since - FALLS, d.opens - 60, d.feather + 66, d.floor, LEAF);
         return;
       }
@@ -451,7 +470,7 @@ export function createOnce(o: OnceKit): Laid & { readonly state: { phase: Phase;
     },
     /** For the tests, and `?debug`. */
     get state() {
-      return { phase, bird: { x: b.x, y: b.y, how: b.how }, calls, word, again, since, ready: o.over.ready, open: o.over.open, id: OVER_LEVEL[o.over.at] };
+      return { phase, bird: { x: b.x, y: b.y, how: b.how }, calls, word, again, since, ready: o.over.ready, open: o.over.open, id: OVER_LEVEL[o.over.at], takes: takes.state };
     }
   };
 

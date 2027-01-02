@@ -1000,7 +1000,7 @@ function cardUp(kind: CardKind, title: string, line = "") {
 }
 /** After a rune: out to the map, at the station just cleared. Once, whatever asked first (a key, a tap, the button, the six seconds). */
 function outToMap() {
-  if (state.card !== "clear") return;
+  if (state.card !== "clear" || feel?.stays(outToMap)) return;
   state.card = null;
   document.body.classList.remove("cleared");
   go("kart", arriveAfterClear(scene.def.id));
