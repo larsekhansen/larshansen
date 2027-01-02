@@ -20,6 +20,7 @@ On Ekeberg a feather lies on the boards, and in Gamle Oslo it is in his belt. No
 
 - The picture stays on the place where the feather lay while he is at it, or the chairs would slide out of it as he turns.
 - It is seen once, by whoever has just heard what happened there. A second visit has nothing to take.
+- The card is put away but not gone while he is at it, and a card rests at fifteen pictures a second ([0072](0072-light-on-the-phone.md)). From the evening it went live the page draws every frame as soon as the card is hidden (`rest` in `render/light.ts`).
 
 ## Considered and not chosen
 

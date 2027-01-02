@@ -3,7 +3,7 @@ import { createLoop } from "@larshansen/pixelkit/scene";
 import { view } from "@larshansen/pixelkit/paint";
 import { quality } from "../view";
 import { TOP } from "../game/ladder";
-import { MINUTE, SETTLE, type Screen } from "../game/rest";
+import { LOW, MINUTE, SETTLE, type Screen } from "../game/rest";
 import { WAKES, WORDS, createAwake, light, type LightPage } from "./light";
 
 // Light on the phone (order 90, ADR 0072): what wakes a resting page, the screen kept awake, the "how it ran" card and its copy, the
@@ -191,6 +191,19 @@ describe("what wakes a resting page (order 90, G53)", () => {
     loop.wake();
     vsync();
     expect(draws).toBe(1);
+  });
+});
+
+describe("a card over a level (order 90), and what goes on when it is put away (order 160)", () => {
+  test("the card rests at fifteen a second; when it is hidden and he takes the feather, every frame is drawn, and not only the first half second", () => {
+    const s = setup({ screen: "card" });
+    for (let i = 0; i < SETTLE + 10; i++) frame(s.l, 1000 / 60);
+    expect(s.l.rest()).toBe(LOW);
+    s.finish.hidden = true;
+    for (let i = 0; i < SETTLE * 6; i++) (frame(s.l, 1000 / 60), expect(s.l.rest()).toBe(0));
+    s.finish.hidden = false;
+    for (let i = 0; i < SETTLE + 10; i++) frame(s.l, 1000 / 60);
+    expect(s.l.rest()).toBe(LOW);
   });
 });
 
