@@ -36,20 +36,23 @@ const MID = 31;
 const TONE = [mix(STONE.dark, INK, 0.12), mix(STONE.dark, INK, 0.4), mix(STONE.dark, INK, 0.6), mix(INK, STONE.dark, 0.1)] as const;
 const RIM = mix(STONE.light, STONE.base, 0.2);
 
-const depths = new Map<number, number>();
-const depth = (x: number, y: number): number => {
-  const key = y * W + x;
-  let d = depths.get(key);
-  if (d !== undefined) return d;
-  const [dx, dy] = [x - MID, y - MID];
-  const [u, v] = [(dx * COS + dy * SIN) / SIZE, (dy * COS - dx * SIN) / SIZE];
-  d = 0;
+/** How deep he went at (x, y) from his middle, his bill turned `turn` round from straight up: 0 where nothing of him was. Whoever falls into something else than a wall has the same shape (order 160, the hill at Holmenkollen). */
+export function birdIn(x: number, y: number, turn: number, size = SIZE): 0 | 1 | 2 | 3 {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  const [u, v] = [(x * cos + y * sin) / size, (y * cos - x * sin) / size];
+  let d: 0 | 1 | 2 | 3 = 0;
   for (const [x0, y0, r0, x1, y1, r1, deep] of PARTS) {
     const [ax, ay] = [x1 - x0, y1 - y0];
     const k = Math.max(0, Math.min(1, ((u - x0) * ax + (v - y0) * ay) / (ax * ax + ay * ay)));
     if (deep > d && Math.hypot(u - x0 - ax * k, v - y0 - ay * k) <= r0 + (r1 - r0) * k) d = deep;
   }
-  depths.set(key, d);
+  return d;
+}
+const depths = new Map<number, number>();
+const depth = (x: number, y: number): number => {
+  const key = y * W + x;
+  let d = depths.get(key);
+  if (d === undefined) depths.set(key, (d = birdIn(x - MID, y - MID, TURN)));
   return d;
 };
 let cracked: Set<number> | null = null;

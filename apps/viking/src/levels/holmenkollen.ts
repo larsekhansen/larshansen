@@ -21,7 +21,8 @@ import { hisHolmenkollen } from "./holmenkollenHis";
 import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece } from "../alive/far";
 import { crowdFlag, flagFlying, person } from "../alive/things";
-import { hash, tile as textured, type Grain } from "../alive/ground";
+import { birdIn } from "../alive/dent";
+import { custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
 import { CAST, box as pbox, dot, post, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { answers, drawAnswers, prints, shed } from "../alive/answers";
@@ -602,15 +603,19 @@ function towerPiece(g: Grid) {
 
 /**
  * Somebody has walked down the inrun (order 152, line 1's trail): a bird, one foot and then the other, a little pigeon-toed, in no hurry, down the middle of
- * the track to the lip. After the lip there are none. `x`, how far along; `low`, the
- * nearer foot.
+ * the track to the lip, where the last one is half a foot. After the lip there are none. They are as long as the viking is tall (order 160): at a run the thirty-two
+ * small ones there were, were a pattern on the truss. `x`, how far along; `low`, the nearer foot.
  */
-export const PRINTS = Array.from({ length: 32 }, (_, i) => ({ x: (J + 21) * TILE + 4 + i * 12.8, low: i % 2 === 1 }));
+export const PRINTS = Array.from({ length: 13 }, (_, i) => ({ x: LIP.x - 4 - (12 - i) * 30, low: i % 2 === 0 }));
+/** How deep the snow lies there, under the deck's line. */
+const LYING = 27;
 /** One of them: from the ball of the foot three toes ahead, spread, and one behind; turned a little toward the other foot (pigeon-toed). `slope`: the way he goes, in radians. */
-const printed = (dot: (x: number, y: number) => void, x: number, y: number, slope: number, low: boolean) => {
-  const way = slope + (low ? -0.2 : 0.2);
-  for (const [turn, long] of [[0, 5], [0.8, 4.4], [-0.8, 4.4], [Math.PI, 2.6]] as const)
-    for (let k = 0; k <= long; k += 0.5) dot(Math.round(x + Math.cos(way + turn) * k), Math.round(y + Math.sin(way + turn) * k));
+const printed = (dot: (x: number, y: number, c: string) => void, x: number, y: number, slope: number, low: boolean) => {
+  const way = slope + (low ? -0.16 : 0.16);
+  const toes = [[0, 11], [0.62, 9.5], [-0.62, 9.5], [Math.PI, 6]] as const;
+  // (Trodden into it: the far wall of each toe is light, its floor dark.)
+  for (const [dy, c] of [[2, "#ffffff"], [0, "#4a4a72"], [1, "#3b3b61"]] as const)
+    for (const [turn, long] of toes) for (let k = 0; k <= long; k += 0.5) for (const w of k > long - 2 ? [0] : [0, 1]) dot(Math.round(x + Math.cos(way + turn) * k) + w, Math.round(y + Math.sin(way + turn) * k) + dy, c);
 };
 /** A post by the lip (order 152): he sits on it, and looks at the last of them. */
 const POST = { x: LIP.x - 26, y: LIP.y - 46 };
@@ -664,8 +669,38 @@ function inrunPiece(g: Grid, ramp: Ramp, lip: { x: number; y: number }, foot: nu
   }
   if (ramp !== INRUN) return;
   // The jump's own track, wide enough to walk in: snow nobody has skied in since it fell (order 152), and who has walked in it.
-  for (let x = x0; x < lip.x; x++) for (let k = 3; k < 17; k++) at(x, deck(x) + k, k === 3 ? SNOW.lying : k === 15 ? SNOW.shade : k === 16 ? S(1) : ICY.crust);
-  for (const p of PRINTS) printed((x, y) => at(x, y, "#4a4a72"), p.x + 3, deck(p.x + 3) + (p.low ? 11 : 7), Math.atan2(deck(p.x + 14) - deck(p.x - 6), 20), p.low);
+  for (let x = x0; x < lip.x; x++) {
+    // (It thins out toward the top, where the track begins at the hut's floor, and its foot is uneven, as snow's is.)
+    const deep = Math.min(LYING, 8 + (x - x0) * 0.8) + (hash(x >> 2, 3, 5, 9) < 0.4 ? 1 : 0);
+    for (let k = 3; k < deep; k++) at(x, deck(x) + k, k === 3 ? SNOW.lying : k >= deep - 2 ? SNOW.shade : ICY.crust);
+    at(x, deck(x) + Math.round(deep), S(1));
+  }
+  for (const p of PRINTS) printed((x, y, c) => x < lip.x && at(x, y, c), p.x, deck(Math.min(p.x, lip.x - 1)) + (p.low ? 18 : 11), Math.atan2(deck(Math.min(p.x + 10, lip.x - 1)) - deck(p.x - 10), Math.min(20, lip.x + 9 - p.x)), p.low);
+}
+
+/**
+ * And where he came down (order 160): in the landing hill, a good way out, bill first, his wings out as he had them all the way. The snow has him to the last finger. It is
+ * in view from the lip till the card comes, and the viking lands beside it. `x`, `y`: his middle; he went in where the crust is heaped up.
+ */
+const HOLE = { x: 3982, y: Math.round(rampHeight([HILL], 3982) ?? 0) + 25, half: 27, turn: 2.45, size: 1 };
+const HOLE_INK = [null, "#6d7ab2", "#465189", "#2d3463"] as const;
+const holeAt = (x: number, y: number): string | null => {
+  const [dx, dy] = [x - HOLE.half, y - HOLE.half];
+  const is = (i: number, j: number) => birdIn(dx + i, dy + j, HOLE.turn, HOLE.size);
+  const d = is(0, 0);
+  // Darkest under his upper edge, where no light comes in; and the edge below him and to his right is snow in the sun.
+  if (d) return HOLE_INK[!is(0, -1) || !is(-1, -1) ? 3 : !is(0, -3) ? 2 : d];
+  return is(0, -1) || is(-1, 0) || is(-1, -1) ? "#ffffff" : null;
+};
+function hole() {
+  const { x, y, half } = HOLE;
+  if (!seen(x - half, x + half)) return;
+  drawProp(custom("where he came down", half * 2, half * 2, holeAt), x - half, y - half, half * 2);
+  // What he threw up, on the crust to both sides.
+  for (const [dx, w, h] of [[-25, 7, 3], [-16, 4, 2], [12, 5, 2], [19, 8, 4]] as const) {
+    const foot = Math.round(rampHeight([HILL], x + dx + w / 2) ?? 0);
+    for (let k = 0; k < h; k++) R(x + dx + k, foot - k, w - k * 2, 1, k === h - 1 ? "#ffffff" : SNOW.lying);
+  }
 }
 
 /** The judges' box beside the landing hill: a stem of concrete, the glazed box over it, its windows turned to the hill. */
@@ -1182,6 +1217,7 @@ export const HOLMENKOLLEN: LevelDef = {
       jump(v);
     },
     front(v) {
+      hole();
       drawAnswers(ANSWERS, v, "front");
       outrunCrowd(v.t, v.flourish !== null);
     },
