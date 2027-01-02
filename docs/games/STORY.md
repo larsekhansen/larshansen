@@ -99,11 +99,17 @@ Later Loki waves from the balcony. The raven flies straight at him, too late. Up
 
 ### Holmenkollen
 
-No talk. A bird's footprints walk down the inrun to the lip. There are none after it.
+*(The staging is another since order 160; no word is.)*
+
+No talk. A bird's footprints walk down the inrun to the lip, and out over it. Far down the landing hill is a hole in the snow, in the shape of whoever they belong to. It is the shape in the
+copper roof at Akershus.
 
 ### Akerselva
 
-No talk. A light day.
+*(The staging is another since order 160; no word is.)*
+
+No talk. A light day. In the mill wheel, between two buckets, somebody has put up a nesting box, and there are black feathers in its door. The wheel goes round, as it always has done. Once a
+round the box is on its head, and straw and a feather fall out of it.
 
 ### Nordmarka, at night
 
@@ -153,10 +159,17 @@ The viking stands in the first frame with his back to us, and says nothing the w
    small: **«Bróðir minn.»**
 8. Loki has his wig on again, a little crooked. He bows, with the dead bird in his arm like a bouquet. Nobody claps. He stays down in the bow. Two empty chairs. No words.
 
+*(The staging of what follows is another since order 160: he is seen to take the feather. No word is.)*
+
 You get the game back, five steps from the rune. **Now, and not before, the feather:** it lies by the chair. The leaves come, as they always do before the wind. They fall straight down. You take the rune, and the
 lights of every place you have been come on, one by one across the town. The feather lies where it lay. No fanfare; the card says the name of the place and shows the rune, nothing more.
 
+When the card goes, and nobody asks him to, the viking goes the five steps back. He gets down by the feather, has it in his hand, turns from the chairs with it and looks at it, and puts it in his
+belt. Nobody sees it. There is no sound that anything was won.
+
 ### Gamle Oslo
+
+*(The staging of the end of it is another since order 160; no word is.)*
 
 The flags stand empty. Nobody calls. Snow, and hardly any music. When we see the viking again, the feather is in his belt.
 
@@ -177,8 +190,10 @@ third line.
 |  | *(ravnen ser på fjæra; så hopper den ned og dytter den bedre fast i beltet hans)* | *(the raven looks at the feather; then it hops down and pushes it in tighter under his belt)* |
 | Raven | Kommer du? Han hater å vente. | Coming? He hates waiting. |
 
-It is the only time in the game a talk interrupts him; everywhere else talk comes only where everyone stands still. Then the raven flies to the next flag. The street at the end is
-left exactly as it is.
+It is the only time in the game a talk interrupts him; everywhere else talk comes only where everyone stands still. Then the raven flies to the next flag.
+
+While the snow plough is awake he sits on a mast beyond the street with his back to it, whichever way it comes, and now and then looks over his shoulder. When it is beaten he is on the roof of
+the yellow house, and there he stays. The viking takes the rune, turns to his own door, and looks up. Then the card comes.
 
 ## Line 2
 
@@ -230,6 +245,11 @@ Where it is quiet. The viking puts his hands over his ears, as the raven did, an
 | Raven | Nei. | Nei. |
 
 ### Bjørvika
+
+*(The staging is another since order 160: Loki is seen. No word is.)*
+
+On the way, out on the fjord, lies a raft with the chair on it, and the dead one in it. Loki has hold of the chair. He turns it, leans over its back and points: there. What he points at is the
+statue of himself. He does it as one does it for somebody who has been ill. He does not see anybody, and nobody can get to him. The raven sits on the edge of a roof and looks down at them.
 
 High up in the cranes, where it always blows. It is quite still.
 
