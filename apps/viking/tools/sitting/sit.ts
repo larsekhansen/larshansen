@@ -125,6 +125,8 @@ const told = [...(JSON.parse(kept["viking.story"] ?? "[]") as string[]), ...all.
 const missing = to ? [] : TOLD[as].filter((s) => !told.includes(s));
 writeFileSync(join(out, "told.md"), all.map((m) => `- ${clock(m.play)} (stood ${clock(m.stood)}) **${m.level}** ${m.x}: ${m.what} ${m.of} ${(m.text ?? "").replace(/\s+/g, " ")}`).join("\n") + "\n");
 console.log(`${as}, ${lang}, ${feel}: ${clock(at.play)} played, ${clock(at.stood)} told, in ${Math.round((Date.now() - began) / 60000)} minutes. Told: ${told.join(", ")}`);
+// (It is half a second late on a busy machine, and then it does not come, ADR 0160: no fault, but this sitting has not seen it where it belongs.)
+if (!Object.keys(kept).length && told[0] !== "opening") console.log("The first page was not up in time, and did not come.");
 if (missing.length) await stop(`never told: ${missing.join(", ")}`);
 await page.close();
 process.exit(0);
