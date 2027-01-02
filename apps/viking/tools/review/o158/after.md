@@ -163,6 +163,7 @@ An ordinary level (Akershus) and the map fetch the same files as on main, by nam
 - Run files: all 51 (17 levels, three bodies) the same to the byte. Langkaia's three were taken again on the last commit that touched it.
 - Pictures at step 240, all 17 levels, each one way up, day: not a pixel differs.
 - The front page: no file of it, nor of `packages/`, has been touched, and it takes nothing from here.
+- **The suite,** in one process on the last commit with code in it: 1756 pass, 0 fail, 125 files. In groups, one commit before: 1755 pass and one fail, since the test that reads Lars's page did not know the two new addresses. It does now.
 
 ## 8. Departures from the order, and why
 
