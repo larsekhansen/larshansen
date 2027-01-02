@@ -77,7 +77,8 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
   /** The level they are of; and Loki's show on the balcony, once it is here. */
   let scene = "";
   let loki: Loki | null = null;
-  let asked = false;
+  /** What has been sent for: what the last show needs, which is not him, or all of it. */
+  let asked: 0 | 1 | 2 = 0;
   let drawn = 0;
   /** Till when nobody else has the words, after they have talked. */
   let after = 0;
@@ -226,9 +227,11 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     },
     drawn() {
       if (alone || !(play?.def.ravens || play?.def.last) || !along(play.def.id) || ++drawn < 3) return;
-      if (!asked) {
-        asked = true;
-        void fetchAll().catch(() => void (asked = false));
+      // (Whoever came straight to the last show, and then begins again, has yet to get him: order 159.)
+      const all = play.def.last ? 1 : 2;
+      if (asked < all) {
+        asked = all;
+        void fetchAll().catch(() => void (asked = 0));
       } else if (drawn % 30 === 4) {
         // One at a time, as he comes to them (order 155): the next is painted when that is there, or is over. What he sat by once and has left is not: he
         // would be painting it while the viking runs, and nobody can have it any more.
