@@ -35,7 +35,7 @@ const ORDER = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "a
 /** What is to have been told when a level is done, whoever plays: what comes to everybody, also to one who stops nowhere. Elsewhere (`here`, `passing`, a second talk) it is for whoever stands still. */
 const TOLD: Record<string, string[]> = {
   reads: ["opening", "langkaia", "slottet", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy/bench", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen", "gamlebyen/bench", "encore"],
-  runs: ["opening", "langkaia", "slottet", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "encore"],
+  runs: ["opening", "langkaia", "slottet", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "encore"],
   passes: ["opening", "ekeberg", "nabolaget"],
   old: []
 };
