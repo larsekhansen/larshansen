@@ -150,7 +150,8 @@ export function sitting(manner: Manner) {
     if (wayIn()) {
       free();
       const age = since("way in");
-      return void (manner === "passes" ? age === 40 && tap("Escape") : undefined);
+      // (The words hear only keys that a hand has pressed, and a button from anybody.)
+      return void (manner === "passes" && age === 40 && document.querySelector<HTMLButtonElement>(".wayin.story .skip")?.click());
     }
     if (c.talk?.open) {
       // (Some begin with a silence: a line is read from when it is said.)

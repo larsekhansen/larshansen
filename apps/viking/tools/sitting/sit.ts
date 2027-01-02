@@ -84,6 +84,7 @@ let still = 0;
 let last = -1;
 let over = false;
 let second = false;
+let ended = false;
 for (;;) {
   const met = await go(EVERY);
   for (const m of met) {
@@ -99,6 +100,8 @@ for (;;) {
       const after = all.findLast((x) => x.what === "rune" || x.what === "card")?.level ?? "start";
       writeFileSync(join(out, `kept-${after}.json`), JSON.stringify(await page.js(`return JSON.stringify({ ...localStorage });`), null, 1));
     }
+    // The last show is over and he is back on the map, and nobody has come home: there is no more, and that is said below.
+    if (m.what === "map" && !over && all.some((x) => x.what === "card" && x.level === "encore")) ended = true;
     if (m.what === "told" && m.of === "encore") over = true;
     if (over && m.what === "level" && m.of === "langkaia") second = true;
   }
@@ -108,8 +111,8 @@ for (;;) {
   still = quiet * EVERY;
   if (at.level !== "kart" && at.t > STUCK) await stop(`he has been ${Math.round(at.t / 60)} seconds in ${at.level}`);
   if (still > SILENT) await stop("nothing goes on, and nobody says anything");
-  const ended = all.at(-1)?.what === "map" ? all.filter((m) => m.what === "rune" || m.what === "card").at(-1)?.level : null;
-  if (to && ended === to) break;
+  const back = all.at(-1)?.what === "map" ? all.filter((m) => m.what === "rune" || m.what === "card").at(-1)?.level : null;
+  if (ended || (to && back === to)) break;
   if (second && all.some((m, i) => m.what === "call" && i > all.findLastIndex((x) => x.what === "level"))) {
     // The second time: on for as long as he listens, and an answer comes.
     await go(150), await snap("second-answer"), await go(200), await snap("second-after");

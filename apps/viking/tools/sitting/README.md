@@ -27,6 +27,12 @@ About forty minutes on the Pi. It ends with 0, or with 1 and the reason, `stoppe
 What it leaves: `met.jsonl` and `told.md` (everything that was met, in order: each line and page, each call, flag, rune and card, with the seconds played till then and the seconds the clock has stood), and the
 `kept-*.json`.
 
+The clock of one sitting, or of two beside each other (every beat with the seconds of play since the one before, the longest stretches with nothing, and where two come on top of each other):
+
+```
+bun tools/sitting/clock.ts /some/folder [/another]
+```
+
 ## How it plays
 
 - **The way through each level is the tests' own** (`src/levels/routes/`, played by `autopilot` in `src/game/bot.ts`): it looks at where things are, so it stands a stop on the way. Real key presses, a step at a time.
@@ -38,3 +44,6 @@ What it leaves: `met.jsonl` and `told.md` (everything that was met, in order: ea
 ## What it does not tell
 
 It never hesitates and never falls, it hears nothing, and no finger is on a glass. How long he reads is a guess (`reading` in `hands.ts`): about a second and three steps a letter.
+
+Its key presses are not a finger's: the browser marks them as made by a script, and the map's opening text does not take those, so the tool presses that page's own button instead. And since it plays
+with keys, the signs in its pictures name keys («Shift eller X») where a phone in a hand names the buttons on the glass.
