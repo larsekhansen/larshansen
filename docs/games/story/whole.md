@@ -20,6 +20,10 @@ Written 2 January 2027 (order 159). One save was played from an empty browser to
 4. **Loki is away from Ekeberg to the last show.** He has the dead one with him all that time, and is seen only as posters and wigs. That he puts him in a chair and bows to him is there, at Ekeberg and in the park; two of three did not see what it was.
 5. **Two places were not understood by more than one:** how he dies (one thought Loki had been grabbing for the wig), and why the call works when it is the viking who calls.
 
+## After the mending
+
+Five things were mended in the same round (`docs/adr/0163` to `0167`), and a new critic had the whole of it as it is now, with the first one's questions and not their answers. The last card, which all had stumbled over, is not mentioned; «Én mangler.» is now "a card that shows that such a card can tell something". They still stop believing at the plough, still want whoever pays Loki gone, and still do not know why it is the viking's call that works. One new thing, and it is a good one: **nobody sees him take the feather.** After Ekeberg it is in his belt, and the rest hangs on it; it would have been the first thing he chose for himself.
+
 ## What they quarrelled over
 
 - **Whether «Eller kanskje han ikke så hånda» is doubt or guilt.** The fourth reads the three lines on two levels as one thought: that he may have let himself be killed because only the one who remembers can fetch. Then «Funket det?» is a real question. Nobody else saw it. It can stand.
