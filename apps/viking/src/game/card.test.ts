@@ -169,6 +169,27 @@ describe("the best as it is kept, and help's lines (order 107, #379)", () => {
     }
   });
 
+  test("the tenth rune's card says what he has done, what is open and that one is missing, in his own language, and nothing else (order 159, ADR 0164)", () => {
+    const els = new Map<string, Record<string, unknown>>();
+    const page = globalThis as unknown as { document?: unknown };
+    const before = page.document;
+    const el = () => ({ textContent: "", hidden: false, classList: { toggle() {} }, kids: [] as { textContent: string }[], appendChild(c: { textContent: string }) { return this.kids.push(c), c; } });
+    page.document = { getElementById: (id: string) => els.get(id) ?? (els.set(id, el()), els.get(id)), createElement: el };
+    try {
+      const r = { ms: 60_000, newBest: true, gold: true, found: 3, total: 9, clean: true, pole: false, home: true, opened: true };
+      const f = fillFinish(r, LANGKAIA, fresh(), "nb", false, true, "", "langkaia");
+      expect((els.get("finish-more")!.kids as { textContent: string }[]).map((k) => k.textContent)).toEqual([
+        "Ti av ti runer: LARS HANSEN. Oslo, fra ende til annen.",
+        "Linje 1 er vanlige Oslo igjen. Linje 2 har åpnet. Den går fra Stortinget.",
+        "Én mangler."
+      ]);
+      for (const id of ["finish-line", "finish-gold", "finish-coins", "finish-clean"]) expect([id, els.get(id)!.hidden]).toEqual([id, true]);
+      expect(f.lifted).toBe(true);
+    } finally {
+      page.document = before;
+    }
+  });
+
   test("the map's encore stop turns plain once the encore is seen, with either body, help or not", () => {
     expect(encoreSeen(fresh())).toBe(false);
     expect(encoreSeen(clearLevel(fresh(), "langkaia", 50_000, false, {}, timeKey("langkaia", "snappy", true)).progress)).toBe(false);
