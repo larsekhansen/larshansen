@@ -18,7 +18,7 @@ What was there before, the clock and the choice of the five: `before.md`. What i
 
 ## 2. One save, again, as it is now
 
-On the last build, `tools/sitting/sit.ts`, each from an empty browser (the old save from its runes) to «Igjen» and Langkaia the second time:
+On the last build, `tools/sitting/sit.ts`, each from an empty browser (the old save from its runes) to «Igjen» and Langkaia the second time (whoever passes it all: to the map after the last show):
 
 | Save | Language, body | Played, and read | Ended | What they got |
 |---|---|---|---|---|
@@ -26,10 +26,10 @@ On the last build, `tools/sitting/sit.ts`, each from an empty browser (the old s
 | runs | nb, snappy | 16:27, 6:01 | 0 | the first page, every talk but the two benches on line 2, **and the fire**, which it did not have before |
 | reads | en, classic | 18:25, 6:36 | 0 | everything, from the first page on |
 | a save from before the story | nb, snappy | 16:40, 6:03 | 0 | **everything, from the first page on. Before: nothing** |
-| passes | nb, snappy | 16:16, 1:19 | 0 | each is gone at one press |
+| passes | nb, snappy | 16:16, 1:19 | 0 | each is gone at one press. The way home passed before its last picture is not told: no «Igjen», the old card, and it comes again with the next last show. So it was before |
 | comes another day, straight to the last show, and presses «Igjen» | nb, snappy | 0:37, 1:53 (from the last show on) | 0 | the raven is at Langkaia and is answered. Before: nobody was there |
 
-**The clock** of whoever reads is what it was in `before.md`, to the second: nothing has been moved. Whoever runs has the fire at 6:08, 28 s after the raven's call in Nordmarka, where they had nothing from there to Stortinget. Their longest quiet is what it was: 123 s from Gamle Oslo's page to the end of Bygdøy, 113 s from Gamlebyen's first words to Loki's question.
+**The clock** of whoever reads is what it was in `before.md`, give or take a second or two: nothing has been moved. Whoever runs has the fire at 6:08, 28 s after the raven's call in Nordmarka, where they had nothing from there to Stortinget. Their longest quiet is what it was: 123 s from Gamle Oslo's page to the end of Bygdøy, 113 s from Gamlebyen's first words to Loki's question.
 
 ## 3. What it costs
 
