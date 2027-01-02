@@ -8,10 +8,10 @@ A save from before the story has its runes, and the story begins in Langkaia, wh
 
 ## Decision
 
-> The first page comes over the map, once. Whoever turns it to the morning is in Langkaia the same morning. Whoever passes it is on the map as ever, and is not asked again.
+> The first page comes over the map, once. Whoever turns it to the morning stands by Langkaia on the map, with all he has won, and goes in or goes on. Whoever passes it stands where he would have stood, and is not asked again.
 
 - **Who:** there is progress kept, nothing of the story, and no run in the middle; and he is on his way to the map. An address to a level, or to the mound, is let be.
-- **Nothing is taken away,** and nothing is told again, for none of it has been told (`joins` in `page/retell.ts`). That is the difference from «Igjen».
+- **Nothing is taken away,** and nothing is told again, for none of it has been told. That is the difference from «Igjen».
 - From there the story is what it is for everybody: line 1 over again, with all he has won.
 - Where the page is late it does not come, as for a first visit; but it comes the next time, for he has still been told nothing.
 
@@ -21,5 +21,6 @@ A save from before the story has its runes, and the story begins in Langkaia, wh
 
 ## Considered and not chosen
 
+- **Straight into Langkaia,** in the same morning, as a first visit. It was built so first. Two readers who were told that ten levels had been played each said, without being asked, that it was as if the game had forgotten it.
 - **Counting line 1 as told,** so that he has the raven on line 2 at once. Then he is looking for somebody he has never heard of, who died where he was not.
 - **A button on the map.** One has to know what it is for.

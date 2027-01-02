@@ -3844,6 +3844,18 @@ Before: `tools/review/o156/before.md`; after, with every number and every reader
 - **At the review:** the three dots (it stood empty), and the raven no longer turns his head for a tenth of a second between two looks straight at one (`lookOf` in `raven/cast.ts`; so it had been in Langkaia's first talk since order 150).
 - **Next:** the last show and the way home. What they need from here is in `after.md`, section 15. What it left: #529.
 
+## Order 159: in one sitting
+
+Order 159 (`orders/159-in-one-sitting.md`; [ADR 0163](../adr/0163-nothing-after-the-end.md), [0164](../adr/0164-one-is-missing.md), [0165](../adr/0165-seen-at-the-edge.md), [0166](../adr/0166-the-fire-for-whoever-runs.md), [0167](../adr/0167-whoever-was-here-before.md)).
+**The analysis is the round: [`story/whole.md`](story/whole.md)** (it gives the story away). Before: `tools/review/o159/before.md`, with the clock of every beat; after, with every critic's answer whole and every number: `after.md`; what each aspect did: `aspects.md`.
+
+- **One save goes from an empty browser to «Igjen».** `tools/sitting/sit.ts` plays it, at the plain address, in five ways (who reads, who runs, who passes it all, who was here before the story, and either body and language), and stops with a picture at the first thing that is not as it should be. Forty minutes; run it before a release that touches the story, a level's rules, the map or the cards. `tools/sitting/clock.ts` says how long it is between the beats.
+- **What holds:** the ravens, line 2, the end. **What does not:** the opening text about the prize, which starts a second and weaker story; the plough after the churchyard; four levels on line 1 with nobody in them.
+- **Mended:** the card after they have gone home says nothing (`still` in `raven/home.ts`). The tenth rune's card says three things, and the plough is not the last of it. «Vindr!» stands at the edge of the picture, with a mark toward him, for whoever has run on (`word` in `raven/raven.ts`). The fire in Nordmarka is told to whoever runs by it. Whoever has runes from before the story gets its first page once, over the map, and stands by Langkaia when it goes (`page` in `start()` in `main.ts`).
+- **A fault it found:** on a page where the last show was the first level entered, the raven was never sent for, and was away from every level after it: also from the whole second telling after «Igjen» (`asked` in `alive/company.ts`).
+- **To take one out:** each is a commit of its own.
+- **Next:** in `story/whole.md`, "The next three rounds". The opening text waits for Lars.
+
 ## Order 158: keep up
 
 Order 158 (`orders/158-keep-up.md`; [ADR 0160](../adr/0160-the-first-page.md), [ADR 0161](../adr/0161-again.md), [ADR 0162](../adr/0162-somebody-answers.md)).

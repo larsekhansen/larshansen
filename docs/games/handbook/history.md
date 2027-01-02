@@ -10,6 +10,12 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 159: in one sitting
+
+Order 159 (`orders/159-in-one-sitting.md`; branch `in-one-sitting`; ADR 0163 to 0167). The whole story was played in one save from an empty browser to the button *Again*, by a tool that is kept, and read as one work by four critics, each alone; the fourth was asked what the three were wrong about. What holds and what does not is in `story/whole.md`. The ravens hold, line 2 holds, the end holds. The opening text about the prize does not: it begins a second story just after the first has begun.
+
+Five things were mended, chosen by what the critics stumbled over and what the saves showed: the card after the end is quiet, the tenth rune's card says three things, the raven's call is seen by whoever runs on, the fire in Nordmarka is told to them too, and whoever played before there was a story is given its first page once. It left: the opening text (a question to Lars), the plough after the churchyard, the long quiet over Holmenkollen, and Loki, who is away from Ekeberg to the last show.
+
 ## Order 158: keep up
 
 Order 158 (`orders/158-keep-up.md`; branch `keep-up`; built and reviewed on 2 January, PR #532; ADR 0160 to 0162). The story has its beginning. Whoever comes for the first time sees two ravens over a board game on the edge of a roof, with Oslo at night below. The lights go neon, street by street; one of the two moves the king right out to the edge, says "Keep up." and dives. In the morning there is one, and Langkaia begins in that morning. The page is fetched beside the game, painted in a worker, and is up before the level's first picture would have been. If it is half a second late it does not come.

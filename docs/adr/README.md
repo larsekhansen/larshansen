@@ -176,7 +176,7 @@ Lars before reversing one of his.
 | [0164](0164-one-is-missing.md) | The tenth rune's card says his name, what is open, and «Én mangler.» alone; the plough is no longer the last thing | implementer (order 159) | holds |
 | [0165](0165-seen-at-the-edge.md) | The raven's «Vindr!» stands at the edge of the picture for whoever has run on | implementer (order 159) | holds |
 | [0166](0166-the-fire-for-whoever-runs.md) | Whoever runs by the fire in Nordmarka is told it as he passes | implementer (order 159) | holds |
-| [0167](0167-whoever-was-here-before.md) | A save from before the story is given its first page over the map, once, and begins in Langkaia | implementer (order 159) | holds |
+| [0167](0167-whoever-was-here-before.md) | A save from before the story is given its first page over the map, once, and stands by Langkaia when it goes | implementer (order 159) | holds |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".

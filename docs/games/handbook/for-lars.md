@@ -1,11 +1,29 @@
 # For Lars, when you are back
 
+## In one sitting (159, #503)
+
+The whole story has been played in one go and read by four critics
+(language models, each alone). What they say holds and what does not
+is on one page. It gives the story away, so play it to the end first:
+https://github.com/larsekhansen/larshansen/blob/main/docs/games/story/whole.md
+You have a save, and now the story comes to you too: the first time
+you open the game you get its first page over the map. Read it to the
+morning, and you stand by Langkaia with all you have won: go in there,
+and the story begins. Pass it, and all is as it was.
+All four would take away or write anew the same thing: the text on
+the map about the prize. It comes just after the raven has asked you
+along, and starts another story.
+*The pages about the prize, after the first level: shall they go, be
+written anew, or stay?*
+They are here (saves nothing):
+https://larshansen.dev/viking/?debug&untold#kart
+
 ## Keep up (158, #503)
 
 On the phone, upright, with sound. The story has its first page now,
 for whoever comes to the game for the first time, and a button,
 «Igjen», when it is all over. You have a save, so the page does not
-come to you by itself. Best is to open the first address as somebody
+come to you by itself. (Since 159 it does, once, over the map.) Best is to open the first address as somebody
 who has never seen the game, play on to the first flag, and not to
 look here first.
 *When you saw the two of them: did you know which one it was?*
