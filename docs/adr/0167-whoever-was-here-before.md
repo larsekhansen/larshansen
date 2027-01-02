@@ -17,7 +17,7 @@ A save from before the story has its runes, and the story begins in Langkaia, wh
 
 ## Consequences
 
-- **It is the one of this round's five that the readers were not for.** Four of four said that somebody who has played ten levels wants the eleventh, and three of them that what is missing there is a word of why. It is an offer, and can be passed with one press; it was kept because the save got nothing at all. If Lars is put out by it, take it out: the `started` in `page`, in `main.ts`.
+- **It is the one of this round's five that the readers were not for.** Four of four said that somebody who has played ten levels wants the eleventh, and all four that what is missing there is a word of why. It is an offer, and can be passed with one press; it was kept because the save got nothing at all. If Lars is put out by it, take it out: the `started` in `page`, in `main.ts`.
 - The map he is set down on has the page's morning, that once. Langkaia has the sky of the hour.
 - Line 2 is without the raven till Gamle Oslo has been played again, and nothing says so. Whoever passes the page has the game as it was.
 
