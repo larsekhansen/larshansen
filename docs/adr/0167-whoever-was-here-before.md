@@ -1,0 +1,25 @@
+# 0167. Whoever played before there was a story is given its first page, once
+
+Decided 2027-01-02 by the order 159 implementer, on the lead's order (`docs/games/orders/159-in-one-sitting.md`). It amends [0160](0160-the-first-page.md): "a browser with no progress, no story". Now also one with progress and no story.
+
+## Context
+
+A save from before the story has its runes, and the story begins in Langkaia, where whoever has such a save has no reason to go. Played through line 2 to the end it gave nothing at all: no raven, no talk, the old last show, no «Igjen», and not a word that there was something to have. It is the save of everybody who had played the game by Christmas.
+
+## Decision
+
+> The first page comes over the map, once. Whoever turns it to the morning is in Langkaia the same morning. Whoever passes it is on the map as ever, and is not asked again.
+
+- **Who:** there is progress kept, nothing of the story, and no run in the middle; and he is on his way to the map. An address to a level, or to the mound, is let be.
+- **Nothing is taken away,** and nothing is told again, for none of it has been told (`joins` in `page/retell.ts`). That is the difference from «Igjen».
+- From there the story is what it is for everybody: line 1 over again, with all he has won.
+- Where the page is late it does not come, as for a first visit; but it comes the next time, for he has still been told nothing.
+
+## Consequences
+
+- Line 2 is without the raven till Gamle Oslo has been played again, and nothing says so. Whoever passes the page has the game as it was.
+
+## Considered and not chosen
+
+- **Counting line 1 as told,** so that he has the raven on line 2 at once. Then he is looking for somebody he has never heard of, who died where he was not.
+- **A button on the map.** One has to know what it is for.
