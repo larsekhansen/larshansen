@@ -74,7 +74,14 @@ Each was tried in a folder of its own and comes out without a quarrel:
 
 Its record should then say so. The raven who was never sent for (`1027eeca`) is a fault mended, and should stay.
 
-## 6. The critics, whole
+## 6. At the review (the lead, 2 January)
+
+- **The old save gets its word of why.** All four readers missed one. He stood by Langkaia after the first page, and the first thing he walked into was the sign there, which told of the prize and ended with «Tramp det av; runene løfter det.» It has had another last line since order 154, «Broren til ravnen er borte.», for whoever has had Langkaia's talk. Now the first page is enough for it (`told` in `levels/kartArt.ts`). Whoever goes on along the line passes the sign. No word is new.
+- **Found on the way:** upright, on a phone with its browser's bars, the map's button «Hjelp: av» lay over what is said by the mound (that the mound-dweller is said to have a raven's feather), which is how one learns where the second jump is. The buttons stand aside there too, as they do for the sign since order 158 (`bubbled` in `render/feel.ts`).
+- **Looked at, and not by the implementer:** the tenth rune's card in English. Upright, with the browser's bars, the house is seen over it. On its side everything can be read, and the card covers the house there, as it did.
+- **Number 5 stays.** Four of four were against it by a small margin, and what they missed is what was mended. If Lars is put out by it, section 5 takes it out.
+
+## 7. The critics, whole
 
 Each was a language model (Opus) started in an empty folder with no tool, no file and no setting, and had nothing else from me than what is said here: some 300 pictures of the sitting, upright, five to a sheet, in order, with the seconds of play between them in red, and under them every word that had been said or stood written since the picture before. They were told that it was a whole game for a phone, that it has sound they do not get, and that whoever asked had not made it. The sheets do not say who is who, nor that there is a story.
 

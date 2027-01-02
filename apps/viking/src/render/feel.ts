@@ -1025,6 +1025,8 @@ export function createFeel(host: Host) {
   const telling = { by: reader(), at: 0, by0: -1, named: false, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
   /** Upright the map's buttons lie where a sign's words come: they stand aside while those are up (`.reading` in `styles.css`, order 158). */
   let reading = false;
+  /** A bubble was shown a picture ago: the mound-dweller's words, which come as high up on a short phone (order 159). */
+  let bubbled = false;
   const stand = (on: boolean) => {
     if (on === reading) return;
     reading = on;
@@ -2372,6 +2374,7 @@ export function createFeel(host: Host) {
       const box = { x0: sx(him.x - 2), y0: sy(him.y - 4), x1: sx(him.x + PLAYER.w + 2), y1: sy(him.y + PLAYER.h) };
       const at = placed({ lines: this.fit(b.lines), cx: sx(b.x), foot: sy(b.y) - 8 }, measure, h, a, box, him.facing, pad.map(edges));
       const shown = platesOf(at, measure, h, a).map((q) => ({ x: q.x0, y: q.y0, w: q.x1 - q.x0, h: q.y1 - q.y0 }));
+      bubbled = at.lines.length > 0;
       return { ...b, lines: at.lines, x: b.x + (at.cx - sx(b.x)) / n, y: b.y + (at.foot - sy(b.y) + 8) / n, plates: shown };
     },
 
@@ -2422,7 +2425,8 @@ export function createFeel(host: Host) {
       // Their time out, they are a moment in going; for anything that comes to them, or speaks, they are gone at once.
       else if (was && t.gone < 0) t.gone = by.turn || cut || view.reduced ? steps - GOES : steps;
       if (!up && was && (cut || steps - t.gone >= GOES || met(t.place, was.sign.lines, false, false))) t.up = null;
-      stand(level === "kart" && !!t.up && t.place === "sky");
+      stand(level === "kart" && ((!!t.up && t.place === "sky") || bubbled));
+      bubbled = false;
       t.box = null;
       // A sign he nears has its rows painted before he is there, one a frame.
       const near = lettered() ? signs.find((q) => Math.abs(q.x - him.x) < 320 && !t.ready.has(q.i)) : undefined;

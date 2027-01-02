@@ -94,6 +94,8 @@ describe.skipIf(!TALKS.nabolaget)("Gamle Oslo after Ekeberg (order 154)", () => 
     const of = (kept: string[]) => (at("", kept), [STORY_SIGN.lines.nb, STORY_SIGN.lines.en]);
     for (const [k, w] of [STORY.nb, STORY.en].entries()) {
       expect(of([])[k]).toEqual(w.sign);
+      // (The first page is enough: an old save has it over the map, beside this sign. Order 159.)
+      expect(of(["opening"])[k]).toEqual([...w.sign.slice(0, 3), w.missing]);
       expect(of(["langkaia"])[k]).toEqual([...w.sign.slice(0, 3), w.missing]);
       expect(of(["langkaia", "ekeberg"])[k]).toEqual([...w.sign.slice(0, 2), w.missing, w.taken]);
       expect(w.sign.length).toBe(4);

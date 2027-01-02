@@ -3854,6 +3854,7 @@ Order 159 (`orders/159-in-one-sitting.md`; [ADR 0163](../adr/0163-nothing-after-
 - **Mended:** the card after they have gone home says nothing (`still` in `raven/home.ts`). The tenth rune's card says three things, and the plough is not the last of it. «Vindr!» stands at the edge of the picture, with a mark toward him, for whoever has run on (`word` in `raven/raven.ts`). The fire in Nordmarka is told to whoever runs by it. Whoever has runes from before the story gets its first page once, over the map, and stands by Langkaia when it goes (`page` in `start()` in `main.ts`).
 - **A fault it found:** on a page where the last show was the first level entered, the raven was never sent for, and was away from every level after it: also from the whole second telling after «Igjen» (`asked` in `alive/company.ts`).
 - **To take one out:** each is a commit of its own.
+- **At the review:** the sign by Langkaia says that the raven's brother is missing from the first page on (`told` in `levels/kartArt.ts`), so an old save is told why; and upright the map's buttons stand aside also for what is said by the mound (`bubbled` in `render/feel.ts`).
 - **Next:** in `story/whole.md`, "The next three rounds". The opening text waits for Lars.
 
 ## Order 158: keep up

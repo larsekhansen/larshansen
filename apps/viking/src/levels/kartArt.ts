@@ -33,7 +33,8 @@ STORY_SIGN.label = { nb: STORY.nb.signLabel, en: STORY.en.signLabel };
 const signs = ({ sign, missing, taken }: (typeof STORY)["nb"]) => [sign, [...sign.slice(0, 3), missing], [...sign.slice(0, 2), missing, taken]];
 const [NB, EN] = [signs(STORY.nb), signs(STORY.en)];
 // (And when he has been brought home it says what it always said, order 157.)
-const told = () => (over() ? 0 : happened("ekeberg") ? 2 : happened("langkaia") ? 1 : 0);
+// The first page is enough for the first of it: whoever had runes before there was a story is set down beside this sign when he has had that, and had nothing there that said why (order 159, ADR 0167).
+const told = () => (over() ? 0 : happened("ekeberg") ? 2 : happened("langkaia") || happened("opening") ? 1 : 0);
 STORY_SIGN.lines = { get nb() { return NB[told()]; }, get en() { return EN[told()]; } };
 
 // How the line map looks, fetched on its own (see kart.ts for what it is): the skyline of each place
