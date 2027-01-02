@@ -50,7 +50,7 @@ They were told nothing. Three for each picture by itself, three for the second a
 - **The king.** All three of the whole row saw in the second round that he moved it: "he made his move", "like a last move". In the first round two of three had hardly seen it.
 - **Where it is:** Oslo, every one of them. Most named the Opera, the City Hall, the Palace and the ski jump.
 - **How long they have played:** "over a hundred games", "months or years".
-- **«Følg med.»** To the other bird, to the player, or both: nobody is certain. Three of three in the row say that it can mean more than one thing: *pay attention*, *watch this*, *come along*. It is Lars's line, and it is said again at Nordmarka, where one learns whose it was. English *Keep up.* was taken as it is meant.
+- **«Følg med.»** To the other bird, to the player, or both: nobody is certain. Three of three in the row say that it can mean more than one thing: *pay attention*, *watch this*, *come along*. It is Lars's line, and it is said again at Nordmarka, where one learns whose it was. Nobody was asked about the English line by itself.
 - **Why the city turns pink** nobody knows, and all three of the row ask.
 - **What they remember:** the morning with one bird (one), the city as it is lit (two).
 - **The tail of the balloon** ended a little above the bill. It reaches it now; nobody has been asked since.
@@ -101,7 +101,7 @@ Each in a browser of its own, at the plain address unless something else is said
 | Passed at the board, in the lights, at the line, as he goes, in the morning | Langkaia, told, clock at 0:00.0. Five of five |
 | Escape | the same |
 | Loaded again in the middle | the page from its first picture; nothing written |
-| Left by the address, which is what Back does | the map, the page gone at once, and nothing told. The same from the page that «Igjen» brings: he is where he was, and nothing has been taken away. (It stayed up over the map till this was tried.) Back out of a first visit leaves the game altogether, as it does today |
+| Left by the address, which is what Back does | the map, the page gone at once, and nothing told. The same from the page that «Igjen» brings: he is where he was, and nothing has been taken away. (It stayed up over the map till this was tried.) Back out of a first visit should leave the game altogether, as it does today: the page writes nothing in the history. That was not tried |
 | With no workers | the same pictures, to the morning |
 | Less motion | nothing flies or creeps: the lights are on, he has moved, he has gone. Five pictures, each turned by a press |
 | One level cleared; line 1; line 1 and nothing told; everything, and over; over and begun again | the map, no page |
@@ -129,7 +129,7 @@ On the Pi, headless Firefox, upright at 360 by 780. The builds: main at `5cdc6bf
 | Main, 400 kbit and 400 ms (2) | 10,200 | 10,200 | |
 | With the page, the same line, passed (2) | 10,731 | 11,045 | |
 
-- **In time:** the page was up before the level's own first picture would have been, on the Pi, and 0.2 to 0.5 seconds after it on a slow line. It came in every one of the twelve cold visits. Twice, with the machine busy with other things, it did not come in time at the address under `?debug`, and the game began without it.
+- **In time:** the page was up before the level's own first picture would have been, on the Pi, and 0.2 to 0.5 seconds after it on a slow line. It came in every one of the twelve cold visits. Twice it did not come in time at the address under `?debug`, and the game began without it: once with the machine busy with three other things, once with the level already in the browser's cache. That address waits four seconds for it now; a first visit still waits half a second.
 - "At an ordinary pace" is: 3.0 seconds for the board, 1.2 after the lights, 1.3 after the line, 1.6 after the morning. The newcomers went through it in 5 to 7.5 seconds of the game's time.
 - **The sound** begins with the first press, as everywhere. So the lights are heard, and the board is silent.
 
@@ -175,13 +175,13 @@ An ordinary level (Akershus) and the map fetch the same files as on main, by nam
 
 ## 9. Tried and dropped
 
-- **The page as the other pages are,** over the level while it runs. It waited for the game's own files, and a step taken under it moved Langkaia's run.
 - **The lights over more than four seconds.** Now 3.8, and a press hurries them.
 - **The king moved one square.** Two of three did not see it.
 - **The ski jump as one white line on the ridge.** It was taken for a scratch.
 - **The flag's answer before the talk.** Four of four would not have it.
 - **The answer in one place under the boards.** Whoever ran had it behind them.
-- **«Igjen» among the settings,** and a board on the map to sit down by. See ADR 0161.
+
+Thought of and not built: the page as the other pages are, over the level while it runs (it would have waited for the game's own files, and a step taken under it moves the run); «Igjen» among the settings, or as a board on the map to sit down by (ADR 0161).
 
 ## 10. Found and not mended, worst first
 
@@ -298,6 +298,7 @@ The newcomers, after they had played: *What is this about? Who is missing, and w
 ## 15. Not checked
 
 - **No person has seen it,** and nobody has heard any of it.
+- **With the sound off** the page was not run by itself. It hands its sounds to the same synth as everything else.
 - **No touch screen and no phone.** The taps and the buttons were pressed by a tool; a pad has not been tried on the page or on the card.
 - **Nobody has played from the fight with Loki through the way home to «Igjen» in one go.** The card was reached by sending Loki off, and the way home was pressed through.
 - **Nobody has played further than Langkaia** in the second telling. That the other talks come again is only what the test says, and that the list is empty.
