@@ -408,6 +408,8 @@ export interface Ravens {
   wrong?: { x: number; y: number; hears: (t: number, him: number, /** It is said again, while they talk and the clock stands: its picture is to stand too. */ held?: boolean) => { parts: readonly Voice[]; x: number } };
   /** Somebody has set out a chair here, with a bottle cap on it (order 151, `alive/chair.ts`): the middle of its feet, and the way one in it looks; `stage`, the middle of the curtain it is set out before. */
   chair?: { x: number; y: number; faces: 1 | -1; stage?: number };
+  /** Out there, far off, Loki is, with the one he has in the chair (order 160, `show/raft.ts`): where he is when the picture's middle is `x`, and how much of its way he goes with it. */
+  raft?: { x: number; y: number; at: number };
   /** Loki is seen here, before this curtain, and he flies straight at him; and then he sits down in the chair. */
   loki?: { x: number; y: number };
   /** A wind sock on its pole, whose foot is here: it always blows, but while they talk (order 156, `raven/sock.ts`). */

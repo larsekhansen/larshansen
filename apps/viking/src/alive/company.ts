@@ -23,6 +23,8 @@ type Company = {
   drawn(): void;
   step(p: Play): void;
   draw(p: Play, alpha: number): void;
+  /** Behind the lane: Loki, far off, where there is a place for him (order 160). */
+  behind(t: number): void;
   /** He calls, listens or talks: nobody else has the words. */
   speaks(): boolean;
   /** The flag he sits on the top of, or null. */
@@ -98,6 +100,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     bar: Math.max(0, (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) - (document.getElementById("stage")?.getBoundingClientRect().top ?? 0)),
     cell: cellNow()
   });
+  let raft: ReturnType<typeof import("../show/raft").onRaft> | null = null;
   /** What is to be said here and is not said, while what says it is on its way. */
   let wants: readonly string[] = [];
   /** What this level needs of him: what he has to say here, where it is not said, and Loki, where he is to be seen. */
@@ -109,6 +112,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
     once?.leave();
     once = home = null;
     scene = id;
+    if (p.def.ravens?.raft && !raft) void import("../show/raft").then((m) => void (raft = m.onRaft()));
     const due = untold(id);
     wants = talksOf(id).filter((name) => TALKS[name] !== "once" && TALKS[name] !== "passing" && untold(name));
     if (p.def.ravens?.loki && !loki) void import("../show/balcony").then((m) => void (loki = { state: m.state, gone: m.AT.gone }));
@@ -230,6 +234,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       scene = "";
     },
     drawn() {
+      raft?.ahead();
       if (alone || !(play?.def.ravens || play?.def.last) || !along(play.def.id) || ++drawn < 3) return;
       // (Whoever came straight to the last show, and then begins again, has yet to get him: order 159.)
       const all = play.def.last ? 1 : 2;
@@ -255,6 +260,12 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       if (p.t < still) o.hush(0.25);
     },
     draw: (p, alpha) => (raven?.draw(p, alpha), once?.draw(p, alpha)),
+    behind(t) {
+      const at = play?.def.ravens?.raft;
+      if (!at || !raft || !along(play!.def.id) || over()) return;
+      // (Where the view is low, there is less of the water in it: he is at its foot.)
+      raft.draw(at.x + (view.camX + view.w / 2 - at.x) * (1 - at.at), Math.min(at.y, view.camY + view.h - 12), t);
+    },
     speaks: () => !!raven?.speaks || !!once?.speaks || (!!play && play.t < after),
     onFlag: () => raven?.onFlag ?? once?.onFlag ?? null,
     lifts(x, y) {

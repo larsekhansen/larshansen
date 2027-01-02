@@ -163,6 +163,8 @@ export default defineConfig({
           if (/\/src\/(render\/light|game\/(record|ladder|rest)|home\/away)\.ts$/.test(id)) return "light";
           // The page's half of the service worker (order 110, ADR 0092): fetched by light's file after a frame, not on `?debug` without `&sw`.
           if (/\/src\/keep\.ts$/.test(id)) return "keep";
+          // Loki on the fjord (order 160): the figure is the show's, and where he is and what he is at is asked for by one level alone.
+          if (/\/src\/show\/raft\.ts$/.test(id)) return "raft";
           // Loki from afar (order 128, ADR 0106): the show at Langkaia, asked for by feel's file after the level's first picture, once a browser.
           if (/\/src\/show\//.test(id)) return "show";
           if (/\/src\/render\/settings\.ts$/.test(id)) return "settings";

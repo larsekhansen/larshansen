@@ -2006,6 +2006,7 @@ export function createFeel(host: Host) {
       // What else he has dressed up here (order 129, `alive/dressed.ts`).
       drawWorn(def, 1, v.t);
       quay.back(v.t);
+      company.behind(v.t);
       const air = airIn(def);
       if (air) drawAirBack(air, v.t);
       // Langkaia's answers (order 55): the first script's level, so they live here, in feel's file.
