@@ -269,10 +269,10 @@ export const AGAIN: Again = {
     if (first) for (const e of p.enemies) if (e.home >= BARE[0] && e.home < BARE[1]) (e.x -= 1e5), (e.home -= 1e5);
   }
 };
-/** And while there is a fight, on a mast beyond the street with his back to it (order 160): it is not for this that he goes along. The last of them is the yellow house's roof. */
-const MAST: Ravens["perches"][number] = { x: 3000, y: S * TILE - 104, aside: { at: 0.4, foot: S * TILE, over: (boss) => (boss as Plough).phase === "beaten", where: (boss) => (boss as Plough).x } };
+/** And while there is a fight, on a mast beyond the street with his back to it (order 160): it is not for this that he goes along. The last of them is the yellow house's roof, or over its window where the roof is out of the picture. */
+const MAST: Ravens["perches"][number] = { x: 3000, y: S * TILE - 104, low: { x: 3000, y: S * TILE - 84 }, aside: { at: 0.4, foot: S * TILE, over: (boss) => (boss as Plough).phase === "beaten", where: (boss) => (boss as Plough).x } };
 const RAVENS: Ravens = {
-  perches: [...[FLAG.first, FLAG.block, FLAG.lane, FLAG.tower, FLAG.kruttverket].map((flag) => ({ flag })), MAST, { x: 215 * TILE + 2, y: S * TILE - 94, ends: 1 }],
+  perches: [...[FLAG.first, FLAG.block, FLAG.lane, FLAG.tower, FLAG.kruttverket].map((flag) => ({ flag })), MAST, { x: 215 * TILE + 2, y: S * TILE - 94, low: { x: 217 * TILE, y: S * TILE - 32 }, ends: 1 }],
   again: AGAIN
 };
 

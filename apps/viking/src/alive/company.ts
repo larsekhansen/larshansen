@@ -265,7 +265,7 @@ export function createCompany(o: { sound(parts: readonly Voice[], x: number): vo
       const at = play?.def.ravens?.raft;
       if (!at || !raft || !along(play!.def.id) || over()) return;
       // (Where the view is low, there is less of the water in it: he is at its foot, and over the sign's words, which are there on a phone on its side.)
-      raft.draw(at.x + (view.camX + view.w / 2 - at.x) * (1 - at.at), Math.min(at.y, view.camY + view.h - (view.h < 240 ? 40 : 12)), t);
+      raft.draw(at.x + (view.camX + view.w / 2 - at.x) * (1 - at.at), Math.min(at.y, view.camY + view.h - (view.h > view.w ? 12 : 40)), t);
     },
     speaks: () => !!raven?.speaks || !!once?.speaks || (!!play && play.t < after),
     onFlag: () => raven?.onFlag ?? once?.onFlag ?? null,

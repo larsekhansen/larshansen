@@ -178,7 +178,10 @@ export function createRaven(o: { sound(parts: readonly Voice[], x: number): void
 
   const perch = (p: Play, i: number) => {
     const q = def!.perches[i];
-    if (q.flag === undefined) return { x: q.aside ? q.x + (view.camX + view.w / 2 - q.x) * (1 - q.aside.at) : q.x, y: q.y };
+    if (q.flag === undefined) {
+      const { x, y } = (view.h <= view.w && q.low) || q;
+      return { x: q.aside ? x + (view.camX + view.w / 2 - x) * (1 - q.aside.at) : x, y };
+    }
     const f = p.flags[q.flag];
     return { x: f.x + 1, y: f.bottom - POLE.h };
   };

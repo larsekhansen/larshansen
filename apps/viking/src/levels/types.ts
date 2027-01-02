@@ -498,6 +498,8 @@ interface Perch {
    * `x` is where he is when the picture's middle is there, `foot` where the mast stands; `where` the boss is, for he has his back to it.
    */
   aside?: { at: number; foot: number; over(boss: unknown): boolean; where(boss: unknown): number };
+  /** Where he is instead when the view lies down (a phone on its side, a wide screen), and the place itself is over its edge (order 160). */
+  low?: { x: number; y: number };
   /** The last of them, over the door (order 160): here he stays, also when the rune is taken, and looks the way he wants to go; and whoever has taken it looks at the door, and up at him. */
   ends?: 1 | -1;
   /** There is water round it: he bathes there, till somebody sees it (order 152). */
