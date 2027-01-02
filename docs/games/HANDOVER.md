@@ -3856,7 +3856,7 @@ Before: `tools/review/o160/before.md`; after, with every reader's answer whole a
 - **To take one out:** `after.md`, section 5. The feather and Loki are a line each, the others a commit each.
 - **The sitting knows them** (`TRACES` in `tools/sitting/hands.ts`), so `clock.ts` has them in its table as things passed.
 - **Addresses:** in `handbook/for-lars.md`.
-- **Next:** the trace in Akerselva, if it is to be plainer; and what waits in #535.
+- **Next:** the trace in Akerselva, if it is to be plainer; and what waits in #535. What it left: #537.
 
 ## Order 159: in one sitting
 

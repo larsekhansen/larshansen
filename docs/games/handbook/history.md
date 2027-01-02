@@ -16,6 +16,10 @@ Order 160 (`orders/160-on-the-way.md`; branch `on-the-way`; ADR 0168 to 0171). B
 
 Everything was shown to new readers two at a time as strips of ten pictures, and drawn again by what they said: the feather four times, the trace at Akerselva five. What is still weak is that trace: everybody sees it, and they only guess at whose it is.
 
+Built and reviewed on 2 January, PR #536. Nothing was changed at the review. The longest with nothing of the story is 83 seconds for whoever reads (104 before) and 113 for whoever runs (123 before).
+
+What it left is in #537.
+
 ## Order 159: in one sitting
 
 Order 159 (`orders/159-in-one-sitting.md`; branch `in-one-sitting`; ADR 0163 to 0167). The whole story was played in one save from an empty browser to the button *Again*, by a tool that is kept, and read as one work by four critics, each alone; the fourth was asked what the three were wrong about. What holds and what does not is in `story/whole.md`. The ravens hold, line 2 holds, the end holds. The opening text about the prize does not: it begins a second story just after the first has begun.
